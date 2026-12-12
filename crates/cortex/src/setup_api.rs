@@ -799,7 +799,12 @@ mod tests {
             s.dir.path().join("rec/bin/cortex")
         );
         #[cfg(windows)]
-        assert!(c["path"].as_str().unwrap().ends_with(".exe"), "{c}");
+        assert!(
+            std::path::Path::new(c["path"].as_str().unwrap())
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("exe")),
+            "{c}"
+        );
         let (st, _) = s.call(
             "PUT",
             "/api/settings/setup.completed_version",

@@ -2940,9 +2940,16 @@ Reversible: yes.
   invented record over its pipe (status, doctor, a script's write not taken, the folder's access
   list); then the person's steps on the debug build of the same commit with `dev-identity` (the
   release service accepts the person only through the signed app's window, which a script cannot
-  be): profile through `POST /api/lock/create`, the demo corpus, one question in No-AI mode, a
-  proof package checked by the installed `cortex-verify.exe` in a stranger's folder, and every page
-  and canvas view in headless Chrome against that service with console errors counted.
+  be): profile through `POST /api/lock/create`, the demo corpus (2,000 entries), one question in
+  No-AI mode, a proof, and every page and canvas view in headless Chrome against that service with
+  console errors counted. A new record's entries seal at 00:00 (D-103), so a proof of them cannot be
+  made in a CI run: the run says so ("WAITS") and the installed `cortex-verify.exe` checks the proof
+  packages of the app's tests in a stranger's folder instead, and refuses a copy with one changed
+  byte.
+- **The CI runner's own settings:** Git's CRLF conversion off (the tests compare prompts, fixtures
+  and hashes with the spec's own LF text), the owner's time zone (`W. Europe Standard Time`: the
+  canvas fixtures count hours in it), and on Windows the contract tests' home folder is their own
+  test folder (the runner's checkout is not below the user's profile, as the Mac's workspace is).
 - **Tests marked macOS only** (they test a Mac thing): the spec-23 caller tests (`sec23_tests`,
   `sec23b_tests`, `ffi/test_procs.rs`: macOS process tree, TTYs, `exec`, audit tokens) and the
   test modules that run as their seats (`builtin_tests` — the built-in AI is Apple silicon only —,

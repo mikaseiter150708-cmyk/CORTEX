@@ -553,10 +553,18 @@ async function views() {
       `(() => { const b = [...document.querySelectorAll('nav[aria-label=Main] button')].find((x) => /brain/i.test(x.getAttribute('aria-label') || x.innerText)); b && b.click() })()`,
     );
     await sleep(1500);
-    const forms =
-      (await js(
-        `(() => { try { return window.__cortexViz.getState().forms ?? null } catch { return null } })()`,
-      )) ?? [];
+    // the forms the Brain offers (the same list as scripts/dod_run.mjs when the store does not say)
+    const listed = await js(
+      `(() => { try { return window.__cortexViz.getState().forms ?? null } catch { return null } })()`,
+    );
+    const forms = listed?.length
+      ? listed
+      : [
+          "grid", "ribbon", "wheel", "spheres", "shells", "clusters", "folders", "stream", "flow",
+          "chord", "clock", "calendar", "returns", "lifelines", "balance", "waves", "columns",
+          "bars", "ranks", "quiet", "strata", "seals", "origins", "directions", "range", "bridges",
+          "fieldtime", "transfers", "lineage",
+        ];
     for (const f of forms) {
       where = `view ${f}`;
       await js(
@@ -574,10 +582,19 @@ async function views() {
     );
     ws.close();
   } finally {
+    const gone = new Promise((r) => chrome.once("exit", r));
     chrome.kill();
     vite.kill();
-    await sleep(600);
-    rmSync(prof, { recursive: true, force: true });
+    await Promise.race([gone, sleep(10_000)]);
+    // Windows keeps a dead program's files locked a moment longer: try a few times, never fail on it
+    for (let i = 0; i < 10; i++) {
+      try {
+        rmSync(prof, { recursive: true, force: true });
+        break;
+      } catch {
+        await sleep(1000);
+      }
+    }
   }
 }
 

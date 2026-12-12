@@ -1,0 +1,74 @@
+# Windows smoke run (scripts/win_smoke.mjs), 2026-12-12T21:25:15.885Z, runner win25-vs2026 20261207.335.1
+[   0.0 s] --- 1 install (NSIS, silent, into an invented folder)
+[   4.6 s] installer exit 0 after 4.6 s
+[   4.6 s] installed: cortex-app.exe, cortex-llm.exe, cortex-verify.exe, cortex.exe, uninstall.exe
+[   4.6 s] PASS  1 install: the installer put the app and its sidecars cortex.exe, cortex-verify.exe, cortex-llm.exe into the folder
+[   4.7 s] PASS  1 install: cortex.exe --version: cortex 0.1.0
+[   4.7 s] --- 2 the installed release service on an invented record (named pipe)
+[   5.7 s] pipes named cortex-*: 1; the computed name is among them
+[   5.7 s] PASS  2 release: the release service answered on \\.\pipe\cortex-<hash> (version 0.1.0)
+[   5.8 s] PASS  2 release: cortex.exe status over the pipe: exit 0
+[   5.8 s]   doctor: OK    folder     record folder <ws>\rec (mode 700)
+[   5.8 s]   doctor: OK    service    service runs (version 0.1.0)
+[   5.8 s]   doctor: WARN  port       API on 127.0.0.1:7884 — not the standard port 7788: agent configs point at this one
+[   5.8 s]   doctor: OK    token      app token only in memory
+[   5.8 s]   doctor: OK    program    cortex.exe at <ws>\Programs\CORTEX\cortex.exe
+[   5.8 s]   doctor: SKIP  login      a record other than your own: login serves only your own record
+[   5.8 s]   doctor: SKIP  hooks      Claude Code not set up on this PC (no settings.json)
+[   5.8 s]   doctor: SKIP  disk-encryption BitLocker is not asked on Windows
+[   5.8 s]   doctor: OK    cloud      not in a cloud folder
+[   5.8 s]   doctor: SKIP  index      Windows Search leaves AppData out unless it is added by hand
+[   5.8 s]   doctor: WARN  keychain   development key file in use (CORTEX_KEY_SOURCE=file), not the Credential Manager
+[   5.8 s]   doctor: OK    disk       70347.6 MB free
+[   5.8 s]   doctor: SKIP  clock      clock drift is not checked: that needs a time server on the internet, and doctor asks nothing outside this PC
+[   5.8 s]   doctor: OK    crashes    no new crash reports in <ws>\rec\logs
+[   5.8 s]   doctor: 
+[   5.8 s]   doctor: Memory (phys_footprint, as Activity Monitor shows it)
+[   5.8 s]   doctor:   total                            0.0 MB   budget 45.0 MB (background)
+[   5.8 s]   doctor:   ok  within the budget
+[   5.8 s]   doctor: 
+[   5.8 s]   doctor: 0 failed · 2 warnings
+[  35.9 s]   cortex add as a script: exit 3: {"error":{"code":"CORTEX_UNAVAILABLE","message":"the CORTEX service is not running","retryable":true,"hint":"Start it with `cortex daemon` for this record."}}
+[  35.9 s] PASS  2 release: a write from a process that is not the person is not taken without the person's yes
+[  35.9 s]   icacls: <ws>\rec runnervm97w80\runneradmin:(OI)(CI)(F)
+[  35.9 s]   icacls: 
+[  35.9 s]   icacls: Successfully processed 1 files; Failed processing 0 files
+[  35.9 s] PASS  2 release: the record folder's access list names only this user (no Everyone, Users or Authenticated Users)
+[  35.9 s] the release service steps aside for the person stand-in (same record)
+[  36.2 s] person stand-in service (debug build of this commit, dev-identity) answers on the same record
+[  36.2 s] --- 3 profile
+[  36.3 s] PASS  3 profile: POST /api/lock/create: 200
+[  36.3 s] start film off for the headless views: 200
+[  36.3 s] --- 4 demo corpus
+[  36.4 s] demo corpus written (cortex-demo, exit 0): sha256 2d589f332fc5e01bd5cbd8577a33cddd7581ea6f5dbe641b982be3a1fd59b573
+[  37.4 s] POST /api/demo/install: 200 {"new":2000,"duplicates":0}
+[  37.5 s] PASS  4 demo corpus: the record grew from 0 to 2000 entries in 1.1 s
+[  37.5 s] ledger head after the import: 2001
+[  37.5 s] --- 5 question
+[  37.5 s] asked: How many sourdough loaves does Theo bake on Saturdays?
+[  37.5 s]   [1] … … Theo bakes 60 sourdough loaves on Saturdays.  (rec_01M9P2BSDZVPWEP0EC081MHBEE, rec_01M9P2BSDYHSVVXHKYM313AR6P)
+[  37.5 s]   [2] Theo wants online pre-orders for the bakery. Is that a big job?  (rec_01M9P2BSDYHSVVXHKYM313AR6M)
+[  37.5 s] PASS  5 question: the first source answers it (/\b60\b/) and is cited
+[  37.5 s] --- 6 proof
+[  37.5 s] seal: Nothing to seal: today's block seals at midnight.
+[  37.5 s] prove 2001: {"error":{"code":"CONFLICT","message":"proof_not_ready: this entry is sealed tonight at 00:00","retryable":false}}
+[  37.6 s] WAITS  6 proof: entry 2001: its day block seals at 00:00 (a new record's day, as on the Mac, D-103); the installed cortex-verify checks the committed proof packages instead
+[  37.6 s]   cortex-verify proof-reveal.zip: SKIP    P8  no public time stamp: sealed on the owner's Mac only
+[  37.6 s]   cortex-verify proof-reveal.zip: 
+[  37.6 s]   cortex-verify proof-reveal.zip: INCOMPLETE  The package is intact, but no public time stamp could be confirmed.
+[  37.6 s] PASS  6 proof: the installed cortex-verify.exe on proof-reveal.zip in a stranger's folder: exit 2
+[  37.6 s]   cortex-verify proof-sealed.zip: SKIP    P8  no public time stamp: sealed on the owner's Mac only
+[  37.6 s]   cortex-verify proof-sealed.zip: 
+[  37.6 s]   cortex-verify proof-sealed.zip: INCOMPLETE  The package is intact, but no public time stamp could be confirmed.
+[  37.6 s] PASS  6 proof: the installed cortex-verify.exe on proof-sealed.zip in a stranger's folder: exit 2
+[  37.6 s]   cortex-verify changed.zip: UNREADABLE  This is not a readable proof package.
+[  37.6 s] PASS  6 proof: a package with one changed byte is refused: exit 3
+[  37.6 s] --- 7 every view headless, console errors counted
+[  37.6 s] onboarding and Set Up marked done: 200, 200
+[  41.0 s] front end on Vite: true
+[  87.1 s] page ready: true
+[  91.3 s] no main navigation; the page shows: cortex — Brain cortex ⌘K Brain Navigator Numbers Pulse Timeline LATER You Lab Review Files Learn Add FOLDERS LATER Your folders show in the Brain as Folders (7). This list comes later. Connecting to the CORTEX service… RECORD LIVE PAUSED NO
+[  95.3 s] opened 1: Settings
+[  95.3 s] FAIL  7 views: 1 pages and views opened, 0 console errors or page exceptions
+[  96.1 s] --- 14 checks, 1 failed
+exit=1

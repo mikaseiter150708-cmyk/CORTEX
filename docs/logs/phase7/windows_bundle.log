@@ -1,7 +1,7 @@
-# Windows run 9: front end (vite build) and the NSIS installer (tauri build --bundles nsis --config src-tauri/tauri.win-bundle.conf.json --no-sign)
+# Windows run 11: front end (vite build) and the NSIS installer (tauri build --bundles nsis --config src-tauri/tauri.win-bundle.conf.json --no-sign)
         Warn --no-sign flag detected: Signing will be skipped.
         Info Looking up installed tauri packages to check mismatched versions...
-    Finished `release` profile [optimized] target(s) in 2m 33s
+    Finished `release` profile [optimized] target(s) in 3m 24s
        Built application at: D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\release\cortex-app.exe
         Info Patching D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\release\cortex-app.exe with bundle type information: nsis
  Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip
@@ -13,5 +13,5 @@
  Downloading https://go.microsoft.com/fwlink/p/?LinkId=2124703
      Running makensis to produce D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\release\bundle\nsis\CORTEX_0.1.0_x64-setup.exe
     Finished 1 bundle at:
-        D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\release\bundle\nsis\CORTEX_0.1.0_x64-setup.exe (27.12 MiB)
+        D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\release\bundle\nsis\CORTEX_0.1.0_x64-setup.exe (28.72 MiB)
 
