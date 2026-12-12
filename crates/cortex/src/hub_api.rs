@@ -692,6 +692,10 @@ mod tests {
         _rt: tokio::runtime::Runtime,
         sock: PathBuf,
         home: PathBuf,
+        #[cfg_attr(
+            not(target_os = "macos"),
+            allow(dead_code, reason = "read by the macOS memory test")
+        )]
         record: PathBuf,
     }
 

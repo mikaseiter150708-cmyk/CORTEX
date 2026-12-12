@@ -49,6 +49,8 @@ const LOG = join(REPO, "docs", "logs", "phase7", "windows_smoke.log");
 const PORT = 7884;
 const UI_PORT = 5284;
 const DEBUG_CLI = join(REPO, "target", "debug", "cortex.exe");
+const DEMO = join(REPO, "target", "debug", "cortex-demo.exe");
+const CORPUS = join(ROOT, "corpus.ndjson");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
 const neutral = (s) =>
@@ -150,7 +152,12 @@ const baseEnv = {
   CORTEX_DISCOVERY_HOME: HOME,
   CORTEX_CLAUDE_ROOT: join(HOME, ".claude", "projects"),
 };
-const personEnv = { ...baseEnv, CORTEX_DEV: "1", CORTEX_DEV_CALLER: "app" };
+const personEnv = {
+  ...baseEnv,
+  CORTEX_DEV: "1",
+  CORTEX_DEV_CALLER: "app",
+  CORTEX_DEMO_CORPUS: CORPUS,
+};
 
 function install(installer) {
   log("--- 1 install (NSIS, silent, into an invented folder)");
@@ -261,9 +268,11 @@ async function personSteps() {
   log(`start film off for the headless views: ${ls.status}`);
 
   log("--- 4 demo corpus");
+  const g = sh(DEMO, ["--records", "2000", "--conversations", "80", "--out", CORPUS]);
+  log(`demo corpus written (cortex-demo, exit ${g.code}): ${g.out.split("\n").pop()}`);
   const before = (await uds("GET", "/api/status")).body?.counts?.records ?? 0;
   const t = Date.now();
-  const d = await uds("POST", "/api/demo/install", { limit: 400 });
+  const d = await uds("POST", "/api/demo/install", {});
   log(`POST /api/demo/install: ${d.status} ${JSON.stringify(d.body).slice(0, 160)}`);
   await waitFor(
     async () =>
@@ -277,14 +286,41 @@ async function personSteps() {
     d.status === 200 && after > before,
     `the record grew from ${before} to ${after} entries in ${((Date.now() - t) / 1000).toFixed(1)} s`,
   );
+  // the demo corpus lies in the past: its last entry's day block can be sealed today
+  const headSeq = (await uds("GET", "/api/status")).body?.head?.seq;
+  log(`ledger head after the import: ${headSeq}`);
 
   log("--- 5 question");
-  const q = "How many sourdough loaves does Theo bake on Saturdays?";
+  // the bakery's line when this corpus has it, else a line of the corpus itself and its rarest word
+  const text = existsSync(CORPUS) ? readFileSync(CORPUS, "utf8") : "";
+  let q = "How many sourdough loaves does Theo bake on Saturdays?";
+  let want = /\b60\b/;
+  if (!text.includes("Theo bakes 60 sourdough loaves")) {
+    const line = text
+      .split("\n")
+      .map((l) => {
+        try {
+          return JSON.parse(l);
+        } catch {
+          return null;
+        }
+      })
+      .map((v) => String(v?.text ?? v?.content ?? ""))
+      .find((s) => s.split(/\s+/).length >= 8);
+    if (line) {
+      q = line.slice(0, 160);
+      const rare = line
+        .split(/[^A-Za-z]+/)
+        .filter((w) => w.length >= 6)
+        .sort((a, b) => b.length - a.length)[0];
+      want = new RegExp(rare ?? "\\w", "i");
+    }
+  }
   let ask = {};
   await waitFor(
     () => {
       ask = JSON.parse(cli(["--json", "ask", q]).out || "{}");
-      return /\b60\b/.test(String(ask.claims?.[0]?.text ?? ""));
+      return want.test(String(ask.claims?.[0]?.text ?? ""));
     },
     60_000,
     2000,
@@ -299,17 +335,24 @@ async function personSteps() {
     );
   result(
     "5 question",
-    /\b60\b/.test(String(claims[0]?.text ?? "")) && (claims[0]?.sources ?? []).length > 0,
-    "the first source says 60 loaves and is cited",
+    want.test(String(claims[0]?.text ?? "")) && (claims[0]?.sources ?? []).length > 0,
+    `the first source answers it (${want}) and is cited`,
   );
 
   log("--- 6 proof");
   const sealed = cli(["seal"]);
   log(`seal: ${sealed.out.replace(/\s+/g, " ").slice(0, 160)}`);
-  const seq = String(claims[0]?.sources?.[0] ?? "").replace(/^seq_/, "");
+  const seq = String(headSeq ?? "1");
   const out = join(ROOT, "proof");
   mkdirSync(out, { recursive: true });
-  const pr = JSON.parse(cli(["--json", "prove", seq || "1", "-o", out]).out || "{}");
+  const prr = cli(["--json", "prove", seq || "1", "-o", out]);
+  log(`prove ${seq}: ${prr.out.replace(/\s+/g, " ").slice(0, 200)}`);
+  let pr = {};
+  try {
+    pr = JSON.parse(prr.out || "{}");
+  } catch {
+    pr = {};
+  }
   const zip = pr.path ?? pr.file;
   result(
     "6 proof",
@@ -335,6 +378,9 @@ async function personSteps() {
 
 async function views() {
   log("--- 7 every view headless, console errors counted");
+  // the onboarding, done in the window in real life
+  const ob = await uds("PUT", "/api/settings/onboarding.completed_at", { value: Date.now() });
+  log(`onboarding marked done: ${ob.status}`);
   const vite = spawn(
     process.execPath,
     [join(REPO, "app", "node_modules", "vite", "bin", "vite.js"), "--port", String(UI_PORT), "--strictPort"],

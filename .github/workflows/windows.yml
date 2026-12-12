@@ -28,6 +28,8 @@ env:
   CARGO_TERM_COLOR: never
 jobs:
   lint-test:
+    # the canvas fixtures were written in the owner's time zone; jiff reads TZ on Windows too
+    env: { TZ: Europe/Zurich }
     if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '([bundle]') }}
     runs-on: windows-latest
     timeout-minutes: 90
@@ -85,7 +87,7 @@ jobs:
           name: cortex-windows-installer
           path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
       - name: person stand-in for the smoke run (debug, dev-identity)
-        run: cargo build -p cortex --features dev-identity
+        run: cargo build -p cortex --features dev-identity && cargo build -p cortex-demo
       - name: smoke run
         run: |
           set +e

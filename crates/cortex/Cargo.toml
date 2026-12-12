@@ -25,7 +25,6 @@ futures-util = "0.3"
 hex = "0.4"
 jiff = { version = "1.1.0", features = ["tzdb-bundle-always"] }
 libc = "0.2"
-memmap2 = "0.9"
 notify = "9"
 rand = "0.8"
 # spec 23: la_proof signatures (ECDSA P-256), already in the lock file through rustls
@@ -43,6 +42,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 ureq = { version = "2", default-features = false, features = ["tls"] }
 zeroize = "1"
+
+# the window's saved picture is memory-mapped on Unix only (Windows reads it, D-104)
+[target.'cfg(unix)'.dependencies]
+memmap2 = "0.9"
 
 # spec 23 §2: code signatures of callers (system framework; already in the lock file)
 [target.'cfg(target_os = "macos")'.dependencies]

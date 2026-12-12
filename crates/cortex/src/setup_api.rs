@@ -744,7 +744,11 @@ mod tests {
         assert!(after["mcpServers"]["cortex"]["command"]
             .as_str()
             .unwrap()
-            .ends_with("/bin/cortex"));
+            .ends_with(if cfg!(windows) {
+                "cortex.exe"
+            } else {
+                "/bin/cortex"
+            }));
         let (_, d) = s.call("GET", "/api/agents/detect", None, false);
         assert_eq!(agent(&d, "cursor")["connected"], true);
         // a second apply changes nothing

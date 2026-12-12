@@ -39,6 +39,9 @@ pub const DEFAULT_EVENTS: [&str; 4] = ["session-start", "prompt", "stop", "sessi
 /// What marks a hook command as ours (07 §3.8: `command` contains `/CORTEX/bin/cortex" hook `; the
 /// shorter form also finds the entries of a record folder elsewhere, e.g. a test home).
 pub const MARKER: &str = "bin/cortex\" hook ";
+/// The same on Windows, where the hooks run the installed program itself (D-104):
+/// `"…\cortex.exe" hook <event>`.
+pub const WIN_MARKER: &str = "cortex.exe\" hook ";
 
 /// Backups older than this are removed when a new one is taken (07 §3.8: kept 30 days).
 pub const BACKUP_DAYS: i64 = 30;
@@ -110,7 +113,7 @@ pub fn command(bin: &Path, event: &str) -> String {
 /// Is this hook command one of ours?
 #[must_use]
 pub fn is_ours(cmd: &str) -> bool {
-    cmd.contains(MARKER)
+    cmd.contains(MARKER) || cmd.contains(WIN_MARKER)
 }
 
 /// The matcher group CORTEX adds for one event.
@@ -813,6 +816,11 @@ mod tests {
                 .as_str()
                 .unwrap()
         ));
+        // Windows writes the installed program itself (D-104): ours too, a stranger's not
+        assert!(is_ours(
+            r#""C:\Users\a\AppData\Local\CORTEX\cortex.exe" hook stop"#
+        ));
+        assert!(!is_ours(r#""C:\tools\other.exe" hook stop"#));
         // pre-tool not asked for: the foreign PreToolUse stays alone
         assert_eq!(m["hooks"]["PreToolUse"], s["hooks"]["PreToolUse"]);
         // key order of the file is kept

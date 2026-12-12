@@ -280,10 +280,30 @@ fn security_framework_get(account: &str) -> Result<bool, ()> {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Windows (D-104): the master key's generic credential in Credential Manager.
+#[cfg(windows)]
+fn keychain_has(account: &str) -> Option<bool> {
+    cortex_sys::win::cred_read(&format!(
+        "{}:{account}",
+        cortex_core::keys::KEYCHAIN_SERVICE
+    ))
+    .ok()
+    .map(|v| v.is_some())
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn keychain_has(_account: &str) -> Option<bool> {
     None
 }
+
+/// What the doctor calls this computer, the login service and the key store (D-104).
+const HERE: &str = if cfg!(windows) { "this PC" } else { "this Mac" };
+const LOGIN: &str = if cfg!(windows) { "login" } else { "launchd" };
+const KEYSTORE: &str = if cfg!(windows) {
+    "Credential Manager"
+} else {
+    "keychain"
+};
 
 /// All checks (07 §4.3 `cortex doctor`, §8.9 "bei jedem Start läuft still doctor").
 #[allow(
@@ -498,7 +518,7 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
         && cortex_core::paths::Home::resolve(None).is_ok_and(|d| d.root() == root);
     if own_record || std::env::var_os("CORTEX_SERVICE_LABEL").is_some() {
         out.push(c(
-            "launchd",
+            LOGIN,
             if st["registered"] == true { "ok" } else { "warn" },
             if st["registered"] == true {
                 format!("{} registered (pid {})", st["label"].as_str().unwrap_or(""), st["pid"])
@@ -508,9 +528,9 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
         ));
     } else {
         out.push(c(
-            "launchd",
+            LOGIN,
             "skip",
-            "a record other than your own: launchd serves only your own record",
+            format!("a record other than your own: {LOGIN} serves only your own record"),
         ));
     }
     // Claude Code hooks (only read)
@@ -556,7 +576,7 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
         Ok(_) => out.push(c(
             "hooks",
             "skip",
-            "Claude Code not set up on this Mac (no settings.json)",
+            format!("Claude Code not set up on {HERE} (no settings.json)"),
         )),
         Err(_) => out.push(c("hooks", "skip", "no home folder")),
     }
@@ -586,6 +606,8 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
     }
     // the Mac
     out.push(match cortex_core::paths::filevault_on() {
+        // Windows: BitLocker is not asked (D-104)
+        None if cfg!(windows) => c("disk-encryption", "skip", "BitLocker is not asked on Windows"),
         Some(true) => c("filevault", "ok", "FileVault is on"),
         Some(false) => c("filevault", "warn", "FileVault is off: a stolen Mac's disk can be read (System Settings → Privacy & Security → FileVault)"),
         None => c("filevault", "skip", "FileVault state unknown"),
@@ -611,7 +633,13 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
         c("cloud", "ok", "not in a cloud folder")
     });
     let marker = root.join(".metadata_never_index");
-    if marker.exists() {
+    if cfg!(windows) {
+        out.push(c(
+            "index",
+            "skip",
+            "Windows Search leaves AppData out unless it is added by hand",
+        ));
+    } else if marker.exists() {
         out.push(c("spotlight", "ok", "Spotlight does not index the record"));
     } else {
         let mut k = c(
@@ -634,12 +662,12 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
             } else {
                 "fail"
             },
-            "development key file in use (CORTEX_KEY_SOURCE=file), not the keychain",
+            format!("development key file in use (CORTEX_KEY_SOURCE=file), not the {KEYSTORE}"),
         )),
         cortex_core::keys::KeySource::Keychain => {
             let strict = cortex_core::lock::is_strict(root);
             out.push(match keychain_has(&root.to_string_lossy()) {
-                Some(true) => c("keychain", "ok", "master key is in the keychain"),
+                Some(true) => c("keychain", "ok", format!("master key is in the {KEYSTORE}")),
                 Some(false) if strict => c(
                     "keychain",
                     "ok",
@@ -648,10 +676,14 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
                 Some(false) if home.db().exists() => c(
                     "keychain",
                     "fail",
-                    "the record exists but its master key is not in the keychain",
+                    format!("the record exists but its master key is not in the {KEYSTORE}"),
                 ),
                 Some(false) => c("keychain", "skip", "no record yet"),
-                None => c("keychain", "skip", "keychain could not be asked"),
+                None => c(
+                    "keychain",
+                    "skip",
+                    format!("the {KEYSTORE} could not be asked"),
+                ),
             });
         }
     }
@@ -672,7 +704,7 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
     out.push(c(
         "clock",
         "skip",
-        "clock drift is not checked: that needs a time server on the internet, and doctor asks nothing outside this Mac",
+        format!("clock drift is not checked: that needs a time server on the internet, and doctor asks nothing outside {HERE}"),
     ));
     // logs and crash reports
     let logs = crate::logs::dir_for(home);

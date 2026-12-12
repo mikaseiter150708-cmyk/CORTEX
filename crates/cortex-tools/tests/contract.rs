@@ -58,7 +58,14 @@ impl Env for TEnv {
 fn base() -> PathBuf {
     let p = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/mc-tests");
     std::fs::create_dir_all(&p).unwrap();
-    std::fs::canonicalize(p).unwrap()
+    let p = std::fs::canonicalize(p).unwrap();
+    // the tools write only below the home folder; a Windows runner's checkout is not below the
+    // user's profile (on the Mac the workspace is): there the test folder is the home folder.
+    // Windows' environment calls are thread-safe.
+    if cfg!(windows) {
+        std::env::set_var("HOME", &p);
+    }
+    p
 }
 
 struct World {

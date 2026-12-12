@@ -408,7 +408,11 @@ pub const CS_RUNTIME: u32 = 0x1_0000;
 /// `CS_DEBUGGED`: a debugger is (or was) attached.
 pub const CS_DEBUGGED: u32 = 0x1000_0000;
 /// `CS_PLATFORM_BINARY`: part of macOS.
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(test)]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "read by the macOS tests")
+)]
 pub const CS_PLATFORM_BINARY: u32 = 0x400_0000;
 
 /// The running image `token` names is valid, hardened, not open to other processes' task ports

@@ -1159,7 +1159,9 @@ fn model_on_the_cloud_path_never_sees_a_secret_of_the_sources() {
 }
 
 /// A voice on this Mac that writes half a second of silence per line (the real one is `say`).
+#[cfg(target_os = "macos")]
 struct Quiet;
+#[cfg(target_os = "macos")]
 impl cortex_core::studio::voice::Voice for Quiet {
     fn engine(&self) -> String {
         "local_macos".into()
@@ -1181,7 +1183,9 @@ impl cortex_core::studio::voice::Voice for Quiet {
 }
 
 /// A voice that sends the text away (an external service).
+#[cfg(target_os = "macos")]
 struct Cloud;
+#[cfg(target_os = "macos")]
 impl cortex_core::studio::voice::Voice for Cloud {
     fn engine(&self) -> String {
         "external_elevenlabs".into()
