@@ -1,0 +1,497 @@
+/* Settings (spec/08 §5.31) as a page of zone C (§4.6): left sub-navigation of 180 px with rows of
+   24 px, content of at most 640 px. Advanced → Memory (spec/20 §3.7): the total, a table of the
+   processes, the budgets with the current state marked, other programs' models apart.
+   The page frame, head and buttons come from the Files page styles; colours and sizes from tokens. */
+.frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-top: var(--hairline) solid var(--line);
+  container: settings / inline-size;
+}
+
+/* ---------- sub-navigation ---------- */
+.subnav {
+  flex: none;
+  width: calc(208px + var(--page-pad));
+  padding: var(--s-3) 0 var(--s-6) var(--page-pad);
+  overflow-y: auto;
+  border-right: var(--hairline) solid var(--line);
+}
+.subItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--h-m);
+  padding-right: var(--s-3);
+  color: var(--text-2);
+  text-align: left;
+  white-space: nowrap;
+}
+.subItem:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.subItem[aria-current='page'] {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+/* the chosen row carries the white bar of the sidebar navigation (08 §4.3) */
+.subItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--page-pad));
+  top: 0;
+  width: 2px;
+  height: var(--h-m);
+  background: var(--text);
+}
+.subItem:disabled,
+.subItem:disabled:hover {
+  color: var(--text-3);
+  background: none;
+}
+.subLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.subLater {
+  margin-left: auto;
+  padding-left: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- content ---------- */
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 var(--page-pad) var(--s-12);
+}
+.section {
+  max-width: 640px;
+}
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: var(--s-6) 0 var(--s-3);
+}
+.sectionHead h2,
+.part h3 {
+  margin: 0;
+  font-weight: var(--fw-regular);
+}
+.note {
+  min-width: 0;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- the total ---------- */
+.now {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-4);
+}
+.total {
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nowText {
+  min-width: 0;
+  padding-bottom: 2px; /* grid-exception: two 16 px lines beside a 32 px number */
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.nowText > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verdict {
+  color: var(--text);
+}
+.over {
+  color: var(--danger);
+}
+/* the total against its line: a 1 px bar (08 §3.26) */
+.meter {
+  margin-top: var(--s-3);
+  height: 1px;
+  background: var(--line);
+}
+.meter > div {
+  height: 1px;
+  max-width: 100%;
+  background: var(--text);
+}
+.meterOver > div {
+  background: var(--danger);
+}
+
+/* ---------- tables (08 §3.12): head 24, rows 28, numbers in mono on the right ---------- */
+.part {
+  margin-top: var(--s-8);
+}
+.partHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin-bottom: var(--s-1);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.table th {
+  height: var(--h-m);
+  padding: 0 var(--s-2);
+  border-bottom: var(--hairline) solid var(--line);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.table td {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table td:first-child {
+  position: relative;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+}
+.table .num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pid {
+  width: 88px;
+}
+.bytes {
+  width: 200px;
+}
+.table td.pid {
+  color: var(--text-3);
+}
+.table td.bytes {
+  color: var(--text);
+}
+.table tfoot td {
+  border-top: var(--hairline) solid var(--line);
+  border-bottom: none;
+  font-weight: var(--fw-medium);
+}
+.limit {
+  width: 136px;
+}
+.state {
+  width: 216px;
+}
+/* the budget of the state CORTEX is in: selected row with the white bar on its left */
+.current td {
+  background: var(--selected-bg);
+}
+.current td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+.table td.state {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--text);
+}
+.sq {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: var(--s-2);
+  vertical-align: middle;
+  background: var(--text);
+}
+.table td.over,
+.table td.over .sq {
+  color: var(--danger);
+}
+.table td.over .sq {
+  background: var(--danger);
+}
+
+/* ---------- loading, empty, error (08 §3.25) ---------- */
+.quiet {
+  margin: 0;
+  min-height: var(--h-l);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+/* nothing is said about loading before 400 ms, so a fast answer does not flicker */
+.loading {
+  animation: late 1ms linear 400ms both;
+}
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: var(--hairline) solid var(--line-strong);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+  /* the line of what failed flickers once, then stays (08 §2.6) */
+  animation: flicker 240ms steps(1) 1;
+}
+@keyframes flicker {
+  0%,
+  50% {
+    border-top-color: var(--line-soft);
+  }
+  25%,
+  75% {
+    border-top-color: var(--line-strong);
+  }
+}
+.details {
+  flex-basis: 100%;
+  color: var(--text-label);
+}
+.details summary {
+  width: max-content;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  cursor: default;
+}
+.details summary:hover {
+  color: var(--text);
+}
+.details code {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  user-select: text;
+}
+
+/* little room (small window, or the Inspector open beside the page): the sub-navigation gives its
+   space to the numbers, then the process ids go */
+@container settings (max-width: 760px) {
+  .subnav {
+    width: calc(184px + var(--page-pad));
+  }
+  .subLater {
+    display: none;
+  }
+}
+@container settings (max-width: 600px) {
+  .table .pid {
+    display: none;
+  }
+  .bytes {
+    width: 160px;
+  }
+}
+
+/* Carry over's switch under the table of ways out (spec 25 §5) */
+.carry {
+  margin-top: var(--s-6);
+  max-width: 640px;
+}
+.carryLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text);
+}
+
+/* a table whose cells wrap instead of cutting their words (What can leave this Mac: long routes) */
+.wrapTable td {
+  height: auto;
+  min-height: var(--h-l);
+  padding: var(--s-2);
+  white-space: normal;
+  overflow: visible;
+  vertical-align: top;
+}
+.colWhat {
+  width: 30%;
+}
+.colState {
+  width: 96px;
+}
+.colWhere {
+  width: 32%;
+}
+
+/* Settings → Models → Local engine (spec 22 §1): the model's properties as label / value rows */
+.models {
+  margin-top: var(--s-4);
+}
+.props {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  margin: 0 0 var(--s-4);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.props dt {
+  min-height: var(--h-l);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.props dd {
+  min-height: var(--h-l);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--text);
+}
+.dim {
+  color: var(--text-3);
+}
+/* links in the house colours, never the browser's purple */
+.link,
+.link:visited {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: var(--text);
+}
+.download {
+  display: grid;
+  grid-template-columns: 96px minmax(80px, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--h-l);
+  margin-bottom: var(--s-4);
+}
+.downloadWord {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.downloadText {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.track {
+  position: relative;
+  height: 2px;
+  background: var(--line);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text);
+}
+.modelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-4) 0;
+}
+.confirmText {
+  font-size: var(--fs-ui-l);
+  color: var(--text-2);
+}
+/* the engine segment is as wide as its two halves */
+.engineSeg {
+  width: fit-content;
+}
+
+/* "Change model": the whole catalogue, by tier (spec 22 §1, §2) */
+.colTier {
+  width: 128px;
+}
+.colSize {
+  width: 64px;
+}
+.colLicense {
+  width: 96px;
+}
+.colAct {
+  width: 112px;
+}
+.rowWhy {
+  display: block;
+  margin-top: var(--s-1);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.catalogueLine {
+  margin-top: var(--s-3);
+}
+
+/* What can leave this Mac (D-100): the state word in the mono small style of 08 §5.31 */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: var(--ls-label);
+}

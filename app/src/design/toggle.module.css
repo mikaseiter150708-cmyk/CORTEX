@@ -1,0 +1,70 @@
+/* square toggle (08 §3.3) */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 20px;
+  margin: 2px 0;
+  color: var(--text-2);
+  text-align: left;
+}
+.row:hover {
+  color: var(--text);
+}
+.row:hover .box {
+  border-color: var(--line-strong);
+}
+.row:disabled {
+  color: var(--text-3);
+}
+.row:disabled .box {
+  border-color: var(--line);
+}
+.row[aria-checked='true'] {
+  color: var(--text);
+}
+.label {
+  flex: 1;
+}
+.bare {
+  width: auto;
+}
+.box {
+  position: relative;
+  width: 20px;
+  height: 10px;
+  margin-right: 12px;
+  border: 1px solid var(--line-control);
+  background: transparent;
+  transition: background 120ms var(--ease);
+}
+.row:focus-visible {
+  outline: none;
+}
+.row:focus-visible .box {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+.knob {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 6px;
+  height: 6px;
+  background: var(--text-2);
+  transition: transform 180ms var(--ease-panel);
+}
+.on {
+  background: var(--active-bg);
+}
+.on .knob {
+  background: var(--active-fg);
+  transform: translateX(10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .knob {
+    transition: none;
+  }
+}

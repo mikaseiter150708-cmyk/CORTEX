@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "gh-mcp",
+      "args": []
+    },
+    "cortex": {
+      "command": "/Users/test/Library/Application Support/CORTEX/bin/cortex",
+      "args": [
+        "mcp",
+        "--client",
+        "gemini-cli"
+      ],
+      "timeout": 60000
+    }
+  },
+  "theme": "dark"
+}

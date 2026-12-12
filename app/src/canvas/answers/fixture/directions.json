@@ -1,0 +1,185 @@
+{
+  "directions": [
+    {
+      "id": "dir_00000000000000000000000003",
+      "status": "open",
+      "kind": "idea",
+      "label": "What if pricing were per seat",
+      "first_at": 1719747060000,
+      "first_ref": 423,
+      "attempts": [
+        423,
+        432,
+        441,
+        450
+      ],
+      "attempt_at": [
+        1719747060000,
+        1747222980000,
+        1747229880000,
+        1747236360000
+      ],
+      "outcome_at": null,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000000",
+      "status": "open",
+      "kind": "idea",
+      "label": "What if the sync runs only on Wi-Fi",
+      "first_at": 1725107160000,
+      "first_ref": 30,
+      "attempts": [
+        30
+      ],
+      "attempt_at": [
+        1725107160000
+      ],
+      "outcome_at": null,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000007",
+      "status": "open",
+      "kind": "idea",
+      "label": "What if the import skips duplicates by date",
+      "first_at": 1728375300000,
+      "first_ref": 947,
+      "attempts": [
+        965,
+        974,
+        947,
+        956
+      ],
+      "attempt_at": [
+        1720865160000,
+        1720872960000,
+        1728375300000,
+        1728382380000
+      ],
+      "outcome_at": null,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000002",
+      "status": "tested",
+      "kind": "idea",
+      "label": "What if the export keeps one file per day",
+      "first_at": 1756222560000,
+      "first_ref": 292,
+      "attempts": [
+        292,
+        301,
+        310,
+        352
+      ],
+      "attempt_at": [
+        1756222560000,
+        1756228500000,
+        1768836180000,
+        1777300680000
+      ],
+      "outcome_at": 1782633600000,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000005",
+      "status": "held",
+      "kind": "idea",
+      "label": "What if quiet hours pause all reminders",
+      "first_at": 1766128620000,
+      "first_ref": 685,
+      "attempts": [
+        694,
+        685,
+        745
+      ],
+      "attempt_at": [
+        1748083140000,
+        1766128620000,
+        1781270040000
+      ],
+      "outcome_at": 1782892800000,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000001",
+      "status": "held",
+      "kind": "idea",
+      "label": "What if notes sort themselves by project",
+      "first_at": 1767119700000,
+      "first_ref": 161,
+      "attempts": [
+        161,
+        170
+      ],
+      "attempt_at": [
+        1767119700000,
+        1780821120000
+      ],
+      "outcome_at": 1782547200000,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000006",
+      "status": "dropped",
+      "kind": "idea",
+      "label": "What if the backup checks itself every night",
+      "first_at": 1774151820000,
+      "first_ref": null,
+      "attempts": [
+        429,
+        387,
+        378
+      ],
+      "attempt_at": [
+        1747220100000,
+        1748283840000,
+        1774158000000
+      ],
+      "outcome_at": 1782979200000,
+      "check_by": null
+    },
+    {
+      "id": "dir_00000000000000000000000004",
+      "status": "failed",
+      "kind": "idea",
+      "label": "What if the reader saves highlights as cards",
+      "first_at": 1781228220000,
+      "first_ref": 554,
+      "attempts": [
+        614,
+        554
+      ],
+      "attempt_at": [
+        1769124960000,
+        1781228220000
+      ],
+      "outcome_at": 1782806400000,
+      "check_by": null
+    }
+  ],
+  "dead_ends": [
+    {
+      "id": "dead_00000000000000000000000000",
+      "direction": "dir_00000000000000000000000000",
+      "label": "Polling every minute drained the battery",
+      "first_at": 1722018780000,
+      "ref": null
+    },
+    {
+      "id": "dead_00000000000000000000000002",
+      "direction": "dir_00000000000000000000000004",
+      "label": "Sorting by colour alone hid the dates",
+      "first_at": 1733293080000,
+      "ref": 780
+    },
+    {
+      "id": "dead_00000000000000000000000001",
+      "direction": "dir_00000000000000000000000002",
+      "label": "One big file per year was too slow to open",
+      "first_at": 1765004460000,
+      "ref": 490
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# agent G, phase 8 round 3, branch p8/r3-gen: cargo test -p cortex-core --no-fail-fast (debug, CARGO_INCREMENTAL=0), 2026-12-11
+Running tests/research.rs 
+
+running 7 tests
+test with_a_model_own_entries_of_closed_spaces_stay_local_and_uncited_lines_go ... ok
+test t28_queries_hold_no_text_of_the_record_and_no_names ... ok
+test only_my_record_sends_nothing_and_a_selection_narrows_it ... ok
+test saving_as_a_note_the_reader_hand_over_and_the_30_day_cache ... ok
+test t29_a_web_sentence_that_recommends_a_dead_end_is_marked ... ok
+test t30_offline_shows_only_the_own_record_with_the_exact_line ... ok
+test the_answer_leads_with_the_records_own_decision ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.67s

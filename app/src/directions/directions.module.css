@@ -1,0 +1,376 @@
+/* Lab → Directions (spec/08 §5.11): two columns of cards (60 % / 40 %, stacked under 900 px of
+   content), the lifeline, the dashed frame of a dead end, the sources of an open card and the
+   fields of the two dialogs. Page frame, buttons, segments and the dialog come from the Files
+   page styles. Colours and sizes from tokens only. */
+.count {
+  margin-left: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.search {
+  width: 180px;
+  height: var(--h-m);
+  margin-left: auto;
+  padding: 0 6px; /* grid-exception: field padding of 08 §3.4 */
+  background: none;
+  border: 1px solid var(--line-control);
+  user-select: text;
+}
+.search::placeholder {
+  color: var(--text-label);
+}
+.search:hover {
+  border-color: var(--text-2);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  padding: var(--s-3) var(--page-pad) var(--s-12);
+  container-type: inline-size;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: var(--s-6);
+  align-items: start;
+}
+@container (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-8);
+  }
+}
+.column > h2 {
+  margin: 0 0 var(--s-2);
+}
+.total {
+  font-variant-numeric: tabular-nums;
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.card {
+  border: 1px solid var(--line);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.cardOpen,
+.cardOpen:hover {
+  border-color: var(--text);
+}
+/* dead ends are kept as carefully as ideas, and look different (08 §5.11) */
+.dead {
+  border: 1px dashed var(--line-strong);
+}
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-3);
+  text-align: left;
+}
+.statement {
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.reason {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.meta,
+.attempts,
+.outcome,
+.quote figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-label);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-1);
+}
+.meta > svg {
+  margin-left: var(--s-1);
+}
+.kind,
+.word {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.kind {
+  color: var(--text-2);
+}
+.project {
+  margin-left: var(--s-2);
+  color: var(--text-3);
+}
+.badge {
+  margin-left: var(--s-2);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-1);
+}
+/* colour by status: open, tested, held, failed, dropped (08 §5.11) */
+.lifeline,
+.word {
+  color: var(--text-2);
+}
+.lifeline {
+  flex: none;
+  overflow: visible;
+}
+.lifeline[data-status='tested'],
+.word[data-status='tested'] {
+  color: var(--text);
+}
+.lifeline[data-status='held'],
+.word[data-status='held'] {
+  color: var(--ok);
+}
+.lifeline[data-status='failed'],
+.word[data-status='failed'] {
+  color: var(--danger);
+}
+.lifeline[data-status='dropped'],
+.word[data-status='dropped'] {
+  color: var(--text-3);
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-3) var(--s-3);
+}
+.remove {
+  margin-left: auto;
+}
+.ended {
+  margin: 0;
+  padding: 0 var(--s-3) var(--s-2);
+  color: var(--text-2);
+}
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0 var(--s-3) var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.sourcesNote {
+  margin: 0 var(--s-3) var(--s-3);
+  color: var(--text-label);
+}
+.sources > .sourcesNote {
+  margin: 0;
+}
+.quote {
+  margin: 0;
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--line-strong);
+}
+.quote blockquote {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.withheld {
+  color: var(--text-3);
+}
+.quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+.ref {
+  margin-left: var(--s-2);
+  color: var(--text-3);
+}
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+}
+.outcomeNote {
+  flex-basis: 100%;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.empty {
+  margin: var(--s-6) 0 0;
+  max-width: 420px;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.more {
+  margin: var(--s-3) 0 0;
+  color: var(--text-label);
+}
+/* dialogs */
+.choice {
+  width: max-content;
+}
+.choice button[aria-checked='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.field {
+  margin-top: var(--s-3);
+}
+.textarea,
+.input {
+  display: block;
+  width: 100%;
+  padding: var(--s-2);
+  background: none;
+  border: 1px solid var(--line-control);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  resize: vertical;
+  user-select: text;
+}
+.input {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+.textarea::placeholder,
+.input::placeholder {
+  color: var(--text-label);
+}
+.textarea:hover,
+.input:hover {
+  border-color: var(--text-2);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.dialogNote {
+  margin: var(--s-3) 0 0;
+  color: var(--text-label);
+}
+.failed {
+  color: var(--danger);
+}
+/* the one Primary button of a dialog: white with black text (08 §3.1) */
+.primary,
+.primary:hover {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-fg);
+}
+.primary:hover {
+  opacity: 0.86;
+}
+.primary:disabled,
+.primary:disabled:hover {
+  opacity: 1;
+}
+/* spec 24: the check date of a committed hypothesis — one line under the meta, and a 1-px arc that
+   closes up to the check date (data-bound only, 09 Leitsatz 2) */
+.check {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.check[data-due='true'] {
+  color: var(--text);
+}
+/* an open prediction past its check date: a warm edge and the days it is late (critic p5 item 12) */
+.card[data-overdue] {
+  border-left: 2px solid var(--danger);
+}
+.overdue {
+  font-style: normal;
+  color: var(--danger);
+}
+.arc {
+  flex: none;
+  color: var(--text-2);
+  overflow: visible;
+}
+.arc[data-due='true'] {
+  color: var(--text);
+}
+/* the count of the filter Due, always with its base */
+.tally {
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.checkFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 96px;
+  gap: var(--s-2);
+}
+.checkFields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 640px) {
+  .checkFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

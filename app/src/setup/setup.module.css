@@ -1,0 +1,287 @@
+/* The Set-Up screen (spec/08 §5.32): the whole window, no zones; content 560 wide in the middle. */
+.screen {
+  position: fixed;
+  inset: var(--titlebar-h) 0 0 0;
+  z-index: var(--z-modal);
+  overflow-y: auto;
+  background: var(--bg);
+}
+.content {
+  width: 560px;
+  max-width: calc(100% - 2 * var(--page-pad));
+  margin: 0 auto;
+  padding: 0 0 var(--s-20);
+}
+/* wordmark and title stay at the top while the list scrolls under them: nothing slides under the
+   title bar half cut */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--s-16) 0 var(--s-2);
+  background: var(--bg);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+/* what scrolls under the head fades into it instead of being cut in half at its edge (critic round 3) */
+.head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--s-6);
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+.wordmark {
+  font-size: 13px; /* grid-exception: wordmark 13/16 per 08 §4.3 */
+  line-height: 16px;
+  letter-spacing: -0.02em; /* as the website's wordmark (21 §4) */
+}
+.wordmark b {
+  font-weight: 700;
+}
+.title {
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+}
+.dev {
+  margin: var(--s-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+}
+.section {
+  margin: var(--s-8) 0 var(--s-2);
+  font-weight: var(--fw-medium);
+  color: var(--text-label);
+}
+.parts,
+.agents,
+.run {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-l);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.partText {
+  flex: 1;
+}
+.partOff {
+  color: var(--text-3);
+}
+.partToggle {
+  flex: none;
+  display: flex;
+  order: 2;
+}
+.part > button {
+  order: 1;
+}
+.partDiff {
+  order: 3;
+  width: 100%;
+  min-width: 0;
+  flex-basis: 100%;
+  padding-bottom: var(--s-2);
+}
+.box,
+.boxOn {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-control);
+}
+.boxOn {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+}
+.agent {
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.agentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--s-10);
+}
+.agentName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* status words in the neutral greys (08 §1: colour only from data; green is for "verified") */
+.word {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.connect {
+  flex: none;
+  display: flex;
+}
+.diff,
+.snippet {
+  max-width: 100%;
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  /* long lines wrap (the path header too): nothing is cut at the right edge */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+.add {
+  color: var(--text);
+}
+.del {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+.hunk {
+  color: var(--text-label);
+}
+.same {
+  color: var(--text-2);
+}
+.note {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+.state {
+  margin: var(--s-3) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.state p {
+  margin: 0;
+  color: var(--text-2);
+}
+.loadLine {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: var(--s-1);
+  background: var(--line);
+  overflow: hidden;
+}
+.loadLine::after {
+  content: '';
+  position: absolute;
+  inset: 0 70% 0 0;
+  background: var(--search-gradient);
+  animation: load 1.2s linear infinite;
+}
+@keyframes load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.run {
+  margin-top: var(--s-8);
+}
+.runRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  min-height: var(--h-l);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  color: var(--text-2);
+}
+.runRow[data-state='done'],
+.runRow[data-state='running'] {
+  color: var(--text);
+}
+.runRow[data-state='skipped'] {
+  color: var(--text-3);
+}
+.runMark {
+  font-family: var(--font-mono);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+}
+.runRow[data-state='failed'] {
+  color: var(--text);
+}
+.runText {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--lh-ui-l);
+}
+.runNote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  overflow-wrap: anywhere;
+}
+.runWord {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-ui-l);
+  letter-spacing: 0.06em;
+  color: var(--text-label);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-8);
+}
+.primary {
+  height: var(--h-l);
+  padding: 0 var(--s-4);
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.primary:disabled {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}
+
+/* a part that is not in this version: why it is switched off (critic round 2) */
+.partLater {
+  order: 4;
+  flex-basis: 100%;
+  margin-top: -6px; /* grid-exception: the reason sits under its row's text */
+  padding-left: var(--s-4);
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}

@@ -1,0 +1,12 @@
+# D-100 What can leave this Mac (01 T-03, T-04), settings after a restart, extension doors, permissions: cargo test -p cortex --bin cortex p7_tests (2026-12-12T15:03:04Z)
+running 6 tests
+test p7_tests::start_at_login_writes_and_removes_the_launch_agent ... ok
+test p7_tests::the_permissions_matrix_reads_and_writes ... ok
+test p7_tests::outbound_rows_follow_the_registry_and_the_switches ... ok
+test p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns ... ok
+test p7_tests::every_setting_survives_a_restart ... ok
+test p7_tests::every_network_caller_in_the_code_has_a_row ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 207 filtered out; finished in 5.58s
+# app: vitest src/settings
+ Test Files  6 passed (6)
+      Tests  44 passed (44)

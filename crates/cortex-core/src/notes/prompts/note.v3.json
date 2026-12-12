@@ -1,0 +1,41 @@
+{
+  "$id": "cortex/note.v3",
+  "type": "object",
+  "required": ["title", "status_word", "sections", "ops"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "maxLength": 120 },
+    "status_word": { "enum": ["active", "quiet", "dormant", "done", "abandoned"] },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name", "statements"], "additionalProperties": false,
+        "properties": {
+          "name": { "enum": ["WHAT IT IS", "SUMMARY", "WHERE IT STANDS", "DECISIONS", "OPEN", "LESSONS", "DEAD ENDS", "TIMELINE"] },
+          "statements": {
+            "type": "array", "maxItems": 12,
+            "items": {
+              "type": "object", "required": ["text", "evidence"], "additionalProperties": false,
+              "properties": {
+                "existing_id": { "type": ["string","null"], "pattern": "^S[0-9]+$" },
+                "text": { "type": "string", "maxLength": 280 },
+                "evidence": {
+                  "type": "array", "minItems": 1, "maxItems": 3,
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "oneOf": [ { "required": ["r", "quote"] }, { "required": ["object_ref"] } ],
+                    "properties": {
+                      "r": { "type": "string", "pattern": "^r[0-9]+$" },
+                      "quote": { "type": "string", "minLength": 8, "maxLength": 200 },
+                      "object_ref": { "type": "string", "pattern": "^[FDLXY][0-9]+$" } } } } } } } } } },
+    "ops": {
+      "type": "array",
+      "description": "Only for updates: what changed compared to the existing statements",
+      "items": {
+        "type": "object", "required": ["op"], "additionalProperties": false,
+        "properties": {
+          "op": { "enum": ["keep", "add", "revise", "retire"] },
+          "id": { "type": ["string","null"] },
+          "reason": { "type": "string", "maxLength": 160 } } } }
+  }
+}

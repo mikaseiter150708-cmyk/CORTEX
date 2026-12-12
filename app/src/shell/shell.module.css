@@ -1,0 +1,2007 @@
+/* Window, zones and layout of spec/08 §4. Panels are separated only by 1 px lines (§1 rule 1). */
+.window {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) 1fr;
+  height: 100%;
+  min-width: 880px;
+  min-height: 560px;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--text-2);
+  font-size: 13px; /* grid-exception: system title size of the native bar */
+  -webkit-app-region: drag;
+}
+/* the start film (spec 21) is black up to the window's edge: the title line draws on with act E */
+.window[data-start] .titlebar {
+  border-bottom-color: transparent;
+}
+.window[data-start] .titlebar::after {
+  display: none;
+}
+
+.zones {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 0;
+}
+
+/* ---------- Zone A ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--s-3) var(--s-3);
+  border-right: var(--hairline) solid var(--line);
+  min-height: 0;
+  position: relative;
+}
+
+.wordmark {
+  margin-top: var(--s-4);
+  font-size: 13px; /* grid-exception: wordmark 13/16 per 08 §4.3 */
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em; /* as the website's wordmark (21 §4) */
+  text-align: left;
+}
+.wordmark b {
+  font-weight: 700;
+}
+
+.search {
+  position: relative;
+  margin-top: var(--s-3);
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+}
+.search input {
+  width: 100%;
+  height: var(--h-m);
+  background: transparent;
+  border: 0;
+  padding: 0 28px 0 0;
+  font-size: var(--fs-ui);
+  user-select: text;
+}
+.search input:focus-visible {
+  outline: none; /* the gradient line is the focus indicator (08 §3.8) */
+}
+.search input::placeholder {
+  color: var(--text-label);
+}
+.kbd {
+  position: absolute;
+  right: 0;
+  padding: 0 3px; /* grid-exception: mini boxed label padding 0 3px per 08 §3.8 */
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+}
+.searchLine {
+  height: 1px;
+  background: var(--search-gradient);
+  opacity: 0.55;
+  transition: opacity var(--t-instant) var(--ease);
+}
+.search:hover + .searchLine {
+  opacity: 0.8;
+}
+.searchFocused {
+  opacity: 1;
+}
+.searching {
+  opacity: 1;
+  background-size: 200% 100%;
+  animation: cortex-search-run 1.2s linear infinite;
+}
+
+.nav {
+  margin-top: var(--s-4);
+  display: flex;
+  flex-direction: column;
+}
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--h-m);
+  color: var(--text-2);
+  text-align: left;
+}
+.navItem > svg {
+  color: var(--text-3);
+}
+.navItem:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.navItem[aria-current='page'] {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.navItem[aria-current='page'] > svg {
+  color: var(--text);
+}
+.navItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--s-3));
+  top: 0;
+  width: 2px;
+  height: var(--h-m);
+  background: var(--text);
+}
+.navItem:disabled {
+  color: var(--text-3);
+}
+.count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  margin-top: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 60px;
+  overflow: auto;
+}
+.sectionHead {
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.empty {
+  color: var(--text-label);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  margin-top: var(--s-2);
+  text-align: left;
+}
+button.empty:hover {
+  color: var(--text-2);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: 56px 1fr 32px;
+  align-items: center;
+  height: 16px; /* grid-exception: progress row 16 per 08 §3.26 */
+  margin-top: var(--s-1);
+}
+.progress span:first-child {
+  color: var(--text-label);
+}
+.track {
+  height: 1px;
+  background: var(--line);
+  margin-right: var(--s-1);
+}
+.fill {
+  height: 1px;
+  background: var(--text);
+}
+.pct {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+
+.minibrain {
+  margin-top: var(--s-2);
+  width: 176px;
+  height: 120px;
+  color: var(--line);
+}
+.help {
+  margin-top: var(--s-1);
+  color: var(--text-label);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.live {
+  margin-top: var(--s-3);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-label);
+}
+.sq {
+  width: 4px;
+  height: 4px;
+  background: var(--text);
+}
+.sqHollow {
+  width: 4px;
+  height: 4px;
+  border: 1px solid var(--text-label);
+}
+/* 01 §4.10: a record with demo material says so, always, in the status area (boxed label) */
+.demoMark {
+  align-self: flex-start;
+  margin-top: var(--s-2);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.statusLine {
+  margin-top: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  text-align: left;
+}
+.updateRestart {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.updateRestart:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.statusLine strong {
+  display: block;
+  color: var(--text);
+  font-weight: var(--fw-regular);
+}
+.statusLine span {
+  display: block;
+  color: var(--text-2);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.progressLine {
+  margin-top: var(--s-1);
+  height: 1px;
+  background: var(--line);
+}
+.progressLine div {
+  height: 1px;
+  background: var(--text);
+}
+
+/* ---------- Zone C ---------- */
+.canvas {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.find {
+  position: absolute;
+  top: var(--s-3);
+  left: calc(var(--s-3) + var(--lens-w) + (100% - var(--s-3) - var(--lens-w)) / 2);
+  transform: translateX(-50%);
+  width: min(280px, calc(100% - var(--lens-w) - 96px));
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-control);
+  z-index: var(--z-labels);
+  background: var(--bg);
+}
+.find input {
+  flex: 1;
+  height: 22px; /* grid-exception: 24 minus the 1 px border */
+  border: 0;
+  background: transparent;
+  padding: 0 var(--s-2);
+  user-select: text;
+}
+.find input::placeholder {
+  color: var(--text-label);
+}
+.find button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.canvasStatus {
+  position: absolute;
+  top: 44px;
+  left: calc(var(--s-3) + var(--lens-w) + (100% - var(--s-3) - var(--lens-w)) / 2);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text-2);
+  z-index: var(--z-labels);
+  white-space: nowrap;
+}
+.canvasStatus i {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: var(--line-strong);
+  position: relative;
+  overflow: hidden;
+}
+.loadingLine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: var(--search-gradient);
+  animation: cortex-loading 1.2s linear infinite;
+}
+
+.tools {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: flex;
+  gap: var(--s-1);
+  z-index: var(--z-labels);
+}
+.tools button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.tools button:hover {
+  color: var(--text);
+}
+
+/* the provisional records list (phase 1) sits right of the floating lens */
+.list {
+  container-type: inline-size;
+  position: absolute;
+  top: 72px;
+  bottom: var(--s-3);
+  left: calc(var(--s-3) + var(--lens-w) + var(--s-3));
+  right: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.thead,
+.row {
+  display: grid;
+  grid-template-columns: 96px 112px 16px minmax(0, 1fr) 104px 72px;
+  align-items: center;
+  column-gap: var(--s-2);
+  padding: 0 var(--s-2);
+}
+.thead > span {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.canvas:has(.lensCollapsed) .list {
+  left: var(--s-3);
+  top: calc(var(--s-3) + var(--h-l) + var(--s-8));
+}
+.thead {
+  height: var(--h-m);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.rows {
+  overflow: auto;
+  flex: 1;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.row {
+  height: var(--h-l);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  width: 100%;
+  text-align: left;
+  color: var(--text-2);
+}
+.row:hover {
+  background: var(--hover-bg);
+}
+.row {
+  position: relative;
+}
+.row[aria-selected='true'] {
+  background: var(--selected-bg);
+}
+.row[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+.sealCell {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+.when {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.text {
+  font-size: var(--fs-ui-l);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.text mark {
+  background: var(--selected-bg);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.src {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.id {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.listFoot {
+  flex: none;
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.centerMsg {
+  padding: 96px var(--s-2) 0;
+  color: var(--text-2);
+  font-size: var(--fs-ui-l);
+}
+
+/* ---------- Zone B ---------- */
+.lens {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  bottom: var(--s-3);
+  width: var(--lens-w);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  z-index: var(--z-lens);
+  display: flex;
+  flex-direction: column;
+}
+.lensHead {
+  height: var(--h-l);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s-1) 0 var(--s-3);
+  flex: none;
+}
+.lensHead > span {
+  font-weight: var(--fw-medium);
+  flex: 1;
+}
+.lensHead button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.lensBody {
+  flex: 1;
+  overflow: auto;
+  padding: 0 var(--s-3);
+}
+.lensSection {
+  margin-top: var(--s-4);
+}
+.lensSection:first-child {
+  margin-top: var(--s-1);
+}
+.seg {
+  margin-top: var(--s-2);
+  display: flex;
+  border: 1px solid var(--line-control);
+}
+.seg button {
+  flex: 1;
+  height: 18px; /* grid-exception: 20 minus the 1 px border */
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-ctl);
+  color: var(--text-2);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+.seg button:disabled {
+  color: var(--text-3);
+}
+.spaces {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+}
+.spacesHead {
+  display: flex;
+  justify-content: space-between;
+}
+.spaceRow {
+  height: var(--h-xs);
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  font-size: var(--fs-ctl);
+}
+.spaceName {
+  font-size: var(--fs-ctl);
+  line-height: var(--lh-xs, 18px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.dotHollow {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--unsorted);
+}
+.spaceNums {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.spaceNums em {
+  font-style: normal;
+  color: var(--text-3);
+}
+
+/* ---------- Zone D ---------- */
+.inspector {
+  border-left: var(--hairline) solid var(--line);
+  overflow: auto;
+  min-width: 0;
+}
+.inspHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-3) 0 var(--s-4);
+}
+.inspTitle {
+  flex: 1;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.inspHead button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  flex: none;
+}
+.inspMeta {
+  padding: var(--s-1) var(--s-4) 0;
+  color: var(--text-label);
+}
+.props {
+  margin: 0 var(--s-4);
+  border-top: var(--hairline) solid var(--line-soft);
+}
+.prop {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  column-gap: var(--s-2);
+  min-height: var(--h-l);
+  align-items: center;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.propTop {
+  align-items: start;
+}
+.propTop > span:first-child {
+  padding-top: var(--s-2);
+}
+.propMono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  font-variant-numeric: tabular-nums;
+}
+.propTop .propMono {
+  padding: var(--s-2) 0;
+}
+.inspSection {
+  margin: var(--s-4) var(--s-4) var(--s-2);
+}
+.prop > span:last-child {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.hash {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  padding: var(--s-1) 0;
+}
+.body {
+  margin: var(--s-4);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.inspEmpty {
+  padding: var(--s-6) var(--s-4);
+  color: var(--text-label);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+
+/* ---------- phase 1 additions ---------- */
+.grow {
+  flex: 0;
+}
+.clear {
+  position: absolute;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.clear:hover {
+  color: var(--text);
+}
+.dim {
+  color: var(--text-3);
+}
+.linkButton {
+  text-decoration: underline;
+  color: var(--text);
+}
+.lensCollapsed {
+  bottom: auto;
+}
+.lensCollapsed .lensBody,
+.lensCollapsed .spaces {
+  display: none;
+}
+.navLabel {
+  flex: 1;
+}
+
+/* list columns follow the space they get (08 §3.12) */
+@container (max-width: 760px) {
+  .thead,
+  .row {
+    grid-template-columns: 96px 112px 16px minmax(0, 1fr) 96px;
+  }
+  .id {
+    display: none;
+  }
+}
+@container (max-width: 600px) {
+  .thead,
+  .row {
+    grid-template-columns: 96px 112px 16px minmax(0, 1fr);
+  }
+  .src {
+    display: none;
+  }
+}
+
+/* window sizes, 08 §4.8 */
+@media (max-width: 1279px) {
+  .detailOpen .list {
+    left: var(--s-3);
+    top: calc(var(--s-3) + var(--h-l) + var(--s-8));
+  }
+  .detailOpen .lens {
+    bottom: auto;
+  }
+  .detailOpen .lensBody,
+  .detailOpen .spaces {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .zones {
+    grid-template-columns: var(--sidebar-w) 1fr;
+  }
+  .inspector {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--detail-w);
+    background: var(--bg);
+    z-index: var(--z-overlay-zone);
+  }
+  .zones:not(.detailOpen) .inspector {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .zones {
+    grid-template-columns: var(--sidebar-rail) 1fr;
+  }
+  .sidebar {
+    padding: 0 var(--s-1) var(--s-3);
+    align-items: center;
+  }
+  .wordmark,
+  .search,
+  .searchLine,
+  .section,
+  .help,
+  .count,
+  .navLabel,
+  .statusLine span,
+  .live {
+    display: none;
+  }
+  .nav {
+    margin-top: var(--s-12);
+  }
+  .navItem {
+    justify-content: center;
+    width: 40px;
+  }
+  .navItem[aria-current='page']::before {
+    left: calc(-1 * var(--s-1));
+  }
+  .statusLine,
+  .demoMark {
+    display: none;
+  }
+}
+@media (max-height: 680px) {
+  .help {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* ---------- critique round 2 ---------- */
+.zones.detailOpen {
+  grid-template-columns: var(--sidebar-w) 1fr var(--detail-w);
+}
+.zones:not(.detailOpen) .inspector {
+  display: none;
+}
+.sortMark {
+  margin-left: var(--s-1);
+  vertical-align: middle;
+}
+.lensTab {
+  position: absolute;
+  left: 0;
+  top: var(--s-3);
+  width: 20px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-left: 0;
+  writing-mode: vertical-rl;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  z-index: var(--z-lens);
+  background: var(--bg);
+}
+.canvas:has(.lensTab) .list {
+  left: calc(var(--s-3) + 20px + var(--s-3));
+}
+.findIcon,
+.railSearch,
+.railDot {
+  display: none;
+}
+.findActive,
+.railActive {
+  color: var(--text);
+}
+@media (max-width: 1099px) {
+  .zones.detailOpen {
+    grid-template-columns: var(--sidebar-w) 1fr;
+  }
+  .detailOpen .find,
+  .detailOpen .canvasStatus {
+    left: calc(var(--s-3) + (100% - var(--detail-w) - var(--s-3)) / 2);
+  }
+  .detailOpen .list {
+    right: calc(var(--detail-w) + var(--s-3));
+  }
+}
+@media (max-width: 959px) {
+  .zones.detailOpen {
+    grid-template-columns: var(--sidebar-rail) 1fr;
+  }
+  .railSearch {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-top: var(--s-4);
+    color: var(--text-2);
+  }
+  .nav {
+    margin-top: var(--s-2);
+  }
+  :global(html[data-rail-search='open']) .search,
+  :global(html[data-rail-search='open']) .searchLine {
+    display: flex;
+    position: absolute;
+    left: var(--sidebar-rail);
+    width: 200px;
+    background: var(--bg);
+    z-index: var(--z-overlay-zone);
+    padding: 0 var(--s-3);
+  }
+  :global(html[data-rail-search='open']) .search {
+    top: var(--s-4);
+    border: 1px solid var(--line-strong);
+  }
+  :global(html[data-rail-search='open']) .searchLine {
+    top: calc(var(--s-4) + var(--h-m));
+    height: 1px;
+    padding: 0;
+  }
+  .railDot {
+    display: block;
+    width: 4px;
+    height: 4px;
+    margin-top: auto;
+    border: 1px solid var(--text-label);
+  }
+  .railDotOn {
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .find {
+    display: none;
+  }
+  .findOpen {
+    display: flex;
+    top: 40px;
+  }
+  .findIcon {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: var(--s-3);
+    left: calc(var(--s-3) + var(--lens-w) + var(--s-3));
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line-control);
+    color: var(--text-2);
+    z-index: var(--z-labels);
+  }
+}
+
+/* ---------- critique round 3 ---------- */
+/* headers stay on their columns whether or not the rows show a scrollbar */
+.thead {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.rows {
+  scrollbar-gutter: stable;
+}
+/* segments sized by their words */
+.seg {
+  display: inline-flex;
+}
+.seg button {
+  flex: none;
+  padding: 0 var(--s-2);
+}
+/* placeholders that arrive later look inert */
+.tools button:disabled,
+.tools button:disabled:hover {
+  color: var(--text-3);
+  cursor: default;
+}
+/* inspector section heads fold */
+.inspSection {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  width: calc(100% - 2 * var(--s-4));
+  text-align: left;
+}
+.inspSection:hover {
+  color: var(--text);
+}
+.chevClosed {
+  display: inline-flex;
+}
+.inspMeta > span {
+  white-space: nowrap;
+}
+.inspMeta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-1);
+}
+/* the search behind the list can be cleared from the canvas */
+.statusRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.statusClear {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+.statusClear:hover {
+  color: var(--text);
+}
+.railActive::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 4px;
+  height: 4px;
+  background: var(--text);
+}
+.railSearch {
+  position: relative;
+}
+/* with the detail open the collapsed lens keeps the top left; Find starts right of it */
+@media (max-width: 1279px) {
+  .detailOpen .find {
+    left: calc(var(--s-3) + var(--lens-w) + var(--s-3));
+    transform: none;
+    width: min(280px, calc(100% - var(--lens-w) - 48px));
+  }
+}
+@media (max-width: 1099px) {
+  .detailOpen .find {
+    width: min(240px, calc(100% - var(--detail-w) - var(--lens-w) - 48px));
+  }
+}
+@media (max-width: 959px) {
+  .detailOpen .find {
+    width: min(240px, calc(100% - var(--lens-w) - 48px));
+  }
+}
+.sealWord {
+  white-space: nowrap;
+}
+
+/* ---------- critique round 4 ---------- */
+/* one-line clamp instead of nowrap: the cut falls between words and match highlights past the
+   cut are clipped with the hidden second line, so no highlight edge shows after the ellipsis */
+.text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  height: var(--lh-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.navItem:disabled,
+.navItem:disabled:hover {
+  color: var(--text-3);
+  background: none;
+  cursor: default;
+}
+.navItem:disabled > svg {
+  color: var(--text-3);
+}
+.propNote {
+  color: var(--text-label);
+}
+/* the list ends in a soft fade instead of a row cut through its glyphs */
+.rows {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+@media (max-width: 959px) {
+  .findIcon {
+    width: 20px;
+    height: 20px;
+    border: 0;
+  }
+}
+/* proof values: glyph, mono value and note flow as words; the mono value never breaks */
+.prop > span:last-child {
+  flex-wrap: wrap;
+  column-gap: var(--s-1);
+  row-gap: 0;
+}
+.prop > span:last-child > .propMono {
+  white-space: nowrap;
+  flex: none;
+}
+.prop > span:last-child > .propNote {
+  flex: 0 1 auto;
+}
+.prop {
+  padding: var(--s-1) 0;
+}
+
+/* ---------- critique round 5 ---------- */
+/* inspector values flow as text: glyph and first word stay together, notes sit on a sub-line */
+.prop > span:last-child {
+  display: block;
+}
+.prop > span:last-child > svg {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: var(--s-1);
+}
+.prop > span:last-child > .propMono {
+  display: inline;
+}
+.prop > span:last-child > .propNote {
+  display: block;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.clamp2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* the hollow seal word recedes so VERIFIED stands out (the word stays, 08 §3.18) */
+.sealWord[data-state='unverified'] {
+  color: var(--text-3);
+}
+.sealWord[data-state='verified'] {
+  color: var(--text);
+}
+/* plain clip on whole rows, no fade: the rows area is a whole number of rows high */
+.rows {
+  mask-image: none;
+  flex: none;
+  height: round(down, calc(100% - 2 * var(--h-m)), var(--h-l));
+}
+/* sidebar legend replaces the help sentence once the record has entries */
+.legend {
+  margin-top: var(--s-1);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--s-2);
+  row-gap: 2px; /* grid-exception: tight legend rows */
+  align-items: center;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.legend > em {
+  font-style: normal;
+}
+.navItem:disabled .count {
+  display: inline;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+/* the folded lens and the find field read as different things: Find stays a field at every size */
+@media (max-width: 959px) {
+  .legend,
+  .navItem:disabled .count {
+    display: none;
+  }
+}
+
+/* ---------- critique round 6 ---------- */
+/* the header row sits inside the scroller (sticky), so header and rows share one width with or
+   without a scrollbar; the scroller is a whole number of rows plus the header high */
+.rows {
+  height: calc(round(down, calc(100% - 2 * var(--h-m)), var(--h-l)) + var(--h-m));
+  scrollbar-gutter: auto;
+}
+.thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+/* inert controls read as inert */
+.tools button:disabled,
+.find button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.navItem:disabled > svg {
+  opacity: 0.5;
+}
+/* the folded lens is a header, not a field */
+.lensCollapsed .lensClose {
+  display: none;
+}
+.lensCollapsed {
+  border-color: var(--line-soft);
+}
+.findWord {
+  display: none;
+}
+@media (max-width: 959px) {
+  /* 08 §4.8: Find becomes an icon; it carries a word so it is not mistaken for the main search */
+  .findIcon {
+    width: auto;
+    padding: 0 var(--s-2) 0 var(--s-1);
+    gap: var(--s-1);
+    grid-auto-flow: column;
+    border: 1px solid var(--line-control);
+    height: var(--h-m);
+  }
+  .findWord {
+    display: inline;
+    font-size: var(--fs-ctl);
+    letter-spacing: var(--ls-ctl);
+  }
+  .canvasStatus {
+    left: 50%;
+  }
+  .detailOpen .canvasStatus {
+    left: calc((100% - var(--detail-w)) / 2);
+  }
+}
+@container (max-width: 760px) {
+  .thead,
+  .row {
+    grid-template-columns: 96px 112px 16px minmax(0, 1fr) 88px;
+  }
+}
+
+/* ---------- critique round 7 ---------- */
+/* the hollow seal word must still meet 4.5:1 (08 §1.4) */
+.sealWord[data-state='unverified'] {
+  color: var(--text-label);
+}
+/* breathing room between the entry text and the next column */
+.text {
+  padding-right: var(--s-2);
+}
+.ghost {
+  color: var(--text-2);
+}
+@media (max-width: 959px) {
+  .findIcon {
+    border: 0;
+    padding: 0 var(--s-1);
+    color: var(--text-2);
+  }
+}
+/* the narrowest table drops SOURCE and RECORD and gives ENTRY the freed width (restated after
+   the 760 rule above so it wins) */
+@container (max-width: 600px) {
+  .thead,
+  .row {
+    grid-template-columns: 96px 112px 16px minmax(0, 1fr);
+  }
+}
+/* labels up to "Conversation" fit the label column */
+.prop {
+  grid-template-columns: 96px 1fr;
+}
+/* a highlighted match never splits across the cut, so no highlight shows after the ellipsis */
+.text mark {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---------- critique round 8 ---------- */
+/* single-line cut mid-word without a stray space; whole-word marks (inline-block above) are
+   dropped as a unit at the cut, so no highlight shows past the ellipsis */
+.text {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+/* RECORD header in the same label style as the other headers */
+.thead .id {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+/* section heads: label left, chevron right (08 §3.7) */
+.sectionTitle {
+  flex: 1;
+}
+.inspSection > span:last-child {
+  margin-right: var(--s-3);
+  display: inline-flex;
+}
+/* the Find field sits on the lens head's centre line */
+.find {
+  top: 14px;
+}
+@media (max-width: 959px) {
+  .navItem:disabled > svg {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 959px) {
+  .findOpen {
+    top: 40px;
+  }
+}
+/* legend glyphs sit in one 12 px cell so the words start on one line */
+.legend > span {
+  display: grid;
+  grid-template-columns: 12px auto;
+  align-items: center;
+  column-gap: var(--s-1);
+}
+.legend > span > svg {
+  justify-self: center;
+}
+@media (max-width: 959px) {
+  .navItem:disabled > svg {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- phase 2: the canvas ---------- */
+.listHidden {
+  visibility: hidden;
+}
+/* while a search answers, the list is a panel over the right half of the canvas and the form leans
+   left, so the search wave and the lit hits stay visible (09 §9.9); the panel arrives once the wave
+   front has crossed (2,400 px/s) */
+.list:not(.listHidden) {
+  left: 50%;
+  border-left: 1px solid var(--line);
+  z-index: var(--z-hover);
+  padding: 0 var(--s-2);
+  background: var(--bg);
+  /* hidden until the wave has crossed, then opaque at once and sliding 16 px; only the rows fade */
+  animation: sheetIn 240ms var(--ease) 360ms both;
+}
+.list:not(.listHidden) > * {
+  animation: sheetFade 240ms var(--ease) 360ms both;
+}
+@keyframes sheetIn {
+  from {
+    visibility: hidden;
+    transform: translateX(16px);
+  }
+}
+@keyframes sheetFade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list:not(.listHidden),
+  .list:not(.listHidden) > * {
+    animation: none;
+  }
+}
+/* FORM: eight forms as a 4 × 2 segment grid (08 §4.4) */
+.seg.formGrid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+}
+
+/* ---------- phase 2: lens sections (08 §5.1) ---------- */
+.lensSection .seg {
+  margin-top: var(--s-1);
+}
+.lensSection .label + .seg {
+  margin-top: var(--s-2);
+}
+.slider {
+  margin-top: var(--s-2);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-ctl);
+  color: var(--text-3);
+}
+.slider i {
+  position: relative;
+  height: 1px;
+  background: var(--line-strong);
+}
+.slider b {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 2px;
+  height: 14px;
+  background: var(--text-3);
+}
+.lensHint {
+  margin-top: var(--s-1);
+  font-size: var(--fs-ctl);
+  line-height: 16px;
+  color: var(--text-label);
+  /* two lines, always: the boot scramble's wider letters wrapped it to a third line for a frame and
+     the whole lens jumped 18 px (start film critic round 5, f264) */
+  height: 32px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.question {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.answer {
+  margin-top: var(--s-1);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.toggles {
+  margin-top: var(--s-3);
+  display: flex;
+  gap: var(--s-3);
+}
+.toggles button {
+  font-size: var(--fs-ctl);
+  color: var(--text-3);
+}
+.toggles button[aria-pressed='true'] {
+  color: var(--text);
+}
+.toggles button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lensFold {
+  margin-top: var(--s-3);
+  border-top: var(--hairline) solid var(--line-soft);
+}
+.foldHead {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--h-m);
+  text-align: left;
+}
+.foldHead > span:last-child {
+  display: inline-flex;
+}
+.foldSub {
+  font-size: var(--fs-ctl);
+  color: var(--text-label);
+  margin-bottom: var(--s-1);
+}
+.foldBody .seg {
+  margin-top: var(--s-1);
+}
+.foldBody .seg button:disabled {
+  color: var(--text-3);
+  opacity: 0.6;
+  cursor: default;
+}
+.pickRow {
+  display: grid;
+  /* the label takes what it needs, the choice the rest: "Knowledge" is never cut (critic L2) */
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+  font-size: var(--fs-ctl);
+}
+.pickLabel {
+  color: var(--text-label);
+}
+.pickStack {
+  margin-top: var(--s-2);
+  font-size: var(--fs-ctl);
+}
+.pickStack .seg {
+  margin-top: var(--s-1);
+}
+.pickStack .seg button {
+  flex: 1 1 auto;
+  padding: 0 var(--s-1);
+  white-space: nowrap;
+}
+/* a select in the hairline look, not the system's white box (critic 5A item 11): no native
+   chrome, the page's own ground and a small chevron drawn from two gradients in the text colour */
+.pick {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 20px;
+  min-width: 0;
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
+    linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 9px) 50%,
+    calc(100% - 5px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  color: var(--text);
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--fs-ctl);
+  padding: 0 18px 0 var(--s-1); /* grid-exception: room for the chevron */
+  cursor: pointer;
+}
+.pick:hover,
+.pick:focus-visible {
+  border-color: var(--line-strong);
+}
+.pick option {
+  background: var(--panel-raised);
+  color: var(--text);
+}
+.foldList {
+  max-height: 216px;
+  overflow: auto;
+}
+.foldRow {
+  display: flex;
+  justify-content: space-between;
+  height: 18px; /* grid-exception: list rows H 18 per 08 §5.1 */
+  align-items: center;
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.foldRow span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.foldRow em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.exports {
+  margin: var(--s-3) 0 var(--s-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.ghost {
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.ghost:hover {
+  color: var(--text);
+}
+/* segments inside the lens fit its width */
+.lensSection .seg button,
+.foldBody .seg button {
+  padding: 0 var(--s-1);
+}
+
+/* ---------- VIEW drawer (08 §5.16) ---------- */
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  background: var(--bg);
+  z-index: var(--z-overlay-zone);
+  display: flex;
+  flex-direction: column;
+  /* panels glide in on a spring (380/34), 12 px (09 §9.15); the panel itself is opaque from its first
+     frame, only its contents fade (critic round 5: the canvas showed through the fading panel) */
+  animation: cx-panel-slide 340ms var(--ease-panel) both;
+}
+/* the panel's edge line draws from top to bottom in 420 ms */
+.drawer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+  transform-origin: 50% 0;
+  animation: cx-line-down 420ms var(--ease-line) both;
+}
+@keyframes cx-line-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* contents arrive staggered by 14 ms */
+.drawerSection {
+  animation: cx-drawer-in 340ms var(--ease-panel) both;
+}
+.drawerSection:nth-child(2) {
+  animation-delay: 14ms;
+}
+.drawerSection:nth-child(3) {
+  animation-delay: 28ms;
+}
+.drawerSection:nth-child(4) {
+  animation-delay: 42ms;
+}
+.drawerSection:nth-child(5) {
+  animation-delay: 56ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer::before,
+  .drawerSection {
+    animation: none;
+  }
+}
+@keyframes cx-drawer-in {
+  from {
+    transform: translateX(12px);
+    opacity: 0;
+  }
+}
+@keyframes cx-panel-slide {
+  from {
+    transform: translateX(12px);
+  }
+}
+.drawerHead {
+  height: var(--h-l);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s-2) 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.drawerHead button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.drawerBody {
+  overflow: auto;
+  padding: 0 var(--s-4) var(--s-4);
+}
+.drawerSection {
+  margin-top: var(--s-4);
+}
+.drawerSection > .label {
+  margin-bottom: var(--s-2);
+}
+.drawerSection .seg {
+  margin-top: var(--s-1);
+}
+.paletteRow {
+  width: 100%;
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s-1);
+  border: 1px solid transparent;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.paletteRow[aria-selected='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.strip {
+  display: inline-flex;
+  height: 8px;
+}
+.strip i {
+  width: 8px;
+  height: 8px;
+}
+.rangeRow {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-m);
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.rangeRow em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+  min-width: 32px;
+  text-align: right;
+}
+.rangeRow input[type='range'] {
+  accent-color: var(--text);
+  min-width: 0;
+}
+.rangeRow input[type='checkbox'] {
+  accent-color: var(--text);
+  justify-self: start;
+}
+
+/* inspector: context (neighbours in the conversation) and history (versions), 08 §5.0 */
+.ctxRow {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  column-gap: var(--s-1);
+  align-items: start;
+  width: 100%;
+  padding: var(--s-1) 0;
+  text-align: left;
+  color: var(--text-2);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.ctxRow:hover:not(:disabled) {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+.ctxRow > :first-child {
+  margin-top: 3px;
+}
+.ctxSelf {
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--text);
+  padding-left: var(--s-1);
+  cursor: default;
+}
+
+/* second status line under the canvas counter (birth: 09 §9.2) */
+.statusSub {
+  display: block;
+  margin-top: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* saved views in the VIEW drawer (spec 16) */
+.savedRow {
+  display: flex;
+  gap: var(--s-1);
+}
+.savedInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-m);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.savedButton {
+  height: var(--h-m);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+.savedButton:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+}
+.savedError {
+  margin-top: var(--s-1);
+  color: var(--text-2);
+}
+.savedItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--h-m);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.savedName {
+  flex: 1;
+  text-align: left;
+  color: var(--text-2);
+}
+.savedName:hover {
+  color: var(--text);
+}
+
+/* ---------- critique phase 2, round 2: the inspector slides in; the canvas keeps its picture and
+   springs back to the centre (engine pan compensation) instead of jumping ---------- */
+.zones.detailOpen .inspector {
+  animation: inspIn 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes inspIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* boot (09 §9.1 LineDraw, §9.15): the zone lines are absent at the start and draw on like a pen from
+   200 ms — the title line from the centre outwards in 360 ms, the sidebar line from the top down in 420 ms
+   (one rule for the heartbeat and the burst, so the animation runs through the phase change) */
+:global(:root[data-boot='pulse']) .titlebar,
+:global(:root[data-boot='burst']) .titlebar {
+  border-bottom-color: transparent;
+  position: relative;
+}
+:global(:root[data-boot='pulse']) .sidebar,
+:global(:root[data-boot='burst']) .sidebar {
+  border-right-color: transparent;
+}
+:global(:root[data-boot='pulse']) .titlebar::after,
+:global(:root[data-boot='burst']) .titlebar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--hairline));
+  height: var(--hairline);
+  background: var(--line);
+  transform-origin: center;
+  animation: lineAcross 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+}
+:global(:root[data-boot='pulse']) .sidebar::after,
+:global(:root[data-boot='burst']) .sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(-1 * var(--hairline));
+  width: var(--hairline);
+  background: var(--line);
+  transform-origin: top;
+  animation: lineDown 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 260ms both;
+}
+@keyframes lineAcross {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lineDown {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* capitals come from CSS, never typed in the source (08 §2.4) */
+.statusLine strong,
+.live,
+.legend span,
+.sealWord,
+.caps {
+  text-transform: uppercase;
+}
+
+/* scrollbars in the lens are 4 px (08 §2.10) */
+.lens ::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.proofHelp {
+  margin: var(--s-2) 0 0;
+  color: var(--text-label);
+  font-size: var(--fs-ctl);
+  line-height: var(--lh-ctl, 16px);
+}
+
+.aboutText {
+  margin: var(--s-2) 0 0;
+  color: var(--text-label);
+  font-size: var(--fs-ctl);
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* shown only after 200 ms */
+.inspLate {
+  animation: inspLateIn 1ms linear 200ms both;
+}
+@keyframes inspLateIn {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* ---------- pages in zone C (08 §4.6) ---------- */
+/* the particle canvas stays mounted and runs dimmed behind a page; its overlays, the lens and the
+   list step aside */
+.pageMode > :not([data-page]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.pageMode > canvas {
+  visibility: visible;
+  opacity: 0.1;
+}
+/* Pulse (12 §1, §4): the page is opaque and draws its own hero band (the counters and the last 24
+   hours); the brain shrunk into the band left a dead strip (critic round p5), so it stays hidden */
+.pageMode.pulseHero > canvas {
+  visibility: hidden;
+}
+/* Pulse wall mode (12 §5): zone C fills the window */
+.pulseWall {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--bg);
+}
+.propLink {
+  margin-left: auto;
+}
+/* the CONVERSATION value reads from the left like every other value (critic round 3: centred) */
+.convValue {
+  flex: 1 1 100%;
+  padding: 0;
+  text-align: left;
+}
+/* a space in the SPACES footer: its fixed colour (answers/colour.ts) */
+.dotFull {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Forget… (06 §6.14): destructive, always last, always with the list of what goes first */
+.forget {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.forgetButton {
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.forgetButton:hover {
+  background: var(--hover-bg);
+}
+.forgetButton:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.forgetList {
+  margin: 4px 0 8px 16px;
+  padding: 0;
+  color: var(--text-2);
+}
+.forgetRow {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.forgetError {
+  color: var(--danger);
+  margin: 6px 0 0;
+}
+/* the status line is the way into Activity (08 §3.14) */
+.statusButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.statusButton:hover [data-pressure] {
+  color: var(--text-2);
+}
+/* Activity opens over a page too (from the status line, ⌥⌘A) */
+.pageMode > [data-activity] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* the forgetting map's legend under WHAT SHOWS → Colour → Knowledge (15 A6) */
+.knowLegend {
+  margin-top: var(--s-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-ctl);
+}
+.knowRow {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text);
+}
+.knowRow em {
+  font-style: normal;
+  color: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+.knowDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.knowNote {
+  margin-top: var(--s-1);
+  color: var(--text-label);
+}

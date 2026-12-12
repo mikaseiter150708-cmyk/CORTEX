@@ -1,0 +1,451 @@
+/* The sign-in window (spec 21 §4, look of 08 §1–§3): black, 1-px lines only, no shadow, no blur,
+   square corners. 360 px wide; the wordmark 44 px, 28 px above the frame, exactly as the website's
+   (website/styles.css `.wordmark`). Inputs are a line, focused they carry the search gradient (08 §3.8). */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lock);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition-property: opacity;
+  transition-timing-function: var(--ease);
+}
+/* laid out while the film runs (the sparks need its frame), but neither seen nor reachable */
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.shown {
+  opacity: 1;
+}
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+/* the film's hand-over (Full): the sparks have just drawn the frame — the window is solid black at
+   once (the brain must not show through it, critic round 3), only its content fades in over the sparks */
+.handover {
+  opacity: 1;
+  transition: none;
+}
+.handover .frame {
+  animation: handoverFill 66ms linear both;
+}
+.handover .wordmark,
+.handover .frame > * {
+  animation: handoverContent var(--handover-ms) linear both;
+}
+@keyframes handoverFill {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+@keyframes handoverContent {
+  from {
+    opacity: 0;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wordmark {
+  margin-bottom: 28px;
+  font-family: var(--font-ui);
+  font-size: 44px; /* grid-exception: wordmark size of 21 §4 */
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.wordmark b {
+  font-weight: 700;
+}
+
+.frame {
+  position: relative;
+  width: 360px;
+  padding: var(--s-6);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.title {
+  margin: 0 0 var(--s-5);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+}
+.text {
+  margin: 0 0 var(--s-5);
+  color: var(--text-2);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.field {
+  margin-bottom: var(--s-4);
+}
+.label {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* an input is a line, not a box; the focus line is the search gradient */
+.line {
+  position: relative;
+  border-bottom: 1px solid var(--line-control);
+}
+.line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--search-gradient);
+  opacity: 0;
+  transition: opacity var(--t-ui) var(--ease);
+}
+.line:hover {
+  border-bottom-color: var(--line-strong);
+}
+.line:focus-within::after {
+  opacity: 1;
+}
+.input {
+  display: block;
+  width: 100%;
+  height: var(--h-l);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-body);
+  caret-color: var(--text);
+  user-select: text;
+}
+.input:focus-visible {
+  outline: none;
+}
+.input:disabled {
+  color: var(--text-3);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* strength as a line (21 §5) */
+.strength {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.strengthTrack {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.strengthFill {
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform var(--t-ui) var(--ease);
+}
+.strengthFill[data-score='1'] {
+  background: var(--danger);
+}
+.strengthWord {
+  flex: none;
+  min-width: 128px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+}
+
+/* errors and the cool-down: one line under the fields, a --danger square before it */
+.problem {
+  min-height: var(--lh-ui-l);
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 var(--s-2) 2px 0; /* grid-exception: sits on the text's x-height */
+  background: var(--danger);
+  vertical-align: middle;
+}
+.odometer {
+  color: var(--text);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* buttons (08 §3.1): Primary on pages and modals is 28 high */
+.primary,
+.secondary {
+  height: var(--h-l);
+  padding: 0 var(--s-3);
+  font-weight: var(--fw-medium);
+  text-align: center;
+}
+.primary {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+.primary:hover {
+  background: color-mix(in srgb, var(--active-bg) 86%, transparent);
+}
+.primary:active {
+  background: color-mix(in srgb, var(--active-bg) 72%, transparent);
+}
+.primary:focus-visible {
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px var(--active-fg);
+}
+.primary:disabled {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}
+.primary[aria-busy='true'] {
+  color: var(--text-2);
+}
+.secondary {
+  margin-bottom: var(--s-2);
+  border: 1px solid var(--line-control);
+}
+.secondary:hover {
+  background: var(--hover-bg);
+  border-color: var(--line-strong);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 20px;
+  padding: 0 var(--s-1);
+  color: var(--text-2);
+}
+.ghost:hover {
+  color: var(--text);
+}
+.ghost:active {
+  transform: translateY(0.5px);
+}
+.ghost:disabled {
+  color: var(--text-3);
+}
+.touch {
+  align-self: flex-start;
+  margin-top: var(--s-2);
+  margin-left: calc(-1 * var(--s-1));
+}
+.print {
+  flex: none;
+}
+/* while Touch ID is asked the print beats like the brain: lub-dub, rest (09 §9.1) */
+.asking .print {
+  animation: beat 1000ms var(--ease) infinite;
+}
+@keyframes beat {
+  0%,
+  40%,
+  100% {
+    opacity: 1;
+  }
+  10%,
+  28% {
+    opacity: 0.3;
+  }
+  19% {
+    opacity: 1;
+  }
+}
+
+/* the Touch-ID switch of "Create your cortex" (08 §3.3) */
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 20px;
+  margin: 0 0 var(--s-4);
+  color: var(--text-2);
+  text-align: left;
+}
+.switchRow[aria-checked='true'] {
+  color: var(--text);
+}
+.switchRow:focus-visible {
+  outline: none;
+}
+.switchRow:focus-visible .box {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+.switchLabel {
+  flex: 1;
+}
+.box {
+  position: relative;
+  width: 20px;
+  height: 10px;
+  border: 1px solid var(--line-control);
+  transition: background 120ms var(--ease);
+}
+.knob {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 6px;
+  height: 6px;
+  background: var(--text-2);
+  transition: transform 180ms var(--ease);
+}
+.on {
+  background: var(--active-bg);
+}
+.on .knob {
+  background: var(--active-fg);
+  transform: translateX(10px);
+}
+
+.key {
+  display: block;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--s-5);
+  margin-left: calc(-1 * var(--s-1));
+}
+.stays {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+}
+
+/* a wrong try (21 §4): the frame shakes and its line flickers in --danger twice (08 §2.6) */
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--danger);
+  opacity: 0;
+  pointer-events: none;
+}
+.shake {
+  animation: shake 240ms var(--ease-linear) 1;
+}
+.shake::before,
+.flicker::before {
+  animation: flicker 240ms steps(1, end) 1;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16.6%,
+  50%,
+  83.3% {
+    transform: translateX(-6px);
+  }
+  33.3%,
+  66.6% {
+    transform: translateX(6px);
+  }
+}
+@keyframes flicker {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  25%,
+  75% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line::after,
+  .strengthFill,
+  .box,
+  .knob {
+    transition: none;
+  }
+  .asking .print {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* the welcome when no film drives the start (21 §7 Off): "Welcome, {name}" stands, then the app */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lock);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 400;
+  color: var(--text);
+  pointer-events: none;
+}
+
+/* while the start runs the canvas fills the window (no sidebar, no inspector) */
+.startZones.startZones {
+  grid-template-columns: 1fr;
+}

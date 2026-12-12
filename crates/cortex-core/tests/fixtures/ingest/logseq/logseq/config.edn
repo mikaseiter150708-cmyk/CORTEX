@@ -1,0 +1,3 @@
+{:meta/version 1
+ :preferred-format :markdown
+ :journal/page-title-format "yyyy_MM_dd"}

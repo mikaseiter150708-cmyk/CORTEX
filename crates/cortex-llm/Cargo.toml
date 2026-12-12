@@ -1,0 +1,37 @@
+[package]
+name = "cortex-llm"
+description = "The built-in AI (spec 22): the helper process that runs an open model with llama.cpp, and its wire protocol."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+build = "build.rs"
+
+[lib]
+name = "cortex_llm"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cortex-llm"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
+
+[features]
+# Link llama.cpp (Metal) into the helper. Off by default: the protocol, the grammar and the helper's
+# life cycle build and test without the C++ compile. The source comes from scripts/fetch_llama_cpp.sh
+# (pinned tag, SHA-256 checked) into vendor/llama.cpp, or from CORTEX_LLAMA_CPP_DIR.
+engine = []
+
+[lints]
+workspace = true

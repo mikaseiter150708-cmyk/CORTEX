@@ -1,0 +1,32 @@
+{
+  "color": "DEFAULT",
+  "isPinned": false,
+  "isArchived": false,
+  "labels": [
+    {
+      "name": "ideas"
+    }
+  ],
+  "userEditedTimestampUsec": 1772571600000000,
+  "createdTimestampUsec": 1772485200000000,
+  "isTrashed": false,
+  "title": "Shared plan",
+  "textContent": "Garden beds by the shed.",
+  "sharees": [
+    {
+      "isOwner": true,
+      "type": "WRITER",
+      "email": "lena@example.invalid"
+    },
+    {
+      "isOwner": false,
+      "type": "WRITER",
+      "email": "friend@example.invalid"
+    },
+    {
+      "isOwner": false,
+      "type": "READER",
+      "email": "other@example.invalid"
+    }
+  ]
+}

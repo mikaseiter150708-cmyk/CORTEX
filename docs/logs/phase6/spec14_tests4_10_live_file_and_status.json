@@ -1,0 +1,63 @@
+{
+ "test": "spec 14 tests 4 and 10",
+ "load_average_1min": [
+  31.65576171875,
+  29.4306640625
+ ],
+ "results": [
+  {
+   "step": 1,
+   "added_records": 3,
+   "post_ms": 33,
+   "new_file": "src/lib/store.ts",
+   "new_file_ms": 178,
+   "status": null,
+   "status_ms": null
+  },
+  {
+   "step": 2,
+   "added_records": 2,
+   "post_ms": 61,
+   "new_file": null,
+   "new_file_ms": null,
+   "status": "THINKING → EDITING",
+   "status_ms": 54
+  },
+  {
+   "step": 3,
+   "added_records": 2,
+   "post_ms": 50,
+   "new_file": "src/views/SearchBox.tsx",
+   "new_file_ms": 74,
+   "status": null,
+   "status_ms": null
+  },
+  {
+   "step": 4,
+   "added_records": 2,
+   "post_ms": 274,
+   "new_file": null,
+   "new_file_ms": null,
+   "status": "EDITING → TESTING",
+   "status_ms": 243
+  },
+  {
+   "step": 5,
+   "added_records": 3,
+   "post_ms": 139,
+   "new_file": null,
+   "new_file_ms": null,
+   "status": null,
+   "status_ms": null
+  },
+  {
+   "step": 6,
+   "added_records": 4,
+   "post_ms": 33,
+   "new_file": null,
+   "new_file_ms": null,
+   "status": "TESTING → THINKING",
+   "status_ms": 29
+  }
+ ]
+}

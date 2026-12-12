@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "site": "claude.ai",
+  "turns": "[data-testid=\"user-message\"], [data-is-streaming]",
+  "role": { "user": "[data-testid=\"user-message\"]", "assistant": "[data-is-streaming]" },
+  "streaming": "[data-is-streaming=\"true\"]",
+  "id": "/chat/([^/?#]+)"
+}

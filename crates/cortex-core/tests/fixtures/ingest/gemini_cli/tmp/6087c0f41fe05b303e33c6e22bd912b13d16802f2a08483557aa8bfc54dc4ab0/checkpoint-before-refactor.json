@@ -1,0 +1,8 @@
+[
+  {"role": "user", "parts": [{"text": "This is the Gemini CLI. We are setting up the context for our chat."}]},
+  {"role": "model", "parts": [{"text": "Got it. Thanks for the context!"}]},
+  {"role": "user", "parts": [{"text": "Show me the merge loop before I refactor it."}]},
+  {"role": "model", "parts": [{"text": "Reading the file."}, {"functionCall": {"name": "read_file", "args": {"absolute_path": "/Users/lena/code/atlas/src/merge.rs"}}}]},
+  {"role": "user", "parts": [{"functionResponse": {"name": "read_file", "response": {"output": "for i in 0..last { merge(i) }"}}}]},
+  {"role": "model", "parts": [{"text": "The loop stops one row early: 0..last leaves out the last row."}]}
+]

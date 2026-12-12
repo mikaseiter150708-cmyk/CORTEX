@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "signingIdentity": "Developer ID Application: OWNER NAME (TEAMID)"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "OWNER: paste the public key printed by `npx tauri signer generate -w ~/.tauri/cortex-updater.key`",
+      "endpoints": ["https://OWNER-UPDATE-HOST.example/cortex/latest.json"]
+    }
+  }
+}

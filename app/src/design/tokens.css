@@ -1,0 +1,383 @@
+/* Design tokens, spec/08 §2.1 (theme "Original", palette "Default"). The only places with raw colours
+   besides this file are themes.css (the other seven themes, 08 §2.2 and spec/14) and palettes-ink.css
+   (the ink data colours of the light themes). */
+:root,
+:root[data-theme='original'],
+[data-theme-preview='original'] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #000000;
+  --panel: #000000;
+  --panel-raised: #000000;
+  --scrim: rgba(0, 0, 0, 0.72);
+  --hover-bg: rgba(255, 255, 255, 0.06);
+  --press-bg: rgba(255, 255, 255, 0.1);
+  --selected-bg: rgba(255, 255, 255, 0.08);
+  --row-stripe: transparent;
+
+  /* lines */
+  --hairline: 1px;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.35);
+  --line-control: rgba(255, 255, 255, 0.38);
+  --line-focus: #ffffff;
+  --focus-w: 1px;
+
+  /* text */
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.62);
+  --text-label: rgba(255, 255, 255, 0.48);
+  --text-3: rgba(255, 255, 255, 0.38);
+  --text-inverse: #000000;
+  --active-bg: #ffffff;
+  --active-fg: #000000;
+
+  /* semantic (data colours, used sparingly) */
+  --lesson: #ff3b6b;
+  --danger: #ff3b6b;
+  --ok: #4cff9a;
+  --human: #ffffff;
+  --machine: #7b5cff;
+  --quoted: #8a8a94;
+  --unsorted: #8a8a94;
+  --data-dim: rgba(255, 255, 255, 0.22);
+  --watermark: rgba(255, 255, 255, 0.06);
+  --spotlight-max: 0.15;
+  --search-gradient: linear-gradient(90deg, #ffffff 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #7b5cff;
+  --selection-fg: #ffffff;
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.28);
+  --text-glow: none;
+
+  /* space colours */
+  --violet: #7b5cff;
+  --lilac: #b266ff;
+  --magenta: #ff4fd8;
+  --pale: #e6e6f0;
+  --periwinkle: #9a8cff;
+  --green: #4cff9a;
+  --pink: #ff6b9e;
+
+  /* data palette (active palette, 12 colours) */
+  --data-0: #7b5cff;
+  --data-1: #ff4fd8;
+  --data-2: #e6e6f0;
+  --data-3: #b266ff;
+  --data-4: #4cff9a;
+  --data-5: #ff6b9e;
+  --data-6: #9a8cff;
+  --data-7: #d23ba8;
+  --data-8: #c9b8ff;
+  --data-9: #ffb3e6;
+  --data-10: #e68aff;
+  --data-11: #a3ffd0;
+
+  /* muted green of the Council's pipeline and hypothesis tree, only there (13 §3) */
+  --data-green: rgba(127, 217, 154, 0.7);
+
+  /* particles (read by the canvas, phase 2) */
+  --particle-blend: additive;
+  --glow-strength: 1;
+  --grain-strength: 0.03;
+  /* post effects of the CRT theme (spec/14 §4.2): 0 = off */
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+
+  /* type */
+  --font-ui:
+    'Inter', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Hiragino Sans', 'Apple SD Gothic Neo',
+    'Geeza Pro', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* the editorial serif: only the Scoreboard and Studio reports (13 §2.5, §3, test 17); an OFL serif when
+     one is bundled, until then the system's own serif (no font is fetched, D-065) */
+  --font-editorial: 'Source Serif 4', 'Newsreader', 'PT Serif', 'New York', ui-serif, Georgia, serif;
+  --fs-micro: 8px;
+  --lh-micro: 10px;
+  --fs-label: 9.5px;
+  --lh-label: 12px;
+  --fs-mono-s: 9.5px;
+  --lh-mono-s: 12px;
+  --fs-mono: 10px;
+  --lh-mono: 14px;
+  --fs-ctl: 10px;
+  --lh-ctl: 20px;
+  --fs-ui: 11px;
+  --lh-ui: 16px;
+  --fs-ui-l: 12px;
+  --lh-ui-l: 18px;
+  --fs-body: 13px;
+  --lh-body: 20px;
+  --fs-edit: 14px;
+  --lh-edit: 24px;
+  --fs-title-s: 15px;
+  --lh-title-s: 20px;
+  --fs-title: 18px;
+  --lh-title: 24px;
+  --fs-display: 28px;
+  --lh-display: 32px;
+  --fs-quote: 44px;
+  --lh-quote: 52px;
+  --ls-label: 0.08em;
+  --ls-ctl: 0.02em;
+  --ls-title: -0.01em;
+  --ls-display: -0.02em;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+
+  /* spacing (4 px grid) */
+  --s-0: 0px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+
+  /* control heights */
+  --h-chip: 14px;
+  --h-xs: 18px;
+  --h-s: 20px;
+  --h-m: 24px;
+  --h-l: 28px;
+  --h-xl: 32px;
+  --h-xxl: 44px;
+  --target-min: 24px;
+
+  /* layout */
+  --titlebar-h: 28px;
+  --sidebar-w: 200px;
+  --sidebar-rail: 48px;
+  --lens-w: 164px;
+  --detail-w: 268px;
+  --ai-w: 300px;
+  --drawer-w: 240px;
+  --page-pad: 24px;
+  --page-max: 1040px;
+  --minimap-w: 180px;
+  --minimap-h: 120px;
+  --histo-w: 240px;
+  --histo-h: 40px;
+
+  --radius: 0;
+
+  /* z levels */
+  --z-watermark: 0;
+  --z-canvas: 1;
+  --z-page: 5;
+  --z-labels: 10;
+  --z-hover: 20;
+  --z-quote: 30;
+  --z-banner: 40;
+  --z-lens: 50;
+  --z-overlay-zone: 60;
+  --z-drawer: 70;
+  --z-popover: 80;
+  --z-tooltip: 90;
+  --z-palette: 100;
+  --z-modal: 110;
+  --z-toast: 120;
+  --z-boot: 200;
+  --z-lock: 300;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* panel spring 380/34 (ζ ≈ 0.87) over 340 ms and the critically damped line draw over 420 ms (09 §9.15) */
+  --ease-panel: linear(
+    0,
+    0.034,
+    0.113,
+    0.215,
+    0.324,
+    0.432,
+    0.539,
+    0.628,
+    0.705,
+    0.77,
+    0.824,
+    0.867,
+    0.904,
+    0.931,
+    0.952,
+    0.967,
+    0.979,
+    0.987,
+    0.994,
+    0.998,
+    1,
+    1.002,
+    1.003,
+    1.003,
+    1
+  );
+  --ease-line: linear(
+    0,
+    0.066,
+    0.202,
+    0.354,
+    0.494,
+    0.614,
+    0.711,
+    0.786,
+    0.844,
+    0.887,
+    0.919,
+    0.942,
+    0.959,
+    0.971,
+    0.98,
+    0.986,
+    1
+  );
+  --ease-exit: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --ease-linear: linear;
+  --t-instant: 80ms;
+  --t-ui: 180ms;
+  --t-panel: 260ms;
+  --t-banner: 320ms;
+  --t-morph: 1200ms;
+  --t-morph-max: 1500ms;
+  --stagger: 12ms;
+  --t-tooltip-ui: 500ms;
+  --t-tooltip-cv: 60ms;
+  --t-toast: 5000ms;
+  --t-banner-life: 12000ms;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --hairline: 0.5px;
+  }
+}
+
+/* data palettes (08 §2.3); the particles read --data-0 … --data-11 once per change (09 §1.5) */
+:root[data-palette='lava'],
+[data-palette='lava'] {
+  --data-0: #ff5a36;
+  --data-1: #ffc857;
+  --data-2: #e0218a;
+  --data-3: #2ee6d6;
+  --data-4: #d4243f;
+  --data-5: #c77dff;
+  --data-6: #ffa23a;
+  --data-7: #ff7ab8;
+  --data-8: #fff1d6;
+  --data-9: #ff8c69;
+  --data-10: #1fb5c9;
+  --data-11: #ffe0a3;
+}
+:root[data-palette='ocean'],
+[data-palette='ocean'] {
+  --data-0: #2ec5ff;
+  --data-1: #3d5afe;
+  --data-2: #a6f0ff;
+  --data-3: #00e0b8;
+  --data-4: #7b9bff;
+  --data-5: #e6f4ff;
+  --data-6: #0091d5;
+  --data-7: #5cffe1;
+  --data-8: #9a8cff;
+  --data-9: #2a9d8f;
+  --data-10: #8fb8de;
+  --data-11: #c4b5ff;
+}
+:root[data-palette='forest'],
+[data-palette='forest'] {
+  --data-0: #4cff9a;
+  --data-1: #ffb14f;
+  --data-2: #2ec9a0;
+  --data-3: #f2e8c9;
+  --data-4: #c7f25c;
+  --data-5: #7fd6ff;
+  --data-6: #d9774a;
+  --data-7: #a8e6cf;
+  --data-8: #9a8cff;
+  --data-9: #e3d26f;
+  --data-10: #3fb950;
+  --data-11: #ff8fa3;
+}
+:root[data-palette='aurora'],
+[data-palette='aurora'] {
+  --data-0: #4cff9a;
+  --data-1: #7b5cff;
+  --data-2: #2ee6d6;
+  --data-3: #ff4fd8;
+  --data-4: #b8ff6a;
+  --data-5: #9a8cff;
+  --data-6: #e6e6f0;
+  --data-7: #00b3ff;
+  --data-8: #ff9ee5;
+  --data-9: #5cffc8;
+  --data-10: #c27bff;
+  --data-11: #d8ffb0;
+}
+:root[data-palette='mono'],
+[data-palette='mono'] {
+  --data-0: #ffffff;
+  --data-1: #9e9e9e;
+  --data-2: #d0d0d0;
+  --data-3: #727272;
+  --data-4: #ededed;
+  --data-5: #8a8a8a;
+  --data-6: #b0b0b0;
+  --data-7: #5e5e5e;
+  --data-8: #c0c0c0;
+  --data-9: #686868;
+  --data-10: #e0e0e0;
+  --data-11: #f7f7f7;
+}
+:root[data-palette='sunset'],
+[data-palette='sunset'] {
+  --data-0: #ff7a1a;
+  --data-1: #ffd9a8;
+  --data-2: #ff3d2e;
+  --data-3: #ffb000;
+  --data-4: #d94f70;
+  --data-5: #ff6f91;
+  --data-6: #fff4e0;
+  --data-7: #e85d04;
+  --data-8: #c9a3ff;
+  --data-9: #b5651d;
+  --data-10: #ffe14d;
+  --data-11: #ff9e80;
+}
+[data-palette='violet-nebula'] {
+  --data-0: #7b5cff;
+  --data-1: #ff4fd8;
+  --data-2: #e6e6f0;
+  --data-3: #b266ff;
+  --data-4: #4cff9a;
+  --data-5: #ff6b9e;
+  --data-6: #9a8cff;
+  --data-7: #d23ba8;
+  --data-8: #c9b8ff;
+  --data-9: #ffb3e6;
+  --data-10: #e68aff;
+  --data-11: #a3ffd0;
+}
+/* "Colour-blind safe colours" (08 §2.3.2 rule 7): a fixed Okabe–Ito row; slots 8–11 repeat 0–3 */
+:root[data-palette='colour-blind'],
+[data-palette='colour-blind'] {
+  --data-0: #e69f00;
+  --data-1: #56b4e9;
+  --data-2: #009e73;
+  --data-3: #f0e442;
+  --data-4: #0072b2;
+  --data-5: #d55e00;
+  --data-6: #cc79a7;
+  --data-7: #ffffff;
+  --data-8: #e69f00;
+  --data-9: #56b4e9;
+  --data-10: #009e73;
+  --data-11: #f0e442;
+}

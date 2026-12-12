@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><title>The quiet cost of desktop frameworks</title>
+<meta property="og:site_name" content="Shell &amp; Kernel"></head><body>
+<article><h1>The quiet cost of desktop frameworks</h1>
+<p>A desktop framework decides how much memory your app needs before it has done anything useful for the person.</p>
+<p>Shipping a whole browser with every app makes downloads of 150 MB or more normal, and idle memory of several hundred megabytes common.</p>
+<p>Frameworks that use the system web view, such as Tauri, start in a fraction of the time and ship bundles under 10 MB.</p>
+<h2>The trade</h2>
+<p>The system web view differs between macOS versions, so a team has to test on the oldest version it supports.</p>
+<p>For an app that runs all day in the background, the smaller footprint is worth that extra testing.</p>
+</article></body></html>

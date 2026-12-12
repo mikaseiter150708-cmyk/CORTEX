@@ -1,0 +1,273 @@
+/* Review → Inbox (spec/08 §5.5): a list of decisions, one card each, full width. Page frame,
+   buttons, segments and dropdowns come from the Files page styles. Tokens only. */
+.bar {
+  flex: none;
+  min-height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  width: 100%;
+  padding: var(--s-1) var(--page-pad);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.segCount {
+  margin-left: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-weight: var(--fw-regular);
+  opacity: 0.62;
+}
+.keys {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-3) var(--page-pad) var(--s-20);
+  container-type: inline-size;
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: var(--page-max);
+}
+.card {
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card[data-at='true'] {
+  border-color: var(--text);
+}
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.when {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.title {
+  margin: var(--s-2) 0 var(--s-3);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+}
+.about {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.about b {
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+/* words of the record, exactly as they stand (08 §3.15) */
+.quote {
+  margin: 0 0 var(--s-2);
+  padding-left: var(--s-2);
+  border-left: 1px solid var(--line-strong);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-2);
+}
+.side > .label {
+  display: block;
+  margin-bottom: var(--s-1);
+}
+.ruleText {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.fieldName {
+  grid-column: 1 / -1;
+  margin-bottom: calc(-1 * var(--s-2));
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.key {
+  margin-left: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-weight: var(--fw-regular);
+  color: var(--text-3);
+}
+.push {
+  margin-left: auto;
+}
+.answered {
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.later {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+.danger {
+  color: var(--danger);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding-top: var(--s-20);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.loadingLine {
+  height: var(--hairline);
+  background: linear-gradient(90deg, transparent, var(--text), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: run 1.2s var(--ease-linear) infinite;
+}
+@keyframes run {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingLine {
+    animation: none;
+    background: var(--line-strong);
+  }
+}
+
+/* "Decided · Undo" for 5 s (08 §5.5) */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-6);
+  z-index: var(--z-toast);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: var(--h-xl);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  font-size: var(--fs-ui);
+  color: var(--text);
+  white-space: nowrap;
+}
+.toast button {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* sidebar: a number of new things is white with a 4 × 4 square before it (08 §3.13) */
+.navNew {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text);
+}
+.navNew::before {
+  content: '';
+  width: var(--s-1);
+  height: var(--s-1);
+  background: var(--text);
+}
+
+@container (max-width: 560px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .keys {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .withDetail {
+    right: var(--detail-w);
+  }
+}
+/* spec 24: the fields of "Add a check date?" and the sentence of "Did it hold?" */
+.inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 150px 90px;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+}
+.inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.input {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  background: none;
+  border: 1px solid var(--line-control);
+  color: var(--text);
+  font-size: var(--fs-ui);
+}
+.input:hover {
+  border-color: var(--text-2);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.input::placeholder {
+  color: var(--text-label);
+}
+.said {
+  width: 100%;
+  margin: 0 0 var(--s-1);
+}
+@container (max-width: 640px) {
+  .inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

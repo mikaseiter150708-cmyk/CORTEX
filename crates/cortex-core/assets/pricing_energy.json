@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "as_of": "2026-12-04",
+  "note": "Energy, water and CO2 factors for the Pulse estimates (spec 12 §3). Every number names its source and the date of that source; a factor without a source is null, and the tiles then say 'no reliable estimate'. The values below are taken from the providers' own published per-prompt figures as remembered when this file was written; they are marked checked=false and must be compared with the sources before a release. No provider publishes a per-token figure for these models, so the basis is 'per_request'. Edit freely; the owner's copy in the record folder wins over this one.",
+  "classes": {
+    "google_gemini": {
+      "match": ["gemini"],
+      "basis": "per_request",
+      "wh":   { "value": 0.24, "source": "Google, 'Measuring the environmental impact of delivering AI at Google scale' (median Gemini Apps text prompt)", "date": "2025-08-21", "checked": false },
+      "ml":   { "value": 0.26, "source": "same paper (median text prompt, water consumption)", "date": "2025-08-21", "checked": false },
+      "g_co2":{ "value": 0.03, "source": "same paper (median text prompt, market-based emissions)", "date": "2025-08-21", "checked": false }
+    },
+    "openai_chatgpt": {
+      "match": ["gpt", "chatgpt", "o1", "o3", "o4"],
+      "basis": "per_request",
+      "wh":   { "value": 0.34, "source": "Sam Altman, 'The Gentle Singularity' (average ChatGPT query)", "date": "2025-06-10", "checked": false },
+      "ml":   { "value": 0.32, "source": "same post ('about one fifteenth of a teaspoon', 0.000085 gallons)", "date": "2025-06-10", "checked": false },
+      "g_co2":{ "value": null, "source": null, "date": null }
+    },
+    "anthropic_claude": {
+      "match": ["claude"],
+      "basis": "per_request",
+      "wh":   { "value": null, "source": null, "date": null },
+      "ml":   { "value": null, "source": null, "date": null },
+      "g_co2":{ "value": null, "source": null, "date": null }
+    },
+    "local": {
+      "match": [],
+      "providers": ["ollama", "local"],
+      "basis": "runtime",
+      "watts": { "value": null, "source": null, "date": null, "note": "measured power draw while a local model runs (powermetrics, only with the owner's permission) or a value the owner enters; without it the energy of local models is 'no reliable estimate'" },
+      "ml":   { "value": 0, "source": "spec 12 §3: local models use no data-centre water", "date": "2026-12-02" },
+      "g_co2_per_wh": { "value": null, "source": null, "date": null }
+    }
+  },
+  "comparisons": {
+    "glass_ml": { "value": 250, "source": "a glass of water as spec 12 §3 defines it", "date": "2026-12-02" },
+    "phone_charge_wh": { "value": null, "source": null, "date": null, "note": "spec 12 says about 15 Wh; no source chosen yet, so the tile shows no phone comparison" }
+  }
+}

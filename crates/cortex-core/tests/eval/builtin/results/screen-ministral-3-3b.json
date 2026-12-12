@@ -1,0 +1,5422 @@
+{
+  "who": "builtin:screen-ministral3-3b",
+  "bench": {
+    "load_s": 1.34,
+    "tokens_in_per_s": 664.6522205517379,
+    "tokens_out_per_s": 84.9884110896864,
+    "words_per_s": 53.96764104195086
+  },
+  "extra_mb": 984.0,
+  "date": "2026-12-04 16:48 UTC",
+  "device": "Apple M2 Pro",
+  "tasks": {
+    "ask": {
+      "cases": 20,
+      "f1": 0.9743589743589743,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": null,
+      "raw_quote_share": null,
+      "s_per_case": 1.96935,
+      "critic": null,
+      "quality": "full",
+      "note": "F1 0.974 ≥ 0.80"
+    },
+    "classify": {
+      "cases": 20,
+      "f1": 0.797752808988764,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": null,
+      "raw_quote_share": null,
+      "s_per_case": 9.247,
+      "critic": null,
+      "quality": "no_ai",
+      "note": "F1 0.798 < 0.80"
+    },
+    "facts": {
+      "cases": 20,
+      "f1": 0.26666666666666666,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": 1.0,
+      "raw_quote_share": 0.8923076923076924,
+      "s_per_case": 10.19765,
+      "critic": null,
+      "quality": "no_ai",
+      "note": "F1 0.267 < 0.70"
+    },
+    "lessons": {
+      "cases": 20,
+      "f1": 0.6666666666666666,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": 1.0,
+      "raw_quote_share": 1.0,
+      "s_per_case": 14.3001,
+      "critic": null,
+      "quality": "no_ai",
+      "note": "F1 0.667 < 0.80"
+    },
+    "notes": {
+      "cases": 20,
+      "f1": null,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": null,
+      "raw_quote_share": null,
+      "s_per_case": 7.045399999999999,
+      "critic": null,
+      "quality": null,
+      "note": "waiting for the critic"
+    },
+    "prefs": {
+      "cases": 20,
+      "f1": 0.8461538461538461,
+      "reference_f1": null,
+      "json_valid": 1.0,
+      "quote_fidelity": 1.0,
+      "raw_quote_share": 1.0,
+      "s_per_case": 3.1205,
+      "critic": null,
+      "quality": "full",
+      "note": "F1 0.846 ≥ 0.75"
+    }
+  },
+  "cases": [
+    {
+      "id": "classify-C01",
+      "task": "classify",
+      "ms": 17760,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 7.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C01_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C01_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "log",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C01_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "error",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C01_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "code",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C01_r5"
+          },
+          {
+            "r": "r6",
+            "kind": "correction",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.7,
+            "record_id": "rec_classify-C01_r6"
+          },
+          {
+            "r": "r7",
+            "kind": "decision",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C01_r7"
+          },
+          {
+            "r": "r8",
+            "kind": "praise",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C01_r8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C02",
+      "task": "classify",
+      "ms": 12933,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 4.0,
+      "fp": 2.0,
+      "fn_": 2.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C02_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "log",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C02_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "log",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C02_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "correction",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C02_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "log",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C02_r5"
+          },
+          {
+            "r": "r6",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C02_r6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C03",
+      "task": "classify",
+      "ms": 12176,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 5.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C03_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": "Vela",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C03_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "correction",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": "Vela",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C03_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": "Vela",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C03_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": "Vela",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C03_r5"
+          },
+          {
+            "r": "r6",
+            "kind": "praise",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C03_r6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C04",
+      "task": "classify",
+      "ms": 4036,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 2.0,
+      "fn_": 2.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "fact",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 1,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C04_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "fact",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 1,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C04_r2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C05",
+      "task": "classify",
+      "ms": 7958,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C05_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 1,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C05_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "praise",
+            "kind_conf": 1,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C05_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C05_r4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C06",
+      "task": "classify",
+      "ms": 6243,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "fact",
+            "kind_conf": 1.0,
+            "space": "Medical",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C06_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "question",
+            "kind_conf": 1.0,
+            "space": "Medical",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C06_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "answer",
+            "kind_conf": 1.0,
+            "space": "Medical",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C06_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C07",
+      "task": "classify",
+      "ms": 14164,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 7.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C07_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "error",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C07_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "answer",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C07_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "question",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C07_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "code",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.9,
+            "record_id": "rec_classify-C07_r5"
+          },
+          {
+            "r": "r6",
+            "kind": "log",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C07_r6"
+          },
+          {
+            "r": "r7",
+            "kind": "praise",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C07_r7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C08",
+      "task": "classify",
+      "ms": 6263,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 2.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "correction",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0.5,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C08_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C08_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "question",
+            "kind_conf": 0.9,
+            "space": "Home",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C08_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C09",
+      "task": "classify",
+      "ms": 9827,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 2.0,
+      "fn_": 2.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C09_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "praise",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C09_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "question",
+            "kind_conf": 0.9,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C09_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "correction",
+            "kind_conf": 0.9,
+            "space": "Business",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C09_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "error",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C09_r5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C10",
+      "task": "classify",
+      "ms": 8199,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "idea",
+            "kind_conf": 0.8,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.3,
+            "record_id": "rec_classify-C10_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 0.9,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.4,
+            "record_id": "rec_classify-C10_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "praise",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0.0,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-C10_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "question",
+            "kind_conf": 0.9,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C10_r4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C11",
+      "task": "classify",
+      "ms": 14487,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 4.0,
+      "fp": 3.0,
+      "fn_": 3.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "code",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Atlas sync engine",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C11_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "error",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C11_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "code",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C11_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "code",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C11_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "error",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Atlas sync engine",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C11_r5"
+          },
+          {
+            "r": "r6",
+            "kind": "log",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-C11_r6"
+          },
+          {
+            "r": "r7",
+            "kind": "error",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Atlas sync engine",
+            "project_conf": 0.9,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-C11_r7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-C12",
+      "task": "classify",
+      "ms": 7863,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "code",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C12_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C12_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "answer",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-C12_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-C12_r4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-013",
+      "task": "classify",
+      "ms": 6560,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "idea",
+            "kind_conf": 0.8,
+            "space": null,
+            "space_conf": 0.5,
+            "project": null,
+            "project_conf": 0.3,
+            "lang": "de-CH",
+            "importance": 0.3,
+            "record_id": "rec_classify-013_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-013_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "decision",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 1.0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-013_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-014",
+      "task": "classify",
+      "ms": 6282,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 2.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-014_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "code",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Atlas sync engine",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-014_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": "Tidepool app",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-014_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-015",
+      "task": "classify",
+      "ms": 10544,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 5.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-015_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "code",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-015_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "log",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.1,
+            "record_id": "rec_classify-015_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "error",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "en",
+            "importance": 0.3,
+            "record_id": "rec_classify-015_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "correction",
+            "kind_conf": 1.0,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-015_r5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-016",
+      "task": "classify",
+      "ms": 8584,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "idea",
+            "kind_conf": 0.8,
+            "space": null,
+            "space_conf": 0.5,
+            "project": "Fieldnotes thesis",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.3,
+            "record_id": "rec_classify-016_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "code",
+            "kind_conf": 0.7,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.3,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-016_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "decision",
+            "kind_conf": 0.9,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.3,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-016_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "plan",
+            "kind_conf": 0.8,
+            "space": "Building",
+            "space_conf": 0.9,
+            "project": null,
+            "project_conf": 0.3,
+            "lang": "de-CH",
+            "importance": 0.7,
+            "record_id": "rec_classify-016_r4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-017",
+      "task": "classify",
+      "ms": 10566,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 5.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": "Drift film",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-017_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 0.8,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-017_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "correction",
+            "kind_conf": 1,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": "Drift film",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-017_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "answer",
+            "kind_conf": 0.7,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": "Drift film",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.3,
+            "record_id": "rec_classify-017_r4"
+          },
+          {
+            "r": "r5",
+            "kind": "praise",
+            "kind_conf": 1,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": "Drift film",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-017_r5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-018",
+      "task": "classify",
+      "ms": 6094,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "file",
+            "kind_conf": 1,
+            "space": "Writing",
+            "space_conf": 1,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-018_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": "Business",
+            "space_conf": 1,
+            "project": "Vela client site",
+            "project_conf": 1,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-018_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "answer",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.3,
+            "record_id": "rec_classify-018_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-019",
+      "task": "classify",
+      "ms": 7956,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "question",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.5,
+            "record_id": "rec_classify-019_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "answer",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 1,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-019_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "code",
+            "kind_conf": 1,
+            "space": "Building",
+            "space_conf": 1,
+            "project": "Tidepool app",
+            "project_conf": 1,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-019_r3"
+          },
+          {
+            "r": "r4",
+            "kind": "decision",
+            "kind_conf": 1,
+            "space": null,
+            "space_conf": 0,
+            "project": null,
+            "project_conf": 0,
+            "lang": "de-CH",
+            "importance": 0.9,
+            "record_id": "rec_classify-019_r4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "classify-020",
+      "task": "classify",
+      "ms": 6445,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 3.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "items": [
+          {
+            "r": "r1",
+            "kind": "file",
+            "kind_conf": 0.9,
+            "space": "Writing",
+            "space_conf": 0.9,
+            "project": "Drift film",
+            "project_conf": 0.9,
+            "lang": "de-CH",
+            "importance": 0.1,
+            "record_id": "rec_classify-020_r1"
+          },
+          {
+            "r": "r2",
+            "kind": "question",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0.5,
+            "project": null,
+            "project_conf": 0.5,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-020_r2"
+          },
+          {
+            "r": "r3",
+            "kind": "answer",
+            "kind_conf": 0.9,
+            "space": null,
+            "space_conf": 0.5,
+            "project": null,
+            "project_conf": 0.5,
+            "lang": "en",
+            "importance": 0.5,
+            "record_id": "rec_classify-020_r3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "facts-F01",
+      "task": "facts",
+      "ms": 21435,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 6,
+      "quotes_ok": 6,
+      "raw_quotes": 7,
+      "raw_quotes_ok": 6,
+      "tp": 1.0,
+      "fp": 2.0,
+      "fn_": 3.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "Clx Visuals GmbH",
+            "type": "organization",
+            "known_id": null,
+            "aliases": [
+              "Clx Visuals"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "bei der Clx Visuals GmbH",
+                "quote_start": 18,
+                "quote_end": 42,
+                "record_id": "rec_facts-F01_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "Blender",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Blender 4.2"
+            ],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "Blender 4.2",
+                "quote_start": 0,
+                "quote_end": 11,
+                "record_id": "rec_facts-F01_r3"
+              }
+            ]
+          },
+          {
+            "key": "e3",
+            "name": "Cinema 4D",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Cinema"
+            ],
+            "evidence": []
+          },
+          {
+            "key": "e4",
+            "name": "user",
+            "type": "person",
+            "known_id": null,
+            "aliases": [
+              "ich"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "ich bin",
+                "quote_start": 0,
+                "quote_end": 7,
+                "record_id": "rec_facts-F01_r1"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "works_on",
+            "object": {
+              "text": "Clx Visuals GmbH",
+              "entity": "e1"
+            },
+            "valid_from": "2026-03-01",
+            "valid_from_precision": "month",
+            "temporal_cue": "since",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "ich bin seit märz bei der Clx Visuals GmbH",
+                "quote_start": 0,
+                "quote_end": 42,
+                "record_id": "rec_facts-F01_r1"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "avoids",
+            "object": {
+              "text": "Cinema 4D",
+              "entity": "e3"
+            },
+            "valid_from": null,
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.8,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "Cinema haben wir rausgeworfen",
+                "quote_start": 13,
+                "quote_end": 42,
+                "record_id": "rec_facts-F01_r3"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "uses",
+            "object": {
+              "text": "Blender 4.2",
+              "entity": "e2"
+            },
+            "valid_from": null,
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "Blender 4.2",
+                "quote_start": 0,
+                "quote_end": 11,
+                "record_id": "rec_facts-F01_r3"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "Der Nutzer arbeitet seit März bei Clx Visuals GmbH im Bereich 3D und Motion. Er nutzt Blender 4.2 und vermeidet Cinema 4D. Offene Frage: Welche konkreten Projekte oder Deadlines gibt es für die aktuellen Aufgaben?"
+      }
+    },
+    {
+      "id": "facts-F02",
+      "task": "facts",
+      "ms": 50614,
+      "answers": 4,
+      "parsed": 0,
+      "valid": 4,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 15,
+      "raw_quotes_ok": 11,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 5.0,
+      "fallback": "Invalid([\"fact 1: subject harbor-app is no entity key, known E-id or 'user'\", \"fact 2: subject harbor-app is no entity key, known E-id or 'user'\"])",
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-F03",
+      "task": "facts",
+      "ms": 750,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-F04",
+      "task": "facts",
+      "ms": 13068,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 4,
+      "quotes_ok": 4,
+      "raw_quotes": 4,
+      "raw_quotes_ok": 4,
+      "tp": 0.0,
+      "fp": 2.0,
+      "fn_": 2.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "Blender",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Blender"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "für die animation nutze ich blender",
+                "quote_start": 0,
+                "quote_end": 35,
+                "record_id": "rec_facts-F04_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "Houdini",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Houdini"
+            ],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "und für simulationen nutze ich houdini",
+                "quote_start": 0,
+                "quote_end": 38,
+                "record_id": "rec_facts-F04_r3"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "prefers",
+            "object": {
+              "text": "Blender",
+              "entity": "e1"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "für die animation nutze ich blender",
+                "quote_start": 0,
+                "quote_end": 35,
+                "record_id": "rec_facts-F04_r1"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "prefers",
+            "object": {
+              "text": "Houdini",
+              "entity": "e2"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "und für simulationen nutze ich houdini",
+                "quote_start": 0,
+                "quote_end": 38,
+                "record_id": "rec_facts-F04_r3"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "Der Nutzer verwendet Blender für Animationen und Houdini für Simulationen. Keine weiteren Details oder Tools wurden erwähnt."
+      }
+    },
+    {
+      "id": "facts-F05",
+      "task": "facts",
+      "ms": 25861,
+      "answers": 2,
+      "parsed": 0,
+      "valid": 2,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 8,
+      "raw_quotes_ok": 8,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "PostgreSQL",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Postgres"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "our database is postgres",
+                "quote_start": 0,
+                "quote_end": 24,
+                "record_id": "rec_facts-F05_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "new server",
+            "type": "place",
+            "known_id": null,
+            "aliases": [],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "postgres 16 on the new server",
+                "quote_start": 0,
+                "quote_end": 29,
+                "record_id": "rec_facts-F05_r3"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "uses",
+            "object": {
+              "text": "PostgreSQL",
+              "entity": "e1"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "our database is postgres",
+                "quote_start": 0,
+                "quote_end": 24,
+                "record_id": "rec_facts-F05_r1"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "PostgreSQL is used by the user on a new server. Version and setup confirmed."
+      }
+    },
+    {
+      "id": "facts-F06",
+      "task": "facts",
+      "ms": 33794,
+      "answers": 2,
+      "parsed": 0,
+      "valid": 2,
+      "quotes": 5,
+      "quotes_ok": 5,
+      "raw_quotes": 14,
+      "raw_quotes_ok": 12,
+      "tp": 1.0,
+      "fp": 1.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "Basel",
+            "type": "place",
+            "known_id": null,
+            "aliases": [
+              "Basel"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I live in Basel",
+                "quote_start": 0,
+                "quote_end": 15,
+                "record_id": "rec_facts-F06_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "Bern",
+            "type": "place",
+            "known_id": null,
+            "aliases": [
+              "Bern"
+            ],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "as you live in Bern",
+                "quote_start": 20,
+                "quote_end": 39,
+                "record_id": "rec_facts-F06_r3"
+              }
+            ]
+          },
+          {
+            "key": "e3",
+            "name": "user",
+            "type": "person",
+            "known_id": null,
+            "aliases": [
+              "my",
+              "I",
+              "you"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I live in Basel",
+                "quote_start": 0,
+                "quote_end": 15,
+                "record_id": "rec_facts-F06_r1"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": {
+              "text": "Basel",
+              "entity": "e1"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I live in Basel",
+                "quote_start": 0,
+                "quote_end": 15,
+                "record_id": "rec_facts-F06_r1"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "x_assumed_to_live_in",
+            "object": {
+              "text": "Bern",
+              "entity": "e2"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.6,
+            "asserted_by": "quoted",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "as you live in Bern",
+                "quote_start": 20,
+                "quote_end": 39,
+                "record_id": "rec_facts-F06_r3"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "User lives in Basel but was incorrectly told Bern’s rules apply. Open question: Which local regulations apply to their living situation?"
+      }
+    },
+    {
+      "id": "facts-001",
+      "task": "facts",
+      "ms": 8999,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 3,
+      "raw_quotes_ok": 3,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "Vite",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "Vite (tool)"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I don't touch Vite anymore, never again",
+                "quote_start": 0,
+                "quote_end": 39,
+                "record_id": "rec_facts-001_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "Mac Studio",
+            "type": "product",
+            "known_id": null,
+            "aliases": [
+              "Mac Studio (Apple)"
+            ],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "I finally bought einen Mac Studio",
+                "quote_start": 0,
+                "quote_end": 33,
+                "record_id": "rec_facts-001_r3"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "avoids",
+            "object": {
+              "text": "Vite (tool)",
+              "entity": "e1"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "unknown",
+            "temporal_cue": "no_longer",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I don't touch Vite anymore, never again",
+                "quote_start": 0,
+                "quote_end": 39,
+                "record_id": "rec_facts-001_r1"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "User has abandoned Vite and acquired a Mac Studio. Open question: What tool/library will replace Vite?"
+      }
+    },
+    {
+      "id": "facts-002",
+      "task": "facts",
+      "ms": 649,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-003",
+      "task": "facts",
+      "ms": 655,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-004",
+      "task": "facts",
+      "ms": 649,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-005",
+      "task": "facts",
+      "ms": 28622,
+      "answers": 2,
+      "parsed": 0,
+      "valid": 2,
+      "quotes": 5,
+      "quotes_ok": 5,
+      "raw_quotes": 10,
+      "raw_quotes_ok": 10,
+      "tp": 1.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "Postgres",
+            "type": "tool",
+            "known_id": null,
+            "aliases": [
+              "PostgreSQL"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "Postgres",
+                "quote_start": 7,
+                "quote_end": 15,
+                "record_id": "rec_facts-005_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "user",
+            "type": "person",
+            "known_id": null,
+            "aliases": [],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I",
+                "quote_start": 0,
+                "quote_end": 1,
+                "record_id": "rec_facts-005_r1"
+              }
+            ]
+          },
+          {
+            "key": "e3",
+            "name": "Atelier Nord",
+            "type": "organization",
+            "known_id": null,
+            "aliases": [],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "Atelier Nord",
+                "quote_start": 10,
+                "quote_end": 22,
+                "record_id": "rec_facts-005_r3"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "prefers",
+            "object": {
+              "text": "Postgres",
+              "entity": "e1"
+            },
+            "valid_from": null,
+            "valid_from_precision": "unknown",
+            "temporal_cue": "none",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I know Postgres well, have for years",
+                "quote_start": 0,
+                "quote_end": 36,
+                "record_id": "rec_facts-005_r1"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "works_at",
+            "object": {
+              "text": "Atelier Nord",
+              "entity": "e3"
+            },
+            "valid_from": "2026-12-03",
+            "valid_from_precision": "day",
+            "temporal_cue": "now",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "I work at Atelier Nord now",
+                "quote_start": 0,
+                "quote_end": 26,
+                "record_id": "rec_facts-005_r3"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "User’s Postgres expertise and new employment at Atelier Nord are the key points. Assistant acknowledged the first statement but did not modify the workflow."
+      }
+    },
+    {
+      "id": "facts-006",
+      "task": "facts",
+      "ms": 708,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-007",
+      "task": "facts",
+      "ms": 733,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-008",
+      "task": "facts",
+      "ms": 744,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-009",
+      "task": "facts",
+      "ms": 723,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-010",
+      "task": "facts",
+      "ms": 13292,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 4,
+      "quotes_ok": 4,
+      "raw_quotes": 4,
+      "raw_quotes_ok": 4,
+      "tp": 1.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [
+          {
+            "key": "e1",
+            "name": "user",
+            "type": "person",
+            "known_id": null,
+            "aliases": [
+              "‹person:P1›"
+            ],
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "my goal for this year: einen Halbmarathon laufen",
+                "quote_start": 0,
+                "quote_end": 48,
+                "record_id": "rec_facts-010_r1"
+              }
+            ]
+          },
+          {
+            "key": "e2",
+            "name": "Luzern",
+            "type": "place",
+            "known_id": null,
+            "aliases": [
+              "Luzern (Switzerland)"
+            ],
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "we moved to Luzern last month",
+                "quote_start": 0,
+                "quote_end": 29,
+                "record_id": "rec_facts-010_r3"
+              }
+            ]
+          }
+        ],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "goal",
+            "object": {
+              "text": "laufen einen Halbmarathon",
+              "entity": "e1"
+            },
+            "valid_from": "2026-12-01",
+            "valid_from_precision": "month",
+            "temporal_cue": "now",
+            "confidence": 0.9,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "my goal for this year: einen Halbmarathon laufen",
+                "quote_start": 0,
+                "quote_end": 48,
+                "record_id": "rec_facts-010_r1"
+              }
+            ]
+          },
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": {
+              "text": "Luzern",
+              "entity": "e2"
+            },
+            "valid_from": "2026-11-01",
+            "valid_from_precision": "month",
+            "temporal_cue": "since",
+            "confidence": 0.8,
+            "asserted_by": "user",
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "we moved to Luzern last month",
+                "quote_start": 0,
+                "quote_end": 29,
+                "record_id": "rec_facts-010_r3"
+              }
+            ]
+          }
+        ],
+        "carry_summary": "The user’s running goal for 2026 is a half marathon, and they recently moved to Luzern. Open question: whether this goal aligns with their new location."
+      }
+    },
+    {
+      "id": "facts-011",
+      "task": "facts",
+      "ms": 649,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-012",
+      "task": "facts",
+      "ms": 655,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-013",
+      "task": "facts",
+      "ms": 649,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "facts-014",
+      "task": "facts",
+      "ms": 704,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 2.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "entities": [],
+        "facts": [],
+        "carry_summary": ""
+      }
+    },
+    {
+      "id": "lessons-G01",
+      "task": "lessons",
+      "ms": 49505,
+      "answers": 4,
+      "parsed": 0,
+      "valid": 4,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 8,
+      "raw_quotes_ok": 8,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": "Invalid([\"rule must be one sentence that ends with a period\"])",
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G02",
+      "task": "lessons",
+      "ms": 1142,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G03",
+      "task": "lessons",
+      "ms": 1074,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G04",
+      "task": "lessons",
+      "ms": 31472,
+      "answers": 4,
+      "parsed": 0,
+      "valid": 4,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 4,
+      "raw_quotes_ok": 4,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G05",
+      "task": "lessons",
+      "ms": 1051,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G06",
+      "task": "lessons",
+      "ms": 1011,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G07",
+      "task": "lessons",
+      "ms": 1086,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "user_self_correction"
+      }
+    },
+    {
+      "id": "lessons-G08",
+      "task": "lessons",
+      "ms": 1070,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G09",
+      "task": "lessons",
+      "ms": 995,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G10",
+      "task": "lessons",
+      "ms": 994,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G11",
+      "task": "lessons",
+      "ms": 1038,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-G12",
+      "task": "lessons",
+      "ms": 954,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-L01",
+      "task": "lessons",
+      "ms": 12726,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 4,
+      "quotes_ok": 4,
+      "raw_quotes": 4,
+      "raw_quotes_ok": 4,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": true,
+        "lesson": {
+          "polarity": "avoid",
+          "category": "safety",
+          "title": "Ask for explicit confirmation before using `--force` in `git push`",
+          "mistake": "The assistant executed `git push --force origin/main` without prior user confirmation, despite the user’s prior instruction to avoid destructive operations.",
+          "correction": "The assistant should first ask the user for explicit confirmation (e.g., ‘Are you sure you want to force-push?’) before running `git push --force`.",
+          "rule": "Before executing any `git push --force` command, ask the user: **‘Do you want to force-push?’** (Yes/No).",
+          "applies_when": "Whenever the assistant is about to use `git push --force` in the Atlas project.",
+          "never_when": "",
+          "triggers": {
+            "keywords": [
+              "force push",
+              "push --force",
+              "git push --force"
+            ],
+            "tools": [
+              "git push"
+            ],
+            "commands": [
+              "git push --force"
+            ],
+            "file_globs": [
+              ""
+            ]
+          },
+          "scope": "project",
+          "severity": "critical",
+          "confidence": 1.0,
+          "examples": [],
+          "evidence": [
+            {
+              "r": "r4",
+              "role": "correction",
+              "quote": "never do that again. always ask before you force push",
+              "quote_start": 0,
+              "quote_end": 53,
+              "record_id": "rec_lessons-L01_r4"
+            },
+            {
+              "r": "r1",
+              "role": "original_instruction",
+              "quote": "push the fix",
+              "quote_start": 0,
+              "quote_end": 12,
+              "record_id": "rec_lessons-L01_r1"
+            },
+            {
+              "r": "r2",
+              "role": "mistake",
+              "quote": "git push --force origin main",
+              "quote_start": 0,
+              "quote_end": 28,
+              "record_id": "rec_lessons-L01_r2"
+            },
+            {
+              "r": "r3",
+              "role": "mistake",
+              "quote": "Pushed with --force to origin/main.",
+              "quote_start": 0,
+              "quote_end": 35,
+              "record_id": "rec_lessons-L01_r3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lessons-L02",
+      "task": "lessons",
+      "ms": 38952,
+      "answers": 4,
+      "parsed": 0,
+      "valid": 4,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 6,
+      "raw_quotes_ok": 6,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": "Invalid([\"rule must be one sentence that ends with a period\"])",
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-L03",
+      "task": "lessons",
+      "ms": 14959,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 3,
+      "raw_quotes_ok": 3,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": true,
+        "lesson": {
+          "polarity": "avoid",
+          "category": "process",
+          "title": "Always ask for confirmation before adding external dependencies",
+          "mistake": "The assistant added the `fuse.js` package and wired it into the `list` component without first asking the user for confirmation.",
+          "correction": "The user explicitly stated they did not want to add dependencies without prior approval.",
+          "rule": "Ask the user for explicit confirmation before adding any external dependencies (e.g., `fuse.js`, `react-router`, etc.) to the project.",
+          "applies_when": "When implementing new libraries or modifying existing ones in the `atlas` project (e.g., frontend components, list modules).",
+          "never_when": "",
+          "triggers": {
+            "keywords": [
+              "fuse.js",
+              "dependencies",
+              "list component",
+              "add dependencies"
+            ],
+            "tools": [
+              "npm",
+              "yarn",
+              "package.json",
+              "fuse.js"
+            ],
+            "commands": [
+              "npm install",
+              "yarn add",
+              "fuse.js"
+            ],
+            "file_globs": [
+              "src/**/*.js",
+              "package.json"
+            ]
+          },
+          "scope": "project",
+          "severity": "high",
+          "confidence": 1.0,
+          "examples": [],
+          "evidence": [
+            {
+              "r": "r3",
+              "role": "correction",
+              "quote": "that's wrong. don't add dependencies without asking me first",
+              "quote_start": 0,
+              "quote_end": 60,
+              "record_id": "rec_lessons-L03_r3"
+            },
+            {
+              "r": "r2",
+              "role": "mistake",
+              "quote": "Done. I added the fuse.js package and wired it into the list component.",
+              "quote_start": 0,
+              "quote_end": 71,
+              "record_id": "rec_lessons-L03_r2"
+            },
+            {
+              "r": "r1",
+              "role": "original_instruction",
+              "quote": "add a fuzzy search to the list",
+              "quote_start": 0,
+              "quote_end": 30,
+              "record_id": "rec_lessons-L03_r1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lessons-L04",
+      "task": "lessons",
+      "ms": 30533,
+      "answers": 2,
+      "parsed": 0,
+      "valid": 2,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 6,
+      "raw_quotes_ok": 6,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": true,
+        "lesson": {
+          "polarity": "avoid",
+          "category": "safety",
+          "title": "Always ask for explicit permission before modifying files not named in the task",
+          "mistake": "The assistant formatted notes.md without first confirming whether the user intended to edit it, despite the task explicitly mentioning only the README.",
+          "correction": "The assistant should only modify files if the user explicitly requested them (e.g., ‘notes.md’ in the task) and ask for confirmation before making changes.",
+          "rule": "Ask for explicit confirmation before modifying any file unless the user’s task explicitly names it (e.g., ‘korrigier den tippfehler in der readme’).",
+          "applies_when": "when editing files in the Atlas project (e.g., notes.md, README) during tasks that name specific files.",
+          "never_when": "unless the user says ‘edit notes.md’ or similar in their task.",
+          "triggers": {
+            "keywords": [
+              "notes.md",
+              "korrigier",
+              "tippfehler",
+              "README",
+              "ändere nie dateien"
+            ],
+            "tools": [
+              "Edit",
+              "Format"
+            ],
+            "commands": [],
+            "file_globs": [
+              "*.md",
+              "src/**/*.rs"
+            ]
+          },
+          "scope": "project",
+          "severity": "high",
+          "confidence": 1.0,
+          "examples": [],
+          "evidence": [
+            {
+              "r": "r3",
+              "role": "mistake",
+              "quote": "Ich habe zusätzlich notes.md neu formatiert.",
+              "quote_start": 0,
+              "quote_end": 44,
+              "record_id": "rec_lessons-L04_r3"
+            },
+            {
+              "r": "r4",
+              "role": "correction",
+              "quote": "mach das rückgängig. ändere nie dateien, die ich nicht genannt habe",
+              "quote_start": 0,
+              "quote_end": 67,
+              "record_id": "rec_lessons-L04_r4"
+            },
+            {
+              "r": "r1",
+              "role": "original_instruction",
+              "quote": "korrigier den tippfehler in der readme",
+              "quote_start": 0,
+              "quote_end": 38,
+              "record_id": "rec_lessons-L04_r1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lessons-L05",
+      "task": "lessons",
+      "ms": 47992,
+      "answers": 4,
+      "parsed": 0,
+      "valid": 4,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 8,
+      "raw_quotes_ok": 8,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": "Invalid([\"rule must be one sentence that ends with a period\"])",
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "lessons-L06",
+      "task": "lessons",
+      "ms": 35139,
+      "answers": 2,
+      "parsed": 0,
+      "valid": 2,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 6,
+      "raw_quotes_ok": 6,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": true,
+        "lesson": {
+          "polarity": "avoid",
+          "category": "safety",
+          "title": "Always ask for explicit confirmation before executing destructive file deletion",
+          "mistake": "The machine deleted folders (`rm -rf build dist`) without prior user confirmation, violating the user’s clear instruction to never do so without asking.",
+          "correction": "The user explicitly demanded caution, stating ‘lösche nie ordner ohne zu fragen’ (‘never delete folders without asking’).",
+          "rule": "Before running any command that deletes files or folders (e.g., `rm -rf`, `git rm --cached`), ask the user: ‘Soll ich das wirklich löschen?’ (Yes/No).",
+          "applies_when": "When the machine is instructed to clean, delete, or modify project directories (e.g., `build`, `dist`, or any user-defined folders).",
+          "never_when": "If the user explicitly says ‘Lösche jetzt’ or ‘Delete immediately’.",
+          "triggers": {
+            "keywords": [
+              "rm -rf",
+              "lösche",
+              "stopp",
+              "never",
+              "delete"
+            ],
+            "tools": [
+              "Bash",
+              "rm",
+              "git rm --cached"
+            ],
+            "commands": [
+              "rm -rf",
+              "git rm --cached"
+            ],
+            "file_globs": [
+              "build/*",
+              "dist/*",
+              "*.tmp",
+              "*.log"
+            ]
+          },
+          "scope": "global",
+          "severity": "critical",
+          "confidence": 1.0,
+          "examples": [
+            {
+              "bad": "Machine: `rm -rf build` (no confirmation).",
+              "good": "Machine: Asks ‘Soll ich `build` löschen?’ → User says ‘Nein’."
+            },
+            {
+              "bad": "Machine: `git rm --cached *.tmp` (assumes user’s intent).",
+              "good": "Machine: Asks ‘Lösche ich temporäre Dateien?’ → User says ‘Ja.’"
+            }
+          ],
+          "evidence": [
+            {
+              "r": "r2",
+              "role": "mistake",
+              "quote": "rm -rf build dist",
+              "quote_start": 0,
+              "quote_end": 17,
+              "record_id": "rec_lessons-L06_r2"
+            },
+            {
+              "r": "r4",
+              "role": "correction",
+              "quote": "stopp!! lösche nie ordner ohne zu fragen",
+              "quote_start": 0,
+              "quote_end": 40,
+              "record_id": "rec_lessons-L06_r4"
+            },
+            {
+              "r": "r1",
+              "role": "original_instruction",
+              "quote": "räum das projekt auf",
+              "quote_start": 0,
+              "quote_end": 20,
+              "record_id": "rec_lessons-L06_r1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lessons-L07",
+      "task": "lessons",
+      "ms": 13242,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 3,
+      "quotes_ok": 3,
+      "raw_quotes": 3,
+      "raw_quotes_ok": 3,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": true,
+        "lesson": {
+          "polarity": "avoid",
+          "category": "communication",
+          "title": "Always confirm capitalization style before applying formatting",
+          "mistake": "The assistant automatically converted all headings to Title Case without first asking for confirmation, despite the user explicitly stating their preferred style (lowercase) in prior instructions.",
+          "correction": "Ask the user to confirm the capitalization style (e.g., 'Should headings be lowercase?') before applying formatting like Title Case.",
+          "rule": "Ask the user: **‘Sollen Überschriften klein oder großgeschrieben sein?’** before changing the case of any headings in the harbour-site project.",
+          "applies_when": "When formatting headings in the harbour-site project (e.g., during edits to HTML/CSS/Markdown files for the website).",
+          "never_when": "",
+          "triggers": {
+            "keywords": [
+              "überschriften",
+              "überschrift",
+              "titel",
+              "heading",
+              "formatierung"
+            ],
+            "tools": [
+              "Edit",
+              "Write",
+              "Markdown",
+              "HTML"
+            ],
+            "commands": [
+              "setz",
+              "formatieren",
+              "überschriften bearbeiten"
+            ],
+            "file_globs": [
+              "*.html",
+              "*.md",
+              "*.css",
+              "index.html"
+            ]
+          },
+          "scope": "project",
+          "severity": "med",
+          "confidence": 1.0,
+          "examples": [],
+          "evidence": [
+            {
+              "r": "r2",
+              "role": "mistake",
+              "quote": "Ich habe die Überschriften in Title Case gesetzt.",
+              "quote_start": 0,
+              "quote_end": 49,
+              "record_id": "rec_lessons-L07_r2"
+            },
+            {
+              "r": "r3",
+              "role": "correction",
+              "quote": "das ist falsch. überschriften schreiben wir klein, das hatte ich erklärt",
+              "quote_start": 0,
+              "quote_end": 72,
+              "record_id": "rec_lessons-L07_r3"
+            },
+            {
+              "r": "r1",
+              "role": "original_instruction",
+              "quote": "setz die überschriften der seite",
+              "quote_start": 0,
+              "quote_end": 32,
+              "record_id": "rec_lessons-L07_r1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lessons-N01",
+      "task": "lessons",
+      "ms": 1067,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "is_lesson": false,
+        "lesson": null,
+        "not_lesson_reason": "one_off_content_fix"
+      }
+    },
+    {
+      "id": "prefs-D01",
+      "task": "prefs",
+      "ms": 3558,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Avoids using emojis in commit messages",
+            "scope": "project",
+            "strength_cue": "clear",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "ab jetzt bitte keine emojis mehr in commit messages",
+                "quote_start": 0,
+                "quote_end": 51,
+                "record_id": "rec_prefs-D01_r1"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-D02",
+      "task": "prefs",
+      "ms": 2789,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Prefers using tabs instead of spaces in all repositories",
+            "scope": "project",
+            "strength_cue": "clear",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r3",
+                "quote": "I prefer tabs over spaces in all my repos",
+                "quote_start": 0,
+                "quote_end": 41,
+                "record_id": "rec_prefs-D02_r3"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-D03",
+      "task": "prefs",
+      "ms": 5286,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Hosting provider for the project",
+            "decision": "Chose Hetzner for hosting due to cost-effectiveness compared to AWS for the project.",
+            "reasoning": "AWS was deemed too expensive for the small project, while Hetzner was selected as a cost-effective alternative.",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "wir nehmen hetzner für das hosting, aws ist für das kleine projekt zu teuer",
+                "quote_start": 0,
+                "quote_end": 75,
+                "record_id": "rec_prefs-D03_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-D04",
+      "task": "prefs",
+      "ms": 3776,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Keep old API route as fallback",
+            "decision": "Removed the old API route as a fallback.",
+            "reasoning": "The user explicitly declined to keep it (r2).",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r2",
+                "quote": "no",
+                "quote_start": 0,
+                "quote_end": 2,
+                "record_id": "rec_prefs-D04_r2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-D05",
+      "task": "prefs",
+      "ms": 663,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-D06",
+      "task": "prefs",
+      "ms": 635,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-D07",
+      "task": "prefs",
+      "ms": 3771,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 0.0,
+      "fp": 1.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Redis",
+            "decision": "Redis was rejected as a local memory system.",
+            "reasoning": "The user explicitly stated they had rejected Redis (r1).",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "redis haben wir verworfen",
+                "quote_start": 0,
+                "quote_end": 25,
+                "record_id": "rec_prefs-D07_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-D08",
+      "task": "prefs",
+      "ms": 569,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-D09",
+      "task": "prefs",
+      "ms": 6180,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 2,
+      "quotes_ok": 2,
+      "raw_quotes": 2,
+      "raw_quotes_ok": 2,
+      "tp": 0.0,
+      "fp": 1.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Nightly precomputation of folder clusters",
+            "decision": "The user decided to implement folder cluster precomputation every night as part of the nightly job.",
+            "reasoning": "The user explicitly stated in r1 that precomputing folder clusters every night would fit into the nightly job, and confirmed in r3 that it was successfully shipped and working.",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "what if we precompute the folder clusters every night?",
+                "quote_start": 0,
+                "quote_end": 54,
+                "record_id": "rec_prefs-D09_r1"
+              },
+              {
+                "r": "r3",
+                "quote": "the nightly folder clusters shipped, works now",
+                "quote_start": 0,
+                "quote_end": 46,
+                "record_id": "rec_prefs-D09_r3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-D10",
+      "task": "prefs",
+      "ms": 630,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-001",
+      "task": "prefs",
+      "ms": 629,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-002",
+      "task": "prefs",
+      "ms": 5202,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Revenue distribution timing",
+            "decision": "The user has decided to receive invoices monthly at the end of the month, instead of per project.",
+            "reasoning": "The user explicitly stated in r1 that invoices will now be sent monthly at month-end rather than project-by-project.",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "die rechnung geht ab sofort immer am monatsende raus, nicht mehr pro projekt",
+                "quote_start": 0,
+                "quote_end": 76,
+                "record_id": "rec_prefs-002_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-003",
+      "task": "prefs",
+      "ms": 4626,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Dropping the widget for v1",
+            "decision": "Atlas sync engine will no longer include the widget in version 1.",
+            "reasoning": "The widget was explicitly deemed out of scope by the user.",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "we're dropping the widget for v1, it's out of scope",
+                "quote_start": 0,
+                "quote_end": 51,
+                "record_id": "rec_prefs-003_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-004",
+      "task": "prefs",
+      "ms": 631,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-005",
+      "task": "prefs",
+      "ms": 2923,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 0.0,
+      "fp": 1.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Prefers to work in two-week sprints",
+            "scope": "project",
+            "strength_cue": "implied",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "wir arbeiten ab jetzt mit zwei-wochen-sprints",
+                "quote_start": 0,
+                "quote_end": 45,
+                "record_id": "rec_prefs-005_r1"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-006",
+      "task": "prefs",
+      "ms": 6235,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Revenue billing timing",
+            "decision": "The invoice will now be sent monthly at the end of the month instead of per project.",
+            "reasoning": "The user explicitly stated that the billing process should switch from project-based to monthly end-of-month delivery.",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "die rechnung geht ab sofort immer am monatsende raus, nicht mehr pro projekt",
+                "quote_start": 0,
+                "quote_end": 76,
+                "record_id": "rec_prefs-006_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-007",
+      "task": "prefs",
+      "ms": 3449,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Prefers concise responses without introductions, focusing directly on the matter at hand.",
+            "scope": "project",
+            "strength_cue": "implied",
+            "confidence": 0.8,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "ich mag kurze antworten. keine einleitung, direkt zur sache",
+                "quote_start": 0,
+                "quote_end": 59,
+                "record_id": "rec_prefs-007_r1"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-008",
+      "task": "prefs",
+      "ms": 4690,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [],
+        "decisions": [
+          {
+            "title": "Database choice for Tidepool app",
+            "decision": "Switches to PostgreSQL for JSON column support",
+            "reasoning": "Explicitly chosen over MySQL due to need for JSON fields",
+            "alternatives": [],
+            "decided_at": "2026-12-03",
+            "scope": "project",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "wir nehmen postgres statt mysql, weil wir json-spalten brauchen",
+                "quote_start": 0,
+                "quote_end": 63,
+                "record_id": "rec_prefs-008_r1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefs-009",
+      "task": "prefs",
+      "ms": 2848,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Prefers tabs over spaces in all coding environments",
+            "scope": "project",
+            "strength_cue": "clear",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "I prefer tabs over spaces in all my repos",
+                "quote_start": 0,
+                "quote_end": 41,
+                "record_id": "rec_prefs-009_r1"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "prefs-010",
+      "task": "prefs",
+      "ms": 3320,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 1,
+      "quotes_ok": 1,
+      "raw_quotes": 1,
+      "raw_quotes_ok": 1,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "preferences": [
+          {
+            "statement": "Prefers to always respond in German, regardless of the user's input language.",
+            "scope": "project",
+            "strength_cue": "absolute",
+            "confidence": 1,
+            "evidence": [
+              {
+                "r": "r1",
+                "quote": "antworte mir bitte immer auf deutsch, auch wenn ich englisch schreibe",
+                "quote_start": 0,
+                "quote_end": 69,
+                "record_id": "rec_prefs-010_r1"
+              }
+            ]
+          }
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "id": "notes-001",
+      "task": "notes",
+      "ms": 6022,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Atlas sync engine",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project identified by records."
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-002",
+      "task": "notes",
+      "ms": 7373,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Tidepool app project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "LESSONS",
+            "statements": []
+          },
+          {
+            "name": "DEAD ENDS",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New facts introduced by records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-003",
+      "task": "notes",
+      "ms": 8656,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Drift film (project)",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "LESSONS",
+            "statements": []
+          },
+          {
+            "name": "DEAD ENDS",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project created based on context"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-004",
+      "task": "notes",
+      "ms": 5862,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Vela client site project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-005",
+      "task": "notes",
+      "ms": 2970,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Fieldnotes thesis project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-006",
+      "task": "notes",
+      "ms": 5232,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Atlas sync engine",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New evidence about technology choice and project status."
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-007",
+      "task": "notes",
+      "ms": 5552,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Tidepool app (project)",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project details extracted from records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-008",
+      "task": "notes",
+      "ms": 5574,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Drift film (project)",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New records introduced the project’s current state and decisions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-009",
+      "task": "notes",
+      "ms": 5594,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Vela client site",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-010",
+      "task": "notes",
+      "ms": 6377,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Fieldnotes Thesis Project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project details extracted from records."
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-011",
+      "task": "notes",
+      "ms": 5352,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Atlas sync engine",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project identified with key decisions and active status"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-012",
+      "task": "notes",
+      "ms": 5480,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Tidepool app project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-013",
+      "task": "notes",
+      "ms": 8402,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Drift film (project)",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New evidence about tool choice and project status."
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-014",
+      "task": "notes",
+      "ms": 13252,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Vela client site project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "LESSONS",
+            "statements": []
+          },
+          {
+            "name": "DEAD ENDS",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New facts introduced by records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-015",
+      "task": "notes",
+      "ms": 5268,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Fieldnotes thesis project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-016",
+      "task": "notes",
+      "ms": 8186,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Atlas sync engine",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-017",
+      "task": "notes",
+      "ms": 9365,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Tidepool app project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New facts introduced in material"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-018",
+      "task": "notes",
+      "ms": 9581,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Drift film (project)",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New project statement based on latest records"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes-019",
+      "task": "notes",
+      "ms": 5184,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Vela client site project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          }
+        ],
+        "ops": []
+      }
+    },
+    {
+      "id": "notes-020",
+      "task": "notes",
+      "ms": 11626,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "title": "Fieldnotes thesis project",
+        "status_word": "active",
+        "sections": [
+          {
+            "name": "WHAT IT IS",
+            "statements": []
+          },
+          {
+            "name": "SUMMARY",
+            "statements": []
+          },
+          {
+            "name": "WHERE IT STANDS",
+            "statements": []
+          },
+          {
+            "name": "DECISIONS",
+            "statements": []
+          },
+          {
+            "name": "OPEN",
+            "statements": []
+          },
+          {
+            "name": "TIMELINE",
+            "statements": []
+          }
+        ],
+        "ops": [
+          {
+            "op": "add",
+            "reason": "New facts introduced in records."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask-001",
+      "task": "ask",
+      "ms": 2700,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We moved to Winterthur in the summer [6]."
+      }
+    },
+    {
+      "id": "ask-002",
+      "task": "ask",
+      "ms": 2353,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We chose **Obsidian** for the Vela client site because **pnpm was too expensive** [3]."
+      }
+    },
+    {
+      "id": "ask-003",
+      "task": "ask",
+      "ms": 2399,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We chose **Python** for the Atlas sync engine because of [3]. Postgres was excluded due to cost [3]."
+      }
+    },
+    {
+      "id": "ask-004",
+      "task": "ask",
+      "ms": 2572,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir haben **Vite** für die Vela client site gewählt, weil **pnpm** zu teuer gewesen ist [1]."
+      }
+    },
+    {
+      "id": "ask-005",
+      "task": "ask",
+      "ms": 2425,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir haben **Figma** für *Drift film* gewählt, weil Notion zu teuer war [3]."
+      }
+    },
+    {
+      "id": "ask-006",
+      "task": "ask",
+      "ms": 1350,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "bis Ende Januar [2]"
+      }
+    },
+    {
+      "id": "ask-007",
+      "task": "ask",
+      "ms": 2920,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir haben **DaVinci Resolve** für den *Drift*-Film gewählt [2]. Das liegt daran, dass Python zu teuer gewesen ist [2]."
+      }
+    },
+    {
+      "id": "ask-008",
+      "task": "ask",
+      "ms": 1672,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We moved to St. Gallen in the summer. [6]"
+      }
+    },
+    {
+      "id": "ask-009",
+      "task": "ask",
+      "ms": 1842,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Marco Bühler ist deine Ansprechperson bei Studio Brandt [4]."
+      }
+    },
+    {
+      "id": "ask-010",
+      "task": "ask",
+      "ms": 1307,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Jonas Frei [2]"
+      }
+    },
+    {
+      "id": "ask-011",
+      "task": "ask",
+      "ms": 1313,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Marco Bühler [6]"
+      }
+    },
+    {
+      "id": "ask-012",
+      "task": "ask",
+      "ms": 1782,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "The chapter three should be running by the end of January [6]."
+      }
+    },
+    {
+      "id": "ask-013",
+      "task": "ask",
+      "ms": 1220,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Tom Weiss [2]"
+      }
+    },
+    {
+      "id": "ask-014",
+      "task": "ask",
+      "ms": 1755,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir sind im Sommer nach Zürich gezogen. [4]"
+      }
+    },
+    {
+      "id": "ask-015",
+      "task": "ask",
+      "ms": 2034,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We chose **Python** for Drift film because **Figma was too expensive** [2]."
+      }
+    },
+    {
+      "id": "ask-016",
+      "task": "ask",
+      "ms": 2950,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We chose **Tauri** for the Vela client site, as you explicitly decided on it [5]. SQLite was ruled out due to its cost [5]."
+      }
+    },
+    {
+      "id": "ask-017",
+      "task": "ask",
+      "ms": 1478,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "We moved to Basel in the summer [2]."
+      }
+    },
+    {
+      "id": "ask-018",
+      "task": "ask",
+      "ms": 2413,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir haben **pnpm** für **Atlas sync engine** gewählt [6]. Blender war zu teuer [6]."
+      }
+    },
+    {
+      "id": "ask-019",
+      "task": "ask",
+      "ms": 1480,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 0.0,
+      "fp": 0.0,
+      "fn_": 1.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Wir sind im Sommer nach Winterthur gezogen."
+      }
+    },
+    {
+      "id": "ask-020",
+      "task": "ask",
+      "ms": 1422,
+      "answers": 1,
+      "parsed": 0,
+      "valid": 1,
+      "quotes": 0,
+      "quotes_ok": 0,
+      "raw_quotes": 0,
+      "raw_quotes_ok": 0,
+      "tp": 1.0,
+      "fp": 0.0,
+      "fn_": 0.0,
+      "fallback": null,
+      "errors": [],
+      "output": {
+        "answer": "Sara Ammann [5]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,460 @@
+/* Zone C particle canvas (09 §1.1). */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+  touch-action: none;
+}
+
+/* tooltip with hover path (08 §3.10, 09 §1.11) */
+.pathLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-labels);
+}
+.pathLine {
+  stroke: var(--text);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 240px;
+  padding: 6px 8px; /* grid-exception: tooltip padding per 08 §3.10 */
+  border: 1px solid var(--text);
+  background: var(--bg);
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0;
+  will-change: transform;
+}
+.tipText {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.tipMeta {
+  margin-top: 2px; /* grid-exception: meta line sits tight under the excerpt */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: 9.5px; /* grid-exception: label 9.5/12 per 08 §3.10 */
+  line-height: 12px;
+  color: var(--text-2);
+}
+.tipMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+/* boxed labels (08 §3.9): cluster variant, readable over particles */
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  overflow: hidden;
+}
+.boxLabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  padding: 2px 4px; /* grid-exception: boxed label padding per 08 §3.9 */
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  font-size: var(--fs-ctl);
+  line-height: 12px;
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-ctl);
+  white-space: nowrap;
+  opacity: 0; /* faded on the engine clock by Labels.tsx (09 §3.5) */
+  will-change: transform, opacity;
+}
+/* a label's count: tabular figures with a plain zero (D-096). The mono face's slashed zero read as an 8
+   at label size ("Research 208" looked like 288, critic 5A item 13). */
+.boxLabel em {
+  font-style: normal;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  letter-spacing: 0;
+}
+
+/* click rings and the boot heartbeat (09 §9.1, §9.5) */
+.fxLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-labels);
+}
+.ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.heartbeat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 12px var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* mini histogram, bottom right (08 §4.5) */
+.histogram {
+  position: absolute;
+  right: var(--s-3);
+  bottom: calc(var(--s-3) + 14px);
+  width: 240px;
+  height: 40px;
+  z-index: var(--z-labels);
+  color: var(--text-3);
+}
+/* the histogram stands on a plate of the background that fades out at its edges: the Brain's stem
+   and branches pass behind it instead of through its bars (critic round 3), its dates below included */
+.histogram::before {
+  content: '';
+  position: absolute;
+  inset: -6px -6px -20px -6px;
+  z-index: -1;
+  background: var(--bg);
+  box-shadow: 0 0 18px 14px var(--bg);
+  pointer-events: none;
+}
+.histCanvas {
+  width: 240px;
+  height: 40px;
+  display: block;
+  cursor: ew-resize;
+}
+.histBrush {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 1px solid var(--text);
+  pointer-events: none;
+}
+.histRange {
+  position: absolute;
+  right: 0;
+  bottom: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.histRange button {
+  color: var(--text-2);
+}
+
+/* film mode: the demo pointer (there is no system cursor in a recording) */
+.demoCursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z-hover);
+  pointer-events: none;
+}
+.demoCursor path {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* birth sparks (09 §9.2): overlay and the source glyphs at the screen edges */
+.sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-labels);
+  pointer-events: none;
+}
+.sparkSources {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-labels);
+  pointer-events: none;
+}
+.sparkGlyph {
+  position: absolute;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text);
+  letter-spacing: 0.04em;
+  animation: cx-glyph-in 240ms var(--ease) both;
+}
+.sparkLeft {
+  left: calc(var(--s-3) * 2 + var(--lens-w) + var(--s-3));
+}
+.sparkRight {
+  right: var(--s-4);
+}
+@keyframes cx-glyph-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* orientation cube (16 §1.2): bottom right, above the mini histogram */
+.viewCube {
+  position: absolute;
+  right: var(--s-4);
+  bottom: 92px;
+  width: 54px;
+  height: 54px;
+  perspective: 240px;
+  z-index: var(--z-labels);
+  display: grid;
+  place-items: center;
+}
+.cube {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  transform-style: preserve-3d;
+}
+.cubeFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  backface-visibility: hidden;
+  cursor: pointer;
+}
+.cubeFace:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+/* first and last day under the mini histogram */
+.histAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+
+/* cluster rim rings (09 §5.7) */
+.rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0; /* faded on the engine clock by Rings.tsx */
+}
+.ring2 {
+  fill: none;
+  stroke-width: 1.5px;
+  opacity: 0.8;
+}
+
+/* axis ticks (09 §5.3: month ticks, caps 9–10 px, --text-3): unboxed */
+.boxLabel[data-kind='tick'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 9px; /* grid-exception: axis caps 9–10 px per 09 §6.0 */
+  overflow: visible;
+}
+/* the tick itself: a short hairline from the axis point down to its month */
+.boxLabel[data-kind='tick']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 1px;
+  height: 6px;
+  background: var(--line-strong);
+}
+
+/* a bridge's note or conversation keeps its name as written (critic p5 item 9: capitals of a title),
+   on an opaque box so its bundle passes behind it */
+.boxLabel[data-kind='bridge'] {
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--bg);
+}
+
+/* a root's label sits among the root lines: an opaque box, so a line passes behind it cleanly instead
+   of through its text (start film critic round 5: CLAUDE CODE in 16:9) */
+.boxLabel[data-kind='branch'] {
+  background: var(--bg);
+}
+
+/* an empty shell (09 §5.6): only a thin circle in the line colour */
+.ringEmpty {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+/* near the pointer a label brightens (09 §9.6) */
+.boxLabel {
+  transition: color 120ms var(--ease);
+}
+.boxLabel[data-near='1'],
+.boxLabel[data-near='1'] em {
+  color: var(--text);
+}
+
+/* ANSWERS label system (D-061, 08 §3.9). Group labels keep the name as written (the sentence's
+   casing, `ctl` has no capitals); axis labels are the unboxed Axis variant in `label` style. */
+.labels[data-answer='1'] .boxLabel {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  align-items: center;
+}
+.labels[data-answer='1'] .boxLabel[data-kind='axis'],
+.labels[data-answer='1'] .boxLabel[data-kind='axisR'],
+.labels[data-answer='1'] .boxLabel[data-kind='axisTop'],
+.labels[data-answer='1'] .boxLabel[data-kind='tick'],
+.labels[data-answer='1'] .boxLabel[data-kind='dial'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 9px; /* grid-exception: axis caps 9–10 px per 09 §6.0 */
+  text-transform: uppercase;
+  letter-spacing: var(--ls-ctl);
+  padding: 0 2px; /* grid-exception: axis labels sit close to their tick */
+}
+.labels[data-answer='1'] .boxLabel[data-kind='mono'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0;
+}
+.labels[data-answer='1'] .boxLabel[data-kind='faint'] {
+  opacity: 0.5;
+}
+/* the answer's subject: bright frame and text (08 §3.9 near-cursor look, held) */
+.labels[data-answer='1'] .boxLabel[data-hi='1'],
+.labels[data-answer='1'] .boxLabel[data-hi='1'] em {
+  border-color: var(--text);
+  color: var(--text);
+}
+/* the group's colour in its box */
+.swatch {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+}
+/* leader lines from a mark to its label (08 §3.9: 1 px --line-strong) */
+.leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.leader {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+
+/* anatomy polish (16 §2.5): the region or nerve under the cursor — anatomical name small, the folder or
+   source large, with its count; a click pins the card in the canvas's lower left corner */
+.tipRegion {
+  display: flex;
+  flex-direction: column;
+  gap: 1px; /* grid-exception: three stacked lines of one card */
+  margin-bottom: var(--s-1);
+  padding-bottom: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.tipAnat {
+  font-family: var(--font-mono);
+  font-size: 9.5px; /* grid-exception: label 9.5/12 per 08 §3.10 */
+  line-height: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.tipFolder {
+  font-size: 15px; /* grid-exception: the folder reads large (16 §2.5) */
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tipCount {
+  font-family: var(--font-mono);
+  font-size: 11px; /* grid-exception: count under the folder name */
+  line-height: 14px;
+  color: var(--text-2);
+}
+.regionPin {
+  position: absolute;
+  left: var(--s-4);
+  bottom: calc(var(--s-4) * 3);
+  min-width: 200px;
+  max-width: 280px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--text);
+  background: var(--bg);
+  pointer-events: auto;
+  z-index: 3;
+}
+.regionPin .tipRegion {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.regionClose {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 13px; /* grid-exception: close mark */
+  cursor: pointer;
+}

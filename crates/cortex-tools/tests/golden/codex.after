@@ -1,0 +1,12 @@
+# my codex settings
+model = "o4"
+
+[mcp_servers.github]
+command = "gh-mcp" # the GitHub server
+args = []
+
+[mcp_servers.cortex]
+command = "/Users/test/Library/Application Support/CORTEX/bin/cortex"
+args = ["mcp", "--client", "codex"]
+startup_timeout_sec = 20
+tool_timeout_sec = 60

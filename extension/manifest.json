@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "CORTEX",
+  "version": "0.1.0",
+  "description": "Save the page you see and keep your AI chats in CORTEX on this Mac. Talks only to the CORTEX service on 127.0.0.1.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://chatgpt.com/*", "https://gemini.google.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "CORTEX",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    { "matches": ["https://claude.ai/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["lib/capture.js", "selectors/*.json"], "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://gemini.google.com/*"] }
+  ]
+}

@@ -1,0 +1,4 @@
+Copyright (c) 2026 the CORTEX authors. All rights reserved.
+
+This repository is proprietary software. crates/cortex-verify is licensed separately under
+Apache-2.0 (see crates/cortex-verify/LICENSE), so anyone can read and rebuild the proof checker.

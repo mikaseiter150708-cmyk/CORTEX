@@ -1,0 +1,12 @@
+{
+  "$id": "cortex/er_confirm.v1",
+  "type": "object", "required": ["pairs"],
+  "properties": { "pairs": { "type": "array", "items": {
+    "type": "object", "required": ["pair", "verdict", "confidence", "reason"], "additionalProperties": false,
+    "properties": {
+      "pair": { "type": "string", "pattern": "^p[0-9]+$" },
+      "verdict": { "enum": ["same", "different", "unsure"] },
+      "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+      "canonical_name": { "type": ["string","null"] },
+      "reason": { "type": "string", "maxLength": 200 } } } } }
+}

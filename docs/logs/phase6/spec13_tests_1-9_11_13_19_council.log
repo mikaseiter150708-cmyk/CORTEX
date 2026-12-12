@@ -1,0 +1,15 @@
+# cargo test -p cortex-core --test p6b_council --no-fail-fast (spec 13 tests 1-9, 11, 13, 19; 10 in the router part), 2026-12-11, load { 123.50 154.92 120.87 }
+     Running tests/p6b_council.rs (target/debug/build/cortex-core/a2bf129ccc1380d4/out/p6b_council-a2bf129ccc1380d4)
+
+running 9 tests
+test constellation_counts_open_calls_and_certified_answers ... ok
+test all_eight_stages_one_block_and_origins ... ok
+test hero_numbers_match_their_reference_queries ... ok
+test decomposed_question_has_parts_and_no_members_is_said ... ok
+test local_only_space_stays_out_with_a_visible_note ... ok
+test router_scores_feedback_and_routing ... ok
+test over_budget_sends_nothing_and_abort_shows_what_was_paid ... ok
+test disagreement_arithmetic_and_lessons_at_verify ... ok
+test demo_seed_fills_the_views ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.38s

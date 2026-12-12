@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 07 §1.6: registered with SMAppService.agent(plistName:) from the bundle, so the service shows up
+     as "CORTEX" in System Settings → General → Login Items and goes away with the app. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>                <string>app.cortex.daemon</string>
+  <key>BundleProgram</key>        <string>Contents/MacOS/cortex</string>
+  <key>ProgramArguments</key>     <array><string>cortex</string><string>daemon</string></array>
+  <key>RunAtLoad</key>            <true/>
+  <key>KeepAlive</key>            <dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key>     <integer>10</integer>
+  <key>ProcessType</key>          <string>Background</string>
+  <key>LowPriorityBackgroundIO</key><true/>
+  <key>Nice</key>                 <integer>5</integer>
+  <key>EnvironmentVariables</key> <dict><key>CORTEX_LAUNCHED_BY</key><string>launchd</string>
+                                        <key>MallocSpaceEfficient</key><string>1</string></dict>
+  <key>AssociatedBundleIdentifiers</key><array><string>app.cortex.desktop</string></array>
+</dict>
+</plist>

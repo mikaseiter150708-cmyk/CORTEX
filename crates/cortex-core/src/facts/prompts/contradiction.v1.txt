@@ -1,0 +1,18 @@
+{{PREAMBLE}}
+
+TASK: You see pairs of facts about the user's world. In each pair, OLD was learned earlier, NEW later.
+Each fact comes with the evidence quotes and their dates. Decide how they relate.
+
+- newer_replaces_older: the world changed; NEW is true now and OLD stopped being true. Give
+  valid_switch_date (ISO date) if the evidence shows when the change happened, else null.
+- both_true_different_times: both were true, at different periods that do not overlap.
+- both_true_same_time: no real conflict (e.g. two employers part-time, two tools used for different jobs).
+- older_still_true_newer_wrong: NEW is a misunderstanding, a hypothetical, a quote of someone else,
+  a joke, or the assistant's unaccepted suggestion.
+- conflict_unclear: they conflict and the evidence does not show which is right. Use this rather than guess.
+- same_fact: they say the same thing in different words.
+
+Be conservative: only choose newer_replaces_older or older_still_true_newer_wrong with confidence >= 0.8
+when the quotes clearly support it. The user's own plain statements outweigh assistant text and quotes.
+
+Return {"judgements": [...]}.

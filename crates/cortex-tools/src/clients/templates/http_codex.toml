@@ -1,0 +1,4 @@
+url = "http://127.0.0.1:<PORT>/mcp"
+http_headers = { Authorization = "Bearer <TOKEN>" }
+startup_timeout_sec = 20
+tool_timeout_sec = 60

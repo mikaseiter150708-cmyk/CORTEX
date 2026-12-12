@@ -1,0 +1,141 @@
+{
+  "format": 1,
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "v1.1.1",
+    "license": "MIT",
+    "license_url": "https://github.com/ggml-org/llama.cpp/blob/v1.1.1/LICENSE",
+    "notice": "llama.cpp v1.1.1 (commit 1579b025) and ggml: Copyright (c) 2023-2026 The ggml authors. MIT License."
+  },
+  "models": [
+    {
+      "default": true,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assistant_prefix": "<think>\n\n</think>\n\n",
+      "kv_q8": true,
+      "measured": {
+        "device": "Apple M2 Pro, 16 GB (the owner's Mac, under its usual load)",
+        "date": "2026-12-05",
+        "words_per_s": 20.6,
+        "tokens_in_per_s": 488.0,
+        "tokens_out_per_s": 26.1,
+        "load_s": 5.9,
+        "extra_mb": 392.0,
+        "tasks": {
+          "ask": {
+            "cases": 40,
+            "f1": 1.0,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": null,
+            "raw_quote_share": null,
+            "s_per_case": 4.315,
+            "critic": null,
+            "quality": "full",
+            "note": "F1 1.000 ≥ 0.80"
+          },
+          "classify": {
+            "cases": 200,
+            "f1": 0.9838,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": null,
+            "raw_quote_share": null,
+            "s_per_case": 13.5371,
+            "critic": null,
+            "quality": "full",
+            "note": "F1 0.984 ≥ 0.80"
+          },
+          "facts": {
+            "cases": 120,
+            "f1": 0.8205,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": 1.0,
+            "raw_quote_share": 1.0,
+            "s_per_case": 18.9244,
+            "critic": null,
+            "quality": "full",
+            "note": "F1 0.821 ≥ 0.70"
+          },
+          "lessons": {
+            "cases": 80,
+            "f1": 0.9639,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": 1.0,
+            "raw_quote_share": 1.0,
+            "s_per_case": 10.8934,
+            "critic": null,
+            "quality": "full",
+            "note": "F1 0.964 ≥ 0.80"
+          },
+          "notes": {
+            "cases": 30,
+            "f1": null,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": null,
+            "raw_quote_share": null,
+            "s_per_case": 26.3737,
+            "critic": 1.0,
+            "quality": "no_ai",
+            "note": "critic 1/10 < 6: all 30 notes hold 0 statements (phase-4 critic, round 4)"
+          },
+          "prefs": {
+            "cases": 60,
+            "f1": 0.8636,
+            "reference_f1": null,
+            "json_valid": 1.0,
+            "quote_fidelity": 1.0,
+            "raw_quote_share": 1.0,
+            "s_per_case": 4.9316,
+            "critic": null,
+            "quality": "full",
+            "note": "F1 0.864 ≥ 0.75"
+          }
+        }
+      },
+      "name": "qwen3.5-4b",
+      "display": "Qwen3.5 4B",
+      "version": "3.5",
+      "tier": "small",
+      "license": "Apache-2.0",
+      "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "notice": "Qwen3.5-4B by the Qwen team, Alibaba Cloud (GGUF by Unsloth AI), Apache License 2.0.",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "file": "Qwen3.5-4B-Q4_K_M.gguf",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "size_bytes": 2740937888,
+      "context": 8192,
+      "min_ram_gb": 8,
+      "chat_template": "chatml",
+      "params_b": 4.0,
+      "batch": 256
+    }
+  ],
+  "not_offered": [
+    {
+      "name": "qwen3.5-9b",
+      "display": "Qwen3.5 9B",
+      "tier": "medium",
+      "reason": "Measured, not taken: on the reference Mac it never had the free memory it needs to load, and it was three times slower than Qwen3.5 4B."
+    },
+    {
+      "name": "ministral-3-3b",
+      "display": "Ministral 3 3B",
+      "tier": "small",
+      "reason": "Measured, not taken: weaker at facts and lessons, and its working memory is far above the 350 MB limit."
+    }
+  ],
+  "empty_tiers": [
+    {
+      "tier": "large",
+      "reason": "No model for Macs with 32 GB or more has been measured yet. Such a Mac uses Qwen3.5 4B."
+    }
+  ]
+}

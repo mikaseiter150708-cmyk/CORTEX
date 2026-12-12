@@ -1,0 +1,75 @@
+/* Settings → Plugins (02 §10): one block per plugin — name, version, author as given, its rights
+   in plain words, domains, state; the yes asks for Touch ID. Tokens only. */
+.install {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  margin: var(--s-3) 0 var(--s-6);
+}
+.path {
+  flex: 1;
+  max-width: 480px; /* grid-exception: the folder field */
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.plugin {
+  border-top: 1px solid var(--line);
+  padding: var(--s-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.name {
+  font-size: var(--fs-title-s);
+}
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+.state {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.state[data-state='enabled'] {
+  color: var(--ok);
+}
+.state[data-state='disabled'] {
+  color: var(--danger);
+}
+.rights {
+  margin: 0;
+  padding-left: var(--s-4);
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.actions {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.notices {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.view {
+  width: 100%;
+  height: 160px; /* grid-exception: a plugin view's height */
+  border: 1px solid var(--line-soft);
+  background: var(--bg);
+}

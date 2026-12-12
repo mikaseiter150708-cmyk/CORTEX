@@ -1,0 +1,41 @@
+{
+  "_about": "Invented web pages for the phase-8 demo record (Research and Reader). Nothing here is a real site; the .example domains cannot exist (RFC 2606).",
+  "pages": [
+    {
+      "url": "https://fieldnotes.example/local-first",
+      "title": "Why local-first software wins",
+      "keywords": ["local-first", "offline", "sync", "server", "data", "notes", "app"],
+      "file": "local-first.html"
+    },
+    {
+      "url": "https://byteatlas.example/crdt-gently",
+      "title": "Conflict-free replicated data types, gently",
+      "keywords": ["crdt", "conflicts", "merge", "sync", "offline", "notes"],
+      "file": "crdt-gently.html"
+    },
+    {
+      "url": "https://shellkernel.example/desktop-cost",
+      "title": "The quiet cost of desktop frameworks",
+      "keywords": ["desktop", "framework", "electron", "tauri", "bundle", "app"],
+      "file": "desktop-cost.html"
+    },
+    {
+      "url": "https://devpulse.example/electron-2026",
+      "title": "Electron in 2026: still the safe bet?",
+      "keywords": ["desktop", "framework", "electron", "app", "which"],
+      "file": "electron-2026.html"
+    },
+    {
+      "url": "https://dbweekly.example/sync-backends",
+      "title": "Picking a sync backend",
+      "keywords": ["sync", "server", "database", "postgres", "sqlite", "backend"],
+      "file": "sync-backends.html"
+    },
+    {
+      "url": "https://quietbits.example/offline-checklist",
+      "title": "An offline-first checklist for field apps",
+      "keywords": ["offline", "field", "checklist"],
+      "file": "offline-checklist.html"
+    }
+  ]
+}

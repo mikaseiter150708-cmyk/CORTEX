@@ -1,0 +1,64 @@
+# Spec 17 tests 9-11 (phase 7 acceptance), 2026-12-12T14:15Z, commit ff79f79 + test
+# load: { 5.77 7.31 7.33 }
+## test 9: cargo test -p cortex-core --test p6b_activity spec17_t09 -- --nocapture
+
+running 1 test
+--- verify.py on the package (stranger's folder)
+OK      P2  cortex-proof version 2
+OK      P1  block/fingerprint.bin
+OK      P1  witnesses/witnesses.json
+OK      P1  witnesses/de479a950fd66fc5891132818b29af19b309fc78115b0203d716530db3e6de48.eml
+OK      P1  certificate.pdf
+OK      P1  verify.py
+OK      P1  README.txt
+OK      P3  content matches the sealed hash
+OK      P4  entry hash recomputes
+OK      P5  entry is in the day block
+OK      P6  fingerprint recomputes
+OK      P7  stamped value = SHA-256(fingerprint)
+OK      W1  DKIM signature of test.example: valid
+SKIP    W1  git signature: listed; checking it needs more than this package holds
+SKIP    W1  co-signature of Anna: recorded as not valid, does not count
+OK      W1  co-signature of Anna: valid
+
+CONSISTENT  hashes, Merkle path and fingerprint hold.
+
+--- cortex-verify W1 lines
+OK DKIM signature of test.example: valid
+SKIP git signature: listed; checking it needs more than this package holds
+SKIP co-signature of Anna: recorded as not valid, does not count
+OK co-signature of Anna: valid
+--- verify.py on the changed mail
+OK      P2  cortex-proof version 2
+OK      P1  block/fingerprint.bin
+OK      P1  witnesses/witnesses.json
+OK      P1  witnesses/de479a950fd66fc5891132818b29af19b309fc78115b0203d716530db3e6de48.eml
+OK      P1  certificate.pdf
+OK      P1  verify.py
+OK      P1  README.txt
+OK      P3  content matches the sealed hash
+OK      P4  entry hash recomputes
+OK      P5  entry is in the day block
+OK      P6  fingerprint recomputes
+OK      P7  stamped value = SHA-256(fingerprint)
+FAIL    W1  DKIM signature of test.example: recorded as valid, but the body hash does not check out
+SKIP    W1  git signature: listed; checking it needs more than this package holds
+SKIP    W1  co-signature of Anna: recorded as not valid, does not count
+OK      W1  co-signature of Anna: valid
+
+INVALID  the package does not hold.
+
+test spec17_t09_proof_package_with_witnesses_checks_without_cortex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.66s
+
+## tests 10, 11: cargo test -p cortex-core --test preserve_backup -- --nocapture
+
+running 4 tests
+test preservation_package_checks_without_cortex ... ok
+test preservation_package_detects_changes ... ok
+test zip_json_csv_markdown_and_plain_sqlite ... ok
+test backup_restores_on_a_fresh_folder_and_refuses_wrong_or_changed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.46s
+

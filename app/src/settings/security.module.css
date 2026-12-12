@@ -1,0 +1,122 @@
+/* Settings → Security and Profile (spec 21 §5, 08 §5.31): toggle rows, a segment group for the start
+   film, the display-name field as a line (as in the sign-in window). */
+.rows {
+  max-width: 400px;
+}
+
+.segRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 400px;
+  height: var(--h-m);
+  color: var(--text-2);
+}
+.seg {
+  display: flex;
+  margin-right: var(--s-3);
+  border: 1px solid var(--line-control);
+}
+.seg button {
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-ctl);
+  color: var(--text-2);
+}
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+.seg button:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.seg button[aria-checked='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+
+.confirm {
+  max-width: 400px;
+  margin: var(--s-2) 0 var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+}
+.text {
+  margin: 0 0 var(--s-3);
+  color: var(--text-2);
+}
+.label {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.input {
+  display: block;
+  width: 100%;
+  height: var(--h-m);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-control);
+  background: transparent;
+  font-size: var(--fs-ui-l);
+  user-select: text;
+}
+.input:focus-visible {
+  outline: none;
+  border-image: var(--search-gradient) 1;
+}
+.problem {
+  min-height: var(--lh-ui);
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.ghost {
+  height: 20px;
+  padding: 0 var(--s-1);
+  color: var(--text-2);
+}
+.ghost:hover {
+  color: var(--text);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  row-gap: var(--s-1);
+  margin: 0 0 var(--s-4);
+}
+.facts dt {
+  color: var(--text-label);
+}
+.facts dd {
+  margin: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+.nameForm {
+  max-width: 400px;
+}
+.nameRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+}
+.help {
+  margin: var(--s-2) 0 0;
+  color: var(--text-label);
+}

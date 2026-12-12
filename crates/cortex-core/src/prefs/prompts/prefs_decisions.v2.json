@@ -1,0 +1,33 @@
+{
+  "$id": "cortex/prefs_decisions.v2",
+  "type": "object", "required": ["preferences", "decisions"], "additionalProperties": false,
+  "properties": {
+    "preferences": { "type": "array", "maxItems": 15, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "scope", "strength_cue", "confidence", "evidence"],
+      "properties": {
+        "statement": { "type": "string", "maxLength": 200, "description": "Third person about the user, e.g. 'Prefers answers in German.'" },
+        "scope": { "enum": ["global", "space", "project"] },
+        "strength_cue": { "enum": ["absolute", "clear", "implied"] },
+        "topic": { "enum": ["language", "tone", "format", "tools", "workflow", "visual_style", "privacy", "money", "schedule", "other"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "array", "minItems": 1, "maxItems": 3, "items": {
+          "type": "object", "required": ["r", "quote"], "properties": { "r": { "type": "string" }, "quote": { "type": "string", "maxLength": 200 } } } } } } },
+    "decisions": { "type": "array", "maxItems": 10, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "decision", "reasoning", "alternatives", "decided_at", "scope", "confidence", "evidence"],
+      "properties": {
+        "title": { "type": "string", "maxLength": 80 },
+        "decision": { "type": "string", "maxLength": 240 },
+        "reasoning": { "type": "string", "maxLength": 400, "description": "Only reasons stated in the records; empty string if none" },
+        "alternatives": { "type": "array", "maxItems": 5, "items": {
+          "type": "object", "required": ["name", "why_not"], "properties": {
+            "name": { "type": "string", "maxLength": 80 }, "why_not": { "type": "string", "maxLength": 200 } } } },
+        "decided_at": { "type": "string", "description": "ISO date of the record where it was decided" },
+        "scope": { "enum": ["global", "space", "project"] },
+        "reverses_known": { "type": ["string","null"], "description": "D-id from known_decisions if this reverses it" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "array", "minItems": 1, "maxItems": 3, "items": {
+          "type": "object", "required": ["r", "quote"], "properties": { "r": { "type": "string" }, "quote": { "type": "string", "maxLength": 200 } } } } } } }
+  }
+}

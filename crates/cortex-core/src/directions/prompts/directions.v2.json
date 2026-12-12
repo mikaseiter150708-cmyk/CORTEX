@@ -1,0 +1,38 @@
+{
+  "$id": "cortex/directions.v2",
+  "type": "object", "required": ["directions", "dead_ends", "outcomes"], "additionalProperties": false,
+  "properties": {
+    "directions": { "type": "array", "maxItems": 10, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "kind", "author", "confidence", "evidence"],
+      "properties": {
+        "statement": { "type": "string", "maxLength": 240 },
+        "kind": { "enum": ["hypothesis", "idea", "question", "plan"] },
+        "author": { "enum": ["human", "machine", "joint"] },
+        "known_id": { "type": ["string","null"], "description": "Y-id if this is a known direction raised again" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "$ref": "#/$defs/evidence" } } } },
+    "dead_ends": { "type": "array", "maxItems": 10, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "reason", "kind", "confidence", "evidence"],
+      "properties": {
+        "statement": { "type": "string", "maxLength": 240, "description": "What was tried or considered" },
+        "reason": { "type": "string", "maxLength": 300, "description": "Why it failed or was dropped, from the records" },
+        "kind": { "enum": ["failed_attempt", "rejected_option", "abandoned_plan", "disproved_hypothesis"] },
+        "direction_ref": { "type": ["string","null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "$ref": "#/$defs/evidence" } } } },
+    "outcomes": { "type": "array", "maxItems": 10, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["direction_ref", "result", "summary", "confidence", "evidence"],
+      "properties": {
+        "direction_ref": { "type": "string", "pattern": "^Y[0-9]+$" },
+        "result": { "enum": ["implemented", "confirmed", "disproved", "dropped", "partially"] },
+        "summary": { "type": "string", "maxLength": 240 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "$ref": "#/$defs/evidence" } } } }
+  },
+  "$defs": { "evidence": { "type": "array", "minItems": 1, "maxItems": 3, "items": {
+    "type": "object", "required": ["r", "quote"], "properties": {
+      "r": { "type": "string" }, "quote": { "type": "string", "maxLength": 200 } } } } }
+}

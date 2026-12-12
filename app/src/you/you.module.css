@@ -1,0 +1,490 @@
+/* You → Recall Log (spec/08 §5.8) and You → Memory (§5.10). The page frame, tab bar, segments,
+   buttons and the dropdown come from the Files page styles (ledger.module.css). */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  padding: 0 var(--page-pad) var(--s-12);
+}
+.summary {
+  margin: var(--s-2) 0 var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  min-height: var(--lh-mono-s);
+}
+.searchQ {
+  width: 200px;
+  height: var(--h-m);
+  padding: 0 6px; /* grid-exception: field padding of 08 §3.4 */
+  background: none;
+  border: 1px solid var(--line-control);
+  user-select: text;
+}
+.searchQ::placeholder {
+  color: var(--text-label);
+}
+.searchQ:hover {
+  border-color: var(--text-2);
+}
+.state {
+  margin-top: var(--s-12);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.state p {
+  margin: 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.loadLine {
+  position: relative;
+  display: block;
+  width: 240px;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loadLine::after {
+  content: '';
+  position: absolute;
+  inset: 0 70% 0 0;
+  background: var(--search-gradient);
+  animation: load 1.2s linear infinite;
+}
+@keyframes load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* ---------- the log table (08 §3.12) ---------- */
+.table {
+  border-top: var(--hairline) solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: 64px 104px minmax(0, 1fr) 168px 56px 40px 52px;
+  align-items: center;
+  column-gap: var(--s-2);
+  height: var(--h-l);
+  padding: 0 var(--s-1);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  font-size: var(--fs-ui);
+  animation: rowIn var(--t-ui) var(--ease) both;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.row:not(.thead):hover {
+  background: var(--hover-bg);
+  cursor: default;
+}
+.rowOpen {
+  background: var(--selected-bg);
+}
+.thead {
+  height: var(--h-m);
+  color: var(--text-label);
+  animation: none;
+}
+.time,
+.num,
+.gave {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.time {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.num {
+  text-align: right;
+}
+.over {
+  color: var(--text);
+}
+.client {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.query {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool {
+  margin-left: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.helpful {
+  display: flex;
+  gap: var(--s-1);
+}
+.toggle {
+  width: var(--h-s);
+  height: var(--h-s);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.toggle[aria-pressed='true'] {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-fg);
+}
+.blockWrap {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-1) var(--s-3) calc(64px + var(--s-2));
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.block {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+.mark {
+  display: inline-block;
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-control);
+  line-height: 12px; /* grid-exception: chip of 08 §3.16 inside the mono block */
+  color: var(--text);
+}
+.more {
+  margin-top: var(--s-2);
+}
+
+/* ---------- Memory Inspector ---------- */
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 var(--s-6);
+}
+.ask {
+  font-size: var(--fs-ui-l);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.picker {
+  position: relative;
+  width: 240px;
+}
+.pickChevron {
+  position: absolute;
+  top: 0;
+  right: 6px; /* grid-exception: field padding of 08 §3.4 */
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.dayRow {
+  display: flex;
+  align-items: flex-end;
+  height: var(--h-l);
+  padding: 0 var(--s-1) var(--s-1);
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--text-label);
+}
+.headNote {
+  color: var(--text-3);
+}
+.picker input {
+  width: 100%;
+  height: var(--h-m);
+  padding: 0 calc(6px + 12px + var(--s-1)) 0 6px; /* grid-exception: field padding of 08 §3.4 and the chevron */
+  background: none;
+  border: 1px solid var(--line-control);
+  user-select: text;
+}
+.picker input::placeholder {
+  color: var(--text);
+}
+.pickList {
+  position: absolute;
+  top: calc(100% + var(--s-1));
+  left: 0;
+  right: 0;
+  z-index: var(--z-popover);
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--s-1) 0;
+  list-style: none;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+}
+.pickList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: var(--h-m);
+  align-items: center;
+  padding: 0 var(--s-2);
+}
+.pickList > div:hover,
+.pickList > div[aria-selected='true'] {
+  background: var(--hover-bg);
+}
+.pickNote,
+.entityMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.pickEmpty {
+  color: var(--text-label);
+}
+.sectionHead {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--text-label);
+}
+.facts {
+  margin-bottom: var(--s-6);
+}
+.factsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s-2);
+}
+.factList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 96px 96px;
+  align-items: center;
+  column-gap: var(--s-3);
+  min-height: var(--h-l);
+  padding-top: var(--s-1);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.factText {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fact[data-status='superseded'] .factText,
+.fact[data-status='retracted'] .factText {
+  color: var(--text-2);
+}
+.validity {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.badge {
+  justify-self: start;
+  height: var(--h-chip);
+  padding: 0 var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--h-chip);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.active {
+  color: var(--text);
+}
+.superseded {
+  color: var(--text-3);
+}
+.disputed {
+  border: 1px solid var(--text);
+  line-height: 12px; /* grid-exception: 14 minus the border */
+  color: var(--text);
+}
+.retracted {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+.factActs {
+  display: flex;
+  justify-content: flex-end;
+}
+/* Edit inline (08 §5.10): subject and relation stay, the object is a field */
+.factEdit {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.factFixed {
+  flex: none;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.factInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-focus);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-ui-l);
+}
+.factNote {
+  grid-column: 1 / -1;
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.forgetFact {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+}
+.dangerButton {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.dangerButton:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--text-inverse);
+}
+.track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 2px; /* grid-exception: validity bar of 08 §5.10 */
+  margin: var(--s-1) 0 var(--s-1);
+  background: var(--line-soft);
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--text-2);
+}
+.fact[data-status='active'] .track i {
+  background: var(--text);
+}
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s-6) var(--s-8);
+}
+.list ul {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-m);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.itemText {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.itemDay {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.sev {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.none {
+  margin: var(--s-2) 0 0;
+  color: var(--text-label);
+}
+.given {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--s-8);
+  padding-top: var(--s-3);
+  border-top: var(--hairline) solid var(--line);
+}
+.keepCase {
+  text-transform: none;
+}
+.factActs button:disabled,
+.factActs button:disabled:hover {
+  color: var(--text-3);
+}
+
+/* a tooltip drawn by the page (the long form of GAVE, "Over budget"), canvas-tooltip style */
+.tip {
+  position: relative;
+}
+.tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--s-1));
+  z-index: var(--z-popover);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui-l);
+  white-space: nowrap;
+  pointer-events: none;
+}

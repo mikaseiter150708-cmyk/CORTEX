@@ -1,0 +1,28 @@
+# D-089 / D-101 wording: Council demo, Looking back, Agent Ops latency (2026-12-12T15:03:26Z)
+running 7 tests
+test energy_tiles_count_only_sourced_factors ... ok
+test looking_back_on_a_young_record_says_it_is_too_early ... ok
+test a_voice_capture_seals_the_recording_first_and_the_words_point_to_it ... ok
+test looking_back_quotes_a_repeated_line_once_with_one_date ... ok
+test quick_capture_seals_entries_and_fills_the_daily_note_in_the_vault ... ok
+test the_editor_saves_versions_links_and_refuses_to_overwrite_a_changed_file ... ok
+test looking_back_finds_a_drift_a_break_and_a_comeback ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.41s
+running 9 tests
+test constellation_counts_open_calls_and_certified_answers ... ok
+test router_scores_feedback_and_routing ... ok
+test disagreement_arithmetic_and_lessons_at_verify ... ok
+test local_only_space_stays_out_with_a_visible_note ... ok
+test decomposed_question_has_parts_and_no_members_is_said ... ok
+test all_eight_stages_one_block_and_origins ... ok
+test hero_numbers_match_their_reference_queries ... ok
+test over_budget_sends_nothing_and_abort_shows_what_was_paid ... ok
+test demo_seed_fills_the_views ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.90s
+running 2 tests
+test swarm_files_edges_exclusion_scrub_and_marks ... ok
+test agent_ops_roles_rules_matrix_and_status ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+# app: vitest src/agents
+ Test Files  3 passed (3)
+      Tests  16 passed (16)

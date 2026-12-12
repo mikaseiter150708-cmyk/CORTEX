@@ -1,0 +1,225 @@
+/* The onboarding (spec/08 §5.34): the whole window like the Set-Up screen (§5.32), content 560 wide
+   in the middle; step 1 is the Bring-in hub in compact rows (§5.33). Buttons come from the Files page. */
+.screen {
+  position: fixed;
+  inset: var(--titlebar-h) 0 0 0;
+  z-index: var(--z-modal);
+  overflow-y: auto;
+  background: var(--bg);
+}
+.content {
+  width: 560px;
+  max-width: calc(100% - 2 * var(--page-pad));
+  margin: 0 auto;
+  padding: var(--s-16) 0 var(--s-20);
+}
+.wordmark {
+  font-size: 13px; /* grid-exception: wordmark 13/16 per 08 §4.3 */
+  line-height: 16px;
+  letter-spacing: -0.02em; /* as the website's wordmark (21 §4) */
+}
+.wordmark b {
+  font-weight: 700;
+}
+.head {
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+}
+
+/* ---------- step indicator: 1 Sources · 2 AI mode · 3 Start ---------- */
+.steps {
+  display: flex;
+  gap: var(--s-4);
+  list-style: none;
+  margin: var(--s-6) 0 0;
+  padding: 0 0 var(--s-2);
+  border-bottom: var(--hairline) solid var(--line);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-3);
+}
+.stepItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+.stepItem[data-state='done'] {
+  color: var(--text-2);
+}
+.stepItem[aria-current='step'] {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.stepNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+}
+
+.title {
+  margin: var(--s-8) 0 var(--s-2);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  font-weight: var(--fw-semi);
+}
+.title:focus {
+  outline: none;
+}
+.note {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+
+/* ---------- step 1: compact Bring-in hub ---------- */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-3);
+  min-height: var(--s-12);
+  padding: var(--s-1) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.facts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.name {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.where,
+.amount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.amount {
+  color: var(--text-2);
+}
+.danger {
+  color: var(--danger);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.word {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  min-height: var(--s-12);
+  color: var(--text-2);
+}
+
+/* ---------- step 2: AI mode, a segmented control with one sentence under each choice ---------- */
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s-3);
+}
+.mode {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mode:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.mode[aria-checked='true'] {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.recommended {
+  margin: var(--s-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.means {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+
+/* ---------- step 3: what was chosen ---------- */
+.summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: var(--s-3) 0;
+  border-top: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.summary dt {
+  color: var(--text-label);
+}
+.summary dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* ---------- foot ---------- */
+.problem {
+  min-height: var(--lh-ui);
+  margin: var(--s-3) 0 0;
+  color: var(--text-2);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-8);
+}
+.primary {
+  height: var(--h-l);
+  padding: 0 var(--s-4);
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.primary:disabled {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}

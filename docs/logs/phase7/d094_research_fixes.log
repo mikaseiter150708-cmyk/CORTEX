@@ -1,0 +1,21 @@
+# D-094 / D-101 Research fixes: cargo test -p cortex-core --test research; --lib directions::signals (2026-12-12T15:02:26Z)
+running 10 tests
+test only_my_record_sends_nothing_and_a_selection_narrows_it ... ok
+test the_decision_on_the_question_is_an_own_passage_even_when_the_recall_misses_it ... ok
+test supporting_sentences_are_not_marked_as_contradicting ... ok
+test t30_offline_shows_only_the_own_record_with_the_exact_line ... ok
+test t29_a_web_sentence_that_recommends_a_dead_end_is_marked ... ok
+test with_a_model_own_entries_of_closed_spaces_stay_local_and_uncited_lines_go ... ok
+test t28_queries_hold_no_text_of_the_record_and_no_names ... ok
+test a_saved_research_note_is_not_quoted_back_and_shows_no_raw_id ... ok
+test saving_as_a_note_the_reader_hand_over_and_the_30_day_cache ... ok
+test the_answer_leads_with_the_records_own_decision ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.19s
+running 6 tests
+test directions::signals::tests::overlap_without_vectors ... ok
+test directions::signals::tests::a_dead_end_needs_a_reason_and_outcomes_need_a_known_direction ... ok
+test directions::signals::tests::a_dead_end_named_with_is_a_keeps_what_was_tried_whole ... ok
+test directions::signals::tests::example_13_5_gives_an_idea_and_a_dead_end_with_its_reason ... ok
+test directions::signals::tests::a_question_is_open_when_nobody_answers_it ... ok
+test directions::signals::tests::every_entry_of_13_1_matches_its_own_wording ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 504 filtered out; finished in 0.03s

@@ -1,0 +1,319 @@
+/* The phase-8 canvas views (D-065): threads and branches over the particles, dials, boxed labels,
+   the counter, the Scoreboard's editorial head, the Spectrum's legend and event log. */
+.threads {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0; /* faded on the engine clock by LabLines.tsx */
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* every mark sits at its projected point; the child places itself around it */
+.at {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.at > * {
+  position: absolute;
+  width: max-content;
+  white-space: nowrap;
+}
+.at[data-align='right'] > * {
+  left: var(--s-2);
+  transform: translateY(-50%);
+}
+.at[data-align='left'] > * {
+  right: var(--s-2);
+  transform: translateY(-50%);
+  text-align: right;
+}
+.at[data-align='above'] > * {
+  bottom: var(--s-2);
+  transform: translateX(-50%);
+}
+.at[data-align='center'] > * {
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.mark {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: var(--ls-label);
+  color: var(--text-2);
+}
+.markSub {
+  color: var(--text-3);
+}
+.mark[data-kind='box'] {
+  padding: 2px var(--s-1);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  color: var(--text-2);
+  max-width: 320px; /* grid-exception: a boxed label is cut with … at its own width */
+  white-space: normal;
+}
+.mark[data-kind='box'][data-hot='true'] {
+  border-color: var(--text);
+  color: var(--text);
+  box-shadow: 0 0 10px var(--text-glow, transparent);
+}
+.mark[data-kind='title'] {
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  letter-spacing: 0;
+  color: var(--text);
+}
+.mark[data-kind='value'] {
+  color: var(--text);
+}
+.mark[data-kind='row'] {
+  color: var(--text-label);
+}
+
+.dial {
+  width: 112px; /* grid-exception: the dial's own size */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+}
+.dial svg {
+  width: 112px;
+  height: 112px;
+}
+.ring {
+  fill: color-mix(in srgb, var(--bg) 70%, transparent);
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.ringSoft {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.ticks {
+  stroke: var(--text-3);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.arc {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.dialName {
+  position: absolute;
+  top: 56px;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-label);
+  color: var(--text);
+  max-width: 64px; /* grid-exception: inside the dial's inner ring */
+  white-space: normal;
+  text-align: center;
+}
+.dialSub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+
+.shot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.55;
+}
+.shot[data-hot='true'] {
+  opacity: 1;
+}
+.shot svg {
+  width: 40px;
+  height: 22px;
+}
+.shotText {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-2);
+}
+
+.head {
+  position: absolute;
+  right: var(--s-6);
+  top: var(--s-16);
+  z-index: var(--z-labels);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: var(--s-2);
+  max-width: 560px; /* grid-exception: the headline's measure */
+}
+/* the Scoreboard's head stands over the chart, editorial, on the left */
+.head[data-form='scoreboard'] {
+  left: var(--s-12);
+  right: auto;
+  top: var(--s-12);
+  align-items: flex-start;
+  text-align: left;
+  max-width: 760px; /* grid-exception: the headline on one line */
+}
+/* the only serif of the app besides Studio reports (13 §2.5, test 17) */
+.editorial {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: var(--fs-quote);
+  line-height: var(--lh-quote);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-display);
+  color: var(--text);
+}
+.demo {
+  margin: 0;
+  padding: 2px var(--s-2);
+  border: 1px dashed var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.back,
+.toggle {
+  height: 24px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-ctl);
+  line-height: var(--lh-ctl);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.back:hover,
+.toggle:hover {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+
+.counter {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-12);
+  transform: translateX(-50%);
+  z-index: var(--z-labels);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--ls-label);
+  color: var(--text);
+  pointer-events: none;
+}
+
+.legend {
+  position: absolute;
+  right: var(--s-6);
+  top: 160px; /* grid-exception: under the head */
+  z-index: var(--z-labels);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 160px; /* grid-exception: legend column */
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  height: 8px;
+}
+.legendEnds {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-3);
+}
+.kinds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+
+.log {
+  position: absolute;
+  left: 34%;
+  right: 272px; /* grid-exception: clear of the histogram */
+  bottom: var(--s-4);
+  z-index: var(--z-labels);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 180px; /* grid-exception: twelve log lines */
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.logLine {
+  display: flex;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.logLine[hidden] {
+  display: none;
+}
+.logTime,
+.logKind,
+.logName {
+  flex: none;
+}
+.logTime {
+  color: var(--text-3);
+}
+.logKind {
+  width: 40px; /* grid-exception: kind column */
+  color: var(--text);
+}
+.logName {
+  width: 72px; /* grid-exception: tool column */
+  overflow: hidden;
+  color: var(--text-3);
+}
+.logText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logDay {
+  color: var(--text-3);
+}

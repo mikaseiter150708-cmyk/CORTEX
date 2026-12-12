@@ -1,0 +1,160 @@
+[
+  {
+    "title": "Cycle",
+    "create_time": 1773000000.0,
+    "update_time": 1773000300.0,
+    "conversation_id": "conv-cyc",
+    "id": "conv-cyc",
+    "current_node": "n4",
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "n1"
+        ],
+        "message": null
+      },
+      "n1": {
+        "id": "n1",
+        "parent": "root",
+        "children": [
+          "n2"
+        ],
+        "message": {
+          "id": "n1",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1773000000.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "one"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "n2": {
+        "id": "n2",
+        "parent": "n4",
+        "children": [
+          "n3"
+        ],
+        "message": {
+          "id": "n2",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1773000030.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "two"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "n3": {
+        "id": "n3",
+        "parent": "n2",
+        "children": [
+          "n4"
+        ],
+        "message": {
+          "id": "n3",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1773000060.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "three"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "n4": {
+        "id": "n4",
+        "parent": "n3",
+        "children": [],
+        "message": {
+          "id": "n4",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1773000090.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "four"
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    }
+  },
+  {
+    "title": "Fine",
+    "create_time": 1773000500.0,
+    "update_time": 1773000800.0,
+    "conversation_id": "conv-ok",
+    "id": "conv-ok",
+    "current_node": "o2",
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "children": [
+          "o1"
+        ],
+        "message": null
+      },
+      "o1": {
+        "id": "o1",
+        "parent": "root",
+        "children": [
+          "o2"
+        ],
+        "message": {
+          "id": "o1",
+          "author": {
+            "role": "user"
+          },
+          "create_time": 1773000500.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "still imported"
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "o2": {
+        "id": "o2",
+        "parent": "o1",
+        "children": [],
+        "message": {
+          "id": "o2",
+          "author": {
+            "role": "assistant"
+          },
+          "create_time": 1773000530.0,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "yes"
+            ]
+          },
+          "metadata": {}
+        }
+      }
+    }
+  }
+]

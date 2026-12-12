@@ -1,0 +1,14 @@
+# Frame times of the phase-6 views (scripts/p6v_shots.mjs fps), headless Chrome, 1440x900, 2026-12-11
+# The Mac was shared with two other build agents and the model eval: see load_average_1min on every line.
+# spec 13 test 18 (Constellation with light dots, Pipeline playing back), spec 14 test 17 (swarm2000 = 2,000 cards, 20,000 lines)
+{"view":"constellation","frames":357,"mean_ms":16.76,"fps":59.7,"p95_ms":21.9,"max_ms":35.5,"over_20ms":23,"cards":0,"load_average_1min":[38.19140625,44.982421875]}
+{"view":"pipeline","frames":358,"mean_ms":16.71,"fps":59.9,"p95_ms":19.7,"max_ms":36.2,"over_20ms":15,"cards":0,"load_average_1min":[42.05419921875,41.82470703125]}
+{"view":"swarm","frames":345,"mean_ms":17.33,"fps":57.7,"p95_ms":23.4,"max_ms":68,"over_20ms":34,"cards":21,"load_average_1min":[42.82177734375,45.478515625]}
+# swarm2000 before the canvas (SVG, 22,000 elements):
+{"view":"swarm2000","frames":2,"mean_ms":3187.1,"fps":0.3,"p95_ms":3845.6,"max_ms":3845.6,"over_20ms":2,"cards":2000,"load_average_1min":[66.9931640625,71.2705078125]}
+# swarm2000 with the canvas renderer (commit 2c46018):
+{"view":"swarm2000","frames":142,"mean_ms":42.61,"fps":23.5,"p95_ms":155.4,"max_ms":299.9,"over_20ms":67,"cards":2000,"canvas_draw_ms_mean":2.9,"load_average_1min":[53.76220703125,48.96484375]}
+# re-measured at lower load (commit 2c46018 and later):
+{"view":"swarm2000","frames":202,"mean_ms":30.27,"fps":33,"p95_ms":93.4,"max_ms":138.6,"over_20ms":89,"cards":2000,"canvas_draw_ms_mean":1.6,"load_average_1min":[16.39697265625,15.806640625]}
+{"view":"swarm","frames":359,"mean_ms":16.66,"fps":60,"p95_ms":20.1,"max_ms":20.9,"over_20ms":20,"cards":21,"canvas_draw_ms_mean":null,"load_average_1min":[15.10107421875,13.94140625]}
+{"view":"constellation","frames":359,"mean_ms":16.66,"fps":60,"p95_ms":20,"max_ms":22,"over_20ms":17,"cards":0,"canvas_draw_ms_mean":null,"load_average_1min":[13.38525390625,12.49609375]}

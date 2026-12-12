@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CORTEX</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><span class="mark">cortex</span><span id="where" class="mono"></span></header>
+    <section id="pair" hidden>
+      <p>Pair with CORTEX on this Mac: Settings → Sources → Show a pairing code.</p>
+      <label for="code">Pairing code</label>
+      <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" />
+      <label for="port">Port</label>
+      <input id="port" inputmode="numeric" maxlength="5" />
+      <button id="doPair" type="button">Pair</button>
+    </section>
+    <section id="paired" hidden>
+      <button id="save" type="button">Save this page</button>
+      <button id="allow" type="button" class="ghost" hidden>Allow on this site</button>
+      <button id="unpair" type="button" class="ghost">Unpair</button>
+    </section>
+    <p id="said" role="status"></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

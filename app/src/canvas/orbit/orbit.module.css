@@ -1,0 +1,24 @@
+/* a flat view as a plane in space (16 §1.1): perspective on the box, the plane turns inside it */
+.orbit {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.orbit:active {
+  cursor: grabbing;
+}
+.plane {
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

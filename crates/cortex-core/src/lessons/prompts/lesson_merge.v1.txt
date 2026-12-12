@@ -1,0 +1,17 @@
+{{PREAMBLE}}
+
+TASK: You get a small set of lessons (rules for AI assistants) learned from different conversations with the
+same user, labelled L1, L2, ... Group them.
+
+- same_rule: they ask for the same behaviour, possibly in different words or languages. Write ONE merged
+  rule that keeps every concrete detail that appears in any member (thresholds, tool names, exceptions).
+- one_generalizes_other: one is a special case of the other. The merged rule is the general one, and the
+  special detail moves into applies_when or the rule if it adds a concrete threshold.
+- conflicting: they cover the same situation but demand opposite things. Do not merge. merged = null.
+- distinct: different topics. merged = null. Put each such lesson in its own group.
+
+Keep the language of the most recent member (the one with the latest date). Never make a rule vaguer than
+its members. Never drop a never_when exception that any member has. A merged rule is one imperative
+sentence of at most 160 characters.
+
+Return {"groups": [...]}; every input lesson must appear in exactly one group.

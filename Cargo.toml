@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/cortex-verify",
+  "crates/cortex-core",
+  "crates/cortex-tools",
+  "crates/cortex-ai",
+  "crates/cortex-llm",
+  "crates/cortex-mcp",
+  "crates/cortex-proxy",
+  "crates/cortex",
+  "demo",
+  "app/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

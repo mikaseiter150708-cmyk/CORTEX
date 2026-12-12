@@ -1,0 +1,12 @@
+{
+  "id": "com.example.link-check",
+  "name": "Link check",
+  "version": "0.3.0",
+  "apiVersion": "1",
+  "author": "Invented Example",
+  "description": "Checks whether saved links still answer.",
+  "main": "main.js",
+  "permissions": ["read:records", "write:records", "commands", "network"],
+  "network": ["status.example.test", "*.archive.example.test"],
+  "spaces": ["Reading"]
+}

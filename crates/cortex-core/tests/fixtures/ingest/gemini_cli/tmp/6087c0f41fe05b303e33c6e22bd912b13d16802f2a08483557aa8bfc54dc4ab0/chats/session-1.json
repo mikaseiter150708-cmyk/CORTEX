@@ -1,0 +1,48 @@
+{
+  "sessionId": "g-sess-1",
+  "projectHash": "6087c0f41fe05b303e33c6e22bd912b13d16802f2a08483557aa8bfc54dc4ab0",
+  "startTime": "2026-03-08T18:00:00.000Z",
+  "lastUpdated": "2026-03-08T18:03:00.000Z",
+  "messages": [
+    {
+      "id": "m1",
+      "timestamp": "2026-03-08T18:00:00.000Z",
+      "type": "user",
+      "content": "List the slowest tests in atlas."
+    },
+    {
+      "id": "m2",
+      "timestamp": "2026-03-08T18:00:20.000Z",
+      "type": "gemini",
+      "model": "gemini-test-2",
+      "content": "I ran the suite; merge::big_log takes 4.2 s.",
+      "toolCalls": [
+        {
+          "id": "tc1",
+          "name": "run_shell_command",
+          "args": {
+            "command": "cargo test -- --report-time"
+          },
+          "result": [
+            {
+              "text": "merge::big_log 4.2s"
+            }
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "timestamp": "2026-03-08T18:01:00.000Z",
+      "type": "info",
+      "content": "Checkpoint saved."
+    },
+    {
+      "id": "m4",
+      "timestamp": "2026-03-08T18:03:00.000Z",
+      "type": "error",
+      "content": "Quota exceeded for model gemini-test-2."
+    }
+  ]
+}

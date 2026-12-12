@@ -1,0 +1,97 @@
+# Known MCP clients (07 §2.2.1, §2.3). Data, not code: a new client is one more table here.
+# names    — `clientInfo.name` values the client sends in `initialize` (compared case-insensitively)
+# exe      — program names in its process chain (stdio bridge, 07 §2.2.1 point 2; the service's
+#            caller detection of spec 23 §2 looks for them among every caller's ancestors)
+# paths    — path markers: a program path or one of its first three arguments containing one of
+#            them is this client (native installs named by version, `node` clients; spec 23 §2)
+# vendor   — the service the passages go to; shown in the approval panel
+# locality — cloud | local | unknown (07 §2.2.2)
+# [prüfen] the exact clientInfo strings are to be checked against each client's current release.
+
+[[client]]
+slug = "claude-code"
+display_name = "Claude Code"
+vendor = "Anthropic"
+names = ["claude-code", "claude code"]
+exe = ["claude"]
+paths = ["/claude-code/", "/.local/share/claude/versions/", "@anthropic-ai/claude-code"]
+locality = "cloud"
+ui_control = true
+question = "Use CORTEX: what do you know about how I like to work, and which of my lessons apply to this repo?"
+
+[[client]]
+slug = "claude-desktop"
+display_name = "Claude Desktop"
+vendor = "Anthropic"
+names = ["claude desktop", "claude-ai", "claude"]
+exe = ["Claude"]
+paths = ["/Claude.app/Contents/MacOS/"]
+locality = "cloud"
+ui_control = true
+question = "Use CORTEX: what have I decided about this project so far, and what did I already try that failed?"
+
+[[client]]
+slug = "cursor"
+display_name = "Cursor"
+vendor = "the model provider chosen in Cursor"
+names = ["cursor-vscode", "cursor"]
+exe = ["Cursor"]
+paths = ["/Cursor.app/"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: which of my lessons and preferences apply to this codebase?"
+
+[[client]]
+slug = "codex"
+display_name = "Codex CLI"
+vendor = "OpenAI"
+names = ["codex-mcp-client", "codex"]
+exe = ["codex"]
+paths = ["@openai/codex", "/codex/bin/"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: what should you know about how I work before you start on this repo?"
+
+[[client]]
+slug = "gemini-cli"
+display_name = "Gemini CLI"
+vendor = "Google"
+names = ["gemini-cli-mcp-client", "gemini-cli", "gemini"]
+exe = ["gemini"]
+paths = ["@google/gemini-cli"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: which of my lessons apply to this task?"
+
+[[client]]
+slug = "antigravity"
+display_name = "Antigravity"
+vendor = "Google"
+names = ["antigravity"]
+exe = ["Antigravity"]
+paths = ["/Antigravity.app/"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: which of my lessons apply to this task?"
+
+[[client]]
+slug = "windsurf"
+display_name = "Windsurf"
+vendor = "the model provider chosen in Windsurf"
+names = ["windsurf", "codeium"]
+exe = ["Windsurf"]
+paths = ["/Windsurf.app/"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: which of my lessons and preferences apply to this codebase?"
+
+[[client]]
+slug = "vscode"
+display_name = "VS Code"
+vendor = "the model provider chosen in VS Code"
+names = ["visual studio code", "vscode"]
+exe = ["Code", "Electron"]
+paths = ["/Visual Studio Code.app/"]
+locality = "cloud"
+ui_control = false
+question = "Use CORTEX: which of my lessons and preferences apply to this codebase?"

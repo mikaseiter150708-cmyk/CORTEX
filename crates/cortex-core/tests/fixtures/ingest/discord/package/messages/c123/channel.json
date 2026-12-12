@@ -1,0 +1,9 @@
+{
+  "id": "123",
+  "type": 0,
+  "name": "atlas-dev",
+  "guild": {
+    "id": "900",
+    "name": "Atlas Builders"
+  }
+}

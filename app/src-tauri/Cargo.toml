@@ -1,0 +1,43 @@
+[package]
+name = "cortex-app"
+description = "The CORTEX window (Tauri 2): zones A–D; all data comes from the local REST API."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# spec 23: the development key of the Touch-ID proofs (debug builds with `dev-identity`); already in
+# the lock file through rustls
+ring = { version = "0.17", optional = true }
+serde_json = "1"
+sha2 = "0.10"
+tauri = { version = "2", features = ["tray-icon"] }
+# 07 §8.7: the updater (D-102). Asks only while `updates.check` is on and only when the release
+# configuration names a public key and an update address; a download whose signature does not match
+# that key is never installed.
+tauri-plugin-updater = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace", "NSAlert", "NSApplication", "NSButton", "NSControl", "NSResponder", "NSView"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSError", "NSData", "NSNotification", "NSDistributedNotificationCenter", "NSOperation"] }
+objc2-local-authentication = { version = "0.3", default-features = false, features = ["std", "block2", "LAContext", "LAError"] }
+security-framework = { version = "3", features = ["OSX_10_15"] }
+
+[dev-dependencies]
+# the updater test drives the plugin on a mock app (no window, no web view)
+tauri = { version = "2", features = ["tray-icon", "test"] }
+
+[features]
+# spec 23 §2: debug builds only — the app signs its Touch-ID proofs with the public test key of
+# crates/cortex/tests/fixtures/la/ (a release build with it does not compile)
+dev-identity = ["dep:ring"]
+
+[lints]
+workspace = true

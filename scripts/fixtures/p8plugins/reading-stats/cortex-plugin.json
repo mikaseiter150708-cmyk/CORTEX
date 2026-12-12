@@ -1,0 +1,12 @@
+{
+  "id": "com.example.reading-stats",
+  "name": "Reading stats",
+  "version": "1.0.0",
+  "apiVersion": "1",
+  "author": "Invented Example",
+  "description": "Counts this week's highlights and quotes and shows them in a small view.",
+  "main": "main.js",
+  "permissions": ["read:records", "views", "commands"],
+  "network": [],
+  "spaces": []
+}

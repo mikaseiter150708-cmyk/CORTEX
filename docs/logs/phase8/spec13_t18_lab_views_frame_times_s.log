@@ -1,0 +1,22 @@
+# spec 13 test 18: all new views 60 fps on an M1 (Candidates with 200,000 threads in the WebGPU path, 50,000
+# in WebGL2). scripts/p8_views.mjs fps <view> --seconds 6 · headless Chrome (ANGLE Metal; "webgpu available"),
+# 1440x900 at device scale 2, motion Full, real time (not film mode). Frames are measured from the moment the
+# view is asked for: the morph, the arrival, then a 35° camera turn half-way (the threads are drawn again on
+# every camera move). One phase-8 demo record (scripts/p8_one_record.sh): 52,176 particles; the record's own
+# lab run has about 60,000 threads (`threads`). Build: the final one of p8/r3-shots (219f8dc).
+# 2026-12-12 03:00, M2 Pro (no M1 here). The Mac was NOT quiet: the owner's Blender used about 2.2 cores and
+# the GPU the whole time (load average 10-16, see load_average_1min = before and after each run).
+{"test":"spec 13 test 18","view":"candidates","threads":60228,"particles":52176,"gpu":"webgpu available","frames":283,"mean_ms":20.85,"fps":48,"p50_ms":16.7,"p95_ms":50,"p99_ms":100,"max_ms":133.2,"over_20ms":35,"load_average_1min":[13.93212890625,13.697265625]}
+{"test":"spec 13 test 18","view":"tree","threads":59877,"particles":52176,"gpu":"webgpu available","frames":168,"mean_ms":35.61,"fps":28.1,"p50_ms":16.7,"p95_ms":100,"p99_ms":166.8,"max_ms":216.7,"over_20ms":66,"load_average_1min":[13.58642578125,12.73828125]}
+{"test":"spec 13 test 18","view":"scoreboard","threads":342,"particles":52176,"gpu":"webgpu available","frames":206,"mean_ms":28.72,"fps":34.8,"p50_ms":16.7,"p95_ms":83.3,"p99_ms":116.6,"max_ms":183.3,"over_20ms":59,"load_average_1min":[13.13037109375,12.47900390625]}
+{"test":"spec 13 test 18","view":"spectrum","threads":279,"particles":52176,"gpu":"webgpu available","frames":187,"mean_ms":32,"fps":31.3,"p50_ms":16.7,"p95_ms":83.3,"p99_ms":166.7,"max_ms":166.7,"over_20ms":72,"load_average_1min":[12.8408203125,12.93359375]}
+{"test":"spec 13 test 18","view":"multiples","threads":1404,"particles":52176,"gpu":"webgpu available","frames":312,"mean_ms":19.18,"fps":52.1,"p50_ms":16.7,"p95_ms":33.4,"p99_ms":50,"max_ms":100,"over_20ms":34,"load_average_1min":[11.7998046875,11.1748046875]}
+{"test":"spec 13 test 18","view":"crt-boot","threads":null,"particles":52176,"gpu":"webgpu available","frames":308,"mean_ms":19.43,"fps":51.5,"p50_ms":16.7,"p95_ms":16.8,"p99_ms":50,"max_ms":483.2,"over_20ms":7,"load_average_1min":[11.0673828125,11.4619140625]}
+# --threads 50000 and --threads 200000: the record already has 60,219 threads, and the overlay kept that
+# number (the stand-up of more threads did not reach the view); so 200,000 threads were NOT measured:
+{"test":"spec 13 test 18","view":"candidates","threads":60219,"particles":52176,"gpu":"webgpu available","frames":148,"mean_ms":40.54,"fps":24.7,"p50_ms":33.3,"p95_ms":100,"p99_ms":116.7,"max_ms":116.7,"over_20ms":79,"load_average_1min":[11.62451171875,11.013671875]}
+{"test":"spec 13 test 18","view":"candidates","threads":60219,"particles":52176,"gpu":"webgpu available","frames":135,"mean_ms":44.57,"fps":22.4,"p50_ms":33.3,"p95_ms":100,"p99_ms":233.4,"max_ms":450,"over_20ms":69,"load_average_1min":[10.44384765625,11.44921875]}
+# Result: NOT 60 fps under this load. p50 is one 60 Hz frame (16.7 ms) in every view; the means are 19-36 ms
+# because of stalls of 50-230 ms while the owner's Blender rendered. Multiples, CRT start and Candidates come
+# closest (48-52 fps); the Hypothesis tree (about 60,000 branches redrawn on the turn) is the slowest (28 fps).
+# A measurement on a quiet Mac (and on an M1) is still open.

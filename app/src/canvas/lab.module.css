@@ -1,0 +1,19 @@
+/* Engine lab page (development and acceptance runs only). */
+.lab {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+}
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stats {
+  position: absolute;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}

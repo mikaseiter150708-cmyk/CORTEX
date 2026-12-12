@@ -1,0 +1,58 @@
+/* The CRT retro start (14 §4.2): phosphor text on the tube's grey-blue, each written line underlined in
+   blue. The theme's scanlines and curvature lie over it (themes.css). */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-8);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.paper {
+  max-width: calc(100% - 2 * var(--s-8));
+  font-family: var(--font-pixel, var(--font-mono));
+  /* large enough to read across the room of the tube (critic 8A V7: about 9 px before) */
+  font-size: clamp(18px, 1.9vw, 30px); /* grid-exception: the letter's own size */
+  line-height: 1.6;
+  text-shadow: var(--text-glow);
+}
+.line {
+  margin: 0;
+  min-height: 1.6em;
+  white-space: pre-wrap;
+}
+.under {
+  text-decoration: underline;
+  text-decoration-color: var(--active-bg);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.9em;
+  margin-left: 2px;
+  background: var(--text);
+  vertical-align: baseline;
+}
+/* the flicker of the tube only with full motion (14 §4.2: Calm/Off without flicker) */
+.screen[data-motion='full'] .cursor {
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}

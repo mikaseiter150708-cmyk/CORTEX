@@ -1,0 +1,5 @@
+Tidepool - open questions
+
+Should the tide table refresh every hour or only on demand? Lena thinks hourly is enough.
+
+Call the harbour office about the sensor on pier 3.

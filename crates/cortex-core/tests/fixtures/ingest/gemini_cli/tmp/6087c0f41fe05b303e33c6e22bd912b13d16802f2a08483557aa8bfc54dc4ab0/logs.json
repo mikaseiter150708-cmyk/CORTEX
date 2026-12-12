@@ -1,0 +1,5 @@
+[
+  {"sessionId": "g-sess-0", "messageId": 0, "type": "user", "message": "Which crates does atlas pull in for merging?", "timestamp": "2026-03-07T10:15:00.000Z"},
+  {"sessionId": "g-sess-0", "messageId": 1, "type": "user", "message": "Only the direct ones.", "timestamp": "2026-03-07T10:16:30.000Z"},
+  {"sessionId": "g-sess-1", "messageId": 0, "type": "user", "message": "List the slowest tests in atlas.", "timestamp": "2026-03-08T18:00:00.000Z"}
+]

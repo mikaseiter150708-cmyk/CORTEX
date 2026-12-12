@@ -1,0 +1,327 @@
+/* Files → Reader and Review → Daily Review (02 §8, 08 §5.24): library, the reading column (640 wide,
+   body 13/20, hyphenation), margin notes beside their paragraph, CONNECTED on the right; highlights
+   on rgba(123, 92, 255, .28) as 08 §5.24 sets them. The Daily Review is one calm card at a time.
+   Page frame, buttons and segments come from the Files page styles. Tokens only. */
+.save {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  justify-content: flex-end;
+}
+.saveInput {
+  width: 100%;
+  max-width: 420px; /* grid-exception: the save field's width */
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.saveInput:focus {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 240px; /* grid-exception: library, reading, connected */
+  column-gap: var(--s-6);
+  padding: var(--s-4) var(--page-pad) 0;
+}
+.library,
+.reading,
+.connected {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--s-12);
+}
+.banner {
+  margin-bottom: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.colHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: var(--h-l);
+}
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.quiet {
+  color: var(--text-3);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.items li {
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.items li[data-current='true'] {
+  background: var(--selected-bg);
+}
+.items button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  width: 100%;
+  padding: var(--s-2) var(--s-1);
+  text-align: left;
+}
+.items button:hover {
+  background: var(--hover-bg);
+}
+.itemTitle {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.itemSub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.progress {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+.progress span {
+  display: block;
+  height: 1px;
+  background: var(--text-2);
+}
+
+/* ---------- reading column ---------- */
+.article {
+  max-width: 880px; /* grid-exception: 640 text + 200 margin + gap */
+  margin: 0 auto;
+}
+.articleHead {
+  max-width: 640px; /* grid-exception: 08 §5.24 reading column 640 */
+  margin-bottom: var(--s-6);
+}
+.articleTitle {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+}
+.articleMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.hint {
+  color: var(--text-3);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+.key {
+  margin-left: var(--s-1);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) 200px; /* grid-exception: reading column and its margin */
+  column-gap: var(--s-6);
+}
+.para,
+.heading {
+  margin: 0 0 var(--s-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  hyphens: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.heading {
+  margin-top: var(--s-4);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  font-weight: var(--fw-semi);
+}
+.hl {
+  color: inherit;
+  background: rgba(123, 92, 255, 0.28); /* grid-exception: 08 §5.24 highlight colour */
+  cursor: pointer;
+  transition: background var(--t-ui) var(--ease);
+}
+.hl[data-active='true'],
+.hl:hover {
+  background: rgba(123, 92, 255, 0.44); /* grid-exception: the highlight in focus */
+  outline: none;
+}
+.margin {
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+.note {
+  margin-bottom: var(--s-2);
+  padding-left: var(--s-2);
+  border-left: 1px solid var(--line-strong);
+  color: var(--text-2);
+}
+.note[data-active='true'] {
+  border-left-color: var(--violet);
+  color: var(--text);
+}
+.noteDate {
+  display: block;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+}
+.noteForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.noteInput {
+  min-height: 72px; /* grid-exception: three lines of a note */
+  padding: var(--s-1);
+  border: 1px solid var(--line-focus);
+  background: var(--panel);
+  color: var(--text);
+  /* the field writes in the body's type, not the margin's small one (critic 8A D2) */
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
+
+/* ---------- connected ---------- */
+.conn {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.conn li {
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+  animation: cx-reader-in var(--t-panel) var(--ease-panel) both;
+}
+.connText {
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.connMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+
+/* ---------- daily review ---------- */
+.daily {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-6) var(--page-pad) var(--s-12);
+}
+.dailyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 640px; /* grid-exception: the card's width */
+  margin: 0 auto var(--s-4);
+}
+.dots {
+  display: flex;
+  gap: var(--s-1);
+}
+.dots span {
+  width: 6px; /* grid-exception: a progress dot */
+  height: 6px; /* grid-exception: a progress dot */
+  border: 1px solid var(--line-strong);
+}
+.dots span[data-done='true'] {
+  background: var(--text);
+}
+.empty {
+  max-width: 640px; /* grid-exception: the card's width */
+  margin: var(--s-12) auto;
+  color: var(--text-2);
+  text-align: center;
+}
+.card {
+  max-width: 640px; /* grid-exception: the card's width */
+  margin: 0 auto;
+  padding: var(--s-6);
+  border: 1px solid var(--line);
+  animation: cx-reader-in var(--t-panel) var(--ease-panel) both;
+}
+.cardQuote {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+}
+.cardSource {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.cardNotes {
+  margin-top: var(--s-3);
+  color: var(--text-2);
+}
+.since {
+  margin-top: var(--s-6);
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-6);
+}
+
+@keyframes cx-reader-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn li,
+  .card {
+    animation: none;
+  }
+}

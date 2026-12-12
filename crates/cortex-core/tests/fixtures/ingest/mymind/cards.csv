@@ -1,0 +1,4 @@
+id,type,title,url,content,note,tags,created
+mm-01,Article,Slow tools,https://invented.test/slow-tools,"A tool is slow when it forces thinking.",Fits the essay on calm software for Atlas,"tools,essay",2026-03-01T20:00:00Z
+mm-02,Note,,,"Ask Ines whether the widget needs its own sync rules before the beta.",,atlas,2026-03-03T08:15:00Z
+mm-03,Image,Whiteboard photo,,,The launch order as we drew it,atlas,2026-03-03T10:00:00Z

@@ -1,0 +1,17 @@
+/target
+/_v1_prototype
+/.dev-home
+node_modules
+/app/dist
+/app/src-tauri/gen
+/app/src-tauri/binaries/*
+!/app/src-tauri/binaries/.gitkeep
+/demo/out
+*.cortexbak
+.DS_Store
+coverage/
+# raw atlas download (spec 16): only the derived files in assets/anatomy are versioned
+/assets/anatomy/source/
+# llama.cpp source for the built-in AI (spec 22): fetched by scripts/fetch_llama_cpp.sh, never versioned
+/crates/cortex-llm/vendor
+/target-show

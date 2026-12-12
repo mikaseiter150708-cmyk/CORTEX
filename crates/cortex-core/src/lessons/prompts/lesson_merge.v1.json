@@ -1,0 +1,18 @@
+{
+  "$id": "cortex/lesson_merge.v1",
+  "type": "object", "required": ["groups"],
+  "properties": { "groups": { "type": "array", "items": {
+    "type": "object", "additionalProperties": false,
+    "required": ["members", "relation", "merged"],
+    "properties": {
+      "members": { "type": "array", "items": { "type": "string", "pattern": "^L[0-9]+$" }, "minItems": 1 },
+      "relation": { "enum": ["same_rule", "one_generalizes_other", "conflicting", "distinct"] },
+      "merged": { "type": ["object","null"], "additionalProperties": false,
+        "required": ["title", "rule", "applies_when", "never_when", "scope"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 80 },
+          "rule": { "type": "string", "maxLength": 160 },
+          "applies_when": { "type": "string", "maxLength": 240 },
+          "never_when": { "type": "string", "maxLength": 240 },
+          "scope": { "enum": ["global", "space", "project"] } } } } } } }
+}

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# 07 §8.5 manual fallback: sign, notarise and staple an already built CORTEX.app / .dmg by hand.
+#   scripts/notarize.sh <CORTEX.app> [<CORTEX.dmg>]
+# Needs APPLE_SIGNING_IDENTITY, APPLE_API_KEY_PATH, APPLE_API_KEY, APPLE_API_ISSUER (see release.sh);
+# stops before touching anything if one is missing.
+set -euo pipefail
+APP="${1:?usage: notarize.sh <CORTEX.app> [<CORTEX.dmg>]}"; DMG="${2:-}"
+for v in APPLE_SIGNING_IDENTITY APPLE_API_KEY_PATH APPLE_API_KEY APPLE_API_ISSUER; do
+  [ -n "${!v:-}" ] || { echo "STOP: $v is not set (the owner's Apple developer identity, see scripts/release.sh)"; exit 3; }
+done
+ENT="$(dirname "$0")/../app/src-tauri/entitlements.plist"
+for b in "$APP/Contents/MacOS/cortex" "$APP/Contents/MacOS/cortex-verify"; do
+  codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$b"
+done
+# the built-in AI's helper carries its own identifier: the service trusts only that one (spec 22 §7)
+codesign --force --options runtime --timestamp --identifier app.cortex.llm \
+  --sign "$APPLE_SIGNING_IDENTITY" "$APP/Contents/MacOS/cortex-llm"
+codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$APPLE_SIGNING_IDENTITY" "$APP"
+Z=$(mktemp -d)/CORTEX.zip; ditto -c -k --keepParent "$APP" "$Z"
+xcrun notarytool submit "$Z" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+xcrun stapler staple "$APP"
+if [ -n "$DMG" ]; then
+  codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"
+  xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+  xcrun stapler staple "$DMG"
+fi
+spctl --assess --type execute -vv "$APP"

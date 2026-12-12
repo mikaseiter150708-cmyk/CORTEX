@@ -1,0 +1,305 @@
+/* Numbers → table builder (spec/08 §5.15): the panel stands where the lens stands (same size, head
+   "table builder"), the table is drawn on the plane right of it. Panel controls come from the lens
+   styles (shell.module.css); these are the parts of this page only. Tokens only. */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-page);
+  background: var(--bg);
+}
+.stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--lens-w) + 2 * var(--s-3));
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.stage:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--line-focus);
+}
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+.canvas {
+  position: absolute;
+  left: 0;
+  top: var(--s-16);
+  display: block;
+}
+.qa {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-4);
+  right: var(--s-4);
+  pointer-events: none;
+}
+.question {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.answer {
+  margin-top: var(--s-1);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.empty {
+  position: absolute;
+  inset: var(--s-16) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-label);
+  font-size: var(--fs-ui-l);
+  pointer-events: none;
+}
+.angle {
+  position: absolute;
+  right: var(--s-3);
+  top: var(--s-3);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-ctl);
+  color: var(--text-3);
+}
+.angle button {
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  color: var(--text-2);
+}
+.angle button:hover {
+  color: var(--text);
+}
+/* "Saved {file}" (08 §5.1 item 10) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-4);
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: var(--h-l);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: var(--fs-ui);
+  color: var(--text);
+  white-space: nowrap;
+}
+.toast a,
+.toast button {
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+.toast a:hover,
+.toast button:hover {
+  color: var(--text);
+}
+.toastError {
+  border-color: var(--danger);
+}
+/* checkbox rows of SHOW OR HIDE and MERGE AND FOLD (08 §3.29: 10 × 10, rows H 18) */
+.list {
+  margin-top: var(--s-1);
+  max-height: 216px;
+  overflow: auto;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  height: 18px; /* grid-exception: list rows H 18 per 08 §5.1 */
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+  text-align: left;
+}
+.check:hover {
+  color: var(--text);
+}
+.check > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.check em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.box {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line-control);
+}
+.check[aria-checked='true'] .box {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+}
+.check[aria-checked='true'] .box::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0;
+  width: 3px;
+  height: 6px;
+  border: solid var(--active-fg);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.template {
+  display: block;
+  width: 100%;
+  height: var(--h-s);
+  text-align: left;
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.template:hover {
+  color: var(--text);
+}
+.range {
+  width: 100%;
+  margin-top: var(--s-1);
+  accent-color: var(--text);
+}
+.primary {
+  margin-top: var(--s-1);
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-ctl);
+  color: var(--text);
+}
+/* a saved table: name, date, ⋯ menu (Open, Rename, Duplicate, Delete) */
+.saved {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--h-m);
+  padding: 2px 0; /* grid-exception: a wrapped name keeps air above and below */
+  gap: var(--s-1);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  font-size: var(--fs-ctl);
+}
+.saved[data-open] .savedName {
+  color: var(--text);
+}
+/* a long name wraps to a second line instead of being cut ("Projects …", critic 5A item 11) */
+.savedName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.25;
+  color: var(--text-2);
+}
+.savedName:hover {
+  color: var(--text);
+}
+.savedDate {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.more {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+.more:hover {
+  color: var(--text);
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  padding: var(--s-1) 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.menu button {
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  text-align: left;
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.menu button:hover {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+.rename {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-s);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-control);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-ctl);
+}
+.status {
+  margin-top: var(--s-1);
+  font-size: var(--fs-ctl);
+  line-height: 16px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.status a,
+.status button {
+  color: var(--text);
+  font-size: var(--fs-ctl);
+}
+.exportMenu {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: 2px;
+}
+.exportMenu button {
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+}
+.exportMenu button:hover {
+  color: var(--text);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* the tutorial (08 §5.17 step 2): its step list stands on the left, the builder and the table move
+   right by its width (240) and a gap */
+.page[data-tutorial] > section[aria-label='table builder'] {
+  left: calc(var(--s-3) + 240px + var(--s-3));
+}
+.page[data-tutorial] > .stage {
+  left: calc(var(--lens-w) + 240px + 3 * var(--s-3));
+}

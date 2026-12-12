@@ -1,0 +1,1887 @@
+{
+ "axes": "y up, anterior -x, left hemisphere +z",
+ "bounds": {
+  "max": [
+   1.8636610507965088,
+   1.054163932800293,
+   1.3719987869262695
+  ],
+  "min": [
+   -1.742220163345337,
+   -14.594112396240234,
+   -1.3719990253448486
+  ]
+ },
+ "coreBounds": {
+  "max": [
+   1.6585042476654053,
+   1.054163932800293,
+   1.239961862564087
+  ],
+  "min": [
+   -1.626293659210205,
+   -14.594112396240234,
+   -1.239961862564087
+  ]
+ },
+ "cortexRegions": 124,
+ "lod1": {
+  "groups": {
+   "brainstem": 13814,
+   "cerebellum": 33951,
+   "cord": 7927,
+   "cortex": 109310,
+   "nerve": 39778,
+   "spine": 49949
+  },
+  "triangles": 254729,
+  "vertices": 132953
+ },
+ "regions": [
+  {
+   "group": "cortex",
+   "key": "posterior_transverse_collateral_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Posterior transverse collateral sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "posterior_transverse_collateral_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Posterior transverse collateral sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "angular_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Angular gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "angular_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Angular gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "anterior_occipital_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Anterior occipital sulcus*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "anterior_occipital_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Anterior occipital sulcus*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "calcarine_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Calcarine sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "calcarine_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Calcarine sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "central_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Central sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "central_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Central sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_posteroventral_part_l",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus (Posteroventral part*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_posteroventral_part_r",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus (Posteroventral part*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_middle_anterior_part_l",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Middle anterior part)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_middle_anterior_part_r",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Middle anterior part)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_middle_posterior_part_l",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Middle posterior part)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_middle_posterior_part_r",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Middle posterior part)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_posterior_dorsal_part_l",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Posterior dorsal part)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_gyrus_and_sulcus_posterior_dorsal_part_r",
+   "kind": "cortex_region",
+   "name": "Cingulate gyrus and sulcus (Posterior dorsal part)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_sulcus_marginal_part_l",
+   "kind": "cortex_region",
+   "name": "Cingulate sulcus (Marginal part*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cingulate_sulcus_marginal_part_r",
+   "kind": "cortex_region",
+   "name": "Cingulate sulcus (Marginal part*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "circular_sulcus_of_insula_l",
+   "kind": "cortex_region",
+   "name": "Circular sulcus of insula",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "circular_sulcus_of_insula_r",
+   "kind": "cortex_region",
+   "name": "Circular sulcus of insula",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "collateral_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Collateral sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "collateral_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Collateral sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "cuneus_l",
+   "kind": "cortex_region",
+   "name": "Cuneus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "cuneus_r",
+   "kind": "cortex_region",
+   "name": "Cuneus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_frontal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Inferior frontal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_frontal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Inferior frontal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_occipital_gyrus_and_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Inferior occipital gyrus and sulcus*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_occipital_gyrus_and_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Inferior occipital gyrus and sulcus*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_temporal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Inferior temporal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_temporal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Inferior temporal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_temporal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Inferior temporal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "inferior_temporal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Inferior temporal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "insula_subcentral_gyrus_and_ant_and_post_sulci_l",
+   "kind": "cortex_region",
+   "name": "Insula (Subcentral gyrus and ant. and post. sulci*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "insula_subcentral_gyrus_and_ant_and_post_sulci_r",
+   "kind": "cortex_region",
+   "name": "Insula (Subcentral gyrus and ant. and post. sulci*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "intraparietal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Intraparietal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "intraparietal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Intraparietal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_ant_horizont_l",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-ant-Horizont",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_ant_horizont_r",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-ant-Horizont",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_ant_vertical_l",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-ant-Vertical",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_ant_vertical_r",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-ant-Vertical",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_post_l",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-post",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lat_fis_post_r",
+   "kind": "cortex_region",
+   "name": "Lat_Fis-post",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lateral_occipital_gyrus_middle_occipital_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Lateral occipital gyrus (Middle occipital gyrus*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lateral_occipital_gyrus_middle_occipital_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Lateral occipital gyrus (Middle occipital gyrus*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lateral_occipitotemporal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Lateral occipitotemporal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lateral_occipitotemporal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Lateral occipitotemporal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lingual_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Lingual gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lingual_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Lingual gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "lunate_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Lunate sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "lunate_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Lunate sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "middle_frontal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Middle frontal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "middle_frontal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Middle frontal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "middle_temporal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Middle temporal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "middle_temporal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Middle temporal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "occipital_pole_l",
+   "kind": "cortex_region",
+   "name": "Occipital pole",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "occipital_pole_r",
+   "kind": "cortex_region",
+   "name": "Occipital pole",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "occipitotemporal_sulcus_lateral_part_l",
+   "kind": "cortex_region",
+   "name": "Occipitotemporal sulcus (Lateral part*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "occipitotemporal_sulcus_lateral_part_r",
+   "kind": "cortex_region",
+   "name": "Occipitotemporal sulcus (Lateral part*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "olfactory_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Olfactory sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "olfactory_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Olfactory sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "opercular_part_of_inferior_frontal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Opercular part of inferior frontal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "opercular_part_of_inferior_frontal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Opercular part of inferior frontal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_gyri_frontomarginal_gyrus_and_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Orbital gyri (Frontomarginal gyrus and sulcus*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_gyri_frontomarginal_gyrus_and_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Orbital gyri (Frontomarginal gyrus and sulcus*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_gyri_l",
+   "kind": "cortex_region",
+   "name": "Orbital gyri",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_gyri_r",
+   "kind": "cortex_region",
+   "name": "Orbital gyri",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_part_of_inferior_frontal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Orbital part of  inferior frontal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_part_of_inferior_frontal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Orbital part of  inferior frontal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_sulci_h_shaped_orbital_sulci_l",
+   "kind": "cortex_region",
+   "name": "Orbital sulci (H-shaped orbital sulci*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_sulci_h_shaped_orbital_sulci_r",
+   "kind": "cortex_region",
+   "name": "Orbital sulci (H-shaped orbital sulci*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_sulci_lateral_orbital_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Orbital sulci (Lateral Orbital sulcus*)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "orbital_sulci_lateral_orbital_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Orbital sulci (Lateral Orbital sulcus*)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "paracentral_gyrus_and_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Paracentral gyrus and sulcus*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "paracentral_gyrus_and_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Paracentral gyrus and sulcus*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "paracentral_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Paracentral sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "paracentral_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Paracentral sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "parieto_occipital_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Parieto-occipital sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "parieto_occipital_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Parieto-occipital sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "postcentral_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Postcentral gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "postcentral_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Postcentral gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "postcentral_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Postcentral sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "postcentral_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Postcentral sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Precentral gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Precentral gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_sulcus_superior_part_l",
+   "kind": "cortex_region",
+   "name": "Precentral sulcus (Superior part)*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_sulcus_superior_part_r",
+   "kind": "cortex_region",
+   "name": "Precentral sulcus (Superior part)*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_sulcus_inferior_part_l",
+   "kind": "cortex_region",
+   "name": "Precentral sulcus (inferior part)*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "precentral_sulcus_inferior_part_r",
+   "kind": "cortex_region",
+   "name": "Precentral sulcus (inferior part)*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "precuneus_l",
+   "kind": "cortex_region",
+   "name": "Precuneus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "precuneus_r",
+   "kind": "cortex_region",
+   "name": "Precuneus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "straight_gyrus_gyrus_rectus_l",
+   "kind": "cortex_region",
+   "name": "Straight gyrus (Gyrus rectus)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "straight_gyrus_gyrus_rectus_r",
+   "kind": "cortex_region",
+   "name": "Straight gyrus (Gyrus rectus)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "subparietal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Subparietal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "subparietal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Subparietal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "sulcus_interm_prim_jensen_l",
+   "kind": "cortex_region",
+   "name": "Sulcus interm_prim-Jensen",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "sulcus_interm_prim_jensen_r",
+   "kind": "cortex_region",
+   "name": "Sulcus interm_prim-Jensen",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_frontal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Superior frontal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_frontal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Superior frontal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_frontal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Superior frontal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_frontal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Superior frontal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_occipital_gyri_l",
+   "kind": "cortex_region",
+   "name": "Superior occipital gyri",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_occipital_gyri_r",
+   "kind": "cortex_region",
+   "name": "Superior occipital gyri",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_parietal_lobule_l",
+   "kind": "cortex_region",
+   "name": "Superior parietal lobule",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_parietal_lobule_r",
+   "kind": "cortex_region",
+   "name": "Superior parietal lobule",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_temporal_gyrus_lateral_part_l",
+   "kind": "cortex_region",
+   "name": "Superior temporal gyrus (Lateral part)",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_temporal_gyrus_lateral_part_r",
+   "kind": "cortex_region",
+   "name": "Superior temporal gyrus (Lateral part)",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_temporal_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Superior temporal sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "superior_temporal_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Superior temporal sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "supramarginal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Supramarginal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "supramarginal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Supramarginal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "temporal_plane_l",
+   "kind": "cortex_region",
+   "name": "Temporal plane",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "temporal_plane_r",
+   "kind": "cortex_region",
+   "name": "Temporal plane",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "temporal_pole_l",
+   "kind": "cortex_region",
+   "name": "Temporal pole",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "temporal_pole_r",
+   "kind": "cortex_region",
+   "name": "Temporal pole",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_frontopolar_gyrus_and_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Transverse frontopolar gyrus and sulcus*",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_frontopolar_gyrus_and_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Transverse frontopolar gyrus and sulcus*",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_occipital_sulcus_l",
+   "kind": "cortex_region",
+   "name": "Transverse occipital sulcus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_occipital_sulcus_r",
+   "kind": "cortex_region",
+   "name": "Transverse occipital sulcus",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_temporal_gyri_l",
+   "kind": "cortex_region",
+   "name": "Transverse temporal gyri",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "transverse_temporal_gyri_r",
+   "kind": "cortex_region",
+   "name": "Transverse temporal gyri",
+   "side": "r"
+  },
+  {
+   "group": "cortex",
+   "key": "triangular_part_of_inferior_frontal_gyrus_l",
+   "kind": "cortex_region",
+   "name": "Triangular part of inferior frontal gyrus",
+   "side": "l"
+  },
+  {
+   "group": "cortex",
+   "key": "triangular_part_of_inferior_frontal_gyrus_r",
+   "kind": "cortex_region",
+   "name": "Triangular part of inferior frontal gyrus",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "abducens_nerve_vi_l",
+   "kind": "nerve",
+   "name": "Abducens nerve (VI)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "abducens_nerve_vi_r",
+   "kind": "nerve",
+   "name": "Abducens nerve (VI)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "accessory_nerve_xi_l",
+   "kind": "nerve",
+   "name": "Accessory nerve (XI)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "accessory_nerve_xi_r",
+   "kind": "nerve",
+   "name": "Accessory nerve (XI)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "anterior_division_of_mandibular_nerve_l",
+   "kind": "nerve",
+   "name": "Anterior division of mandibular nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "anterior_division_of_mandibular_nerve_r",
+   "kind": "nerve",
+   "name": "Anterior division of mandibular nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "anterior_root_of_spinal_nerve_l",
+   "kind": "nerve",
+   "name": "Anterior root of spinal nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "anterior_root_of_spinal_nerve_r",
+   "kind": "nerve",
+   "name": "Anterior root of spinal nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "buccal_nerve_l",
+   "kind": "nerve",
+   "name": "Buccal nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "buccal_nerve_r",
+   "kind": "nerve",
+   "name": "Buccal nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "chorda_tympani_l",
+   "kind": "nerve",
+   "name": "Chorda tympani",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "chorda_tympani_r",
+   "kind": "nerve",
+   "name": "Chorda tympani",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "facial_nerve_vii_l",
+   "kind": "nerve",
+   "name": "Facial nerve (VII)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "facial_nerve_vii_r",
+   "kind": "nerve",
+   "name": "Facial nerve (VII)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "glossopharyngeal_nerve_ix_l",
+   "kind": "nerve",
+   "name": "Glossopharyngeal nerve (IX)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "glossopharyngeal_nerve_ix_r",
+   "kind": "nerve",
+   "name": "Glossopharyngeal nerve (IX)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "hypoglossal_nerve_xii_l",
+   "kind": "nerve",
+   "name": "Hypoglossal nerve (XII)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "hypoglossal_nerve_xii_r",
+   "kind": "nerve",
+   "name": "Hypoglossal nerve (XII)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "inferior_alveolar_nerve_l",
+   "kind": "nerve",
+   "name": "Inferior alveolar nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "inferior_alveolar_nerve_r",
+   "kind": "nerve",
+   "name": "Inferior alveolar nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "lingual_nerve_l",
+   "kind": "nerve",
+   "name": "Lingual nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "lingual_nerve_r",
+   "kind": "nerve",
+   "name": "Lingual nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "maxillary_nerve_l",
+   "kind": "nerve",
+   "name": "Maxillary nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "maxillary_nerve_r",
+   "kind": "nerve",
+   "name": "Maxillary nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "meningeal_branch_of_maxillary_nerve_l",
+   "kind": "nerve",
+   "name": "Meningeal branch of maxillary nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "meningeal_branch_of_maxillary_nerve_r",
+   "kind": "nerve",
+   "name": "Meningeal branch of maxillary nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "mental_nerve_l",
+   "kind": "nerve",
+   "name": "Mental nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "mental_nerve_r",
+   "kind": "nerve",
+   "name": "Mental nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "motor_root_of_trigeminal_nerve_l",
+   "kind": "nerve",
+   "name": "Motor root of trigeminal nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "motor_root_of_trigeminal_nerve_r",
+   "kind": "nerve",
+   "name": "Motor root of trigeminal nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "nerve_to_mylohyoid_muscle_l",
+   "kind": "nerve",
+   "name": "Nerve to mylohyoid muscle",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "nerve_to_mylohyoid_muscle_r",
+   "kind": "nerve",
+   "name": "Nerve to mylohyoid muscle",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "oculomotor_nerve_iii_l",
+   "kind": "nerve",
+   "name": "Oculomotor nerve (III)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "oculomotor_nerve_iii_r",
+   "kind": "nerve",
+   "name": "Oculomotor nerve (III)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "olfactory_nerve_i_l",
+   "kind": "nerve",
+   "name": "Olfactory nerve (I)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "olfactory_nerve_i_r",
+   "kind": "nerve",
+   "name": "Olfactory nerve (I)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "ophthalmic_nerve_l",
+   "kind": "nerve",
+   "name": "Ophthalmic nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "ophthalmic_nerve_r",
+   "kind": "nerve",
+   "name": "Ophthalmic nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "optic_nerve_ii_l",
+   "kind": "nerve",
+   "name": "Optic nerve (II)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "optic_nerve_ii_r",
+   "kind": "nerve",
+   "name": "Optic nerve (II)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "posterior_division_of_mandibular_nerve_l",
+   "kind": "nerve",
+   "name": "Posterior division of mandibular nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "posterior_division_of_mandibular_nerve_r",
+   "kind": "nerve",
+   "name": "Posterior division of mandibular nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "posterior_root_of_spinal_nerve_l",
+   "kind": "nerve",
+   "name": "Posterior root of spinal nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "posterior_root_of_spinal_nerve_r",
+   "kind": "nerve",
+   "name": "Posterior root of spinal nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "sensory_root_of_trigeminal_nerve_l",
+   "kind": "nerve",
+   "name": "Sensory root of trigeminal nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "sensory_root_of_trigeminal_nerve_r",
+   "kind": "nerve",
+   "name": "Sensory root of trigeminal nerve",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "spinal_ganglion_l",
+   "kind": "nerve",
+   "name": "Spinal ganglion",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "spinal_ganglion_r",
+   "kind": "nerve",
+   "name": "Spinal ganglion",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "trigeminal_nerve_v_l",
+   "kind": "nerve",
+   "name": "Trigeminal nerve (V)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "trigeminal_nerve_v_r",
+   "kind": "nerve",
+   "name": "Trigeminal nerve (V)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "trochlear_nerve_iv_l",
+   "kind": "nerve",
+   "name": "Trochlear nerve (IV)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "trochlear_nerve_iv_r",
+   "kind": "nerve",
+   "name": "Trochlear nerve (IV)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "vagus_nerve_x_l",
+   "kind": "nerve",
+   "name": "Vagus nerve (X)",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "vagus_nerve_x_r",
+   "kind": "nerve",
+   "name": "Vagus nerve (X)",
+   "side": "r"
+  },
+  {
+   "group": "nerve",
+   "key": "vestibular_nerve_l",
+   "kind": "nerve",
+   "name": "Vestibular nerve",
+   "side": "l"
+  },
+  {
+   "group": "nerve",
+   "key": "vestibular_nerve_r",
+   "kind": "nerve",
+   "name": "Vestibular nerve",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "anterior_quadrangular_lobule_l",
+   "kind": "cortex_region",
+   "name": "Anterior quadrangular lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "anterior_quadrangular_lobule_r",
+   "kind": "cortex_region",
+   "name": "Anterior quadrangular lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "anterior_spinocerebellar_tract",
+   "kind": "cortex_region",
+   "name": "Anterior spinocerebellar tract",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "biventral_lobule_l",
+   "kind": "cortex_region",
+   "name": "Biventral lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "biventral_lobule_r",
+   "kind": "cortex_region",
+   "name": "Biventral lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "central_lobule",
+   "kind": "cortex_region",
+   "name": "Central lobule",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "culmen",
+   "kind": "cortex_region",
+   "name": "Culmen",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "declive",
+   "kind": "cortex_region",
+   "name": "Declive",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "flocculus_l",
+   "kind": "cortex_region",
+   "name": "Flocculus",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "flocculus_r",
+   "kind": "cortex_region",
+   "name": "Flocculus",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "folium_of_vermis",
+   "kind": "cortex_region",
+   "name": "Folium of vermis",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "gracile_lobule_l",
+   "kind": "cortex_region",
+   "name": "Gracile lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "gracile_lobule_r",
+   "kind": "cortex_region",
+   "name": "Gracile lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "inferior_semilunar_lobule_l",
+   "kind": "cortex_region",
+   "name": "Inferior semilunar lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "inferior_semilunar_lobule_r",
+   "kind": "cortex_region",
+   "name": "Inferior semilunar lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "lingula_of_cerebellum",
+   "kind": "cortex_region",
+   "name": "Lingula of cerebellum",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "nodule_of_vermis",
+   "kind": "cortex_region",
+   "name": "Nodule of vermis",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "peduncle_of_flocculus_l",
+   "kind": "cortex_region",
+   "name": "Peduncle of flocculus",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "peduncle_of_flocculus_r",
+   "kind": "cortex_region",
+   "name": "Peduncle of flocculus",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "posterior_quadrangular_lobule_l",
+   "kind": "cortex_region",
+   "name": "Posterior quadrangular lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "posterior_quadrangular_lobule_r",
+   "kind": "cortex_region",
+   "name": "Posterior quadrangular lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "posterior_spinocerebellar_tract",
+   "kind": "cortex_region",
+   "name": "Posterior spinocerebellar tract",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "pyramis_of_vermis",
+   "kind": "cortex_region",
+   "name": "Pyramis of vermis",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "superior_cerebellar_peduncle_l",
+   "kind": "cortex_region",
+   "name": "Superior cerebellar peduncle",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "superior_cerebellar_peduncle_r",
+   "kind": "cortex_region",
+   "name": "Superior cerebellar peduncle",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "superior_semilunar_lobule_l",
+   "kind": "cortex_region",
+   "name": "Superior semilunar lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "superior_semilunar_lobule_r",
+   "kind": "cortex_region",
+   "name": "Superior semilunar lobule",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "tonsil_of_cerebellum_l",
+   "kind": "cortex_region",
+   "name": "Tonsil of cerebellum",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "tonsil_of_cerebellum_r",
+   "kind": "cortex_region",
+   "name": "Tonsil of cerebellum",
+   "side": "r"
+  },
+  {
+   "group": "cerebellum",
+   "key": "tuber_of_vermis",
+   "kind": "cortex_region",
+   "name": "Tuber of vermis",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "uvula_of_vermis",
+   "kind": "cortex_region",
+   "name": "Uvula of vermis",
+   "side": "m"
+  },
+  {
+   "group": "cerebellum",
+   "key": "wing_of_central_lobule_l",
+   "kind": "cortex_region",
+   "name": "Wing of central lobule",
+   "side": "l"
+  },
+  {
+   "group": "cerebellum",
+   "key": "wing_of_central_lobule_r",
+   "kind": "cortex_region",
+   "name": "Wing of central lobule",
+   "side": "r"
+  },
+  {
+   "group": "spine",
+   "key": "atlas_c1",
+   "kind": "deep_structure",
+   "name": "Atlas (C1)",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "axis_c2",
+   "kind": "deep_structure",
+   "name": "Axis (C2)",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "coccyx",
+   "kind": "deep_structure",
+   "name": "Coccyx",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "sacrum",
+   "kind": "deep_structure",
+   "name": "Sacrum",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_c3",
+   "kind": "deep_structure",
+   "name": "Vertebra C3",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_c4",
+   "kind": "deep_structure",
+   "name": "Vertebra C4",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_c5",
+   "kind": "deep_structure",
+   "name": "Vertebra C5",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_c6",
+   "kind": "deep_structure",
+   "name": "Vertebra C6",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_c7",
+   "kind": "deep_structure",
+   "name": "Vertebra C7",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_l1",
+   "kind": "deep_structure",
+   "name": "Vertebra L1",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_l2",
+   "kind": "deep_structure",
+   "name": "Vertebra L2",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_l3",
+   "kind": "deep_structure",
+   "name": "Vertebra L3",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_l4",
+   "kind": "deep_structure",
+   "name": "Vertebra L4",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_l5",
+   "kind": "deep_structure",
+   "name": "Vertebra L5",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t1",
+   "kind": "deep_structure",
+   "name": "Vertebra T1",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t10",
+   "kind": "deep_structure",
+   "name": "Vertebra T10",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t11",
+   "kind": "deep_structure",
+   "name": "Vertebra T11",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t12",
+   "kind": "deep_structure",
+   "name": "Vertebra T12",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t2",
+   "kind": "deep_structure",
+   "name": "Vertebra T2",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t3",
+   "kind": "deep_structure",
+   "name": "Vertebra T3",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t4",
+   "kind": "deep_structure",
+   "name": "Vertebra T4",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t5",
+   "kind": "deep_structure",
+   "name": "Vertebra T5",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t6",
+   "kind": "deep_structure",
+   "name": "Vertebra T6",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t7",
+   "kind": "deep_structure",
+   "name": "Vertebra T7",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t8",
+   "kind": "deep_structure",
+   "name": "Vertebra T8",
+   "side": "m"
+  },
+  {
+   "group": "spine",
+   "key": "vertebra_t9",
+   "kind": "deep_structure",
+   "name": "Vertebra T9",
+   "side": "m"
+  },
+  {
+   "group": "brainstem",
+   "key": "base_of_peduncle_l",
+   "kind": "deep_structure",
+   "name": "Base of peduncle",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "base_of_peduncle_r",
+   "kind": "deep_structure",
+   "name": "Base of peduncle",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "inferior_colliculus_l",
+   "kind": "deep_structure",
+   "name": "Inferior colliculus",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "inferior_colliculus_r",
+   "kind": "deep_structure",
+   "name": "Inferior colliculus",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "medulla_oblongata_l",
+   "kind": "deep_structure",
+   "name": "Medulla oblongata",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "medulla_oblongata_r",
+   "kind": "deep_structure",
+   "name": "Medulla oblongata",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "midbrain_l",
+   "kind": "deep_structure",
+   "name": "Midbrain",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "midbrain_r",
+   "kind": "deep_structure",
+   "name": "Midbrain",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "olive_l",
+   "kind": "deep_structure",
+   "name": "Olive",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "olive_r",
+   "kind": "deep_structure",
+   "name": "Olive",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "pons_l",
+   "kind": "deep_structure",
+   "name": "Pons",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "pons_r",
+   "kind": "deep_structure",
+   "name": "Pons",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "pyramid_of_medulla_oblongata_l",
+   "kind": "deep_structure",
+   "name": "Pyramid of medulla oblongata",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "pyramid_of_medulla_oblongata_r",
+   "kind": "deep_structure",
+   "name": "Pyramid of medulla oblongata",
+   "side": "r"
+  },
+  {
+   "group": "brainstem",
+   "key": "superior_colliculus_l",
+   "kind": "deep_structure",
+   "name": "Superior colliculus",
+   "side": "l"
+  },
+  {
+   "group": "brainstem",
+   "key": "superior_colliculus_r",
+   "kind": "deep_structure",
+   "name": "Superior colliculus",
+   "side": "r"
+  },
+  {
+   "group": "cord",
+   "key": "cauda_equina",
+   "kind": "spinal_segment",
+   "name": "Cauda equina",
+   "side": "m"
+  },
+  {
+   "group": "cord",
+   "key": "white_matter_of_spinal_cord",
+   "kind": "spinal_segment",
+   "name": "White matter of spinal cord",
+   "side": "m"
+  }
+ ],
+ "samples": {
+  "count": 226000,
+  "sets": [
+   {
+    "count": 90000,
+    "group": "cortex",
+    "start": 0
+   },
+   {
+    "count": 12000,
+    "group": "cerebellum",
+    "start": 90000
+   },
+   {
+    "count": 4000,
+    "group": "brainstem",
+    "start": 102000
+   },
+   {
+    "count": 40000,
+    "group": "cord",
+    "start": 106000
+   },
+   {
+    "count": 40000,
+    "group": "nerve",
+    "start": 146000
+   },
+   {
+    "count": 40000,
+    "group": "spine",
+    "start": 186000
+   }
+  ]
+ },
+ "source": [
+  {
+   "file": "NervousSystem100.fbx",
+   "sha256": "3ea1aad64956cad27348a27b8fb50494b7cc307c6bc77bee0810ec2a67dff2b1"
+  },
+  {
+   "file": "SkeletalSystem100.fbx",
+   "sha256": "294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea"
+  }
+ ],
+ "units": "1 unit = 0.0556 m"
+}

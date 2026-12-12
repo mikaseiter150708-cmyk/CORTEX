@@ -1,0 +1,77 @@
+# Releasing CORTEX (spec 07 §8.6, §8.7)
+
+What is built and what only the owner can do.
+
+## Ready without the owner
+
+| Piece | Where | State |
+|---|---|---|
+| App bundle `CORTEX.app` with the sidecars `cortex`, `cortex-verify` and `cortex-llm` (the built-in AI's helper), the launchd plist in `Contents/Library/LaunchAgents`, usage texts, entitlements | `app/src-tauri/tauri.bundle.conf.json`, `Info.plist`, `entitlements.plist`, `launchd/` | built by `scripts/bundle.sh universal` |
+| Sidecars per architecture or universal (`lipo`); the helper's llama.cpp with Metal on Apple silicon and on the CPU (AVX2 class, no Metal) on Intel, all binaries for macOS 13 (D-102) | `scripts/build-sidecars.sh [aarch64\|x86_64\|universal]` | built, x86_64 checked under Rosetta |
+| Ad-hoc signature (hardened runtime) and a plain `.dmg` (hdiutil, with an Applications link and the install note) | `scripts/bundle.sh universal` | built: `CORTEX_<version>_universal.dmg` |
+| Updater: `tauri-plugin-updater`, registered only when the configuration names a key and an address; checks at start and every 6 h only while `updates.check` is on; a download whose signature does not match is never installed | `app/src-tauri/src/updates.rs` | wired, tested with a local fake server (D-102) |
+| Product acceptance run (install from the `.dmg` → Set Up → Record Live → … → views) | `scripts/dod_run.mjs` | log in `docs/logs/phase7/dod_run.log` |
+| Release script that checks the identity first and stops with a list of what is missing | `scripts/release.sh [--check]` | stops at the identity |
+| Manual fallback for signing/notarising | `scripts/notarize.sh` | stops at the identity |
+| Updater manifest `latest.json` | `scripts/make-latest-json.mjs` | needs the update host |
+| CI: rust, rust-x86, web, demo, verify-standalone (Linux/Windows/macOS), bundle smoke | `.github/workflows/ci.yml` | written, not run here |
+| Release workflow on tag `v*` (temporary keychain, notarisation, draft release) | `.github/workflows/release.yml` | written, needs the secrets |
+| Install guide with "Open Anyway" (EN + DE) | `docs/INSTALL.md` | done |
+
+## What the owner must do (once)
+
+Apple Developer Program membership (99 USD a year) is the precondition for all of it.
+
+1. **Developer ID certificate.** developer.apple.com → Certificates → **+** → *Developer ID
+   Application* (not "Apple Development", not "Mac App Distribution"). Create the CSR with Keychain
+   Access (Certificate Assistant → Request a Certificate…), upload it, download the certificate and
+   double-click it. `security find-identity -v -p codesigning` must then list
+   `Developer ID Application: <Name> (<TEAMID>)`.
+2. **App Store Connect API key** for notarisation: App Store Connect → Users and Access →
+   Integrations → App Store Connect API → **+**, role *Developer*. Note the Issuer ID and Key ID,
+   download `AuthKey_<KEYID>.p8` (only possible once).
+3. **Updater key.** `npx tauri signer generate -w ~/.tauri/cortex-updater.key` (choose a password).
+   Keep the private key and password safe: every future update must be signed with it.
+4. **Update host.** Choose where `latest.json` and the archives will live (e.g. GitHub releases of
+   the repository: `https://github.com/<org>/cortex/releases/latest/download/latest.json`).
+5. **Fill in** `app/src-tauri/tauri.release.conf.json`: `bundle.macOS.signingIdentity` (the
+   certificate's full name), `plugins.updater.pubkey` (content of `~/.tauri/cortex-updater.key.pub`),
+   `plugins.updater.endpoints` (the URL of step 4).
+6. **Nothing to add for the updater**: it is in the app (D-102). With the key and the address of
+   step 5 filled in, a release build carries it; without them it has none. Still open in the code:
+   the page's line "Update x.y.z ready · Restart" (the app already sends `cortex:update-ready` and
+   has the command `update_restart`) and the service route `POST /api/service/restart?after_update=1`
+   with the `pre-update` copy of the database (07 §8.7). The SMAppService Swift bridge of 07 §1.6
+   (`app/swift/CortexNative`) is not written yet either; until then the app registers the service
+   with the launchd plist (`cortex service install`).
+7. **Secrets for CI** (repository settings → Secrets): `APPLE_CERTIFICATE` (base64 of the `.p12`
+   exported from Keychain Access with its private key), `APPLE_CERTIFICATE_PASSWORD`,
+   `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `APPLE_API_ISSUER`, `APPLE_API_KEY`,
+   `APPLE_API_KEY_P8` (content of the `.p8`), `TAURI_SIGNING_PRIVATE_KEY`,
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `KEYCHAIN_PASSWORD` (any new password).
+
+## Per release
+
+Locally: set the variables named at the top of `scripts/release.sh`, run `scripts/release.sh --check`
+(nothing is built or sent), then the one command:
+
+```sh
+scripts/release.sh
+```
+
+It builds the same universal app as `scripts/bundle.sh universal` (with your team id built into the
+service), then signs inside out — `cortex`, `cortex-verify`, the helper `cortex-llm` with its own
+identifier `app.cortex.llm`, then the app — makes the `.dmg` with hdiutil, notarises it, staples app
+and image, and only then packs and signs the updater archive of the stapled app and writes
+`latest.json`. Or push a tag `v<version>`: the release
+workflow does the same and leaves a **draft** release; publishing it is a click by the owner.
+
+Checks (07 tests 49–51): `lipo -archs` shows `arm64 x86_64` for app and sidecars; `spctl --assess`
+says *Notarized Developer ID*; `stapler validate` ok; an update n → n+1 with the test key installs,
+a changed archive is refused, the `pre-update` database copy exists and `cortex verify` is green.
+
+## Until then
+
+`scripts/bundle.sh` gives an ad-hoc signed app and `.dmg`. Gatekeeper asks once (docs/INSTALL.md,
+"Open Anyway"). The updater stays off in this state (07 §8.7: without a stable signature every
+update would break the keychain approvals).

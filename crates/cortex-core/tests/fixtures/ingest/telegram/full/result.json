@@ -1,0 +1,82 @@
+{
+  "personal_information": {
+    "user_id": 1001,
+    "first_name": "Lena",
+    "last_name": "Ostrow"
+  },
+  "chats": {
+    "list": [
+      {
+        "name": "Sam Okafor",
+        "type": "personal_chat",
+        "id": 2002,
+        "messages": [
+          {
+            "id": 1,
+            "type": "service",
+            "date": "2026-03-03T20:00:00",
+            "date_unixtime": "1772564400",
+            "actor": "Sam Okafor",
+            "action": "phone_call"
+          },
+          {
+            "id": 2,
+            "type": "message",
+            "date": "2026-03-03T21:14:05",
+            "date_unixtime": "1772568845",
+            "from": "Sam Okafor",
+            "from_id": "user2002",
+            "text": [
+              "See the spec: ",
+              {
+                "type": "link",
+                "text": "https://example.invalid/spec"
+              },
+              " - page 3."
+            ],
+            "text_entities": []
+          },
+          {
+            "id": 3,
+            "type": "message",
+            "date": "2026-03-03T21:15:00",
+            "date_unixtime": "1772568900",
+            "from": "Lena Ostrow",
+            "from_id": "user1001",
+            "text": "Thanks, I read it tonight.",
+            "text_entities": [],
+            "reply_to_message_id": 2
+          },
+          {
+            "id": 4,
+            "type": "message",
+            "date": "2026-03-03T21:16:00",
+            "date_unixtime": "1772568960",
+            "from": "Lena Ostrow",
+            "from_id": "user1001",
+            "forwarded_from": "Atlas Updates",
+            "text": "Release 2.1 is out.",
+            "text_entities": []
+          }
+        ]
+      },
+      {
+        "name": "Saved Messages",
+        "type": "saved_messages",
+        "id": 1001,
+        "messages": [
+          {
+            "id": 10,
+            "type": "message",
+            "date": "2026-03-04T07:00:00",
+            "date_unixtime": "1772604000",
+            "from": "Lena Ostrow",
+            "from_id": "user1001",
+            "text": "Idea: printed yearly edition of Field Notes.",
+            "text_entities": []
+          }
+        ]
+      }
+    ]
+  }
+}

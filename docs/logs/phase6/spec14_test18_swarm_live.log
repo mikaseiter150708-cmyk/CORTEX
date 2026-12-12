@@ -1,0 +1,9 @@
+# spec 14 test 18: `cortex swarm --live` opens the running session.
+# The CLI sends the MCP tool session_swarm with session_id 'latest' (crates/cortex/src/main.rs, Cmd::Swarm);
+# the tool and the route resolve 'latest' with codeswarm::latest (crates/cortex-tools/src/tools/p6b.rs,
+# crates/cortex/src/p6b_api.rs session_id). Here a new live session is started through the live import,
+# then the route answers for 'latest'. The CLI itself could not reach this invented record's service from
+# the agent's shell (CORTEX_UNAVAILABLE), so the route stands in for it.
+POST /api/p6b/demo {part: live, step: 0} -> conv_01M9K4YEBVRXS8WY2JWP0F2NE5 added 3
+GET  /api/p6b/swarm/latest            -> conv_01M9K4YEBVRXS8WY2JWP0F2NE5 | CLAUDE CODE / FILE SWARM · ATLAS-WEB · 1 FILES · 2 LINES READ · 0 LINES CHANGED · 0 MIN · 45 TOKENS
+same session: True

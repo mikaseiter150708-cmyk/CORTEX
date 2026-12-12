@@ -1,0 +1,21 @@
+# spec 17 tests 1-8, 16, 19 (activity sources I and the cross-check); test 2 also by IMAP (p6l_imap). Calendar moved to phase 7 (D-087). 2026-12-11 18:53 · 18:53  up 2 days,  1:06, 1 user, load averages: 42.05 26.97 19.46
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.55s
+     Running tests/p6b_activity.rs (target/debug/build/cortex-core/d44db9f066aa87df/out/p6b_activity-d44db9f066aa87df)
+
+running 5 tests
+test corroboration_ladder_cosign_clock_and_licence_minimum ... ok
+test export_against_live_capture_and_the_day_view ... ok
+test mail_sent_human_received_quoted_and_dkim ... ok
+test sources_are_off_switching_writes_the_ledger_and_pause_is_a_gap ... ok
+test git_own_commits_agents_and_signatures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.58s
+
+     Running tests/p6l_imap.rs (target/debug/build/cortex-core/a55a2da1f015aaeb/out/p6l_imap-a55a2da1f015aaeb)
+
+running 2 tests
+test a_non_loopback_host_never_goes_plain ... ok
+test imap_reads_only_peeks_and_imports_like_the_files ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+

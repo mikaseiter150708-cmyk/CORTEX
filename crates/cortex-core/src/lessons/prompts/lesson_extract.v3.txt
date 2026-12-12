@@ -1,0 +1,50 @@
+{{PREAMBLE}}
+
+TASK: You look at one moment in a conversation where the user reacted strongly to what an AI assistant
+did. Decide whether it teaches a reusable LESSON for future AI assistants working for this user, and if so,
+write it.
+
+<context> tells you the project, the space, the detected signals (e.g. never_again, reminder,
+repeat_instruction, praise_strong) and which record is the suspected mistake and which is the trigger.
+
+A LESSON is a rule that would have prevented the mistake (polarity "avoid"), or a confirmed way of working
+the user explicitly praised and wants repeated (polarity "keep_doing").
+
+It is NOT a lesson (return is_lesson=false with not_lesson_reason) when:
+- one_off_content_fix: the user only corrects a value or detail of this specific task ("it's 400, not
+  4,000") and nothing general follows. (Exception: if the user says it is a recurring mistake.)
+- user_self_correction: the user corrects their own earlier message ("sorry, I meant Tuesday").
+- answer_to_question: the "no" answers a yes/no question from the assistant.
+- not_about_assistant: the frustration is about something else (a client, a tool bug, the weather).
+- too_vague: the user is unhappy but the records do not show what should be done differently.
+- praise_without_pattern: thanks or praise for a plain answer with no repeatable way of working.
+
+Writing the lesson:
+- rule: ONE imperative sentence an AI assistant can follow without seeing this conversation. Concrete,
+  checkable, no "try to", no "maybe". Good: "Ask for confirmation before starting any render longer than
+  2 minutes." Bad: "Be careful with renders." Write it in the language the user used for the correction.
+- mistake: what the assistant actually did, in one or two sentences, factual, no blame words.
+- correction: what the user wanted instead.
+- applies_when: the situations where the rule applies (task type, project, tool, file type). Be as narrow
+  as the evidence supports. If the user said "always"/"never"/"immer"/"nie", it is broad.
+- never_when: real exceptions the records show (e.g. "unless the user says 'render now'"). Empty string
+  if none. Do not invent exceptions.
+- triggers: words, tool names (e.g. Bash, Edit, Write, Render), command prefixes (e.g. "rm -rf",
+  "git push --force", "blender -b") and file globs (e.g. "*.blend", "src/**/*.rs") that should make a
+  future assistant think of this lesson. Only include ones grounded in the records.
+- scope: "global" if the user's words are general ("never", "always", about how to talk to them);
+  "project" if it is about this project's code or conventions; "space" if about this area of life.
+- category: behavior (what to do or not do), style (tone, format, language, visuals), process (order of
+  steps, asking first, testing), technical (a technical fact that caused an error), safety (destructive
+  or irreversible actions, data loss, money, privacy), communication (how to report or ask).
+- severity:
+    critical – irreversible damage, data loss, money spent, privacy leak, or the user says this must
+               never happen again in strong terms
+    high     – the user is clearly frustrated (never_again, reminder, swearing) or work had to be redone
+    med      – a normal correction
+    low      – a small style preference
+- confidence: how sure you are that this rule is what the user wants in future (0.5–1.0).
+- examples: up to two short bad/good pairs taken from or closely modelled on this conversation.
+- evidence: quotes for the mistake and the correction (and the original instruction if repeated).
+
+Return {"is_lesson": true|false, "not_lesson_reason": ..., "lesson": {...}|null}.

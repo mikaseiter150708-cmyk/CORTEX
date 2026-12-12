@@ -1,0 +1,111 @@
+# spec 14 tests 13 and 15 (Blueprint, CRT) and the theme switch — vitest, 2026-12-12 06:40, f4a9f13
+ ✓ src/design/appearance.test.ts > applyAppearance > puts theme and palette on the root and says whether anything changed 4ms
+ ✓ src/design/appearance.test.ts > applyAppearance > follows the system: Original in dark mode, Paper in light mode 1ms
+ ✓ src/design/appearance.test.ts > applyAppearance > replaces the palette with the colour-blind row 0ms
+ ✓ src/design/appearance.test.ts > applyAppearance > reads saved settings tolerantly 1ms
+ ✓ src/design/appearance.test.ts > applyAppearance > a theme in the URL wins and is not remembered 1ms
+ ✓ src/design/appearance.test.ts > applyAppearance > the next start (the sign-in window) stands in the last applied theme 0ms
+ ✓ src/design/appearance.test.ts > applyAppearance > starts in Original with the Default palette when nothing is stored 1ms
+ ✓ src/design/appearance.test.ts > theme switch without a half-themed frame (08 §2.2, critic p5 item 8) > switches page and canvas in one step of one view transition 1ms
+ ✓ src/design/appearance.test.ts > theme switch without a half-themed frame (08 §2.2, critic p5 item 8) > cuts in one frame with Motion Off (no view transition) 1ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > has eight themes: the six of 08 and Blueprint and CRT of spec/14 2ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > original sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > graphite sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > pine sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > ember sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > paper sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > high-contrast sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > blueprint sets every themed token itself 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > crt sets every themed token itself 1ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > Original keeps every token it had (the default theme does not change) 0ms
+ ✓ src/design/themes.test.ts > every theme is a complete token set (08 §2.2) > takes the values of the 08 §2.2 table 1ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > original: text pairings ≥ 4.5:1, control lines ≥ 3:1 1ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > graphite: text pairings ≥ 4.5:1, control lines ≥ 3:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > pine: text pairings ≥ 4.5:1, control lines ≥ 3:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > ember: text pairings ≥ 4.5:1, control lines ≥ 3:1 1ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > paper: text pairings ≥ 4.5:1, control lines ≥ 3:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > high-contrast: text pairings ≥ 4.5:1, control lines ≥ 3:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > blueprint: text pairings ≥ 4.5:1, control lines ≥ 3:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > crt: text pairings ≥ 4.5:1, control lines ≥ 3:1 1ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > High Contrast: --text-2 ≥ 7:1 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > the measured values of 08 §2.2 hold 0ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > paper: every data colour of every palette reads on the paper (≥ 3.2:1, graphics ≥ 3:1) 1ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > blueprint: every data colour of every palette reads on the paper (≥ 3.2:1, graphics ≥ 3:1) 3ms
+ ✓ src/design/themes.test.ts > contrast (08 §2.2, spec/14 test 13) > dark themes: every data colour stands ≥ 3:1 on the background (Mono and Lava red excepted) 2ms
+ ✓ src/design/themes.test.ts > ink variants for light themes (08 §2.3.3) > reproduces the reference values for Default, Lava and Forest on Paper exactly 2ms
+ ✓ src/design/themes.test.ts > ink variants for light themes (08 §2.3.3) > Blueprint has its own, darker variants (spec/14 §4.1) 1ms
+ ✓ src/design/themes.test.ts > ink variants for light themes (08 §2.3.3) > Mono keeps its order of lightness on paper 1ms
+ ✓ src/design/themes.test.ts > ink variants for light themes (08 §2.3.3) > palettes-ink.css is the generator output (regenerate: CORTEX_WRITE_INK=1) 8ms
+ ✓ src/design/themes.test.ts > ink variants for light themes (08 §2.3.3) > the ink helper leaves colours that already read alone 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × violet-nebula: the LUT row carries the tokens 1ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > original × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > graphite × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > pine × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > ember × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > paper × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > high-contrast × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × mono: the LUT row carries the tokens 1ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > blueprint × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × violet-nebula: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × lava: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × ocean: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × forest: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × aurora: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × mono: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × sunset: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > crt × colour-blind: the LUT row carries the tokens 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > Original draws exactly as before: additive, glow 1, grain 1, no CRT 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > light themes and High Contrast mix normally, without bloom (09 §1.9, 14 test 13) 1ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > CRT: scanlines and curvature on with Full; Calm and Off keep no flicker and no curvature (14 test 15) 0ms
+ ✓ src/design/themes.test.ts > palette rows and looks for the particle engine (09 §1.5, §1.9) > the CRT pixel font ships with its OFL licence 0ms
+ ✓ src/design/themes.test.ts > the sign-in window in CRT, Paper and Blueprint (critic p5 item 8) > CRT: the tube frame lies over the whole window and the sign-in canvas fills it (14 test 15) 0ms
+ ✓ src/design/themes.test.ts > the sign-in window in CRT, Paper and Blueprint (critic p5 item 8) > light themes: the welcome and the code lines are ink "over" the paper, not added light 0ms
+ Test Files  2 passed (2)
+      Tests  108 passed (108)

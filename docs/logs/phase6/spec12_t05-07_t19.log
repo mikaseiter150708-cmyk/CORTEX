@@ -1,0 +1,29 @@
+# spec 12 tests 5, 6, 7 (energy tiles: estimate mark, no number without a checked source, local models from runtime) and 19 (usage_summary names its sources). 2026-12-11 18:55 · 18:55  up 2 days,  1:08, 1 user, load averages: 48.83 36.48 24.27
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
+     Running unittests src/lib.rs (target/debug/build/cortex-core/e88e3cd105d2510e/out/cortex_core-e88e3cd105d2510e)
+
+running 5 tests
+test alive::energy::tests::a_value_without_source_is_no_number ... ok
+test alive::energy::tests::local_models_use_runtime_and_no_water ... ok
+test alive::energy::tests::the_shipped_file_parses_and_names_a_source_for_every_number ... ok
+test alive::energy::tests::the_shipped_unchecked_factors_give_no_number_and_say_why ... ok
+test alive::energy::tests::classes_by_model_and_provider ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 491 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running tests/alive_b.rs (target/debug/build/cortex-core/00363181d055a505/out/alive_b-00363181d055a505)
+
+running 1 test
+test energy_tiles_count_only_sourced_factors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.55s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running tests/pulse.rs (target/debug/build/cortex-core/d953c77bde6b3894/out/pulse-d953c77bde6b3894)
+
+running 1 test
+test usage_summary_names_its_sources_and_has_no_number_without_a_sourced_factor ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.57s
+

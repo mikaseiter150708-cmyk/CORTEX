@@ -1,0 +1,47 @@
+{
+ "cards": [
+  {
+   "id": "c-0001",
+   "title": "Atlas offline mode",
+   "createdTime": "2026-03-02T16:00:00.000Z",
+   "lastEditedTime": "2026-03-03T09:00:00.000Z"
+  },
+  {
+   "id": "c-0002",
+   "title": "Share sheet",
+   "createdTime": "2026-03-02T16:20:00.000Z",
+   "lastEditedTime": "2026-03-02T16:20:00.000Z"
+  }
+ ],
+ "whiteboards": [
+  {
+   "id": "w-0001",
+   "name": "Atlas launch"
+  }
+ ],
+ "cardInstances": [
+  {
+   "cardId": "c-0001",
+   "whiteboardId": "w-0001",
+   "x": 120,
+   "y": 80,
+   "width": 320,
+   "height": 200
+  },
+  {
+   "cardId": "c-0002",
+   "whiteboardId": "w-0001",
+   "x": 520,
+   "y": 80,
+   "width": 320,
+   "height": 200
+  }
+ ],
+ "connections": [
+  {
+   "beginId": "c-0001",
+   "endId": "c-0002",
+   "whiteboardId": "w-0001"
+  }
+ ]
+}

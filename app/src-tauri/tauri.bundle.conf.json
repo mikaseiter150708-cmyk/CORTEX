@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "category": "Productivity",
+    "shortDescription": "Your private record, sealed as it happens.",
+    "copyright": "© 2026 CORTEX",
+    "externalBin": ["binaries/cortex", "binaries/cortex-verify", "binaries/cortex-llm"],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist",
+      "signingIdentity": null,
+      "files": {
+        "Library/LaunchAgents/app.cortex.daemon.plist": "launchd/app.cortex.daemon.plist"
+      },
+      "dmg": { "windowSize": { "width": 640, "height": 400 } }
+    }
+  }
+}

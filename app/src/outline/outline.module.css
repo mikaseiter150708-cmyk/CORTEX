@@ -1,0 +1,162 @@
+/* Outliner mode of the write editor (08 §5.14 `Write | Outline`, 02 §5.3–§5.4): blocks with 16 px
+   indent per level, a 6 px dot on the left (full = sealed, hollow = not written yet, double ring =
+   referenced by other blocks), references and embeds shown with their current words. */
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* grid-exception: block rows sit close like lines of text */
+  padding-bottom: var(--s-20);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  min-height: var(--lh-edit);
+}
+.dotCell {
+  height: var(--lh-edit);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.dot[data-state='open'] {
+  background: none;
+  border: 1px solid var(--text-2);
+}
+.dot[data-state='referenced'] {
+  background: none;
+  box-shadow:
+    0 0 0 1px var(--text),
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--text-2);
+}
+.dot[data-folded='true'] {
+  outline: 1px solid var(--text-3);
+  outline-offset: 3px;
+}
+.text {
+  width: 100%;
+  resize: none;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-edit);
+  line-height: var(--lh-edit);
+  padding: 0;
+  overflow: hidden;
+}
+.read {
+  cursor: text;
+  min-height: var(--lh-edit);
+}
+.text:focus {
+  outline: none;
+}
+.row:focus-within .dotCell::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--line-focus);
+}
+.embed {
+  margin: var(--s-1) 0 var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border-left: 1px solid var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--fs-body);
+  line-height: 20px; /* grid-exception: body text in an embed */
+  white-space: pre-wrap;
+}
+.ref {
+  display: inline-flex;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+.missing {
+  color: var(--text-3);
+  border-left-style: dashed;
+}
+.popover {
+  position: absolute;
+  left: 16px;
+  top: var(--lh-edit);
+  width: 360px;
+  margin: 0;
+  padding: var(--s-1) 0;
+  list-style: none;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+  z-index: var(--z-popover);
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--h-xl);
+  padding: var(--s-1) var(--s-3);
+  color: var(--text);
+  cursor: default;
+}
+.option[aria-selected='true'] {
+  background: var(--selected-bg);
+}
+.optionNote {
+  font-size: var(--fs-ui);
+  color: var(--text-3);
+}
+.hint {
+  margin-top: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+.error {
+  color: var(--danger);
+  font-size: var(--fs-ui);
+}
+
+/* the 2-s seal made visible (critic 8A C15): "Not sealed yet" while the words change, then the
+   ledger entry and the version, which fades after three seconds */
+.sealLine {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.sealLine[data-state='sealed'] {
+  color: var(--text);
+  animation: cx-outline-sealed 3200ms var(--ease) forwards;
+}
+@keyframes cx-outline-sealed {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

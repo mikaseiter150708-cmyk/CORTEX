@@ -1,0 +1,12 @@
+{
+  "id": "com.example.calendar-peek",
+  "name": "Calendar peek",
+  "version": "0.9.0",
+  "apiVersion": "1",
+  "author": "Invented Example",
+  "description": "Adds the day's invented calendar entries as dated notes.",
+  "main": "main.js",
+  "permissions": ["read:records", "write:records", "schedule", "network"],
+  "network": ["calendar.example.test"],
+  "spaces": ["Work"]
+}
