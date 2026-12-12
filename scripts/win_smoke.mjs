@@ -515,9 +515,24 @@ async function views() {
     );
     log(`page ready: ${ready}`);
     await sleep(3000);
-    const pages = await js(
-      `[...document.querySelectorAll('nav[aria-label=Main] button')].map((b) => b.getAttribute('aria-label') || b.innerText.trim()).filter(Boolean)`,
+    // the page may still be loading or reload once on a slow runner: ask until the navigation is
+    // there and the service's status has arrived
+    let pages = [];
+    const navReady = await waitFor(
+      async () => {
+        pages =
+          (await js(
+            `[...document.querySelectorAll('nav[aria-label=Main] button')].map((b) => b.getAttribute('aria-label') || b.innerText.trim()).filter(Boolean)`,
+          )) ?? [];
+        const connecting = await js(
+          `document.body.innerText.includes('Connecting to the CORTEX service')`,
+        );
+        return pages.length > 0 && connecting === false;
+      },
+      60_000,
+      500,
     );
+    log(`navigation with ${pages.length} pages, service status arrived: ${navReady}`);
     if (!pages?.length)
       log(`no main navigation; the page shows: ${String(await js("document.body.innerText")).replace(/\s+/g, " ").slice(0, 240)}`);
     const opened = [];

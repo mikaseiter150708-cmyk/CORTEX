@@ -79,6 +79,11 @@ scripts/ship_check.sh           # Export, Backup, Restore, Doctor auf einer Wegw
 scripts/release.sh --check      # was ein signiertes, notarisiertes Release noch braucht
 ```
 
+Windows (x64): `scripts/build-sidecars-windows.sh`, dann in `app/` `npx tauri build --bundles nsis
+--config src-tauri/tauri.win-bundle.conf.json` auf einem Windows-Rechner mit den C++-Werkzeugen von
+Visual Studio und Strawberry Perl; `.github/workflows/windows.yml` tut genau das, testet und prüft das
+Installationsprogramm im Rauchtest.
+
 Werkzeuge: Rust (stable, siehe `rust-toolchain.toml`), Node 22. Die Spezifikation liegt in `spec/`,
 Entscheidungen in `docs/DECISIONS.md`, der Stand in `docs/PROGRESS.md`, Releases in `docs/RELEASE.md`.
 

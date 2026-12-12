@@ -230,7 +230,7 @@ async fn seal(AxState(s): St) -> ApiResult<Json<Value>> {
 async fn store(path: &Path, body: Body) -> ApiResult<usize> {
 fn looks_like_header(first: &[String]) -> bool {
 const swap = (a: number, b: number): void => {
-fn map(path: &Path) -> std::io::Result<Option<memmap2::Mmap>> {
+fn map(path: &Path) -> std::io::Result<Option<Bytes>> {
 let gz = snoiseGrad(p + vec3f(-233.145, -113.408, -185.31)).xyz;
 Some((kind, root, ext, title, meta, ppath, pname)) => {
 "w:tbl" if !empty => {

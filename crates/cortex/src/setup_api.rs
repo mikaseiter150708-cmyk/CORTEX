@@ -792,10 +792,14 @@ mod tests {
         // the command, the setting, the tutorial
         let (st, c) = s.call("POST", "/api/setup/command", Some(json!({})), true);
         assert_eq!(st, 200, "{c}");
+        // the Mac links ~/.local/bin/cortex; Windows names the installed program (D-104)
+        #[cfg(unix)]
         assert_eq!(
             std::fs::read_link(home.join(".local/bin/cortex")).unwrap(),
             s.dir.path().join("rec/bin/cortex")
         );
+        #[cfg(windows)]
+        assert!(c["path"].as_str().unwrap().ends_with(".exe"), "{c}");
         let (st, _) = s.call(
             "PUT",
             "/api/settings/setup.completed_version",
