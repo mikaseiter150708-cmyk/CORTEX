@@ -2,6 +2,7 @@
 // of the app shell. Passwords and recovery keys pass through here only as an argument that goes straight
 // into the one request body: they are never kept, logged, echoed or put into an error (21 §5, test 7).
 import { z } from 'zod'
+import { trustNeeded, trustWithPassword } from './trust'
 
 export const Profile = z.object({
   username: z.string(),
@@ -78,6 +79,27 @@ async function call<T>(schema: z.ZodType<T>, method: string, path: string, body?
 const WithLock = z.object({ lock: Lock })
 const Created = z.object({ lock: Lock, recovery_key: z.string() })
 
+/** HTTP status the page's errors use for a code of the shell's trust step. */
+const TRUST_STATUS: Record<string, number> = {
+  BAD_CREDENTIALS: 401,
+  COOLDOWN: 429,
+  NO_PROFILE: 409,
+  CONFLICT: 409,
+  INVALID_ARGUMENT: 400,
+  CORTEX_UNAVAILABLE: 0,
+  NOT_AVAILABLE: 0,
+}
+
+/** The sign-in of a window without a token goes through the shell, which trusts this app with it (D-109). */
+async function viaShell<T>(
+  schema: z.ZodType<T>,
+  body: { password: string; username?: string; create?: boolean; touch_id?: boolean },
+): Promise<T> {
+  const r = await trustWithPassword(body)
+  if (!r.ok) throw new LockError(r.code, TRUST_STATUS[r.code] ?? 403, r.until ?? null)
+  return schema.parse(r)
+}
+
 export const lockApi = {
   /** The lock's state; answered while locked. `null` when the service has no lock (404: an older service). */
   state: async (): Promise<Lock | null> => {
@@ -89,9 +111,13 @@ export const lockApi = {
     }
   },
   create: (username: string, password: string, touchId: boolean) =>
-    call(Created, 'POST', '/api/lock/create', { username, password, touch_id: touchId }),
+    trustNeeded()
+      ? viaShell(Created, { username, password, create: true, touch_id: touchId })
+      : call(Created, 'POST', '/api/lock/create', { username, password, touch_id: touchId }),
   unlock: async (username: string, password: string): Promise<Lock> =>
-    (await call(WithLock, 'POST', '/api/lock/unlock', { username, password })).lock,
+    trustNeeded()
+      ? (await viaShell(WithLock, { username, password })).lock
+      : (await call(WithLock, 'POST', '/api/lock/unlock', { username, password })).lock,
   lock: async (): Promise<Lock> => (await call(WithLock, 'POST', '/api/lock/lock', {})).lock,
   forgot: async (newPassword: string, recoveryKey: string | null): Promise<Lock> =>
     (

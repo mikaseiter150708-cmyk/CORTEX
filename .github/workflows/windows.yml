@@ -1,27 +1,106 @@
-# Windows build of CORTEX (owner decision 2026-12-12: the app ships for Mac and Windows).
-# Runs on every snapshot pushed by scripts/ci_push.sh. First step: a full `cargo check` that
-# lists every place still tied to macOS or Unix; the log is kept as an artifact.
+# Windows build of CORTEX (owner decision 2026-12-12: the app ships for Mac and Windows; D-104,
+# D-105). Runs on every snapshot pushed by scripts/ci_push.sh, and by hand.
+#
+#   lint-test  clippy -D warnings for x86_64-pc-windows-msvc (all errors listed, --keep-going), then
+#              cargo test --workspace; both logs kept
+#   bundle     the sidecars (release, the built-in AI's helper with llama.cpp on the CPU), the front
+#              end, the NSIS installer (unsigned, WebView2 bootstrapper inside), then the smoke run
+#              (scripts/win_smoke.mjs): silent install, release service on an invented record,
+#              profile, demo corpus, a question, a proof checked by the installed cortex-verify,
+#              every view headless with console errors counted
+#
+# Windows minutes count double on the free plan: a snapshot whose commit subject starts with
+# "[test]" runs only lint-test, "[bundle]" only bundle; any other subject and a run by hand run both.
 name: windows
 on:
   push:
     branches: ["ci/**"]
   workflow_dispatch:
+# a newer snapshot of the same branch cancels the run it replaces
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # the vendored OpenSSL of SQLCipher configures with Perl; Git Bash's Perl lacks modules it needs
+  OPENSSL_SRC_PERL: C:/Strawberry/perl/bin/perl.exe
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_TERM_COLOR: never
 jobs:
-  check:
+  lint-test:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '([bundle]') }}
     runs-on: windows-latest
+    timeout-minutes: 90
     defaults: { run: { shell: bash } }
     steps:
+      # the repository's text is LF; Git for Windows would turn it into CRLF and the tests that
+      # compare prompts, fixtures and hashes with the spec's own text would differ
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - run: rustup show active-toolchain || rustup toolchain install
-      - run: rustup target add x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
-      - run: scripts/fetch_llama_cpp.sh
-      - name: cargo check (all crates, keep going)
+        with: { shared-key: win-debug, cache-on-failure: true }
+      # the canvas fixtures count hours in the owner's time zone (SQLite's localtime reads the
+      # system's zone on Windows); the runner is thrown away after the job
+      - shell: pwsh
+        run: tzutil /s "W. Europe Standard Time"; tzutil /g
+      - name: clippy -D warnings (Windows target, all errors listed)
         run: |
           set +e
-          cargo check --workspace --all-targets --keep-going --target x86_64-pc-windows-msvc 2>&1 | tee check.log
-          echo "exit=${PIPESTATUS[0]}" | tee -a check.log
-          grep -c '^error' check.log | sed 's/^/errors: /' | tee -a check.log
+          cargo clippy --workspace --all-targets --keep-going -- -D warnings 2>&1 | tee windows_clippy.log
+          echo "exit=${PIPESTATUS[0]}" | tee -a windows_clippy.log
+      - name: cargo test --workspace
+        run: |
+          set +e
+          cargo test --workspace --no-fail-fast 2>&1 | tee windows_test.log
+          echo "exit=${PIPESTATUS[0]}" | tee -a windows_test.log
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: windows-check-log, path: check.log }
+        with: { name: windows-lint-test-logs, path: "windows_*.log" }
+      - name: result
+        run: |
+          grep -q '^exit=0$' windows_clippy.log && grep -q '^exit=0$' windows_test.log
+
+  bundle:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '([test]') }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    steps:
+      # the repository's text is LF; Git for Windows would turn it into CRLF and the tests that
+      # compare prompts, fixtures and hashes with the spec's own text would differ
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: win-release, cache-on-failure: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: scripts/fetch_llama_cpp.sh
+      - name: sidecars (release; cortex-llm with llama.cpp on the CPU, AVX2)
+        run: scripts/build-sidecars-windows.sh 2>&1 | tee windows_sidecars.log
+      - name: front end and NSIS installer
+        run: |
+          cd app && npm ci && npm run build
+          npx tauri build --target x86_64-pc-windows-msvc --bundles nsis \
+            --config src-tauri/tauri.win-bundle.conf.json --no-sign 2>&1 | tee ../windows_bundle.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cortex-windows-installer
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+      - name: person stand-in for the smoke run (debug, dev-identity)
+        run: cargo build -p cortex --features dev-identity && cargo build -p cortex-demo
+      - name: smoke run
+        run: |
+          set +e
+          node scripts/win_smoke.mjs "$(ls target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | head -1)"
+          echo "exit=$?" >> docs/logs/phase7/windows_smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-bundle-logs
+          path: |
+            windows_*.log
+            docs/logs/phase7/windows_smoke.log
+      - name: result
+        run: grep -q '^exit=0$' docs/logs/phase7/windows_smoke.log

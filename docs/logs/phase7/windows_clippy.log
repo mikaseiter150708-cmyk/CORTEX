@@ -1,0 +1,14 @@
+# Windows run 13 (ci/p7-win, snapshot d4019c5): cargo clippy --workspace --all-targets --keep-going -- -D warnings for x86_64-pc-windows-msvc
+   Compiling cortex-llm v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-llm)
+    Checking cortex-verify v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-verify)
+    Checking cortex-sys v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-sys)
+    Checking cortex-demo v0.1.0 (D:\a\CORTEX\CORTEX\demo)
+   Compiling cortex v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex)
+    Checking cortex-proxy v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-proxy)
+   Compiling cortex-app v0.1.0 (D:\a\CORTEX\CORTEX\app\src-tauri)
+    Checking cortex-core v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-core)
+    Checking cortex-tools v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-tools)
+    Checking cortex-mcp v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-mcp)
+    Checking cortex-ai v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-ai)
+    Finished `dev` profile [unoptimized] target(s) in 1m 29s
+exit=0

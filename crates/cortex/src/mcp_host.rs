@@ -56,11 +56,19 @@ impl Inspector for SystemInspector {
         crate::mem::sys::path(pid)
     }
     fn parent(&self, pid: i32) -> Option<i32> {
-        let out = std::process::Command::new("/bin/ps")
-            .args(["-o", "ppid=", "-p", &pid.to_string()])
-            .output()
-            .ok()?;
-        String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+        // Windows: the process list (D-104)
+        #[cfg(windows)]
+        {
+            crate::caller::sys::bsd(pid).map(|b| b.ppid)
+        }
+        #[cfg(not(windows))]
+        {
+            let out = std::process::Command::new("/bin/ps")
+                .args(["-o", "ppid=", "-p", &pid.to_string()])
+                .output()
+                .ok()?;
+            String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+        }
     }
     fn signature(&self, path: &str) -> Option<(String, String)> {
         let mut m = self.sigs.lock().unwrap_or_else(PoisonError::into_inner);
@@ -913,7 +921,6 @@ mod tests {
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
     use std::io::{BufRead as _, Read as _, Write as _};
-    use std::os::unix::fs::MetadataExt;
     use std::path::PathBuf;
     use std::time::Duration;
 
@@ -940,7 +947,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let token = "t".repeat(64);
         let state = Arc::new(State::new(record, token.clone(), uid, Roots::none()));
         let rt = tokio::runtime::Builder::new_multi_thread()
@@ -960,7 +967,7 @@ mod tests {
         ));
         let port = {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             let std_tcp = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
             std_tcp.set_nonblocking(true).unwrap();
             let port = std_tcp.local_addr().unwrap().port();
@@ -1283,6 +1290,8 @@ mod tests {
         assert_eq!(b.status, 404);
     }
 
+    // the app's Touch-ID proof of spec 23 (the macOS test machinery of `sec23_tests`)
+    #[cfg(target_os = "macos")]
     #[test]
     fn the_first_read_waits_for_touch_id_and_answers_in_the_same_call() {
         let s = start();

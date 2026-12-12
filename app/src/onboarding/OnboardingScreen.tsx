@@ -1,13 +1,13 @@
 // The onboarding after the first start (08 §5.34, 21 §5): the whole window like the Set-Up screen.
 // Step 1 Sources (the Bring-in hub, compact), step 2 AI mode (`Use my AI subscription | Local | No AI`),
 // step 3 Start. The head sentence stands on every step. Start switches the app to the Brain.
-import { useEffect, useRef, type KeyboardEvent, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { recordOpen, useStartFlow } from '../boot/flow'
 import { actionLabel, amount, shortPath, statusWord, type Source } from '../hub/model'
 import { useHub } from '../hub/store'
 import page from '../ledger/ledger.module.css'
 import { NOT_APPLE_SILICON, defaultEntry, offlineLine, recommended } from '../settings/builtin'
-import { COMPACT_ACTIONS, HEAD, STEPS, broughtIn, compactRows, modeLabel, modesFor } from './model'
+import { COMPACT_ACTIONS, HEAD, STEPS, broughtIn, choosable, compactRows, modeLabel, modesFor } from './model'
 import { useOnboarding } from './store'
 import s from './onboarding.module.css'
 
@@ -50,7 +50,7 @@ function Row({ src }: { src: Source }): ReactElement {
   )
 }
 
-function Sources(): ReactElement {
+function Sources({ searched }: { searched: boolean }): ReactElement {
   const data = useHub((st) => st.data)
   const loading = useHub((st) => st.loading)
   const error = useHub((st) => st.error)
@@ -72,6 +72,9 @@ function Sources(): ReactElement {
       </p>
     )
   const rows = compactRows(data.sources)
+  // the first look at the known places is still running: not "none found" yet (agent S, phase 7: the
+  // first run flashed "No sources found" before the agents it found appeared)
+  if (rows.length === 0 && !searched) return <p className={s.empty}>Looking for sources on this Mac…</p>
   if (rows.length === 0)
     return <p className={s.empty}>No sources found. You can bring things in later from Files → Sources.</p>
   return (
@@ -92,6 +95,7 @@ function Modes(): ReactElement {
   const builtin = useOnboarding((st) => st.builtin)
   const offered = builtin?.offer.offered === 'yes'
   const MODES = modesFor(offered)
+  const PICK = choosable(offered)
   const size = defaultEntry(builtin)?.size
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const move = (e: KeyboardEvent, i: number): void => {
@@ -103,11 +107,12 @@ function Modes(): ReactElement {
           : 0
     if (by === 0) return
     e.preventDefault()
-    const j = (i + by + MODES.length) % MODES.length
-    const m = MODES[j]
+    // arrows move between the choices that can be picked; "later" ones are passed over
+    const at = PICK.findIndex((p) => p.mode === MODES[i]?.mode)
+    const m = PICK[(Math.max(at, 0) + by + PICK.length) % PICK.length]
     if (m === undefined) return
     useOnboarding.getState().choose(m.mode)
-    refs.current[j]?.focus()
+    refs.current[MODES.findIndex((x) => x.mode === m.mode)]?.focus()
   }
   return (
     <>
@@ -124,9 +129,10 @@ function Modes(): ReactElement {
               aria-checked={mode === m.mode}
               aria-describedby={`onboarding-mode-${m.mode}`}
               tabIndex={mode === m.mode ? 0 : -1}
-              disabled={saving}
+              disabled={saving || m.later === true}
+              data-later={m.later === true ? 'true' : undefined}
               onClick={() => {
-                useOnboarding.getState().choose(m.mode)
+                if (m.later !== true) useOnboarding.getState().choose(m.mode)
               }}
               onKeyDown={(e) => {
                 move(e, i)
@@ -138,6 +144,7 @@ function Modes(): ReactElement {
             {m.mode === 'builtin' && recommended(builtin) ? (
               <p className={s.recommended}>Recommended</p>
             ) : null}
+            {m.later === true ? <p className={s.recommended}>Later</p> : null}
             <p id={`onboarding-mode-${m.mode}`} className={s.means}>
               {m.means}
             </p>
@@ -190,6 +197,7 @@ export function OnboardingScreen(): ReactElement | null {
   const title = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
   const mode = useOnboarding((st) => st.mode)
+  const [searched, setSearched] = useState(false)
   useEffect(() => {
     // nothing of the record before the sign-in (21 §0.2)
     if (open) {
@@ -198,6 +206,9 @@ export function OnboardingScreen(): ReactElement | null {
         .getState()
         .load()
         .then(() => useHub.getState().scanQuietly())
+        .finally(() => {
+          setSearched(true)
+        })
       void useOnboarding.getState().loadBuiltin()
     }
   }, [open])
@@ -231,7 +242,7 @@ export function OnboardingScreen(): ReactElement | null {
           <h2 id="onboarding-step" ref={title} className={s.title} tabIndex={-1}>
             {TITLES[step - 1]}
           </h2>
-          {step === 1 ? <Sources /> : step === 2 ? <Modes /> : <Summary />}
+          {step === 1 ? <Sources searched={searched} /> : step === 2 ? <Modes /> : <Summary />}
         </section>
         {error !== null ? (
           <p className={s.problem} role="alert">

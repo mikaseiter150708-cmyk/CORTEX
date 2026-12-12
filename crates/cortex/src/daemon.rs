@@ -10,7 +10,6 @@ use cortex_core::keys::KeySource;
 use cortex_core::ledger::Ledger;
 use cortex_core::{downloads, hub, jobs, live, Record};
 use serde_json::json;
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -29,7 +28,7 @@ pub struct Options {
 
 fn write_private(p: &Path, data: &str) -> std::io::Result<()> {
     std::fs::write(p, data)?;
-    std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o600))
+    cortex_sys::rights::private_file(p)
 }
 
 /// The app token of this process (spec 23 §3 rule 5): new on every start, held only in memory. A
@@ -65,6 +64,10 @@ pub(crate) fn fresh_token(home: &cortex_core::paths::Home) -> std::io::Result<St
     }
     Ok(t)
 }
+
+/// Exit code of a restart asked through `POST /api/service/restart` (`EX_TEMPFAIL`): not a
+/// successful exit, so launchd (`KeepAlive = {SuccessfulExit: false}`) starts the service again.
+pub const RESTART_EXIT: u8 = 75;
 
 /// What one run of the service ended with.
 enum Outcome {
@@ -161,29 +164,28 @@ fn doors<D: api::Door>(state: &Arc<D>, inner: &axum::Router) -> (axum::Router, a
     (uds, tcp)
 }
 
-/// The listeners: the Unix socket (mode 600) and 127.0.0.1 on the first free port from `first`.
+/// The listeners: the local link (the Unix socket of mode 600; on Windows the named pipe of
+/// [`crate::local`]) and 127.0.0.1 on the first free port from `first`.
 async fn bind(
     home: &cortex_core::paths::Home,
     opts: &Options,
-) -> Option<(tokio::net::UnixListener, tokio::net::TcpListener, u16)> {
-    // UDS (macOS allows at most 104 bytes in a socket path)
+) -> Option<(crate::local::Listener, tokio::net::TcpListener, u16)> {
+    // UDS (macOS allows at most 104 bytes in a socket path; a pipe name has no such limit)
     let sock = home.socket();
-    if sock.as_os_str().len() > 100 {
+    if cfg!(unix) && sock.as_os_str().len() > 100 {
         tracing::error!(
             event = "daemon.socket_path_too_long",
             len = sock.as_os_str().len()
         );
         return None;
     }
-    let _ = std::fs::remove_file(&sock);
-    let uds = match tokio::net::UnixListener::bind(&sock) {
+    let uds = match crate::local::bind(&sock) {
         Ok(l) => l,
         Err(e) => {
             tracing::error!(event = "daemon.uds", error = %e);
             return None;
         }
     };
-    let _ = std::fs::set_permissions(&sock, std::fs::Permissions::from_mode(0o600));
     // TCP 127.0.0.1 only (not configurable, 07 §0 rule 2)
     let first = opts
         .port
@@ -202,11 +204,26 @@ async fn bind(
     None
 }
 
+#[cfg(unix)]
 async fn shutdown_signal() {
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).ok();
     tokio::select! {
         _ = tokio::signal::ctrl_c() => {},
         () = async { if let Some(t) = term.as_mut() { t.recv().await; } else { std::future::pending::<()>().await } } => {},
+    }
+}
+
+/// Windows: Ctrl+C, closing the console, or the session ending.
+#[cfg(windows)]
+async fn shutdown_signal() {
+    let mut close = tokio::signal::windows::ctrl_close().ok();
+    let mut shut = tokio::signal::windows::ctrl_shutdown().ok();
+    let mut logoff = tokio::signal::windows::ctrl_logoff().ok();
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {},
+        () = async { if let Some(s) = close.as_mut() { s.recv().await; } else { std::future::pending::<()>().await } } => {},
+        () = async { if let Some(s) = shut.as_mut() { s.recv().await; } else { std::future::pending::<()>().await } } => {},
+        () = async { if let Some(s) = logoff.as_mut() { s.recv().await; } else { std::future::pending::<()>().await } } => {},
     }
 }
 
@@ -221,7 +238,7 @@ struct Servers {
 
 impl Servers {
     fn start(
-        uds: tokio::net::UnixListener,
+        uds: crate::local::Listener,
         tcp: tokio::net::TcpListener,
         port: u16,
         first: axum::Router,
@@ -357,9 +374,7 @@ async fn async_main(opts: Options) -> Outcome {
     let Ok(token) = fresh_token(&home) else {
         return Outcome::Exit(1);
     };
-    let uid = std::fs::metadata(home.root())
-        .map(|m| m.uid())
-        .unwrap_or(u32::MAX);
+    let uid = cortex_sys::uid();
     let shutdown = shutdown_signal();
     tokio::pin!(shutdown);
     // strict mode: listen first (sealed), open the record after the unlock
@@ -446,7 +461,17 @@ async fn async_main(opts: Options) -> Outcome {
     };
     let port = servers.port;
     state.set_api_port(port);
-    let _ = write_private(&pid_path, &json!({"pid": std::process::id(), "started_at": state.now(), "version": cortex_core::VERSION, "api_version": 3}).to_string());
+    {
+        // through the locked handle: on Windows the lock keeps every other handle out (D-104)
+        use std::io::{Seek as _, Write as _};
+        let text = json!({"pid": std::process::id(), "started_at": state.now(), "version": cortex_core::VERSION, "api_version": 3}).to_string();
+        let mut f = &pid_file;
+        let _ = f
+            .set_len(0)
+            .and_then(|()| f.seek(std::io::SeekFrom::Start(0)))
+            .and_then(|_| f.write_all(text.as_bytes()));
+        let _ = cortex_sys::rights::private_file(&pid_path);
+    }
     servers.route(&state, &api::router(state.clone()));
     crate::mcp_host::start(&state);
     // 20 §3.6: the memory-pressure signal of macOS; its handler only passes the level on
@@ -515,6 +540,7 @@ async fn async_main(opts: Options) -> Outcome {
     let outcome = tokio::select! {
         () = shutdown.as_mut() => Outcome::Exit(0),
         () = state.gate().relock.notified() => Outcome::Relock,
+        () = state.gate().restart.notified() => Outcome::Exit(RESTART_EXIT),
     };
     tracing::info!(event = "daemon.stopping");
     // spec 22 §4: the helper ends with the service (quit, strict lock)

@@ -392,8 +392,8 @@ export function BuiltinPart(): ReactElement {
   )
 }
 
-/** Settings → About → Licenses (spec 22 test 16): the runtime's and the model's license and notice. */
-export function AboutPart(): ReactElement {
+/** The built-in AI's licences alone (spec 22 test 16); Settings → About shows them with the app's own. */
+export function BuiltinLicenses(): ReactElement {
   const { b, error } = useBuiltin()
   const rows = licenseRows(b)
   return (

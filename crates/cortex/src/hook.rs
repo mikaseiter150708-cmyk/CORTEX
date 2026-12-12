@@ -13,9 +13,9 @@
 //! The exit code is always 0: CORTEX never blocks Claude Code (no exit 2, no `decision: "block"`,
 //! no `continue: false`).
 
+use cortex_sys::link::LocalStream;
 use serde_json::{json, Value};
 use std::io::{Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -129,7 +129,7 @@ pub fn request(
             .checked_sub(start.elapsed())
             .filter(|d| !d.is_zero())
     };
-    let mut s = UnixStream::connect(sock).map_err(|e| match e.kind() {
+    let mut s = cortex_sys::link::connect(sock).map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound | std::io::ErrorKind::ConnectionRefused => {
             "unavailable".to_string()
         }
@@ -143,7 +143,7 @@ pub fn request(
     );
     // macOS refuses a new timeout (EINVAL) on a socket the peer already closed; the read that
     // follows then returns what is buffered and the end, so that refusal is not an error
-    let timeout = |s: &UnixStream| -> Result<(), String> {
+    let timeout = |s: &LocalStream| -> Result<(), String> {
         let l = left().ok_or("timeout")?;
         let _ = s.set_write_timeout(Some(l));
         let _ = s.set_read_timeout(Some(l));
@@ -223,7 +223,8 @@ fn dechunk(mut b: &[u8]) -> Vec<u8> {
 /// for a record named by `--home` / `CORTEX_HOME`).
 #[must_use]
 pub fn log_dir(home: &cortex_core::paths::Home, explicit_home: bool) -> PathBuf {
-    if explicit_home || std::env::var_os("CORTEX_HOME").is_some() {
+    if explicit_home || std::env::var_os("CORTEX_HOME").is_some() || cfg!(windows) {
+        // Windows: <record>\logs, the service's log folder there (D-104)
         return home.root().join("logs");
     }
     std::env::var_os("HOME").map_or_else(
@@ -260,22 +261,14 @@ pub fn log(dir: &Path, event: &str, outcome: &Outcome, elapsed: Duration) {
     }
 }
 
-/// When the service cannot be reached: start it through launchd in the background (07 §3.1 step 5).
-/// Only for the person's own record (the launchd service serves that one); never waited for.
+/// When the service cannot be reached: start it in the background (07 §3.1 step 5) — through
+/// launchd on the Mac, the installed service program on Windows. Only for the person's own record
+/// (the login service serves that one); never waited for.
 pub fn kickstart(explicit_home: bool) {
     if explicit_home || std::env::var_os("CORTEX_HOME").is_some() {
         return;
     }
-    let uid = std::env::var_os("HOME")
-        .and_then(|h| std::fs::metadata(h).ok())
-        .map_or(501, |m| std::os::unix::fs::MetadataExt::uid(&m));
-    let target = format!("gui/{uid}/{}", crate::service::label());
-    let _ = std::process::Command::new("/bin/launchctl")
-        .args(["kickstart", &target])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn();
+    crate::service::kickstart();
 }
 
 /// The whole of `cortex hook <event>`: always exit 0.
@@ -364,6 +357,8 @@ mod tests {
         assert_eq!((out, o), (None, Outcome::Skipped));
     }
 
+    // a plain Unix listener stands for the service (on Windows the pipe tests are in `local`)
+    #[cfg(unix)]
     #[test]
     fn a_service_that_does_not_answer_is_cut_off_at_the_deadline() {
         let dir = tempfile::tempdir().unwrap();
@@ -389,6 +384,8 @@ mod tests {
         t.join().unwrap();
     }
 
+    // a plain Unix listener stands for the service (on Windows the pipe tests are in `local`)
+    #[cfg(unix)]
     #[test]
     fn a_locked_record_or_an_error_prints_nothing() {
         for (status, kind) in [(423, "locked"), (500, "status_500")] {

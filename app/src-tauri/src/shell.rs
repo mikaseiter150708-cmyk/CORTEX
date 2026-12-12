@@ -15,8 +15,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{
-    AppHandle, Manager as _, State, TitleBarStyle, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
-    WindowEvent,
+    AppHandle, Manager as _, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 /// Label of the one window.
@@ -55,12 +54,18 @@ fn home() -> Option<PathBuf> {
     if let Some(h) = std::env::var_os("CORTEX_HOME") {
         return Some(PathBuf::from(h));
     }
-    std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/CORTEX"))
+    // Windows: %APPDATA%\CORTEX (D-104)
+    let (var, below) = if cfg!(windows) {
+        ("APPDATA", "CORTEX")
+    } else {
+        ("HOME", "Library/Application Support/CORTEX")
+    };
+    std::env::var_os(var).map(|h| PathBuf::from(h).join(below))
 }
 
 /// Where the service listens and the token of this window: asked from the service over its socket
-/// (`GET /api/app/token`). The service gives it only to the signed app; it lives in the service's
-/// memory and here, never on the disk (spec 23 §3 rule 5).
+/// (`GET /api/app/token`, with the app key's proof, D-109). The service gives it only to the app the
+/// person trusted; it lives in the service's memory and here, never on the disk (spec 23 §3 rule 5).
 fn app_token() -> Option<(String, String)> {
     use crate::lock::Service as _;
     let h = home()?;
@@ -73,15 +78,105 @@ fn app_token() -> Option<(String, String)> {
     }
 }
 
-/// `window.__CORTEX_API__`: the service's address and the window's token.
+/// `window.__CORTEX_API__`: the service's address and the window's token; and what this build is
+/// (`window.__CORTEX_BUILD__`: `signed`, `unsigned`, `development`).
 fn api_script() -> String {
+    let build = format!(
+        "window.__CORTEX_BUILD__ = {};",
+        json!(crate::app_key::build())
+    );
     match app_token() {
         Some((url, token)) => format!(
-            "window.__CORTEX_API__ = {};",
+            "{build}window.__CORTEX_API__ = {};",
             json!({"url": url, "token": token})
         ),
-        None => String::new(),
+        None => build,
     }
+}
+
+/// What the page needs when it has no token (D-109): the service is still starting (it waits up to
+/// 40 s), or the person has not trusted this copy of the app yet — then the lock's state, read on
+/// the socket, so the page can show "Create your cortex" or the sign-in, whose password goes
+/// through [`app_trust`].
+fn connect(limit: std::time::Duration) -> Value {
+    use crate::lock::Service as _;
+    let Some(h) = home() else {
+        return json!({"error": "NO_RECORD"});
+    };
+    let sock = crate::lock::Socket::new(&h);
+    let start = std::time::Instant::now();
+    loop {
+        if let Some((url, token)) = app_token() {
+            return json!({"api": {"url": url, "token": token}});
+        }
+        if let Some((200, n)) = sock.call("POST", "/api/app/nonce", &Value::Null) {
+            let lock = sock
+                .call("GET", "/api/lock", &Value::Null)
+                .and_then(|(st, v)| (st == 200).then_some(v))
+                .unwrap_or(Value::Null);
+            return json!({"trust": {"lock": lock, "sealed": n["sealed"], "trusted": n["trusted"]}});
+        }
+        if let Some((st, _)) = sock.call("GET", "/api/health", &Value::Null) {
+            if st == 200 {
+                // the service answers but does not take this program for CORTEX.app at all
+                return json!({"error": "NOT_THE_APP"});
+            }
+        }
+        if start.elapsed() >= limit {
+            return json!({"error": "NO_SERVICE"});
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+}
+
+/// `invoke('app_connect')` → `{api}` | `{trust: {lock, sealed}}` | `{error}`.
+#[tauri::command]
+pub async fn app_connect() -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(|| connect(std::time::Duration::from_secs(40)))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// `invoke('app_trust', {body: {password, username?, create?, touch_id?}})` (D-109): the person's
+/// password trusts this copy of the app. `{ok, lock, recovery_key?, api}` or `{ok: false, code}`.
+/// The password goes into one request body on the socket and is not kept.
+#[tauri::command]
+pub async fn app_trust(body: Value) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        use crate::lock::Service as _;
+        let Some(h) = home() else {
+            return json!({"ok": false, "code": "NO_RECORD"});
+        };
+        let sock = crate::lock::Socket::new(&h);
+        let wait_open = || {
+            let start = std::time::Instant::now();
+            while start.elapsed() < std::time::Duration::from_secs(30) {
+                if let Some((200, n)) = sock.call("POST", "/api/app/nonce", &Value::Null) {
+                    if n["sealed"] == false {
+                        return true;
+                    }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(250));
+            }
+            false
+        };
+        let mut out =
+            crate::app_key::trust(&h, &*crate::app_key::store(&h), &sock, &body, &wait_open);
+        if out["ok"] != true {
+            return out;
+        }
+        if let Some((url, token)) = app_token() {
+            out["api"] = json!({"url": url, "token": token});
+        }
+        // the key of Touch-ID proofs (in an unsigned build: this very key), pinned with the same
+        // password when it replaces an older one
+        if let Some(pw) = body["password"].as_str() {
+            let _ = crate::la_key::rekey_with_password(&*crate::la_key::signer(), &sock, pw);
+        }
+        out
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// The script every window starts with: where the service is, which window of this start this is
@@ -217,8 +312,6 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         .title("cortex")
         .inner_size(w, h)
         .min_inner_size(880.0, 560.0)
-        .title_bar_style(TitleBarStyle::Overlay)
-        .hidden_title(true)
         .theme(Some(tauri::Theme::Dark))
         // the frame before the page loads is --bg, never the system grey (08 §2.1)
         .background_color(tauri::window::Color(0, 0, 0, 255))
@@ -228,6 +321,13 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         // its Networking process once the last store is gone instead of keeping it for the app's life
         .incognito(true)
         .focused(!shell.test.unfocused);
+    // the Mac's title bar lies over the page; Windows keeps its own title bar (D-104)
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder
+            .title_bar_style(tauri::TitleBarStyle::Overlay)
+            .hidden_title(true);
+    }
     if let Some(f) = shell.frame() {
         builder = builder.inner_size(f.width, f.height).position(f.x, f.y);
     }
@@ -259,7 +359,7 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         // a file or folder dropped on the window goes to the Bring-in hub (08 §5.33, D-100)
         WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
             if let Some(w) = handle.get_webview_window(MAIN) {
-                let _ = w.eval(drop_script(paths));
+                let _ = w.eval(drop_script(&paths[..]));
             }
         }
         _ => {}
@@ -436,6 +536,9 @@ pub fn request_export(service_id: &str, page: &str) {
             Some(&json!({"service": service_id})),
         );
     }
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(page).spawn();
+    #[cfg(not(windows))]
     let _ = std::process::Command::new("/usr/bin/open")
         .arg(page)
         .spawn();

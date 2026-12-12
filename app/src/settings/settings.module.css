@@ -495,3 +495,24 @@
   font-size: var(--fs-mono-s);
   letter-spacing: var(--ls-label);
 }
+
+/* About (08 §5.31): version, build, the never-training line — a two-column list on the 640 px column */
+.aboutList {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--s-4);
+  row-gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+  max-width: 640px;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+
+.aboutList dt {
+  color: var(--text-label);
+}
+
+.aboutList dd {
+  margin: 0;
+  min-width: 0;
+}

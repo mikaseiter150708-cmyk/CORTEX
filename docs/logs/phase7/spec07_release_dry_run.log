@@ -1,4 +1,4 @@
-# release.sh dry run (07 §8.7), 2026-12-12T14:42Z, commit 81b87c5
+# release.sh dry run (07 §8.7), 2026-12-12T21:46Z, commit 9fffc5b, load { 8.03 9.48 11.84 }
 
 ## bash -n
 ok  scripts/release.sh
@@ -17,7 +17,7 @@ STOP: the release needs the owner's identity. Missing:
   - TAURI_SIGNING_PRIVATE_KEY_PASSWORD is not set: the password chosen for that updater key
   - app/src-tauri/tauri.release.conf.json still has OWNER placeholders: signingIdentity, plugins.updater.pubkey (the .pub of the updater key) and plugins.updater.endpoints (where latest.json will live)
 
-Nothing was built, signed or sent. Until then: scripts/bundle.sh universal makes an ad-hoc
+Nothing was built, signed or sent. Until then: scripts/bundle.sh aarch64 makes an ad-hoc
 signed app and .dmg (opened with System Settings → Privacy & Security → Open Anyway).
 exit 3
 
@@ -27,32 +27,53 @@ STOP: the release needs the owner's identity. Missing:
   - the certificate "Developer ID Application: Invented Person (ABCDE12345)" is not in the keychain (double-click the downloaded .cer, the private key must be there too)
   - app/src-tauri/tauri.release.conf.json still has OWNER placeholders: signingIdentity, plugins.updater.pubkey (the .pub of the updater key) and plugins.updater.endpoints (where latest.json will live)
 
-Nothing was built, signed or sent. Until then: scripts/bundle.sh universal makes an ad-hoc
+Nothing was built, signed or sent. Until then: scripts/bundle.sh aarch64 makes an ad-hoc
 signed app and .dmg (opened with System Settings → Privacy & Security → Open Anyway).
 exit 3
 
+## scripts/release.sh --standin-compile (D-109: the build guard on CORTEX_TEAM_ID is gone; past the identity check, a compile with the stand-in team id STANDIN01)
+== stand-in team id STANDIN01 (not a real team; nothing is signed)
+entitlements the signing would use (/var/folders/6w/33ywt_ss5fl4y5bm3fht_jnmvhcgvl/T//cortex-ent.sbkXiO.plist):
+{
+  "com.apple.security.device.audio-input" => true
+  "keychain-access-groups" => [
+    0 => "STANDIN01.app.cortex.desktop"
+  ]
+}
+== cargo check --release, the service and the app, with CORTEX_TEAM_ID=STANDIN01
+
+warning: `cortex` (bin "cortex") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3m 09s
+== the requirement the service then checks, and its own build word
+test caller::tests::a_team_build_names_its_team ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+compiled with a stand-in team id: ok
+
+real	3m59.324s
+user	5m7.973s
+sys	1m15.791s
+exit 0
+
 ## the build the script signs matches the bundle
 externalBin: ['binaries/cortex', 'binaries/cortex-verify', 'binaries/cortex-llm']
-sidecars built: BINS="cortex cortex-verify cortex-llm"
 release.sh signs:
-67:codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex" "$M/cortex-verify"
-68:codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
-69:codesign --force --options runtime --timestamp --entitlements app/src-tauri/entitlements.plist --sign "$ID" "$APP"
+101:codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex" "$M/cortex-verify"
+102:codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
+105:codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$ID" "$APP"
 bundle.sh (ad hoc) signs:
-30:  codesign --force --options runtime --timestamp=none --sign - "$b"
-34:codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \
-36:codesign --force --options runtime --timestamp=none --entitlements app/src-tauri/entitlements.plist --sign - "$APP"
-48:codesign --force --timestamp=none --sign - "$DMG"
-notarize.sh signs:
-13:  codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$b"
-15:# the built-in AI's helper carries its own identifier: the service trusts only that one (spec 22 §7)
-16:codesign --force --options runtime --timestamp --identifier app.cortex.llm \
-18:codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$APPLE_SIGNING_IDENTITY" "$APP"
+34:  codesign --force --options runtime --timestamp=none --sign - "$b"
+38:codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \
+40:codesign --force --options runtime --timestamp=none --entitlements app/src-tauri/entitlements.plist --sign - "$APP"
+59:codesign --force --timestamp=none --sign - "$DMG"
 
-## the ad-hoc universal bundle of this branch (scripts/bundle.sh universal)
-cortex-app: x86_64 arm64  codesign Identifier=app.cortex.desktop
-cortex: x86_64 arm64  codesign Identifier=cortex-555549449b7cf282d34f377289b4f51d958f2be6
-cortex-verify: x86_64 arm64  codesign Identifier=cortex-verify-55554944367e310e9818367b8ffbfb740d0c69de
-cortex-llm: x86_64 arm64  codesign Identifier=app.cortex.llm
+## the ad-hoc Apple silicon bundle of this branch (scripts/bundle.sh aarch64)
+cortex-app: arm64  Identifier=app.cortex.desktop
+cortex: arm64  Identifier=cortex-555549446655a3fa01b839c7a4b6428c0ffaa950
+cortex-verify: arm64  Identifier=cortex-verify-55554944a480ac52f3d731559e300cb83f462632
+cortex-llm: arm64  Identifier=app.cortex.llm
 codesign --verify --deep --strict: ok
-dmg: 81951757 target/universal-apple-darwin/release/bundle/CORTEX_0.1.0_universal.dmg
+dmg: 41319895 target/aarch64-apple-darwin/release/bundle/CORTEX_0.1.0_aarch64.dmg

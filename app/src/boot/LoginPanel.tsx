@@ -20,6 +20,7 @@ import flap from '../design/splitflap.module.css'
 import { useStartFlow, type SigninMode } from './flow'
 import { hasShell, LockError, lockApi, ownerCheck, touchId, type Lock } from './lockApi'
 import { useLock } from './lockStore'
+import { trustNeeded } from './trust'
 import {
   checkCreate,
   checkNewPassword,
@@ -569,6 +570,11 @@ export function LoginPanel(): ReactElement {
                   Confirm that you own this Mac, then choose a new password. Your record stays as it is.
                 </p>
               ) : null}
+              {mode === 'unlock' && trustNeeded() ? (
+                <p className={s.text} data-trust="new-app">
+                  This copy of CORTEX is new to your record. Your password lets it in.
+                </p>
+              ) : null}
               {mode !== 'forgot' ? (
                 <Field id="cx-username" label="Username">
                   <input
@@ -691,7 +697,7 @@ export function LoginPanel(): ReactElement {
             </form>
           )}
           <div className={s.foot}>
-            {recoveryKey !== null || mode === 'create' ? (
+            {recoveryKey !== null || mode === 'create' || trustNeeded() ? (
               <span />
             ) : mode === 'forgot' ? (
               <button

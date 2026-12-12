@@ -1,0 +1,74 @@
+# Windows smoke run (scripts/win_smoke.mjs), 2026-12-12T22:30:31.801Z, runner win25-vs2026 20261207.335.1
+[   0.0 s] --- 1 install (NSIS, silent, into an invented folder)
+[   4.5 s] installer exit 0 after 4.5 s
+[   4.5 s] installed: cortex-app.exe, cortex-llm.exe, cortex-verify.exe, cortex.exe, uninstall.exe
+[   4.5 s] PASS  1 install: the installer put the app and its sidecars cortex.exe, cortex-verify.exe, cortex-llm.exe into the folder
+[   4.5 s] PASS  1 install: cortex.exe --version: cortex 0.1.0
+[   4.5 s] --- 2 the installed release service on an invented record (named pipe)
+[   5.6 s] pipes named cortex-*: 1; the computed name is among them
+[   5.6 s] PASS  2 release: the release service answered on \\.\pipe\cortex-<hash> (version 0.1.0)
+[   5.6 s] PASS  2 release: cortex.exe status over the pipe: exit 0
+[   5.7 s]   doctor: OK    folder     record folder <ws>\rec (mode 700)
+[   5.7 s]   doctor: OK    service    service runs (version 0.1.0)
+[   5.7 s]   doctor: WARN  port       API on 127.0.0.1:7884 — not the standard port 7788: agent configs point at this one
+[   5.7 s]   doctor: OK    token      app token only in memory
+[   5.7 s]   doctor: OK    program    cortex.exe at <ws>\Programs\CORTEX\cortex.exe
+[   5.7 s]   doctor: SKIP  login      a record other than your own: login serves only your own record
+[   5.7 s]   doctor: SKIP  hooks      Claude Code not set up on this PC (no settings.json)
+[   5.7 s]   doctor: SKIP  disk-encryption BitLocker is not asked on Windows
+[   5.7 s]   doctor: OK    cloud      not in a cloud folder
+[   5.7 s]   doctor: SKIP  index      Windows Search leaves AppData out unless it is added by hand
+[   5.7 s]   doctor: WARN  keychain   development key file in use (CORTEX_KEY_SOURCE=file), not the Credential Manager
+[   5.7 s]   doctor: OK    disk       70347.9 MB free
+[   5.7 s]   doctor: SKIP  clock      clock drift is not checked: that needs a time server on the internet, and doctor asks nothing outside this PC
+[   5.7 s]   doctor: OK    crashes    no new crash reports in <ws>\rec\logs
+[   5.7 s]   doctor: 
+[   5.7 s]   doctor: Memory (phys_footprint, as Activity Monitor shows it)
+[   5.7 s]   doctor:   total                            0.0 MB   budget 45.0 MB (background)
+[   5.7 s]   doctor:   ok  within the budget
+[   5.7 s]   doctor: 
+[   5.7 s]   doctor: 0 failed · 2 warnings
+[  35.7 s]   cortex add as a script: exit 3: {"error":{"code":"CORTEX_UNAVAILABLE","message":"the CORTEX service is not running","retryable":true,"hint":"Start it with `cortex daemon` for this record."}}
+[  35.7 s] PASS  2 release: a write from a process that is not the person is not taken without the person's yes
+[  35.7 s]   icacls: <ws>\rec runnervm97w80\runneradmin:(OI)(CI)(F)
+[  35.7 s]   icacls: 
+[  35.7 s]   icacls: Successfully processed 1 files; Failed processing 0 files
+[  35.7 s] PASS  2 release: the record folder's access list names only this user (no Everyone, Users or Authenticated Users)
+[  35.7 s] the release service steps aside for the person stand-in (same record)
+[  36.1 s] person stand-in service (debug build of this commit, dev-identity) answers on the same record
+[  36.1 s] --- 3 profile
+[  36.2 s] PASS  3 profile: POST /api/lock/create: 200
+[  36.2 s] start film off for the headless views: 200
+[  36.2 s] --- 4 demo corpus
+[  36.2 s] demo corpus written (cortex-demo, exit 0): sha256 2d589f332fc5e01bd5cbd8577a33cddd7581ea6f5dbe641b982be3a1fd59b573
+[  37.5 s] POST /api/demo/install: 200 {"new":2000,"duplicates":0}
+[  37.6 s] PASS  4 demo corpus: the record grew from 0 to 2000 entries in 1.3 s
+[  37.6 s] ledger head after the import: 2001
+[  37.6 s] --- 5 question
+[  37.6 s] asked: How many sourdough loaves does Theo bake on Saturdays?
+[  37.6 s]   [1] … … Theo bakes 60 sourdough loaves on Saturdays.  (rec_01M9P639DDD0965B5JA03CR2RR, rec_01M9P639DC6JQYF9WWKJYYMRS7)
+[  37.6 s]   [2] Theo wants online pre-orders for the bakery. Is that a big job?  (rec_01M9P639DBDA8CBT49WWKVDC8V)
+[  37.6 s] PASS  5 question: the first source answers it (/\b60\b/) and is cited
+[  37.6 s] --- 6 proof
+[  37.7 s] seal: Nothing to seal: today's block seals at midnight.
+[  37.7 s] prove 2001: {"error":{"code":"CONFLICT","message":"proof_not_ready: this entry is sealed tonight at 00:00","retryable":false}}
+[  37.7 s] WAITS  6 proof: entry 2001: its day block seals at 00:00 (a new record's day, as on the Mac, D-103); the installed cortex-verify checks the committed proof packages instead
+[  37.8 s]   cortex-verify proof-reveal.zip: SKIP    P8  no public time stamp: sealed on the owner's Mac only
+[  37.8 s]   cortex-verify proof-reveal.zip: 
+[  37.8 s]   cortex-verify proof-reveal.zip: INCOMPLETE  The package is intact, but no public time stamp could be confirmed.
+[  37.8 s] PASS  6 proof: the installed cortex-verify.exe on proof-reveal.zip in a stranger's folder: exit 2
+[  37.8 s]   cortex-verify proof-sealed.zip: SKIP    P8  no public time stamp: sealed on the owner's Mac only
+[  37.8 s]   cortex-verify proof-sealed.zip: 
+[  37.8 s]   cortex-verify proof-sealed.zip: INCOMPLETE  The package is intact, but no public time stamp could be confirmed.
+[  37.8 s] PASS  6 proof: the installed cortex-verify.exe on proof-sealed.zip in a stranger's folder: exit 2
+[  37.8 s]   cortex-verify changed.zip: UNREADABLE  This is not a readable proof package.
+[  37.8 s] PASS  6 proof: a package with one changed byte is refused: exit 3
+[  37.8 s] --- 7 every view headless, console errors counted
+[  37.8 s] onboarding and Set Up marked done: 200, 200
+[  42.9 s] front end on Vite: true
+[  81.9 s] page ready: true
+[  87.5 s] navigation with 11 pages, service status arrived: true
+[ 180.8 s] opened 40: Brain, Navigator, Numbers, Pulse, You, Lab, Review, Files, Learn, Add, Settings, grid, ribbon, wheel, spheres, shells, clusters, folders, stream, flow, chord, clock, calendar, returns, lifelines, balance, waves, columns, bars, ranks, quiet, strata, seals, origins, directions, range, bridges, fieldtime, transfers, lineage
+[ 180.8 s] PASS  7 views: 40 pages and views opened, 0 console errors or page exceptions
+[ 183.0 s] --- 14 checks, 0 failed
+exit=0

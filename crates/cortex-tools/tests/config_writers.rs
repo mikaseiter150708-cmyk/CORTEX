@@ -155,11 +155,7 @@ fn a_hand_changed_block_is_not_removed_silently_and_missing_files_are_made() {
     assert!(!plan.existed);
     let applied = config::apply(&plan, &h.path().join("b"), 1).unwrap();
     assert!(applied.backup.is_none());
-    use std::os::unix::fs::PermissionsExt;
-    assert_eq!(
-        std::fs::metadata(&file).unwrap().permissions().mode() & 0o777,
-        0o600
-    );
+    assert_eq!(cortex_sys::rights::mode(&file).unwrap() & 0o077, 0);
     let text = std::fs::read_to_string(&file)
         .unwrap()
         .replace("--client", "--client-changed");
@@ -179,13 +175,17 @@ fn a_hand_changed_block_is_not_removed_silently_and_missing_files_are_made() {
     let f2 = h.path().join(".gemini/settings.json");
     std::fs::create_dir_all(f2.parent().unwrap()).unwrap();
     std::fs::write(&f2, "{}").unwrap();
-    std::fs::set_permissions(&f2, std::fs::Permissions::from_mode(0o640)).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&f2, std::fs::Permissions::from_mode(0o640)).unwrap();
+    }
+    let before = cortex_sys::rights::mode(&f2).unwrap();
     let p = config::plan_add("gemini-cli", &f2, BIN, &Transport::Stdio).unwrap();
     config::apply(&p, &h.path().join("b"), 2).unwrap();
-    assert_eq!(
-        std::fs::metadata(&f2).unwrap().permissions().mode() & 0o777,
-        0o640
-    );
+    assert_eq!(cortex_sys::rights::mode(&f2).unwrap(), before);
+    #[cfg(unix)]
+    assert_eq!(before, 0o640);
     assert_eq!(
         config::parse(Format::Json, &std::fs::read_to_string(&f2).unwrap()).unwrap()["mcpServers"]
             ["cortex"]["timeout"],

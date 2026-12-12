@@ -14,6 +14,8 @@ declare const styles: {
   readonly rows: string
   readonly seg: string
   readonly segRow: string
+  readonly select: string
   readonly text: string
+  readonly w3: string
 }
 export default styles

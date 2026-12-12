@@ -177,14 +177,45 @@ fn run_one(app: &AppHandle) {
     }
 }
 
-/// "Restart" of the update line: install the kept update (its signature is checked once more)
-/// and start the app again. Without a kept update nothing happens.
+/// Before an update is installed (07 §8.7): the service copies its database to
+/// `backups/pre-update-<version>.db`, ends its jobs cleanly and stops, so that nothing is written
+/// to the ledger while the files are replaced; launchd starts the new service. `Err` when the
+/// service did not confirm the copy: then nothing is installed.
+pub fn stop_service_for_update(service: &dyn crate::lock::Service) -> Result<String, String> {
+    match service.call(
+        "POST",
+        "/api/service/restart?after_update=1",
+        &serde_json::Value::Null,
+    ) {
+        Some((200, v)) => v["pre_update_copy"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or_else(|| "the service made no copy of the database".to_string()),
+        Some((code, v)) => Err(format!(
+            "the service did not stop for the update ({code}): {}",
+            v["error"]["message"].as_str().unwrap_or("no reason")
+        )),
+        None => Err("the service did not answer".to_string()),
+    }
+}
+
+/// "Restart" of the update line: the service copies the database and stops, then the kept update
+/// is installed (its signature is checked once more) and the app starts again. Without a kept
+/// update, or when the service did not make its copy, nothing is installed.
 #[tauri::command]
 #[allow(clippy::needless_pass_by_value)] // the shape Tauri hands arguments to a command
 pub fn update_restart(app: AppHandle) -> Result<(), String> {
     let pending = app.try_state::<Pending>().ok_or("no update")?;
     let taken = pending.0.lock().map_err(|_| "busy")?.take();
     let (update, bytes) = taken.ok_or("no update")?;
+    let home = crate::shell::record_home().ok_or("no record")?;
+    if let Err(e) = stop_service_for_update(&crate::lock::Socket::new(&home)) {
+        // keep the update for the next try
+        if let Ok(mut slot) = pending.0.lock() {
+            *slot = Some((update, bytes));
+        }
+        return Err(e);
+    }
     update.install(&bytes).map_err(|e| e.to_string())?;
     app.restart();
 }
@@ -208,7 +239,8 @@ mod tests {
         std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
     }
 
-    /// Serves `/latest.json` (version 9.9.9 for both Mac architectures) and `/CORTEX.app.tar.gz`;
+    /// Serves `/latest.json` (version 9.9.9 for both Mac architectures and Windows x64) and
+    /// `/CORTEX.app.tar.gz`;
     /// returns the base address and the log of requested paths.
     fn fake_server() -> (String, Arc<Mutex<Vec<String>>>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -223,6 +255,9 @@ mod tests {
             "platforms": {
                 "darwin-aarch64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
                 "darwin-x86_64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
+                // the same signed test archive under the Windows key: the updater's check, download
+                // and signature test are what is tested here, not the installer format
+                "windows-x86_64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
             }
         })
         .to_string()
@@ -399,5 +434,58 @@ mod tests {
             "window.dispatchEvent(new CustomEvent('cortex:update-ready',{detail:{version:'1.2.0'}}))"
         );
         assert!(ready_script("1.0');alert(1);('").contains("version:'1.0alert1'"));
+    }
+
+    /// 07 §8.7: the app asks the service to copy its database and stop before an update is
+    /// installed; without a confirmed copy it installs nothing.
+    #[test]
+    fn the_service_copies_its_database_before_an_install() {
+        struct Fake(Mutex<Vec<String>>, Option<(u16, serde_json::Value)>);
+        impl crate::lock::Service for Fake {
+            fn call(
+                &self,
+                method: &str,
+                path: &str,
+                _body: &serde_json::Value,
+            ) -> Option<(u16, serde_json::Value)> {
+                self.0.lock().unwrap().push(format!("{method} {path}"));
+                self.1.clone()
+            }
+        }
+        let ok = Fake(
+            Mutex::new(Vec::new()),
+            Some((
+                200,
+                serde_json::json!({"restarting": true, "pre_update_copy": "/r/backups/pre-update-0.1.0.db"}),
+            )),
+        );
+        assert_eq!(
+            stop_service_for_update(&ok).as_deref(),
+            Ok("/r/backups/pre-update-0.1.0.db")
+        );
+        assert_eq!(
+            *ok.0.lock().unwrap(),
+            vec!["POST /api/service/restart?after_update=1".to_string()]
+        );
+        let refused = Fake(
+            Mutex::new(Vec::new()),
+            Some((
+                423,
+                serde_json::json!({"error": {"message": "cortex is locked"}}),
+            )),
+        );
+        assert!(stop_service_for_update(&refused)
+            .unwrap_err()
+            .contains("cortex is locked"));
+        let silent = Fake(Mutex::new(Vec::new()), None);
+        assert!(stop_service_for_update(&silent).is_err());
+        let no_copy = Fake(
+            Mutex::new(Vec::new()),
+            Some((
+                200,
+                serde_json::json!({"restarting": true, "pre_update_copy": null}),
+            )),
+        );
+        assert!(stop_service_for_update(&no_copy).is_err());
     }
 }

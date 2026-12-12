@@ -2,7 +2,7 @@
 // 07 §8.5/§8.7: the updater manifest from the release artefacts.
 //   node scripts/make-latest-json.mjs <bundle dir> <version> [notes]   → latest.json on stdout
 // The download URL is the endpoint's folder from tauri.release.conf.json (the owner's host).
-// A universal build serves both platforms with the same archive (07 §8.7 [prüfen]).
+// Apple silicon only (owner, D-106): one platform, darwin-aarch64.
 import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,11 +26,11 @@ if (!existsSync(archive) || !existsSync(sigFile)) {
   process.exit(1)
 }
 const base = endpoint.slice(0, endpoint.lastIndexOf('/') + 1)
-const entry = { signature: readFileSync(sigFile, 'utf8').trim(), url: `${base}CORTEX_${version}_universal.app.tar.gz` }
+const entry = { signature: readFileSync(sigFile, 'utf8').trim(), url: `${base}CORTEX_${version}_aarch64.app.tar.gz` }
 const manifest = {
   version,
   notes,
   pub_date: new Date().toISOString(),
-  platforms: { 'darwin-aarch64': entry, 'darwin-x86_64': entry },
+  platforms: { 'darwin-aarch64': entry },
 }
 process.stdout.write(JSON.stringify(manifest, null, 2) + '\n')

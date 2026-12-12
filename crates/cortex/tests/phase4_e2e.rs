@@ -99,7 +99,7 @@ fn context(o: &Output) -> String {
 
 /// One request on the service's Unix socket (as the shell and the CLI send them).
 fn uds(home: &Path, method: &str, path: &str, body: Option<&Value>, tty: bool) -> (u16, Value) {
-    let mut s = std::os::unix::net::UnixStream::connect(home.join("rec/run/cortexd.sock")).unwrap();
+    let mut s = cortex_sys::link::connect(&home.join("rec/run/cortexd.sock")).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
     let payload = body.map(Value::to_string).unwrap_or_default();
     let tty = if tty { "x-cortex-tty: 1\r\n" } else { "" };

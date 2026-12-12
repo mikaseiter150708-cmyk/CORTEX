@@ -222,12 +222,7 @@ impl DailyLog {
                 .append(true)
                 .open(self.path())
                 .ok();
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                let _ =
-                    std::fs::set_permissions(self.path(), std::fs::Permissions::from_mode(0o600));
-            }
+            let _ = cortex_sys::rights::private_file(&self.path());
         }
         let text = String::from_utf8_lossy(bytes);
         let mut out = String::with_capacity(text.len());
@@ -382,11 +377,7 @@ pub fn write_crash(
     );
     let p = dir.join(name);
     std::fs::write(&p, text)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
-    }
+    let _ = cortex_sys::rights::private_file(&p);
     Ok(p)
 }
 

@@ -11,7 +11,7 @@ async function link() {
 async function pageOf(tabId) {
   const [res] = await chrome.scripting.executeScript({
     target: { tabId },
-    func: () => ({ url: location.href, html: document.documentElement.outerHTML }),
+    func: () => ({ url: location.href, html: document.documentElement.outerHTML, title: document.title }),
   })
   return res && res.result
 }
@@ -39,8 +39,15 @@ async function handle(msg) {
   if (msg.type === 'save') {
     const page = await pageOf(msg.tabId)
     if (!page || !/^https?:/.test(page.url)) return { ok: false, text: 'Only web pages can be saved' }
-    const r = await post(l.port, '/api/ext/save', page, l.token)
-    return { ok: r.status === 200, text: said(r.status, r.body), item: r.body && r.body.item }
+    const r = await post(l.port, '/api/ext/save', { url: page.url, html: page.html }, l.token)
+    // the popup names the page it kept (critic 7A finding 9)
+    const text = said(r.status, r.body)
+    const title = (page.title || '').trim().slice(0, 60)
+    return {
+      ok: r.status === 200,
+      text: r.status === 200 && title !== '' ? `${text}: “${title}”` : text,
+      item: r.body && r.body.item,
+    }
   }
   if (msg.type === 'turns') {
     const r = await post(l.port, '/api/ext/ingest', msg.payload, l.token)

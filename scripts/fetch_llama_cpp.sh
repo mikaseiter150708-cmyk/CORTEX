@@ -19,7 +19,12 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -sSfL -o "$TMP/src.tar.gz" "$URL"
-GOT="$(shasum -a 256 "$TMP/src.tar.gz" | cut -d' ' -f1)"
+# macOS has shasum; Git Bash on Windows and most Linux have sha256sum
+if command -v shasum >/dev/null 2>&1; then
+  GOT="$(shasum -a 256 "$TMP/src.tar.gz" | cut -d' ' -f1)"
+else
+  GOT="$(sha256sum "$TMP/src.tar.gz" | cut -d' ' -f1)"
+fi
 if [ "$GOT" != "$SHA256" ]; then
   echo "SHA-256 mismatch for llama.cpp $TAG: $GOT (expected $SHA256)" >&2
   exit 1

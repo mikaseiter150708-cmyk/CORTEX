@@ -29,8 +29,10 @@ pub struct Bsd {
 }
 
 /// `PROC_FLAG_CONTROLT` of `<sys/proc_info.h>` (the process has a controlling terminal).
+#[cfg(target_os = "macos")]
 const PROC_FLAG_CONTROLT: u32 = 0x80;
 /// `PROC_PIDFDVNODEPATHINFO` of `<sys/proc_info.h>`.
+#[cfg(target_os = "macos")]
 const PROC_PIDFDVNODEPATHINFO: i32 = 2;
 
 #[cfg(target_os = "macos")]
@@ -240,6 +242,25 @@ mod mac {
         (rc == 0).then_some(flags)
     }
 
+    /// The code directory hash (`CS_OPS_CDHASH`, 20 bytes, hex) of the image `token` names, `None`
+    /// when that image is not running any more or has no signature. It names one build of one
+    /// program: an ad-hoc signed app has no team, so this is what pins it (D-109).
+    pub fn cdhash(token: [u32; 8]) -> Option<String> {
+        let pid = libc::pid_t::try_from(token[5]).ok()?;
+        let mut hash = [0u8; 20];
+        // SAFETY: `hash` is 20 writable bytes, the size passed; the token is 32 readable bytes.
+        let rc = unsafe {
+            csops_audittoken(
+                pid,
+                5, // CS_OPS_CDHASH
+                hash.as_mut_ptr().cast::<c_void>(),
+                hash.len(),
+                &raw const token,
+            )
+        };
+        (rc == 0 && hash != [0u8; 20]).then(|| hex::encode(hash))
+    }
+
     /// The working folder of a process (`PROC_PIDVNODEPATHINFO`).
     pub fn cwd(pid: i32) -> Option<String> {
         let mut info = std::mem::MaybeUninit::<libc::proc_vnodepathinfo>::zeroed();
@@ -393,8 +414,8 @@ mod mac {
 
 #[cfg(target_os = "macos")]
 pub use mac::{
-    bsd, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_pid, peer_token, pids_of, sid,
-    tcp_peer_pid, tty_name,
+    bsd, cdhash, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_pid, peer_token, pids_of,
+    sid, tcp_peer_pid, tty_name,
 };
 
 /// `CS_VALID`: the image's signature is valid.
@@ -407,6 +428,10 @@ pub const CS_RUNTIME: u32 = 0x1_0000;
 pub const CS_DEBUGGED: u32 = 0x1000_0000;
 /// `CS_PLATFORM_BINARY`: part of macOS.
 #[cfg(test)]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "read by the macOS tests")
+)]
 pub const CS_PLATFORM_BINARY: u32 = 0x400_0000;
 
 /// The running image `token` names is valid, hardened, not open to other processes' task ports
@@ -429,7 +454,106 @@ pub fn current(token: [u32; 8]) -> bool {
     cs_flags(token).is_some()
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Windows (D-104): what the caller check can learn there. A process is named by its pid and start
+/// time (the "token": `[1, pid, start low, start high, 0, 0, 0, 0]`); its parent and program come
+/// from the process list; it has no terminal device, no session leader, no code-signing flags and
+/// no readable arguments or environment (reading another process's memory is not done). So the
+/// check finds known agents by their program and calls everything else a script; a person works
+/// through the app (or a terminal the app allowed — not on Windows, which has no TTY to tie a grant
+/// to).
+#[cfg(windows)]
+mod win {
+    use super::Bsd;
+    use cortex_sys::win;
+
+    /// The stand-in for an audit token: marker 1, pid, start time.
+    #[allow(clippy::cast_possible_truncation, reason = "the two halves of a u64")]
+    pub fn peer_token_of(pid: i32) -> Option<[u32; 8]> {
+        let p = u32::try_from(pid).ok()?;
+        let start = win::start_time(p)?;
+        Some([1, p, start as u32, (start >> 32) as u32, 0, 0, 0, 0])
+    }
+    /// Parent, user, start time of a process (no terminal).
+    pub fn bsd(pid: i32) -> Option<Bsd> {
+        let p = u32::try_from(pid).ok()?;
+        let parent = win::processes()
+            .into_iter()
+            .find(|(id, _, _)| *id == p)
+            .map(|(_, up, _)| up)?;
+        let me = win::current_user();
+        let uid = if me.is_some() && win::process_user(p) == me {
+            cortex_sys::uid()
+        } else {
+            u32::MAX
+        };
+        let start = win::start_time(p).unwrap_or(0);
+        Some(Bsd {
+            ppid: i32::try_from(parent).unwrap_or(0),
+            uid,
+            ctty: false,
+            tdev: u32::MAX,
+            start: (start / 10_000_000, (start % 10_000_000) / 10),
+        })
+    }
+    /// Not readable on Windows (another process's memory).
+    pub fn command(_pid: i32) -> Option<(Vec<String>, Vec<String>)> {
+        None
+    }
+    /// The process `token` names is still running with the same start time; no signing flags on
+    /// Windows, so `Some(0)` means "running", `None` "gone or another process".
+    pub fn cs_flags(token: [u32; 8]) -> Option<u32> {
+        if token[0] != 1 {
+            return None;
+        }
+        let start = u64::from(token[2]) | (u64::from(token[3]) << 32);
+        (win::start_time(token[1]) == Some(start)).then_some(0)
+    }
+    /// No code requirement on Windows (an unsigned build; signing is the owner's step).
+    pub fn meets(_token: Option<[u32; 8]>, _pid: i32, _req: &str) -> bool {
+        false
+    }
+    /// No code requirement on Windows.
+    pub fn file_meets(_path: &str, _req: &str) -> bool {
+        false
+    }
+    /// No terminal devices.
+    pub fn fd_rdev(_pid: i32, _fd: i32) -> Option<u32> {
+        None
+    }
+    /// Not readable on Windows.
+    pub fn cwd(_pid: i32) -> Option<String> {
+        None
+    }
+    /// No sessions in the Unix sense.
+    pub fn sid(_pid: i32) -> Option<i32> {
+        None
+    }
+    /// The processes of this user.
+    pub fn pids_of(_uid: u32) -> Vec<i32> {
+        let me = win::current_user();
+        win::processes()
+            .into_iter()
+            .filter(|(p, _, _)| me.is_some() && win::process_user(*p) == me)
+            .filter_map(|(p, _, _)| i32::try_from(p).ok())
+            .collect()
+    }
+    /// No terminal devices.
+    pub fn tty_name(_dev: u32) -> Option<String> {
+        None
+    }
+    /// Not looked up on Windows: a TCP caller of `/mcp` stays unknown.
+    pub fn tcp_peer_pid(_uid: u32, _peer: u16, _server: u16) -> Option<i32> {
+        None
+    }
+}
+
+#[cfg(windows)]
+pub use win::{
+    bsd, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_token_of, pids_of, sid,
+    tcp_peer_pid, tty_name,
+};
+
+#[cfg(all(unix, not(target_os = "macos")))]
 mod other {
     use super::Bsd;
     use std::os::fd::RawFd;
@@ -462,6 +586,10 @@ mod other {
         None
     }
     /// Not on this system.
+    pub fn cdhash(_token: [u32; 8]) -> Option<String> {
+        None
+    }
+    /// Not on this system.
     pub fn file_meets(_path: &str, _req: &str) -> bool {
         false
     }
@@ -491,10 +619,10 @@ mod other {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(all(unix, not(target_os = "macos")))]
 pub use other::{
-    bsd, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_pid, peer_token, pids_of, sid,
-    tcp_peer_pid, tcp_ports, tty_name,
+    bsd, cdhash, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_pid, peer_token, pids_of,
+    sid, tcp_peer_pid, tcp_ports, tty_name,
 };
 
 #[cfg(all(test, target_os = "macos"))]

@@ -18,7 +18,6 @@ use cortex_core::clock::SystemClock;
 use cortex_core::discover::Roots;
 use cortex_core::keys::KeySource;
 use serde_json::{json, Value};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -34,7 +33,7 @@ struct Service {
 fn service(dir: &Path) -> Service {
     let folder = dir.join("rec");
     let record = cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-    let uid = std::fs::metadata(&folder).unwrap().uid();
+    let uid = cortex_sys::uid();
     let state = Arc::new(State::new(record, "t".repeat(64), uid, Roots::none()));
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -54,7 +53,7 @@ fn service(dir: &Path) -> Service {
     ));
     let port = {
         let _g = rt.enter();
-        let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+        let uds = crate::local::bind(&sock).unwrap();
         let std_tcp = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
         std_tcp.set_nonblocking(true).unwrap();
         let port = std_tcp.local_addr().unwrap().port();
@@ -151,6 +150,8 @@ impl Drop for Service {
 fn dir() -> tempfile::TempDir {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/p7a");
     std::fs::create_dir_all(&base).unwrap();
+    // without `crates/cortex/../..`: the socket's path must stay under the Unix limit
+    let base = base.canonicalize().unwrap();
     tempfile::Builder::new()
         .prefix("t")
         .tempdir_in(base)
@@ -181,7 +182,12 @@ fn other_value(key: &str, default: &Value) -> Option<Value> {
             json!({"kind": "searxng", "url": "https://search.invented.example"})
         }
         "reader.review.count" => json!(7),
-        "vault.path" => json!("/tmp/invented-vault"),
+        // an absolute path on this system (`/tmp/…` is not absolute on Windows)
+        "vault.path" => json!(if cfg!(windows) {
+            r"C:\invented-vault"
+        } else {
+            "/tmp/invented-vault"
+        }),
         "council.max_cost_usd" => json!(1.25),
         _ => match default.as_bool() {
             Some(b) => json!(!b),
@@ -352,12 +358,7 @@ fn every_network_caller_in_the_code_has_a_row() {
             // only the code before the file's test module counts
             let code = text.split("#[cfg(test)]").next().unwrap_or("");
             if needles.iter().any(|n| code.contains(n)) {
-                let rel = path
-                    .strip_prefix(&root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .to_string();
-                found.push(rel);
+                found.push(cortex_sys::slash(path.strip_prefix(&root).unwrap()));
             }
         }
     }
@@ -554,6 +555,13 @@ fn the_extension_pairs_saves_a_page_and_sends_chat_turns() {
     // paired: the row says so; revoked: the token is dead
     let v = s.ok("GET", "/api/outbound", None);
     assert_eq!(way(&v, "extension")["state"], "on");
+    // the row says when the extension last handed something over (agent S)
+    assert!(
+        way(&v, "extension")["last_used"]
+            .as_i64()
+            .is_some_and(|t| t > 0),
+        "{v}"
+    );
     assert_eq!(
         s.ok("GET", "/api/extension", None)["paired"][0]["extension_id"],
         ext
@@ -605,6 +613,32 @@ fn the_permissions_matrix_reads_and_writes() {
     };
     assert_eq!(mine(&m)["approval"], "approved");
     assert!(m["spaces"].as_array().unwrap().len() >= 3);
+    // agent S: a read through a hook is in the recall log only; the list says when it was, as
+    // "What can leave this Mac" does (not "never" beside "1 entry read by your AIs")
+    assert_eq!(mine(&m)["last_read_at"], Value::Null);
+    s.state
+        .db()
+        .writer()
+        .execute(
+            "INSERT INTO recall_log(id, client, client_id, channel, tool, latency_ms, created_at) VALUES (?1, 'invented-agent', ?2, 'hook', 'hook:UserPromptSubmit', 3, ?3)",
+            rusqlite::params![cortex_core::ids::new_id("rcl"), agent, now - 5_000],
+        )
+        .unwrap();
+    let m = s.ok("GET", "/api/permissions", None);
+    assert_eq!(mine(&m)["last_read_at"], now - 5_000, "{m}");
+    let out = s.ok("GET", "/api/outbound", None);
+    assert_eq!(way(&out, "agents")["last_used"], now - 5_000);
+    // a hook's row that names the agent by its slug only
+    s.state
+        .db()
+        .writer()
+        .execute(
+            "INSERT INTO recall_log(id, client, channel, tool, latency_ms, created_at) VALUES (?1, 'invented-agent', 'hook', 'hook:SessionStart', 3, ?2)",
+            rusqlite::params![cortex_core::ids::new_id("rcl"), now - 1_000],
+        )
+        .unwrap();
+    let m = s.ok("GET", "/api/permissions", None);
+    assert_eq!(mine(&m)["last_read_at"], now - 1_000, "{m}");
     s.ok(
         "PUT",
         "/api/permissions",
@@ -637,4 +671,142 @@ fn start_at_login_writes_and_removes_the_launch_agent() {
     assert!(!agents.join(crate::ship_api::LOGIN_ITEM).exists());
     // off when it is not there: nothing to do, no error
     crate::ship_api::apply_login_item(false, &agents, &app).unwrap();
+}
+
+/// 07 §1.5, §8.7 (agent S): `POST /api/service/restart?after_update=1` copies the database to
+/// `backups/pre-update-<version>.db`, keeps the newest three copies and asks the daemon to end
+/// (launchd starts it again); without `after_update` no copy is made; over 127.0.0.1 nothing
+/// happens.
+#[test]
+fn a_restart_before_an_update_copies_the_database_and_keeps_three() {
+    let d = dir();
+    let s = service(d.path());
+    let backups = d.path().join("rec/backups");
+    std::fs::create_dir_all(&backups).unwrap();
+    // four copies from earlier updates, oldest first
+    let day = std::time::Duration::from_secs(86_400);
+    let now = std::time::SystemTime::now();
+    for (i, v) in ["0.0.1", "0.0.2", "0.0.3", "0.0.4"].iter().enumerate() {
+        let p = backups.join(format!("pre-update-{v}.db"));
+        std::fs::write(&p, b"old").unwrap();
+        let f = std::fs::File::options().write(true).open(&p).unwrap();
+        f.set_modified(now - day * u32::try_from(10 - i).unwrap())
+            .unwrap();
+    }
+    let woke = |s: &Service| {
+        s.rt.block_on(async {
+            tokio::time::timeout(Duration::from_secs(3), s.state.gate().restart.notified())
+                .await
+                .is_ok()
+        })
+    };
+    // over TCP (the page's door): refused, no copy
+    let (st, _) = s.tcp(
+        "/api/service/restart?after_update=1",
+        &[("authorization", &format!("Bearer {}", "t".repeat(64)))],
+        &json!({}),
+    );
+    assert_ne!(st, 200);
+    let mine = backups.join(format!("pre-update-{}.db", cortex_core::VERSION));
+    assert!(!mine.exists());
+    // on the socket
+    let v = s.ok("POST", "/api/service/restart?after_update=1", None);
+    assert_eq!(v["restarting"], true, "{v}");
+    assert_eq!(v["pre_update_copy"], mine.to_string_lossy().as_ref(), "{v}");
+    assert!(
+        std::fs::metadata(&mine).unwrap().len() > 4096,
+        "a whole database"
+    );
+    assert!(woke(&s), "the daemon is told to end");
+    let mut left: Vec<String> = std::fs::read_dir(&backups)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.starts_with("pre-update-"))
+        .collect();
+    left.sort();
+    assert_eq!(
+        left,
+        vec![
+            "pre-update-0.0.3.db".to_string(),
+            "pre-update-0.0.4.db".to_string(),
+            format!("pre-update-{}.db", cortex_core::VERSION),
+        ]
+    );
+    // a plain restart makes no copy
+    std::fs::remove_file(&mine).unwrap();
+    let v = s.ok("POST", "/api/service/restart", None);
+    assert_eq!(v["pre_update_copy"], Value::Null, "{v}");
+    assert!(!mine.exists());
+    assert!(woke(&s));
+}
+
+/// Agent S (B's finding): a `cortex` call that the running service holds while it waits for the
+/// person's approval says that it waits for approval, not "the CORTEX service is not running";
+/// a call the service is merely slow with says it did not answer in time. A missing socket is
+/// still "nobody listens".
+#[test]
+fn a_call_held_for_approval_says_so_and_not_that_the_service_is_down() {
+    use std::io::{BufRead as _, Write as _};
+    let d = dir();
+    for waiting in [1u64, 0] {
+        let sock = d.path().join(format!("f{waiting}.sock"));
+        let listener = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+        std::thread::spawn(move || {
+            for c in listener.incoming() {
+                let Ok(mut c) = c else { continue };
+                std::thread::spawn(move || {
+                    let mut first = String::new();
+                    let mut r = std::io::BufReader::new(c.try_clone().unwrap());
+                    r.read_line(&mut first).unwrap_or(0);
+                    if first.starts_with("GET /api/status ") {
+                        let body = json!({"approvals_waiting": waiting}).to_string();
+                        let _ = write!(
+                            c,
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                            body.len()
+                        );
+                    } else {
+                        // the held call: no answer while the client waits
+                        std::thread::sleep(Duration::from_secs(5));
+                    }
+                });
+            }
+        });
+        let e = client::request(
+            &sock,
+            "POST",
+            "/api/add",
+            Some(&json!({"text": "an invented note"})),
+            false,
+            Duration::from_millis(300),
+        )
+        .unwrap_err();
+        assert!(client::connected_but_silent(&e), "{e:?}");
+        let v = client::silent_error(&sock, Duration::from_secs(30));
+        let msg = v["error"]["message"].as_str().unwrap();
+        assert!(!msg.contains("not running"), "{v}");
+        if waiting > 0 {
+            assert_eq!(v["error"]["code"], "APPROVAL_PENDING", "{v}");
+            assert!(msg.contains("waiting for you to allow"), "{v}");
+            assert_eq!(crate::error::ApiError::exit_code("APPROVAL_PENDING"), 5);
+        } else {
+            assert_eq!(v["error"]["code"], "TIMEOUT", "{v}");
+            assert!(msg.contains("did not answer within 30 s"), "{v}");
+        }
+    }
+    let gone = client::request(
+        &d.path().join("none.sock"),
+        "GET",
+        "/api/health",
+        None,
+        false,
+        Duration::from_millis(300),
+    )
+    .unwrap_err();
+    assert!(!client::connected_but_silent(&gone));
+    // the real service reports the count
+    let s = service(d.path());
+    let st = s.ok("GET", "/api/status", None);
+    assert_eq!(st["approvals_waiting"], 0, "{st}");
 }

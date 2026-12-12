@@ -1,9 +1,10 @@
-//! The record folder (06 §6, 07 §1.2): `~/Library/Application Support/CORTEX` or `CORTEX_HOME`.
-//! Mode 700, owner check, no symlink, Spotlight marker, `FileVault` and cloud-folder checks, and the
-//! guard that keeps a v1 prototype record untouched (D-014).
+//! The record folder (06 §6, 07 §1.2): `~/Library/Application Support/CORTEX` on the Mac,
+//! `%APPDATA%\CORTEX` on Windows (D-104), or `CORTEX_HOME`. Only this user (mode 700, on Windows a
+//! protected access list), owner check, no symlink, Spotlight marker, `FileVault` and cloud-folder
+//! checks, and the guard that keeps a v1 prototype record untouched (D-014).
 
 use crate::error::{Error, Result};
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use cortex_sys::rights;
 use std::path::{Path, PathBuf};
 
 /// Default folder name under Application Support.
@@ -31,7 +32,8 @@ pub struct Home {
 }
 
 impl Home {
-    /// `CORTEX_HOME` if set, else `~/Library/Application Support/CORTEX`.
+    /// `CORTEX_HOME` if set, else `~/Library/Application Support/CORTEX` (Mac) or
+    /// `%APPDATA%\CORTEX` (Windows).
     pub fn resolve(explicit: Option<&Path>) -> Result<Self> {
         if let Some(p) = explicit {
             return Ok(Self {
@@ -43,11 +45,8 @@ impl Home {
                 root: PathBuf::from(p),
             });
         }
-        let home = std::env::var_os("HOME").ok_or_else(|| Error::Home("HOME is not set".into()))?;
         Ok(Self {
-            root: PathBuf::from(home)
-                .join("Library/Application Support")
-                .join(APP_DIR),
+            root: default_root()?,
         })
     }
 
@@ -132,37 +131,35 @@ impl Home {
                     self.root.display()
                 )));
             }
-            Ok(m) => {
-                // SAFETY-free: getuid via the folder of $HOME is not needed; compare with our own files.
-                let me = own_uid()?;
-                if m.uid() != me {
+            Ok(_) => {
+                if !rights::mine(&self.root)? {
                     return Err(Error::Home(format!(
                         "{} belongs to another user",
                         self.root.display()
                     )));
                 }
-                if m.mode() & 0o077 != 0 {
-                    std::fs::set_permissions(&self.root, std::fs::Permissions::from_mode(0o700))?;
+                if !rights::is_private(&self.root)? {
+                    rights::private_dir(&self.root)?;
                     report.mode_fixed = true;
                     tracing::warn!(
                         event = "home.mode_fixed",
-                        "record folder was readable by others; set to 700"
+                        "record folder was readable by others; set to this user only"
                     );
                 }
             }
             Err(_) => {
                 std::fs::create_dir_all(&self.root)?;
-                std::fs::set_permissions(&self.root, std::fs::Permissions::from_mode(0o700))?;
+                rights::private_dir(&self.root)?;
             }
         }
         for d in [self.run_dir(), self.exports(), self.imports()] {
             std::fs::create_dir_all(&d)?;
-            std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o700))?;
+            rights::private_dir(&d)?;
         }
         let marker = self.root.join(".metadata_never_index");
         if !marker.exists() {
             std::fs::write(&marker, b"")?;
-            std::fs::set_permissions(&marker, std::fs::Permissions::from_mode(0o600))?;
+            rights::private_file(&marker)?;
         }
         report.spotlight_excluded = marker.exists();
         report.in_cloud_folder = in_cloud_folder(&self.root);
@@ -171,16 +168,21 @@ impl Home {
     }
 }
 
-fn own_uid() -> Result<u32> {
-    // The uid of a file we just created is our own uid; avoids unsafe libc calls. One probe per
-    // call: two threads that open records at once must not remove each other's probe.
-    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let probe = std::env::temp_dir().join(format!("cortex-uid-{}-{n}", std::process::id()));
-    std::fs::write(&probe, b"")?;
-    let uid = std::fs::metadata(&probe)?.uid();
-    let _ = std::fs::remove_file(&probe);
-    Ok(uid)
+/// The default record folder of this system.
+fn default_root() -> Result<PathBuf> {
+    #[cfg(windows)]
+    {
+        let appdata =
+            std::env::var_os("APPDATA").ok_or_else(|| Error::Home("APPDATA is not set".into()))?;
+        Ok(PathBuf::from(appdata).join(APP_DIR))
+    }
+    #[cfg(not(windows))]
+    {
+        let home = std::env::var_os("HOME").ok_or_else(|| Error::Home("HOME is not set".into()))?;
+        Ok(PathBuf::from(home)
+            .join("Library/Application Support")
+            .join(APP_DIR))
+    }
 }
 
 /// True if `p` (after resolving links) lies in iCloud Drive, a File Provider location or a
@@ -188,21 +190,26 @@ fn own_uid() -> Result<u32> {
 #[must_use]
 pub fn in_cloud_folder(p: &Path) -> bool {
     let real = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-    let s = real.to_string_lossy();
+    let s = real.to_string_lossy().replace('\\', "/");
     [
         "/Library/Mobile Documents/",
         "/Library/CloudStorage/",
         "/Dropbox/",
         "/Google Drive/",
         "/OneDrive",
+        "/iCloudDrive/",
     ]
     .iter()
     .any(|needle| s.contains(needle))
 }
 
-/// `fdesetup status`: `Some(true)` if `FileVault` is on.
+/// `fdesetup status`: `Some(true)` if `FileVault` is on (`None` on Windows: `BitLocker` is not
+/// asked, D-104).
 #[must_use]
 pub fn filevault_on() -> Option<bool> {
+    if cfg!(windows) {
+        return None;
+    }
     let out = std::process::Command::new("/usr/bin/fdesetup")
         .arg("status")
         .output()
@@ -226,14 +233,32 @@ mod tests {
         let t = tempfile::tempdir().unwrap_or_else(|_| unreachable!());
         let root = t.path().join("home");
         std::fs::create_dir(&root).ok();
-        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).ok();
+        // a folder others can read: mode 755, on Windows the inherited access list of the temp folder
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).ok();
+        }
+        assert_eq!(rights::is_private(&root).ok(), Some(false));
         let h = Home::resolve(Some(&root)).ok();
         let r = h.as_ref().and_then(|h| h.prepare().ok());
         assert!(r
             .as_ref()
             .is_some_and(|r| r.mode_fixed && r.spotlight_excluded));
-        let mode = std::fs::metadata(&root).map_or(0, |m| m.mode() & 0o777);
-        assert_eq!(mode, 0o700);
+        assert_eq!(rights::is_private(&root).ok(), Some(true));
+        assert_eq!(rights::is_private(&root.join("run")).ok(), Some(true));
+        assert_eq!(rights::mode(&root).ok(), Some(0o700));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_default_folder_is_appdata() {
+        if std::env::var_os("CORTEX_HOME").is_some() {
+            return;
+        }
+        let h = Home::resolve(None).ok();
+        let want = std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX"));
+        assert_eq!(h.map(|h| h.root().to_path_buf()), want);
     }
 
     #[test]
@@ -261,6 +286,10 @@ mod tests {
         )));
         assert!(!in_cloud_folder(Path::new(
             "/Users/x/Library/Application Support/CORTEX"
+        )));
+        assert!(in_cloud_folder(Path::new(r"C:\Users\x\OneDrive\CORTEX")));
+        assert!(!in_cloud_folder(Path::new(
+            r"C:\Users\x\AppData\Roaming\CORTEX"
         )));
     }
 }

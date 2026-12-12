@@ -5,7 +5,12 @@
 // In film mode (`#film`) the UI clock is virtual from the very start and stands at 0 until the recorder
 // steps it, so anything that reads the clock before the first frame (a counter that mounts while the
 // page loads) is timed from frame 0, not from a wall-clock moment before the recording.
-const FILM = typeof window !== 'undefined' && window.location.hash.includes('film')
+// the `film` parameter itself: `#startfilm=off` (the start film switched off) is not film mode — it
+// once froze the boot's text scramble on the first run, the sidebar stayed blank (agent S, phase 7)
+export function filmHash(hash: string): boolean {
+  return new URLSearchParams(hash.replace(/^#/, '')).has('film')
+}
+const FILM = typeof window !== 'undefined' && filmHash(window.location.hash)
 let virtualMs: number | null = FILM ? 0 : null
 const paused = new WeakSet<Animation>()
 

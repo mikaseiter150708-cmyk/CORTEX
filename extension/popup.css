@@ -1,3 +1,7 @@
+/* a hidden part stays hidden whatever its own display says ("Allow on this site" showed everywhere) */
+[hidden] {
+  display: none !important;
+}
 :root {
   color-scheme: dark;
   --bg: #000;
@@ -5,13 +9,23 @@
   --text-2: #b3b3b3;
   --line: #3a3a3a;
 }
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400;
+  src: url('fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 600;
+  src: url('fonts/inter-latin-600-normal.woff2') format('woff2');
+}
 body {
   width: 260px;
   margin: 0;
   padding: 12px;
   background: var(--bg);
   color: var(--text);
-  font: 13px/18px -apple-system, 'Inter', sans-serif;
+  font: 13px/18px 'Inter', -apple-system, sans-serif;
 }
 header {
   display: flex;

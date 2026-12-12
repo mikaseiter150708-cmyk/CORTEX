@@ -1,0 +1,28 @@
+[    0s] # Definition of Done through the release app's own window · 2026-12-12T21:41Z · commit aa58937 · load { 14.58 11.40 13.21 }
+[    0s] on the disk image: Applications,CORTEX.app,Chrome extension,Read me first.md,
+[   11s] PASS   1 install: the .dmg mounted read-only, CORTEX.app copied out, codesign --verify --deep --strict holds (ad hoc)
+[   11s] PASS   1 install: all four binaries arm64 only (D-106)
+[   12s] --- 2 the installed app opened (pid 24198, parent launchd, window unfocused); it starts its own service
+[   24s] PASS   2 first start: the app installed and started its service itself (launchd, label app.cortex.daemon.dodw, invented home) and its window asks to create the record (13 s)
+   launchd: 	program = <root>/home/Library/Application Support/CORTEX/bin/cortex
+[   26s] PASS   3 sign-in: "Create your cortex" through the window, the recovery key shows (the password pinned this app)
+[   29s] PASS   3 onboarding: the window reads the record with its own token
+[   33s]    sources shown: Claude Code|5 sessions · ~4 entries · under a minute|
+[   38s] PASS   3 onboarding: sources brought in, AI mode No AI, Start
+[   38s] OWNER  4 Set Up: connecting Claude Code makes its own token, which needs Touch ID in the app (the person's finger; not faked)
+[   52s]    entries after Start: first 21 → 21 at 0 s → 21 12 s later; from the first start: 41 s
+[   52s] PASS   6 brain grows: the window's brain shows 21 entries right after Start (the import ran while the onboarding was open: 41 s from the first start, limit 300 s), 27 after the live session of step 5 (still 09-question)
+[   58s] PASS   5 Record Live switched on in Files → Sources (RECORDING LIVE)
+[   58s]    an invented Claude Code session (6 lines) written into the watched folder
+[   77s]    asked: When do the tomatoes in bed 2 need water?
+[   77s]    answer: When do the tomatoes in bed 2 need water?|The tomatoes in bed 2 need water every morning before 9.|
+[   77s] PASS   7 question: Your AI answers in the window with its sources, citing the session's own words
+[   77s] OWNER  8 lesson: Claude Code receives the person's correction only after the person allowed Claude Code, with Touch ID (not faked)
+[   77s] OWNER  9 proof: a day block is sealed at 00:00; the earlier run's kept record in /tmp/cortex-dod has its proof step after midnight (docs/logs/phase7/dod_run.log)
+[  103s] PASS   10 views: Settings → About in the release window says "Unsigned test build", with the version and the update switch
+[  103s]    pages: Brain:ok Navigator:ok Numbers:ok Pulse:ok You:ok Lab:ok Review:ok Files:ok Learn:ok
+[  103s] PASS   10 views: every page of the sidebar opens in the release window, none says it is offline or broke
+[  103s] 
+[  103s] result: 11 PASS, 0 FAIL, 3 OWNER · load { 14.77 12.52 13.45 }
+[  103s] stills of the window: <root>/shots, kept as docs/screenshots/phase7/release-window/ (taken with screencapture -l, the window never came to the front)
+[  103s] the test launchd job is gone again

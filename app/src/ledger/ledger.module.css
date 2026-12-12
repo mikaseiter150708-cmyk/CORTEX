@@ -134,7 +134,8 @@
   color: var(--text);
   background: var(--hover-bg);
 }
-.seg button[aria-selected='true'] {
+.seg button[aria-selected='true'],
+.seg button[aria-pressed='true'] {
   background: var(--active-bg);
   color: var(--active-fg);
   font-weight: var(--fw-semi);

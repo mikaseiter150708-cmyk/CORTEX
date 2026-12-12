@@ -9,6 +9,7 @@
 //! picture is in nobody's heap while the window is closed.
 
 // the one unsafe call of this file (mapping the saved picture) lives under `src/ffi/` (01 §4.3)
+#[cfg(unix)]
 #[path = "ffi/mmap.rs"]
 mod mmap;
 use crate::error::{ApiError, ApiResult};
@@ -52,13 +53,17 @@ fn internal(what: &'static str) -> ApiError {
 /// a reader (and a memory map of the old file) never sees half a picture.
 async fn store(path: &Path, body: Body) -> ApiResult<usize> {
     let tmp = path.with_extension("bin.tmp");
-    let mut out = tokio::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
+    let mut opts = tokio::fs::OpenOptions::new();
+    opts.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    opts.mode(0o600);
+    let mut out = opts
         .open(&tmp)
         .await
+        .map_err(|_| internal("the picture could not be written"))?;
+    // Windows: this user only through the access list (D-104)
+    #[cfg(windows)]
+    cortex_sys::rights::private_file(&tmp)
         .map_err(|_| internal("the picture could not be written"))?;
     let mut total = 0_usize;
     let mut head = Vec::with_capacity(MAGIC.len());
@@ -100,8 +105,9 @@ async fn write(AxState(s): AxState<Arc<State>>, body: Body) -> ApiResult<Json<Va
     Ok(Json(json!({"saved": true, "bytes": bytes})))
 }
 
-/// Maps the file read-only.
-fn map(path: &Path) -> std::io::Result<Option<memmap2::Mmap>> {
+/// Maps the file read-only. Windows (D-104): read into memory instead — a mapped file there cannot
+/// be replaced by the next picture while the map lives.
+fn map(path: &Path) -> std::io::Result<Option<Bytes>> {
     let f = match std::fs::File::open(path) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -110,7 +116,16 @@ fn map(path: &Path) -> std::io::Result<Option<memmap2::Mmap>> {
     if f.metadata()?.len() < MAGIC.len() as u64 {
         return Ok(None);
     }
-    let map = mmap::map_file(&f)?;
+    #[cfg(unix)]
+    let map = Bytes::from_owner(mmap::map_file(&f)?);
+    #[cfg(windows)]
+    let map = {
+        use std::io::Read as _;
+        let mut v = Vec::new();
+        let mut f = f;
+        f.read_to_end(&mut v)?;
+        Bytes::from(v)
+    };
     Ok((map.len() >= MAGIC.len() && map[..MAGIC.len()] == MAGIC[..]).then_some(map))
 }
 
@@ -124,7 +139,7 @@ async fn read(AxState(s): AxState<Arc<State>>) -> ApiResult<Response> {
     let Some(map) = map else {
         return Ok(StatusCode::NO_CONTENT.into_response());
     };
-    let mut resp = Response::new(Body::from(Bytes::from_owner(map)));
+    let mut resp = Response::new(Body::from(map));
     resp.headers_mut().insert(
         header::CONTENT_TYPE,
         HeaderValue::from_static("application/octet-stream"),
@@ -153,10 +168,7 @@ mod tests {
         let n = store(&path, Body::from(data.clone())).await.unwrap();
         assert_eq!(n, data.len());
         assert!(!path.with_extension("bin.tmp").exists());
-        let mode = std::os::unix::fs::PermissionsExt::mode(
-            &std::fs::metadata(&path).unwrap().permissions(),
-        );
-        assert_eq!(mode & 0o777, 0o600);
+        assert_eq!(cortex_sys::rights::is_private(&path).ok(), Some(true));
         let m = map(&path).unwrap().unwrap();
         assert_eq!(&m[..], &data[..]);
     }

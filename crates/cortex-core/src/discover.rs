@@ -74,7 +74,12 @@ impl Roots {
                 .iter()
                 .map(|(kind, rel)| AgentRoot {
                     kind,
-                    path: home.join(rel),
+                    // Windows keeps Cursor's settings in the roaming profile (D-104)
+                    path: if cfg!(windows) && *kind == "cursor" {
+                        home.join("AppData/Roaming/Cursor/User")
+                    } else {
+                        home.join(rel)
+                    },
                 })
                 .collect(),
             downloads: Some(home.join("Downloads")),
@@ -115,7 +120,13 @@ impl Roots {
                 ..Self::none()
             };
         }
-        let Some(home) = set("HOME") else {
+        // Windows: the person's folder is USERPROFILE (HOME is seldom set there, D-104)
+        let home = if cfg!(windows) {
+            set("USERPROFILE").or_else(|| set("HOME"))
+        } else {
+            set("HOME")
+        };
+        let Some(home) = home else {
             return Self::none();
         };
         let mut r = Self::under(&home);
@@ -608,12 +619,12 @@ mod tests {
             r.agent("claude_code"),
             Some(Path::new("/Users/lena/.claude/projects"))
         );
-        assert_eq!(
-            r.agent("cursor"),
-            Some(Path::new(
-                "/Users/lena/Library/Application Support/Cursor/User"
-            ))
-        );
+        let cursor = if cfg!(windows) {
+            "/Users/lena/AppData/Roaming/Cursor/User"
+        } else {
+            "/Users/lena/Library/Application Support/Cursor/User"
+        };
+        assert_eq!(r.agent("cursor"), Some(Path::new(cursor)));
         let r = Roots::from_lookup(&env(&[
             ("HOME", "/Users/lena"),
             ("CLAUDE_CONFIG_DIR", "/Users/lena/cc"),

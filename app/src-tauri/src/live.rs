@@ -109,6 +109,35 @@ pub fn status_text(status: Option<&Value>) -> String {
     }
 }
 
+/// The menu-bar menu of 08 §5.35 in order: id, label, shortcut; `-` is a separator. `build_tray`
+/// builds the native menu from it (the status line's label is its text when nothing runs; "export"
+/// is the submenu of [`EXPORTS`]), and the menu demo page draws the same rows (agent S: a native menu
+/// cannot be photographed without bringing a window to the front).
+pub const MENU: [(&str, &str, Option<&str>); 9] = [
+    ("live", "Record Live", Some("Alt+Cmd+R")),
+    ("status", "No AI running now", None),
+    ("-", "", None),
+    ("capture", "Quick Capture", Some("Alt+Cmd+K")),
+    ("export", "Request an Export", None),
+    ("-", "", None),
+    ("open", "Open CORTEX", None),
+    ("lock", "Lock CORTEX", None),
+    ("quit", "Quit CORTEX and Stop Recording", None),
+];
+
+/// The label of a row of [`MENU`].
+pub fn menu_label(id: &str) -> &'static str {
+    MENU.iter().find(|m| m.0 == id).map_or("", |m| m.1)
+}
+
+/// The shortcut of a row of [`MENU`].
+pub fn menu_key(id: &str) -> &'static str {
+    MENU.iter()
+        .find(|m| m.0 == id)
+        .and_then(|m| m.2)
+        .unwrap_or("")
+}
+
 /// The services of "Request an Export ▸" (08 §5.35) and their export pages (04 §14.2).
 pub const EXPORTS: [(&str, &str, &str); 3] = [
     (
@@ -226,5 +255,43 @@ mod tests {
             .unwrap()
             .port();
         assert_eq!(read(port, "t"), None);
+    }
+
+    /// 08 §5.35: the rows, in order, that `build_tray` builds. With `CORTEX_MENU_JSON=<file>` the
+    /// rows and the export services are written there for the menu demo page (agent S).
+    #[test]
+    fn the_menu_has_the_rows_of_08_5_35() {
+        let labels: Vec<&str> = MENU.iter().map(|m| m.1).collect();
+        assert_eq!(
+            labels,
+            [
+                "Record Live",
+                "No AI running now",
+                "",
+                "Quick Capture",
+                "Request an Export",
+                "",
+                "Open CORTEX",
+                "Lock CORTEX",
+                "Quit CORTEX and Stop Recording"
+            ]
+        );
+        assert_eq!(menu_key("live"), "Alt+Cmd+R");
+        assert_eq!(menu_key("capture"), "Alt+Cmd+K");
+        if let Some(path) = std::env::var_os("CORTEX_MENU_JSON") {
+            let rows: Vec<Value> = MENU
+                .iter()
+                .map(|(id, label, key)| json!({"id": id, "label": label, "key": key}))
+                .collect();
+            let exports: Vec<&str> = EXPORTS.iter().map(|e| e.1).collect();
+            let busy = status_text(Some(
+                &json!({"jobs": [{"type": "embedding", "detail": {"done": 1204, "total": 9880}}]}),
+            ));
+            std::fs::write(
+                path,
+                json!({"rows": rows, "exports": exports, "status_running": busy}).to_string(),
+            )
+            .unwrap();
+        }
     }
 }

@@ -1,0 +1,37 @@
+[package]
+name = "cortex-sys"
+description = "Where macOS and Windows differ (D-104): owner-only rights, the local link, Credential Manager."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+name = "cortex_sys"
+path = "src/lib.rs"
+
+[dependencies]
+hex = "0.4"
+sha2 = "0.10"
+
+# Windows: the system calls (already in the lock file through tokio, tauri and others)
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Security_Credentials",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

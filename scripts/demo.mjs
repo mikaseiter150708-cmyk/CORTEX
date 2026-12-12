@@ -6,6 +6,9 @@
 //     [--skip-boot]  the video starts when the demo starts (no boot section before it)
 //   node scripts/demo.mjs startfilm --shots 0.5,2,4.6 --out dir     film mode, single frames (PNG) only
 //     [--demo-time]  shot times count from the demo's start (the films' --skip-boot clock)
+//   node scripts/demo.mjs film --aspect 9:16|16:9 --record out.mp4 [--fps 60]   the demo film of 09 §11:
+//     the app (1440 × 900 at device scale 2) inside the frame of scripts/film/composer.mjs with the cues
+//     of demo/film.yaml; 1080 × 1920 or 1920 × 1080, exactly the demo's seconds × fps frames from its start
 //   startfilm (spec 21): `--startfilm short|off` sets `start.film`, `--seed N` the film's seed, `--skip S`
 //   clicks at S seconds (real time) and reports how long the window took; the report lists every request
 //   the page made before the sign-in (21 §0.2: none may touch the record)
@@ -24,8 +27,14 @@ const opt = (k, d) => {
 const motion = opt('motion', 'full')
 const record = opt('record', '')
 const fps = Number(opt('fps', '30'))
-const [W, H] = opt('size', '1440x900').split('x').map(Number)
+const aspect = opt('aspect', '')
 const base = process.env.CORTEX_UI_URL ?? 'http://localhost:5178/'
+const film_ = aspect !== '' ? await import('./film/composer.mjs') : null
+if (film_ !== null && film_.SIZES[aspect] === undefined) {
+  console.error('--aspect 9:16 or 16:9')
+  process.exit(2)
+}
+const [W, H] = film_ !== null ? film_.SIZES[aspect] : opt('size', '1440x900').split('x').map(Number)
 const shots = opt('shots', '')
   .split(',')
   .filter((x) => x !== '')
@@ -67,7 +76,18 @@ for (let i = 0; i < 100 && !port; i++) {
   if (existsSync(f)) port = Number(readFileSync(f, 'utf8').split('\n')[0])
   else await sleep(100)
 }
-const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page')
+// the port file can stand before Chrome listens (a refused or impossible connect): ask again
+let page = null
+for (let i = 0; i < 50 && page === null; i++) {
+  try {
+    if (port > 0) page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page') ?? null
+  } catch {}
+  if (page === null) {
+    await sleep(200)
+    const f = join(profile, 'DevToolsActivePort')
+    if (existsSync(f)) port = Number(readFileSync(f, 'utf8').split('\n')[0])
+  }
+}
 const ws = new WebSocket(page.webSocketDebuggerUrl)
 await new Promise((r) => ws.addEventListener('open', r, { once: true }))
 let id = 1
@@ -114,15 +134,29 @@ const pollAct = async () => {
   const a = await js('window.__cortexFilm?.().act')
   if (typeof a === 'string') act = a
 }
-await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: film ? 1 : 2, mobile: false })
-await send('Page.navigate', { url: `${base}#static&demo=${name}&motion=${motion}${film ? '&film' : ''}${extra}` })
+await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: film && film_ === null ? 1 : 2, mobile: false })
+const appUrl = `${base}#static&demo=${name}&motion=${motion}${film ? '&film' : ''}${extra}`
+if (film_ !== null) {
+  // the frame page is written into a plain page of the same server (same origin as the app it holds)
+  const here = dirname((await import('node:url')).fileURLToPath(import.meta.url))
+  const html = film_.composerHtml({
+    aspect,
+    appUrl,
+    cues: film_.readCues(join(here, '..', 'demo', 'film.yaml')),
+    font: `${base}node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2`,
+  })
+  await send('Page.navigate', { url: `${base}src/main.tsx` })
+  await sleep(800)
+  await js(`(() => { document.open(); document.write(${JSON.stringify(html)}); document.close(); return true })()`)
+} else await send('Page.navigate', { url: appUrl })
 if (!(await waitFor('window.__cortexReady === true'))) {
   console.error('page never became ready')
   quit(1)
 }
 // the service's status arrives in real time while a film steps a virtual clock: wait for it, so no
 // frame shows "Connecting to the CORTEX service…" in the sidebar (critic round 3 calm film, frame 0)
-if (name !== 'startfilm') await waitFor('!document.body.innerText.includes("Connecting to the CORTEX")', 20_000)
+if (name !== 'startfilm')
+  await waitFor(`!${film_ !== null ? 'window.__appText()' : 'document.body.innerText'}.includes("Connecting to the CORTEX")`, 20_000)
 
 if (film && shots.length > 0) {
   mkdirSync(shotDir, { recursive: true })
@@ -164,13 +198,25 @@ if (film) {
   for (; f < fps * 60; f++) {
     await js(`window.__cortexStep(${1 / fps})`)
     await pollAct()
+    if (process.env.CORTEX_FILM_DEBUG && f % 10 === 0)
+      console.error(f, await js(`JSON.stringify({ t: window.__filmTime?.(), waits: window.__filmWaits, v: (() => { const st = window.__cortexViz?.getState(); return st ? [st.form, st.sentenceForm, st.morphing, st.bootPhase] : null })() })`))
     if (acts.length === 0 || acts[acts.length - 1][0] !== act) acts.push([act, +(f / fps).toFixed(2)])
     if (skipBoot && skipped === f && !(await js('window.__cortexDemo !== undefined'))) {
       skipped++
       continue
     }
-    const r = await send('Page.captureScreenshot', { format: 'png' })
-    writeFileSync(join(dir, `f-${String(f - skipped).padStart(5, '0')}.png`), Buffer.from(r.result.data, 'base64'))
+    // the demo film: JPEG frames (q 95) keep the disk free; the encode below is the only loss that counts
+    const r = await send('Page.captureScreenshot', film_ !== null ? { format: 'jpeg', quality: 95 } : { format: 'png' })
+    writeFileSync(join(dir, `f-${String(f - skipped).padStart(5, '0')}.${film_ !== null ? 'jpg' : 'png'}`), Buffer.from(r.result.data, 'base64'))
+    if (film_ !== null) {
+      // exactly the demo's seconds × fps frames (09 test 49: 1,440 frames for 24 s at 60 fps)
+      const total = Math.round(((await js('window.__cortexDemo?.seconds')) ?? 24) * fps)
+      if (f + 1 - skipped >= total) {
+        f++
+        break
+      }
+      continue
+    }
     if (after < 0 && (await js('window.__cortexDemo?.done === true'))) after = f
     if (after >= 0 && f - after > fps * 0.5) break // half a second of rest after the demo
   }
@@ -180,9 +226,9 @@ if (film) {
     console.error(JSON.stringify({ acts, filmMemoryAfter: JSON.parse(mem ?? 'null'), beforeSignin: before, recordBeforeSignin: before.filter((p) => RECORD_ROUTES.test(p)), source: await js('window.__cortexViz?.getState().particleSource') }))
   }
   mkdirSync(dirname(record), { recursive: true })
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(fps), '-i', join(dir, 'f-%05d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', record])
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(fps), '-i', join(dir, `f-%05d.${film_ !== null ? 'jpg' : 'png'}`), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', record])
   rmSync(dir, { recursive: true, force: true })
-  console.log(JSON.stringify({ name, motion, video: record, frames: f + 1 - skipped, skippedBoot: skipped, fps }))
+  console.log(JSON.stringify({ name, motion, video: record, frames: film_ !== null ? f - skipped : f + 1 - skipped, skippedBoot: skipped, fps, ...(film_ !== null ? { aspect, load: (await import('node:os')).loadavg() } : {}) }))
   quit(0)
 }
 

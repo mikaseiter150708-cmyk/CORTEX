@@ -1,0 +1,24 @@
+# agent S fixes (phase 7), from: cargo test -p cortex-core -p cortex -p cortex-app --no-fail-fast (2026-12-12, branch p7/shots)
+# 07 §8.7 restart with pre-update copy; held CLI call; Ask without AI; last read / last use; digest plugin; menu rows; updater stop before install
+test a_no_ai_answer_does_not_disown_its_right_first_source ... ok
+test live::tests::the_menu_has_the_rows_of_08_5_35 ... ok
+test p7_tests::a_call_held_for_approval_says_so_and_not_that_the_service_is_down ... ok
+test p7_tests::a_restart_before_an_update_copies_the_database_and_keeps_three ... ok
+test p7_tests::every_network_caller_in_the_code_has_a_row ... ok
+test p7_tests::every_setting_survives_a_restart ... ok
+test p7_tests::outbound_rows_follow_the_registry_and_the_switches ... ok
+test p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns ... ok
+test p7_tests::the_permissions_matrix_reads_and_writes ... ok
+test t38_weekly_digest ... ok
+test updates::tests::the_service_copies_its_database_before_an_install ... ok
+
+# node --test scripts/ext_capture_test.mjs scripts/css_rules_test.mjs
+ok 1 - the segment style draws aria-pressed like aria-selected
+ok 2 - claude.ai: turns in order, user and assistant, the chat id from the address
+ok 3 - chatgpt.com: the role comes from data-message-author-role
+ok 4 - a turn goes once it was still for 2 s and nothing streams; a new text goes again
+ok 5 - the popup hides what it marks hidden ("Allow on this site" only on chat sites)
+# pass 5
+# fail 0
+
+# vitest (app): 94 files, 787 tests passed; uiClock.test.ts, MoreParts.test.tsx, OnboardingScreen.test.tsx included

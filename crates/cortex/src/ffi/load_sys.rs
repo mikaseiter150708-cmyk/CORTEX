@@ -6,9 +6,16 @@
 )]
 
 /// How many of the three averages were filled, and the averages.
+#[cfg(unix)]
 pub fn loadavg() -> (i32, [f64; 3]) {
     let mut avg = [0f64; 3];
     // SAFETY: a buffer of three doubles and its length.
     let n = unsafe { libc::getloadavg(avg.as_mut_ptr(), 3) };
     (n, avg)
+}
+
+/// Windows has no load average (D-104): none filled.
+#[cfg(windows)]
+pub fn loadavg() -> (i32, [f64; 3]) {
+    (0, [0.0; 3])
 }

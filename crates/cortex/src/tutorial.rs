@@ -82,10 +82,30 @@ impl Tutorial {
             old.db.close_idle_readers();
             old.db.shrink_memory();
         }
-        let folder = real_home.join(FOLDER);
+        let mut folder = real_home.join(FOLDER);
         // only ever the demo record's own folder inside the record folder
         if folder.parent() == Some(real_home) && folder.is_dir() {
-            std::fs::remove_dir_all(&folder)?;
+            if let Err(e) = std::fs::remove_dir_all(&folder) {
+                // Windows (D-104) does not delete a file that is open, and the earlier run's
+                // database stays open for the life of the service: this run takes a folder of
+                // its own; the old ones go at a later start, once nothing holds them
+                if !cfg!(windows) {
+                    return Err(e.into());
+                }
+                folder = real_home.join(format!("{FOLDER}-{}", clock.now_ms()));
+            }
+        }
+        if cfg!(windows) {
+            for e in std::fs::read_dir(real_home).into_iter().flatten().flatten() {
+                let name = e.file_name().to_string_lossy().into_owned();
+                let old = name
+                    .strip_prefix(FOLDER)
+                    .and_then(|r| r.strip_prefix('-'))
+                    .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+                if old && e.path() != folder {
+                    let _ = std::fs::remove_dir_all(e.path());
+                }
+            }
         }
         let rec = Record::open(Some(&folder), keys, clock)?;
         seed(&rec, clock)?;

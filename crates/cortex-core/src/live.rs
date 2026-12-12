@@ -245,12 +245,20 @@ pub fn parse_df(out: &str) -> Option<u64> {
 
 impl Disk for DfDisk {
     fn free_bytes(&self, path: &std::path::Path) -> Option<u64> {
-        let out = std::process::Command::new("/bin/df")
-            .arg("-k")
-            .arg(path)
-            .output()
-            .ok()?;
-        parse_df(&String::from_utf8_lossy(&out.stdout))
+        // Windows has no `df` (D-104)
+        #[cfg(windows)]
+        {
+            cortex_sys::win::disk_free(path)
+        }
+        #[cfg(not(windows))]
+        {
+            let out = std::process::Command::new("/bin/df")
+                .arg("-k")
+                .arg(path)
+                .output()
+                .ok()?;
+            parse_df(&String::from_utf8_lossy(&out.stdout))
+        }
     }
 }
 

@@ -33,7 +33,6 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 /// Export format of 07 §4.3 (plus `preservation`, the unzipped package).
@@ -201,7 +200,7 @@ struct Out {
 impl Out {
     fn new(root: PathBuf) -> Result<Self> {
         std::fs::create_dir_all(&root)?;
-        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700))?;
+        cortex_sys::rights::private_dir(&root)?;
         Ok(Self {
             root,
             files: BTreeMap::new(),
@@ -894,6 +893,6 @@ fn zip_dir(root: &Path, zip_path: &Path) -> Result<()> {
     }
     z.finish()
         .map_err(|e| Error::Invalid(format!("zip: {e}")))?;
-    std::fs::set_permissions(zip_path, std::fs::Permissions::from_mode(0o600))?;
+    cortex_sys::rights::private_file(zip_path)?;
     Ok(())
 }

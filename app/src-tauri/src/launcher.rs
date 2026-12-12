@@ -8,6 +8,14 @@
 //! The decision of a press ([`press`]) is plain code over [`Surface`], tested without a window
 //! system; the shortcut is registered only by the running app, never by a test.
 
+#![cfg_attr(
+    not(target_os = "macos"),
+    allow(
+        dead_code,
+        reason = "the press and placing logic serves the macOS hotkey; Windows has no global shortcut yet (D-104)"
+    )
+)]
+
 use tauri::{AppHandle, Manager as _, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 #[cfg(target_os = "macos")]

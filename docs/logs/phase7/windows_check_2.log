@@ -1,0 +1,305 @@
+# Windows run 3 (ci/p7-win after the first port pass)
+    Updating crates.io index
+    Checking windows-sys v0.61.2
+   Compiling cortex-llm v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-llm)
+   Compiling openssl-sys v0.9.118
+    Checking zip v9.9.0
+    Checking cortex-verify v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-verify)
+    Checking tempfile v3.27.0
+    Checking cortex-sys v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-sys)
+    Checking cortex-demo v0.1.0 (D:\a\CORTEX\CORTEX\demo)
+    Checking nu-ansi-term v0.50.3
+    Checking tracing-subscriber v0.3.23
+    Checking mio v1.2.5
+    Checking socket2 v0.6.5
+    Checking tokio v1.54.1
+    Checking winapi-util v0.1.11
+    Checking hyper v1.13.0
+    Checking same-file v1.0.6
+    Checking hyper-util v0.1.21
+    Checking walkdir v2.5.1
+    Checking tower v0.5.3
+    Checking tokio-util v0.7.20
+    Checking tower-http v0.6.11
+    Checking anstyle-wincon v3.0.11
+    Checking anstyle-query v1.1.5
+    Checking anstream v1.0.0
+    Checking axum v0.8.9
+    Checking tokio-stream v0.1.19
+    Checking clap_builder v4.6.10
+    Checking tauri-utils v2.11.0
+    Checking notify v9.0.0
+    Checking clap v4.6.10
+    Checking cortex-proxy v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-proxy)
+    Checking dirs-sys v0.5.0
+    Checking muda v0.22.0
+    Checking tauri-runtime v2.13.0
+    Checking softbuffer v0.4.8
+    Checking tokio-rustls v0.26.6
+    Checking hyper-rustls v0.27.10
+    Checking tauri-runtime-wry v2.13.0
+    Checking tray-icon v0.27.0
+    Checking dirs v7.0.0
+    Checking window-vibrancy v0.8.1
+    Checking rustls-platform-verifier v0.7.1
+    Checking tauri v2.13.0
+    Checking reqwest v0.13.5
+   Compiling cortex-app v0.1.0 (D:\a\CORTEX\CORTEX\app\src-tauri)
+    Checking tauri-plugin-updater v2.14.1
+error[E0433]: cannot find `LocalAuth` in `lock`
+   --> app\src-tauri\src\la_key.rs:148:33
+    |
+148 |         let auth = crate::lock::LocalAuth::default();
+    |                                 ^^^^^^^^^ could not find `LocalAuth` in `lock`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\lock.rs:378:41
+    |
+377 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+378 | pub use mac::{watch_system, EnclaveKey, LocalAuth};
+    |                                         ^^^^^^^^^
+
+error[E0433]: cannot find `LocalAuth` in `lock`
+   --> app\src-tauri\src\la_key.rs:202:33
+    |
+202 |         let auth = crate::lock::LocalAuth::default();
+    |                                 ^^^^^^^^^ could not find `LocalAuth` in `lock`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\lock.rs:378:41
+    |
+377 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+378 | pub use mac::{watch_system, EnclaveKey, LocalAuth};
+    |                                         ^^^^^^^^^
+
+error[E0433]: cannot find `LocalAuth` in `lock`
+   --> app\src-tauri\src\main.rs:177:22
+    |
+177 |     let auth = lock::LocalAuth::default();
+    |                      ^^^^^^^^^ could not find `LocalAuth` in `lock`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\lock.rs:378:41
+    |
+377 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+378 | pub use mac::{watch_system, EnclaveKey, LocalAuth};
+    |                                         ^^^^^^^^^
+
+error[E0433]: cannot find `LocalAuth` in `lock`
+   --> app\src-tauri\src\main.rs:273:34
+    |
+273 |                 let auth = lock::LocalAuth::default();
+    |                                  ^^^^^^^^^ could not find `LocalAuth` in `lock`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\lock.rs:378:41
+    |
+377 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+378 | pub use mac::{watch_system, EnclaveKey, LocalAuth};
+    |                                         ^^^^^^^^^
+
+error[E0433]: cannot find `NativePanel` in `approve`
+   --> app\src-tauri\src\main.rs:278:39
+    |
+278 |                     Box::new(approve::NativePanel::new(app.handle().clone())),
+    |                                       ^^^^^^^^^^^ could not find `NativePanel` in `approve`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\approve.rs:370:14
+    |
+369 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+370 | pub use mac::NativePanel;
+    |              ^^^^^^^^^^^
+
+error[E0425]: cannot find function `signer_for` in module `la_key`
+   --> app\src-tauri\src\main.rs:179:26
+    |
+179 |     let signer = la_key::signer_for(&auth);
+    |                          ^^^^^^^^^^ not found in `la_key`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\la_key.rs:279:8
+    |
+277 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+278 | #[must_use]
+279 | pub fn signer_for(auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
+    |        ^^^^^^^^^^
+
+error[E0425]: cannot find function `watch_system` in module `lock`
+   --> app\src-tauri\src\main.rs:258:23
+    |
+258 |                 lock::watch_system(move || lock::lock_and_tell(&handle));
+    |                       ^^^^^^^^^^^^ not found in `lock`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\lock.rs:378:15
+    |
+377 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+378 | pub use mac::{watch_system, EnclaveKey, LocalAuth};
+    |               ^^^^^^^^^^^^
+
+error[E0425]: cannot find function `signer_for` in module `la_key`
+   --> app\src-tauri\src\main.rs:274:38
+    |
+274 |                 let signer = la_key::signer_for(&auth);
+    |                                      ^^^^^^^^^^ not found in `la_key`
+    |
+note: found an item that was configured out
+   --> app\src-tauri\src\la_key.rs:279:8
+    |
+277 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+278 | #[must_use]
+279 | pub fn signer_for(auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
+    |        ^^^^^^^^^^
+
+error[E0425]: cannot find function `signer_for` in this scope
+   --> app\src-tauri\src\la_key.rs:151:15
+    |
+151 |             &*signer_for(&auth),
+    |               ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `signer_for` in this scope
+   --> app\src-tauri\src\la_key.rs:205:15
+    |
+205 |             &*signer_for(&auth),
+    |               ^^^^^^^^^^ not found in this scope
+
+error[E0599]: no method named `title_bar_style` found for struct `WebviewWindowBuilder<'a, R, M>` in the current scope
+   --> app\src-tauri\src\shell.rs:220:10
+    |
+216 |     let mut builder = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::default())
+217 |         .title("cortex")
+218 |         .inner_size(w, h)
+219 |         .min_inner_size(880.0, 560.0)
+220 |         .title_bar_style(TitleBarStyle::Overlay)
+    |          ^^^^^^^^^^^^^^^
+    |
+help: there is a method `scroll_bar_style` with a similar name
+    |
+220 -         .title_bar_style(TitleBarStyle::Overlay)
+220 +         .scroll_bar_style(TitleBarStyle::Overlay)
+    |
+
+error[E0308]: mismatched types
+   --> app\src-tauri\src\shell.rs:262:44
+    |
+262 |                 let _ = w.eval(drop_script(paths));
+    |                                ----------- ^^^^^ expected `&[PathBuf]`, found `Vec<PathBuf>`
+    |                                |
+    |                                arguments to this function are incorrect
+    |
+    = note: expected reference `&[std::path::PathBuf]`
+                  found struct `Vec<std::path::PathBuf>`
+note: function defined here
+   --> app\src-tauri\src\shell.rs:271:8
+    |
+271 | pub fn drop_script(paths: &[PathBuf]) -> String {
+    |        ^^^^^^^^^^^ -----------------
+help: consider borrowing here
+    |
+262 |                 let _ = w.eval(drop_script(&paths));
+    |                                            +
+
+error[E0599]: no variant named `Reopen` found for enum `RunEvent`
+   --> app\src-tauri\src\main.rs:322:19
+    |
+322 |         RunEvent::Reopen { .. } => shell::open_or_show(app, true),
+    |                   ^^^^^^ variant not found in `RunEvent`
+
+Some errors have detailed explanations: E0308, E0425, E0433, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `cortex-app` (bin "cortex-app" test) due to 13 previous errors
+warning: build failed, waiting for other jobs to finish...
+error[E0308]: mismatched types
+   --> app\src-tauri\src\shell.rs:262:44
+    |
+262 |                 let _ = w.eval(drop_script(paths));
+    |                                ----------- ^^^^^ expected `&[PathBuf]`, found `Vec<PathBuf>`
+    |                                |
+    |                                arguments to this function are incorrect
+    |
+    = note: expected reference `&[PathBuf]`
+                  found struct `Vec<PathBuf>`
+note: function defined here
+   --> app\src-tauri\src\shell.rs:271:8
+    |
+271 | pub fn drop_script(paths: &[PathBuf]) -> String {
+    |        ^^^^^^^^^^^ -----------------
+help: consider borrowing here
+    |
+262 |                 let _ = w.eval(drop_script(&paths));
+    |                                            +
+
+error: could not compile `cortex-app` (bin "cortex-app") due to 13 previous errors
+warning: constant `PROFILE` is never used
+  --> crates\cortex-llm\src\ffi\sandbox.rs:11:7
+   |
+11 | const PROFILE: &str = "(version 1)\n(allow default)\n(deny network*)\n";
+   |       ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cortex-llm` (bin "cortex-llm" test) generated 1 warning
+warning: `cortex-llm` (bin "cortex-llm") generated 1 warning (1 duplicate)
+    Checking cortex-ai v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-ai)
+   Compiling libsqlite3-sys v0.40.0
+    Checking rusqlite v0.43.0
+    Checking cortex-core v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-core)
+error[E0425]: cannot find type `Context` in module `jsc`
+   --> crates\cortex-core\src\plugins\host.rs:87:22
+    |
+ 87 | fn finish(ctx: &jsc::Context, started: Result<String, String>) {
+    |                      ^^^^^^^ not found in `jsc`
+    |
+note: found an item that was configured out
+   --> crates\cortex-core\src\plugins\..\ffi\jsc_sys.rs:248:48
+    |
+247 | #[cfg(target_os = "macos")]
+    |       ------------------- the item is gated behind the `macos` feature
+248 | pub use mac::{sandbox_pure_computation, usage, Context, HostFn};
+    |                                                ^^^^^^^
+help: consider importing one of these structs
+    |
+ 11 + use crate::lessons::signals::Context;
+    |
+ 11 + use std::task::Context;
+    |
+help: if you import `Context`, refer to it directly
+    |
+ 87 - fn finish(ctx: &jsc::Context, started: Result<String, String>) {
+ 87 + fn finish(ctx: &Context, started: Result<String, String>) {
+    |
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+  --> crates\cortex-core\src\plugins\host.rs:91:16
+   |
+91 |             Ok(r) => {
+   |                ^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `str`
+   = note: all local variables must have a statically known size
+
+error[E0277]: the size for values of type `str` cannot be known at compilation time
+  --> crates\cortex-core\src\plugins\host.rs:91:13
+   |
+91 |             Ok(r) => {
+   |             ^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `str`
+note: required by a bound in `std::prelude::v1::Ok`
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\result.rs:562:4
+
+Some errors have detailed explanations: E0277, E0425.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `cortex-core` (lib) due to 3 previous errors
+error: could not compile `cortex-core` (lib test) due to 3 previous errors
+exit=101
+errors: 21

@@ -17,7 +17,6 @@ use cortex_core::discover::Roots;
 use cortex_core::keys::KeySource;
 use serde_json::{json, Value};
 use std::io::{Read, Write};
-use std::os::unix::fs::MetadataExt;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -33,7 +32,7 @@ fn service() -> Service {
     let dir = tempfile::tempdir().unwrap();
     let folder = dir.path().join("rec");
     let record = cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-    let uid = std::fs::metadata(&folder).unwrap().uid();
+    let uid = cortex_sys::uid();
     let state = Arc::new(State::new(record, "t".repeat(64), uid, Roots::none()));
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -47,7 +46,7 @@ fn service() -> Service {
     ));
     {
         let _g = rt.enter();
-        let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+        let uds = crate::local::bind(&sock).unwrap();
         rt.spawn(async move {
             let _ = axum::serve(uds, app.into_make_service_with_connect_info::<api::Peer>()).await;
         });

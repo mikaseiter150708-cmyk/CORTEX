@@ -1,0 +1,45 @@
+# D-109 / D-110 tests, 2026-12-12T22:02Z, commit 9fffc5b, load { 8.83 18.85 19.30 }
+
+## cargo test -p cortex -- app_trust caller:: helper_pin sec23_t08 sec23_r09
+test caller::tests::a_team_build_names_its_team ... ok
+test caller::sys::tests::tcp_ports_of_a_socket_of_this_process ... ok
+test app_trust::tests::nonces_expire_and_are_bounded ... ok
+test app_trust::tests::only_the_pinned_key_on_the_pinned_code_makes_the_app ... ok
+test caller::sys::tests::code_signing_flags_by_audit_token ... ok
+test caller::tests::the_development_identity_counts_only_on_an_invented_record ... ok
+test app_trust::tests::the_nonce_answer_says_whether_this_image_is_trusted ... ok
+test caller::tests::a_script_is_exactly_interpreter_flags_script ... ok
+test caller::tests::a_terminal_is_the_person_only_with_a_live_grant ... ok
+test caller::tests::decisions_are_cached_by_the_audit_token ... ok
+test caller::tests::classes_follow_the_process_tree_and_doubt_is_strict ... ok
+test builtin_api::helper_pin_tests::the_unsigned_build_starts_only_the_pinned_helper_beside_it ... ok
+test app_trust_tests::app_trust_t04_no_one_else_reaches_the_trust_step ... ok
+test app_trust_tests::app_trust_t01_the_image_alone_gets_nothing_the_password_pins_the_key_each_request_proves_it ... ok
+test app_trust_tests::app_trust_t03_an_unsigned_app_is_pinned_by_its_code_hash ... ok
+test app_trust_tests::app_trust_t02_a_new_key_needs_the_password_and_the_person_is_told ... ok
+test sec23b_tests::sec23_r09_exec_after_connect_does_not_inherit_the_app ... ok
+test sec23_tests::sec23_t08_only_the_app_gets_the_token ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 13.95s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+## cargo test -p cortex-app -- app_key la_key
+test app_key::tests::the_build_is_named ... ok
+test la_key::tests::a_way_out_is_turned_on_only_after_the_owner_and_with_a_proof ... ok
+test la_key::tests::a_persons_route_is_sent_only_after_the_owner_and_only_as_the_service_named_it ... ok
+test app_key::tests::strict_mode_unlocks_first_then_pins ... ok
+test app_key::tests::a_new_key_is_pinned_only_with_the_password_and_then_proves_each_request ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.00s
+
+## vitest: trust, About, onboarding, memory view
+ Test Files  5 passed (5)
+      Tests  43 passed (43)
+
+## the full runs of this round
+cargo test -p cortex -p cortex-app --no-fail-fast: cortex 208 passed, 11 failed only because the debug cortex-llm they start was not built in this target; after `cargo build -p cortex-llm` all 16 builtin tests passed (219 passed, 0 failed, 5 ignored); integration tests and cortex-app (56) passed
+cargo test -p cortex-core --test p6b_council: 9 passed
+app: vitest 96 files / 796 tests passed; tsc, eslint --max-warnings 0, prettier --check clean
+clippy -D warnings --all-targets --all-features on cortex, cortex-app, cortex-core: clean; cargo fmt --check clean
+scripts/forbidden.sh ok; scripts/check_no_test_unlock.sh on the bundle's cortex ok; check_doc_links ok; check_docs_private ok

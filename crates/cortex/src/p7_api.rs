@@ -44,6 +44,9 @@ async fn blocking<T: Send + 'static>(
         .map_err(ApiError::from)
 }
 
+/// When the Chrome extension last handed something to this Mac (ms): its row's "last used".
+const EXT_LAST_USED: &str = "extension.last_used";
+
 /// The routes.
 pub fn routes() -> Router<Arc<State>> {
     Router::new()
@@ -343,7 +346,9 @@ pub fn ways(conn: &Connection, now: i64) -> cortex_core::Result<Vec<Way>> {
         sends: "nothing leaves: the extension hands the pages and chats you save to this Mac"
             .into(),
         target: "this Mac only (the service on 127.0.0.1)".into(),
-        last_used: None,
+        // a page or chat turns the extension handed over (agent S: "on · never used" beside a
+        // saved page)
+        last_used: setting(conn, EXT_LAST_USED)?.and_then(|v| v.as_i64()),
         place: "Settings → Sources".into(),
         keys: vec![],
     });
@@ -447,6 +452,17 @@ async fn permissions(AxState(s): St) -> ApiResult<Json<Value>> {
         }
         let mut rows = Vec::new();
         for (id, name, approval, seen, read) in clients {
+            // a read through a hook or the REST door is in the recall log, not in the client's own
+            // column (written by the MCP tools only): the later of both, so this list and "What can
+            // leave this Mac" never disagree (agent S: "Last read never" beside "24 entries read")
+            // a row without the client's id names it by its slug (hooks write the agent's name)
+            let logged: Option<i64> = r.query_row(
+                "SELECT max(l.created_at) FROM recall_log l, agent_clients c WHERE c.id = ?1 \
+                   AND (l.client_id = c.id OR (l.client_id IS NULL AND l.client = c.slug)) AND l.channel <> 'ui'",
+                [&id],
+                |x| x.get(0),
+            )?;
+            let read = read.max(logged);
             let mut st = r.prepare_cached(
                 "SELECT space_key, access FROM agent_space_permissions WHERE client_id = ?1",
             )?;
@@ -742,6 +758,8 @@ async fn ext_save(AxState(s): St, h: HeaderMap, Json(b): Json<Value>) -> ApiResu
             .map_err(|e| ApiError::from(cortex_core::Error::from(e)))?;
         let it = cortex_core::reader::save_html(&tx, &l, &html, url.as_deref(), s2.now())
             .map_err(ApiError::from)?;
+        cortex_core::db::set_setting(&tx, EXT_LAST_USED, &json!(s2.now()), s2.now())
+            .map_err(ApiError::from)?;
         drop(l);
         tx.commit()
             .map_err(|e| ApiError::from(cortex_core::Error::from(e)))?;
@@ -834,6 +852,8 @@ async fn ext_ingest(AxState(s): St, h: HeaderMap, Json(b): Json<Value>) -> ApiRe
             cortex_core::ingest::Capture::Live,
         )
         .map_err(ApiError::from)?;
+        cortex_core::db::set_setting(&tx, EXT_LAST_USED, &json!(s2.now()), s2.now())
+            .map_err(ApiError::from)?;
         drop(l);
         tx.commit()
             .map_err(|e| ApiError::from(cortex_core::Error::from(e)))?;

@@ -1,0 +1,19 @@
+# The demo film of 09 §11 (`node scripts/demo.mjs film --aspect 9:16|16:9 --record out.mp4`): the
+# app plays the views of the default cut (app/src/canvas/signatures/demos.ts, case 'film'); these
+# cues lay the words and the frame over it. Times in seconds from the demo's start, on the beat of
+# `bpm` (rounded to eighths). `frame`: window (the app's canvas and panels, its sidebar left out), punch
+# (a closer crop of the canvas, labels hidden so none is cut at the edge), answer (a crop on Your AI:
+# the question's answer with its numbered sources) or end (the end card). The AI's own quote stands
+# 9.5–11.4 s, so no words there. `text`: big white words, shown hard for `for` seconds; empty = no
+# words. Own words only.
+bpm: 120
+- at: 0.00  text: "your AI forgets"     for: 1.50  frame: window
+- at: 2.00  text: "cortex remembers"    for: 1.50  frame: punch
+- at: 5.00  text: "every chat"          for: 1.25  frame: window
+- at: 7.00  text: "every day"           for: 1.25  frame: punch
+- at: 9.50  text: ""                    for: 0.00  frame: window
+- at: 12.00 text: ""                    for: 0.00  frame: answer
+- at: 16.50 text: "on your Mac"         for: 1.25  frame: punch
+- at: 18.50 text: "sealed"              for: 1.00  frame: window
+- at: 20.00 text: "yours to prove"      for: 1.50  frame: punch
+- at: 21.50 text: ""                    for: 0.00  frame: end

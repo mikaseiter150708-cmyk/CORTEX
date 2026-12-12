@@ -12,7 +12,7 @@ open", items 11–12.
 
 | Class | How the service knows | What it may do |
 |---|---|---|
-| `app` | the image the socket peer's audit token names meets "Apple anchor, `app.cortex.desktop`, team `CORTEX_TEAM_ID`" and runs with the hardened runtime, no `get-task-allow`, not debugged | everything, including what needs Touch ID (with a proof) |
+| `app` | the image the socket peer's audit token names is CORTEX.app — signed build: "Apple anchor, `app.cortex.desktop`, team `CORTEX_TEAM_ID`"; unsigned build: identifier `app.cortex.desktop`, next to the service in the same bundle, the code hash the person pinned — with the hardened runtime, no `get-task-allow`, not debugged; **and the request carries a proof by the app's own pinned key** (`x-cortex-app-proof`, a service nonce signed per request, D-109) | everything, including what needs Touch ID (with a proof) |
 | `window` | the app's window token over TCP (memory only, handed to the signed app) | reads and acts like the person; **nothing that needs Touch ID**, no outbound tools |
 | `cli:human` | a terminal (below) **plus** the person's Touch-ID grant in the app for that terminal session (12 h at most, ends with the session) | reads like the person; writes as `human` only with stdin and stdout on the terminal; nothing that needs Touch ID |
 | `terminal` | a controlling terminal, descends from the session leader, hosted by an app bundle (or iTerm2's session server) or `sshd`, no known agent attached to the terminal or session | nothing (no reads, no writes) until the person allows it; the CLI prints "Confirm it in the CORTEX app" with a **four-character code** that the app's panel shows too |
@@ -83,10 +83,20 @@ the real thing; no real record, agent configuration or keychain is touched):
 | the look back writes its own section below | `tests/audit_script.rs`, `sec23_t11` |
 | the recall of an allowed agent stays under 300 ms p95; memory budgets unchanged | `sec23_t10`, `sec23_t12` |
 
+| an image of the app gets no token, no Touch-ID key and no challenge without its key's proof; the record's password (or "Create your cortex") pins the key; each request then proves it, a proof is used once, another key proves nothing | `app_trust_tests::app_trust_t01` |
+| a new key needs the password, a guessed one is refused and the pin stays, the person finds the new copy in the Inbox | `app_trust_t02` |
+| an unsigned app is pinned by its code hash: the same key on another build is not the app until the password | `app_trust_t03` |
+| a terminal, an agent, a script, the window over TCP: none reaches the trust step, none creates a record | `app_trust_t04` |
+| the nonce store, the pin's rules, upgrade only of an app image | `app_trust::tests` |
+| the shell registers only a key it just made, stores it only after the pin, proves every call; strict mode unlocks first | app `app_key::tests` |
+| **through the real ad-hoc app bundle**: the installed app's window is let in only after the invented password; a plain process, a connect-then-`exec` of the real app and a process with the app's identifier elsewhere get no token; the app's keychain item cannot be read silently by another program; the built-in AI's helper file is pinned at the same step (its start rule: `builtin_api::helper_pin_tests`) | `docs/logs/phase7/d109_adhoc_bundle_trust.log` |
+| a build with a team id compiles and names the team (`scripts/release.sh --standin-compile`, STANDIN01) | `caller::tests::a_team_build_names_its_team`, `docs/logs/phase7/spec07_release_dry_run.log` |
+
 What the tests **cannot** prove here: the real code requirement with a team id, the hardened-runtime
-check passing for a real signed app, the Secure-Enclave key with user presence, and an agent signed by
-its vendor's team — all need real signed programs (below). Without a Developer ID, a release build has
-**no** app at all (fail closed: the window gets no token, nothing can be allowed).
+check passing for a real signed app, the app's key in its keychain access group (needs the team's
+signature and the entitlement), the Secure-Enclave key with user presence, and an agent signed by
+its vendor's team — all need real signed programs (below). The logic of the signed path runs in the
+tests with a stand-in: an image marked team-signed and a key made in the test.
 
 ## What is still open (residual risks)
 
@@ -174,20 +184,24 @@ its vendor's team — all need real signed programs (below). Without a Developer
    What a borrower gains is what that script or agent may read — never `local_only` spaces (their
    locality is `unknown` or cloud), never an approval of its own, never a `human` write. The real
    boundary needs code signing (see "What depends on the owner's Apple Developer ID").
-10. **The audit token follows an `exec` (tested, `sec23_r27`).** The kernel answers
-    `LOCAL_PEERTOKEN` with the token of the image running when the service asks, not of the one that
-    connected. A process that connects, forks a helper holding the descriptor, and `exec`s the
-    genuine signed CORTEX.app before the service reads the token is, for that connection, the app —
-    it can take the window's token from `GET /api/app/token` and, on a fresh install, register the
-    first Touch-ID key. Today no release build has a team id, so nothing is the app (fail closed).
-    **Planned fix, before the first Developer-ID build:** the app proves itself per connection with
-    something only its image has — a second, non-interactive key in the app's own keychain access
-    group signing a service nonce — before `/api/app/token` and `/api/la/*` answer (or an XPC service,
-    whose messages carry the sender's audit token). Until then a build guard holds: setting
-    `CORTEX_TEAM_ID` does not compile (`crates/cortex/src/caller.rs`). The race is deterministic for
-    a process of the user (it can `SIGSTOP` the service around the exec); with a stolen app class it
-    could also turn on what the app may turn on with its own key — which is why the per-connection
-    proof comes first.
+10. **The audit token follows an `exec` (tested, `sec23_r27`) — closed by the app's own key
+    (D-109).** The kernel answers `LOCAL_PEERTOKEN` with the token of the image running when the
+    service asks, not of the one that connected; a process that connects, hands the descriptor to a
+    helper and `exec`s the genuine CORTEX.app has the app's **image** on that connection. Since D-109
+    the image is not enough: every request that is to count as the app carries
+    `x-cortex-app-proof: <nonce>.<signature>` — a one-time value of the service (30 s, 16 at most)
+    signed by the app's own non-interactive key (`crates/cortex/src/app_trust.rs`,
+    `app/src-tauri/src/app_key.rs`). The helper holding the descriptor has no such key, so it gets
+    no token, no Touch-ID challenge and cannot register a key (tested in unit tests and through the
+    real ad-hoc bundle). Where the key lives: signed build — the app's own keychain access group
+    `<TEAMID>.app.cortex.desktop` (`release.sh` adds the entitlement); unsigned build — a login-keychain
+    item whose access list trusts only the app's code. The key is pinned only with the record's
+    password typed into the app's window (`POST /api/app/trust`), so neither the image nor a
+    stolen nonce pins anything. The build guard on `CORTEX_TEAM_ID` is lifted. **What stays open:**
+    a brand-new record has no password yet, so its first "Create your cortex" is trust on first use —
+    a process of the user that runs before the person first opens CORTEX could take that place (the
+    person then finds their own password refused). The sealed service of strict mode has no pin to
+    check: there the app signs in with the password through the same step first.
 11. **The record's master key at rest.** In standard mode the master key is a generic password in the
     login keychain with a legacy access list until the programs are signed (D-019); the item is
     trusted for the `cortex` binary, which every process of the user can start, and an unhardened
@@ -237,23 +251,69 @@ The owner accepted this state at 7/10 after four critic rounds (D-074).
     never reachable by an agent: every `/api/builtin` route is the person's, the memory steps use it
     only through the send gate of 05 §2.5 with destination `local` (space caps and sealed categories
     hold, tested). Open: `sandbox_init` is deprecated by Apple (it works on macOS 26 and is what
-    Chromium's helpers use); the release service trusts the helper only by its code signature with
-    the owner's team id — until that exists, a release build refuses to start it (fails closed, like
-    every signature check of D-066), so the built-in AI runs in development builds only for now.
+    Chromium's helpers use); the release service with a team id trusts the helper only by its code
+    signature with that team. **Unsigned build (D-109):** the person's trust step also pins the
+    helper file's SHA-256; the service starts the helper only when it is the file next to the service
+    itself, signed as `app.cortex.llm`, with exactly that hash. A helper that is replaced later is
+    refused. The pin is taken from the bundle as it is at the person's first sign-in — the same trust
+    as the app itself at that moment.
+
+## The unsigned test build (D-109): exactly what is weaker than the signed build
+
+The first testers get the ad-hoc `.dmg` (no Developer ID yet). It is labelled "Unsigned test build"
+in Settings → About and in INSTALL/README. How it decides who the app is:
+
+- The service looks for an image with the identifier `app.cortex.desktop`, the hardened runtime,
+  no `get-task-allow`, not debugged, whose program sits **next to the service's own program in the
+  same bundle** (`CORTEX.app/Contents/MacOS/`). That is the candidate.
+- The person's first sign-in in that window ("Create your cortex", or the password after an
+  update) pins three things: the app's public key, the app's code hash (`CS_OPS_CDHASH` of the
+  running image), and the helper file's SHA-256. From then on a request is the app's only from that
+  exact code with a proof by that key.
+- The app's key is a P-256 key in a login-keychain item made by the app, so macOS trusts only the
+  app's code for it and asks for the Mac's password when anything else reads it. The app reads it
+  with the keychain's prompts switched off and never reuses an item it did not make; the trust step
+  always makes a new key and stores it only after the service pinned it.
+
+Weaker than the signed build, and why:
+
+1. **No one but the person vouches for the code.** A signed build is the developer's code by
+   Apple's certificate chain; the unsigned build is "the code the person trusted with their
+   password". A copy changed before that first sign-in is trusted as it is.
+2. **First use of a new record is trust on first use.** Before a password exists, the first app
+   image that creates it is pinned. A process of the user that is already running and watching
+   could create the record first. The person notices (their password is refused) and starts again
+   with an empty folder. A signed build has the same moment only for the Touch-ID key, and only
+   the team's code can take it.
+3. **Touch ID is checked by the app's code, not the Secure Enclave.** No Secure-Enclave key can be
+   made without the keychain entitlement, so the Touch-ID proofs are signed by the app's software
+   key after the shell's own Touch ID. Code running inside the app could sign without a finger; the
+   hardened runtime keeps other processes out of the app, but it is a weaker line than hardware.
+4. **The key's guard is the login keychain's access list**, not a keychain access group: a program
+   the person allows in the macOS dialog (with the Mac's password) can read it.
+5. **The password is the lever.** Whoever knows the record's password can trust a new copy (or
+   their own program dressed as one, through the connect-then-`exec` race) — the same password
+   also opens `lock.json`'s wrapping of the master key, so this is no new hole, but it means the
+   password must only go into the window the person opened. A program could start the genuine app
+   against a fake service (`CORTEX_HOME`) to phish it; the signed build has the same exposure.
+6. **No updates.** The unsigned build has no update address, so the switch in About stays off.
 
 ## What depends on the owner's Apple Developer ID (not provable here)
 
 1. Build with the team id: `CORTEX_TEAM_ID=<TEAMID>` in the environment of the release build. The
    service then accepts as the app only code that meets
    `anchor apple generic and identifier "app.cortex.desktop" and certificate leaf[subject.OU] = "<TEAMID>"`
-   **and** runs with the hardened runtime, without `get-task-allow`, not debugged. Before that build:
-   the per-connection proof of the app (open item 10) — the build guard refuses `CORTEX_TEAM_ID`
-   until it exists.
-2. Sign the app with Developer ID **and the hardened runtime**, and add the entitlement
-   `keychain-access-groups` = `<TEAMID>.app.cortex.desktop` to `app/src-tauri/entitlements.plist`, so
-   the Touch-ID key is made in the Secure Enclave inside the app's own keychain group with
+   **and** runs with the hardened runtime, without `get-task-allow`, not debugged, **and** proves
+   each request with the app key of its keychain access group (D-109, open item 10). The build
+   guard is gone; `scripts/release.sh --standin-compile` shows the build compiles with a team id.
+2. Sign the app with Developer ID **and the hardened runtime**, with the entitlement
+   `keychain-access-groups` = `<TEAMID>.app.cortex.desktop` (`release.sh` and `notarize.sh` add it to
+   a copy of `app/src-tauri/entitlements.plist`), so the app key of D-109 lives in the app's own
+   group and the Touch-ID key is made in the Secure Enclave there with
    `PrivateKeyUsage | UserPresence` (`app/src-tauri/src/ffi/lock_mac.rs`). Unsigned builds cannot
-   create it.
+   create either; check once by hand that macOS accepts the entitlement without a provisioning
+   profile for a Developer ID app (if it does not, the app key cannot be stored and the app asks
+   for the password at every start — fail closed).
 3. Sign the **service/CLI binary** (`cortex`) with Developer ID and the hardened runtime too, with its
    own keychain access group for the record's master key, so that no other program — and no library
    injected into `cortex` — can ask the keychain for it (open item 11).

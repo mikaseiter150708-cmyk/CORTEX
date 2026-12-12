@@ -1,0 +1,8 @@
+# Windows run 13: scripts/build-sidecars-windows.sh on windows-latest (release, x86_64-pc-windows-msvc; cortex-llm with --features engine: llama.cpp built by MSVC, CPU, AVX2). Only the summary lines kept: compiler warnings of the C/C++ sources and of rustc left out.
+warning: `cortex` (bin "cortex") generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 15m 46s
+    Finished `release` profile [optimized] target(s) in 4m 43s
+total 67140
+-rwxr-xr-x 1 runneradmin 197121  5316608 Dec 12 22:23 cortex-llm-x86_64-pc-windows-msvc.exe
+-rwxr-xr-x 1 runneradmin 197121  3917824 Dec 12 22:23 cortex-verify-x86_64-pc-windows-msvc.exe
+-rwxr-xr-x 1 runneradmin 197121 59511296 Dec 12 22:23 cortex-x86_64-pc-windows-msvc.exe

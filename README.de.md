@@ -19,16 +19,32 @@ der Dienst hört nur auf `127.0.0.1`, und nichts verlässt den Mac, solange du e
 
 ## Installieren
 
-`CORTEX_<version>_universal.dmg` laden, öffnen, CORTEX in „Programme“ ziehen, starten. Solange die App
+`CORTEX_<version>_aarch64.dmg` laden, öffnen, CORTEX in „Programme“ ziehen, starten. Solange die App
 nicht von Apple notarisiert ist, fragt macOS einmal nach: siehe **[docs/INSTALL.md](docs/INSTALL.md)**
 („Trotzdem öffnen“). Der erste Start richtet den Hintergrunddienst und eine leere Akte ein, dann
 folgen Startfilm, Anmeldung und ein kurzes Onboarding (Quellen, KI-Modus, Start).
 
-Voraussetzungen: macOS 13 Ventura oder neuer, Apple Silicon oder Intel (eine universelle App).
+**Die `.dmg`, die Tester heute bekommen, ist der unsignierte Test-Build** (Settings → About sagt es).
+Er funktioniert vollständig; dein Passwort bei der ersten Anmeldung bindet diese Kopie der App an
+deine Akte. Was er weniger schützt als der signierte Build, steht in
+[docs/INSTALL.md](docs/INSTALL.md) („Was der unsignierte Test-Build weniger schützt“) und in
+[docs/SECURITY.md](docs/SECURITY.md).
+
+Voraussetzungen: ein Mac mit Apple Silicon (M1 oder neuer), macOS 13 Ventura oder neuer.
 
 ### Windows
 
-Kommt.
+`CORTEX_<version>_x64-setup.exe` laden und starten. Es installiert nur für deinen Windows-Benutzer
+(ohne Administrator) und bringt die WebView2-Laufzeit mit, falls Windows sie noch nicht hat. Solange
+das Installationsprogramm nicht signiert ist, fragt Windows SmartScreen einmal nach: siehe
+**[docs/INSTALL.md](docs/INSTALL.md)** („Weitere Informationen → Trotzdem ausführen“).
+
+Voraussetzungen: Windows 10 oder 11, 64 Bit (x64). Unter Windows liegt die Akte in
+`%APPDATA%\CORTEX`, nur dein Windows-Benutzer kann sie öffnen, und ihren Schlüssel verwahrt die
+Windows-Anmeldeinformationsverwaltung. Angemeldet wird mit deinem CORTEX-Passwort (kein Touch ID;
+Windows Hello ist in dieser Version nicht dabei). Das Symbol im Infobereich ersetzt das Symbol in der
+Menüleiste. Die eingebaute KI wird unter Windows noch nicht angeboten. Was anders ist als auf dem Mac
+und was fehlt, steht in [docs/reviews/phase7_w.md](docs/reviews/phase7_w.md).
 
 ## Kommandozeile
 
@@ -64,10 +80,15 @@ Rechner, der CORTEX nie gesehen hat.
 
 ```sh
 scripts/gate.sh                 # Qualitäts-Gate: fmt, clippy, Tests, Web-Prüfungen
-scripts/bundle.sh universal     # CORTEX.app + ad-hoc signierte .dmg (arm64 + x86_64) in target/universal-apple-darwin/release/bundle
+scripts/bundle.sh aarch64       # CORTEX.app + ad-hoc signierte .dmg (arm64) in target/aarch64-apple-darwin/release/bundle
 scripts/ship_check.sh           # Export, Backup, Restore, Doctor auf einer Wegwerf-Akte
 scripts/release.sh --check      # was ein signiertes, notarisiertes Release noch braucht
 ```
+
+Windows (x64): `scripts/build-sidecars-windows.sh`, dann in `app/` `npx tauri build --bundles nsis
+--config src-tauri/tauri.win-bundle.conf.json` auf einem Windows-Rechner mit den C++-Werkzeugen von
+Visual Studio und Strawberry Perl; `.github/workflows/windows.yml` tut genau das, testet und prüft das
+Installationsprogramm im Rauchtest.
 
 Werkzeuge: Rust (stable, siehe `rust-toolchain.toml`), Node 22. Die Spezifikation liegt in `spec/`,
 Entscheidungen in `docs/DECISIONS.md`, der Stand in `docs/PROGRESS.md`, Releases in `docs/RELEASE.md`.

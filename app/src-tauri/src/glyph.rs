@@ -1,8 +1,13 @@
 //! The menu-bar glyph: the open ring of the CORTEX mark with its dot, drawn here so the app needs
 //! no image decoder. A template image (black with alpha): macOS tints it for a light or dark bar.
+//! Windows has no template images and its taskbar may be light or dark, so there the glyph is a
+//! middle grey that reads on both (D-104).
 
 /// Edge of the glyph in pixels (18 pt at 2x, the height of a menu-bar item).
 pub const SIZE: u32 = 36;
+
+/// The colour of the glyph: black for the Mac's template, a middle grey on Windows.
+const INK: [u8; 3] = if cfg!(windows) { [150; 3] } else { [0; 3] };
 
 /// Whether a point (unit square, y down, centre 0.5/0.5) belongs to the mark.
 fn inside(x: f32, y: f32) -> bool {
@@ -36,7 +41,7 @@ pub fn rgba() -> Vec<u8> {
                 }
             }
             let alpha = u8::try_from(hit * 255 / (SUB * SUB)).unwrap_or(u8::MAX);
-            out.extend_from_slice(&[0, 0, 0, alpha]);
+            out.extend_from_slice(&[INK[0], INK[1], INK[2], alpha]);
         }
     }
     out
@@ -54,8 +59,9 @@ mod tests {
     fn has_the_size_and_is_a_template() {
         let img = rgba();
         assert_eq!(img.len(), (SIZE * SIZE * 4) as usize);
-        // black only: the colour comes from the menu bar
-        assert!(img.chunks(4).all(|p| p[0] == 0 && p[1] == 0 && p[2] == 0));
+        // one colour only: on the Mac black (the colour comes from the menu bar), on Windows grey
+        assert!(img.chunks(4).all(|p| p[..3] == INK));
+        assert_eq!(INK == [0; 3], !cfg!(windows));
     }
 
     #[test]

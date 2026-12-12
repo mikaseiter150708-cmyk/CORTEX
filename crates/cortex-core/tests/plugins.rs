@@ -476,6 +476,21 @@ fn t38_weekly_digest() {
         digest_body(&env),
         "- A quiet mode for the launcher\n- Offline first, sync later"
     );
+    // a long idea is cut between words, never inside an address (agent S, phase 7)
+    idea(
+        &env,
+        "Read this before choosing a desktop shell for the field app, it explains the hidden cost well https://shellkernel.example/desktop-cost and more",
+    );
+    assert_eq!(
+        env.command(key, "weekly-digest.run"),
+        Outcome::Done(Value::Null)
+    );
+    let body = digest_body(&env);
+    assert!(
+        body.contains("- Read this before choosing a desktop shell for the field app, it explains the hidden cost well …"),
+        "{body}"
+    );
+    assert!(!body.contains("https://shellkernel.exam"), "{body}");
     let reg = env.rt.registrations(key).unwrap();
     assert!(
         reg.notices.iter().any(|n| n["text"] == "digest written"),

@@ -156,6 +156,10 @@ async fn status(AxState(s): St) -> ApiResult<Json<Value>> {
         let mut v = live::status(&r, s2.now())?;
         // spec 22 §1: the status line says "Built-in AI · organising …" while its helper works
         v["builtin_running"] = json!(s2.builtin().helper_state().is_some_and(|h| h.pid.is_some()));
+        // a client whose call timed out asks here whether the service waits for the person's
+        // approval (the CLI's --timeout is shorter than `agents.approval_wait_s`); a count only
+        v["approvals_waiting"] =
+            json!(cortex_tools::approval::open_requests(&r, s2.now()).map_or(0, |o| o.len()));
         Ok(v)
     })
     .await?;
@@ -990,6 +994,12 @@ pub trait Door: Send + Sync + 'static {
     /// Show the person the request `id` of a terminal that wants to read (D-069): the app's panel,
     /// the app started in the background when it is closed.
     fn ask_terminal(&self, _id: &str) {}
+    /// The nonces of the app's per-request proof (D-109).
+    fn app_nonces(&self) -> &crate::app_trust::Nonces;
+    /// What the person pinned as the app (`None`: nothing yet, or the record is not open).
+    fn app_pin(&self) -> Option<crate::app_trust::Pin> {
+        None
+    }
 }
 
 impl Door for State {
@@ -1013,6 +1023,12 @@ impl Door for State {
     }
     fn ask_terminal(&self, id: &str) {
         crate::mcp_host::ask_terminal(self, id);
+    }
+    fn app_nonces(&self) -> &crate::app_trust::Nonces {
+        State::app_nonces(self)
+    }
+    fn app_pin(&self) -> Option<crate::app_trust::Pin> {
+        crate::app_trust::Pin::read(&*self.db().reader().ok()?)
     }
 }
 
@@ -1185,6 +1201,7 @@ pub struct Peer {
     decided: Arc<std::sync::Mutex<Option<(std::time::Instant, crate::caller::Caller)>>>,
 }
 
+#[cfg(unix)]
 impl
     axum::extract::connect_info::Connected<
         axum::serve::IncomingStream<'_, tokio::net::UnixListener>,
@@ -1200,6 +1217,25 @@ impl
             uid,
             pid,
             token,
+            decided: Arc::default(),
+        }
+    }
+}
+
+/// Windows (D-104): the pipe gives the client's process id and whether it runs as the same user;
+/// "the same user" stands where the socket's peer uid stood. A process has no audit token: the pid
+/// with its start time takes its place (Windows has no `exec`, so they name one program).
+#[cfg(windows)]
+impl axum::extract::connect_info::Connected<axum::serve::IncomingStream<'_, crate::local::Listener>>
+    for Peer
+{
+    fn connect_info(stream: axum::serve::IncomingStream<'_, crate::local::Listener>) -> Self {
+        let p = *stream.remote_addr();
+        let pid = p.pid.and_then(|p| i32::try_from(p).ok());
+        Self {
+            uid: p.same_user.then(cortex_sys::uid),
+            pid,
+            token: pid.and_then(crate::caller::sys::peer_token_of),
             decided: Arc::default(),
         }
     }
@@ -1355,7 +1391,24 @@ pub async fn uds_guard<D: Door>(
         use cortex_core::clock::Clock as _;
         cortex_core::clock::SystemClock.now_ms()
     };
-    let caller = s.callers().resolve(&facts, tty_hint, now);
+    let mut caller = s.callers().resolve(&facts, tty_hint, now);
+    // D-109: an image of the app is the app only with its key's proof on this very request
+    let proof = req
+        .headers()
+        .get(crate::app_trust::HEADER)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    req.headers_mut().remove(crate::app_trust::HEADER);
+    if caller.app_image.is_some() && proof.is_some() {
+        let pin = s.app_pin();
+        crate::app_trust::upgrade(
+            &mut caller,
+            pin.as_ref(),
+            proof.as_deref(),
+            s.app_nonces(),
+            now,
+        );
+    }
     if caller.class == crate::caller::Class::Terminal && !harmless(req.method(), req.uri().path()) {
         let mut code = None;
         if let Some(t) = &caller.term {
@@ -1368,7 +1421,9 @@ pub async fn uds_guard<D: Door>(
         }
         return terminal_not_confirmed(&caller, code.as_deref());
     }
-    if !caller.is_person() && !open_to_agents(req.method(), req.uri().path()) {
+    let app_step = caller.app_image.is_some()
+        && crate::app_trust::open_to_app_image(req.method(), req.uri().path());
+    if !caller.is_person() && !app_step && !open_to_agents(req.method(), req.uri().path()) {
         return person_only(req.uri().path());
     }
     mark(&mut req, &caller);

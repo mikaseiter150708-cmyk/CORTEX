@@ -1,9 +1,9 @@
-//! Minimal HTTP/1.1 client over the daemon's Unix socket (07 §1.4): one request per connection,
-//! `Connection: close`, body read to the end. Used by the CLI.
+//! Minimal HTTP/1.1 client over the daemon's local link (07 §1.4: the Unix socket; on Windows the
+//! named pipe, D-104): one request per connection, `Connection: close`, body read to the end. Used
+//! by the CLI.
 
 use serde_json::Value;
 use std::io::{Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -34,8 +34,53 @@ impl Resp {
     }
 }
 
+/// Whether an error of [`request`] came after the service took the connection: it did not answer
+/// within the timeout. Anything else (no socket, refused) means nobody listens.
+#[must_use]
+pub fn connected_but_silent(e: &std::io::Error) -> bool {
+    matches!(
+        e.kind(),
+        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+    )
+}
+
+/// The error of a call the running service did not answer within `waited`. The service holds a
+/// call of a program the person has not allowed yet for up to `agents.approval_wait_s` (07 §2.3,
+/// 45 s), longer than the CLI's 30 s: `GET /api/status` says whether approvals wait, and then the
+/// answer says so — never "the service is not running" (phase 7, found in the acceptance run).
+#[must_use]
+pub fn silent_error(sock: &Path, waited: Duration) -> Value {
+    let waiting = request(
+        sock,
+        "GET",
+        "/api/status",
+        None,
+        false,
+        Duration::from_secs(3),
+    )
+    .ok()
+    .filter(|r| r.status == 200)
+    .and_then(|r| r.json()["approvals_waiting"].as_u64())
+    .unwrap_or(0);
+    if waiting > 0 {
+        serde_json::json!({"error": {
+            "code": "APPROVAL_PENDING",
+            "message": "CORTEX is waiting for you to allow this program to use your memory.",
+            "retryable": true,
+            "hint": "Click Allow in the CORTEX app or its menu bar, then run the command again."
+        }})
+    } else {
+        serde_json::json!({"error": {
+            "code": "TIMEOUT",
+            "message": format!("CORTEX is running but did not answer within {} s.", waited.as_secs()),
+            "retryable": true,
+            "hint": "Run the command again, or give it more time with --timeout <ms>."
+        }})
+    }
+}
+
 /// The body of a chunked answer.
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 pub(crate) fn decode_chunked_pub(b: &[u8]) -> Vec<u8> {
     decode_chunked(b)
 }
@@ -74,7 +119,7 @@ pub fn request(
     tty: bool,
     timeout: Duration,
 ) -> std::io::Result<Resp> {
-    let mut s = UnixStream::connect(sock)?;
+    let mut s = cortex_sys::link::connect(sock)?;
     s.set_read_timeout(Some(timeout))?;
     s.set_write_timeout(Some(timeout))?;
     let payload = body.map(Value::to_string).unwrap_or_default();

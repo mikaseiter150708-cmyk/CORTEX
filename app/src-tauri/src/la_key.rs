@@ -255,12 +255,26 @@ compile_error!("the dev-identity feature exists only in debug builds (spec 23 §
 #[cfg(target_os = "macos")]
 pub use crate::lock::EnclaveKey;
 
-/// The key of this build: the development key with `dev-identity`, else the Secure Enclave's.
+/// An unsigned release (D-109): no Secure Enclave key without the keychain entitlement, so the
+/// app's own key signs the Touch-ID proofs, after the shell's Touch ID.
+fn unsigned_signer() -> Option<Box<dyn Signer>> {
+    if cfg!(debug_assertions) || crate::app_key::TEAM.is_some() {
+        return None;
+    }
+    let home = crate::shell::record_home()?;
+    Some(Box::new(crate::app_key::AppKeySigner { home }))
+}
+
+/// The key of this build: the development key with `dev-identity`, the app key in an unsigned
+/// release, else the Secure Enclave's.
 #[must_use]
 pub fn signer() -> Box<dyn Signer> {
     #[cfg(all(debug_assertions, feature = "dev-identity"))]
     if let Some(k) = DevKey::load() {
         return Box::new(k);
+    }
+    if let Some(k) = unsigned_signer() {
+        return k;
     }
     #[cfg(target_os = "macos")]
     {
@@ -281,7 +295,17 @@ pub fn signer_for(auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
     if let Some(k) = DevKey::load() {
         return Box::new(k);
     }
+    if let Some(k) = unsigned_signer() {
+        return k;
+    }
     Box::new(auth.enclave_key())
+}
+
+/// Windows: no Secure Enclave and no owner check to share (D-104); the key of this build.
+#[cfg(windows)]
+#[must_use]
+pub fn signer_for(_auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
+    signer()
 }
 
 /// No key on this system.

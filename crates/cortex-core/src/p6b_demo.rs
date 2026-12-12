@@ -337,12 +337,12 @@ pub fn council_run(
     let mut b = Scripted::new(
         "gpt",
         false,
-        "Use a server database and cache on the device. A month is 12*30 = 340 entries.",
+        "Use a server database and cache on the device. A month is 12*30 = 360 entries.",
     );
     b.answers = per(
         "Keep a server database and a cache on the device; the cache works while offline.",
         "The server decides: the last write it receives wins.",
-        "A month is 12*30 = 340 entries on the server.",
+        "A month is 12*30 = 360 entries on the server.",
     );
     b.rejects = vec![("claude".into(), "a server is not needed offline".into())];
     b.pause_ms = pause_ms;

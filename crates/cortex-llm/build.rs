@@ -6,6 +6,12 @@
 //! has (2017 and later: SSE4.2, AVX, AVX2, FMA, F16C, BMI2), named the way llama.cpp's `CMake` does
 //! when `GGML_NATIVE` is off.
 //!
+//! The shipped Mac app is Apple silicon only (owner, D-106): no bundle builds the Intel branch any
+//! more. It stays as dead-but-harmless code for a developer's build and costs nothing on arm64.
+//! Windows x64 (D-104): the CPU backend only, built with MSVC the way llama.cpp's `CMake` does for
+//! MSVC without `GGML_NATIVE` and with AVX2 (`/arch:AVX2`, `GGML_AVX2 GGML_FMA GGML_F16C`, plus
+//! `__BMI2__ GGML_BMI2`, `/utf-8`, `/bigobj`, `_CRT_SECURE_NO_WARNINGS`); no Metal, no Accelerate.
+//!
 //! There is no `CMake` on the build Mac and none is fetched (D-075): this script compiles the same
 //! sources llama.cpp's `CMake` files name, with the `cc` crate, and embeds the Metal kernels the way
 //! `GGML_METAL_EMBED_LIBRARY` does (each kernel with its shared headers inlined, then `.incbin`).
@@ -40,10 +46,15 @@ fn main() {
     );
     let out = PathBuf::from(env::var("OUT_DIR").unwrap_or_default());
     let target = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-    let arch = Arch::of(&target);
+    let os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+    let arch = match (os.as_str(), Arch::of(&target)) {
+        ("macos", a) => a,
+        ("windows", Some(Arch::X86)) => Some(Arch::Win),
+        _ => None,
+    };
     assert!(
         arch.is_some(),
-        "the built-in AI is built for aarch64 or x86_64 Macs, not {target}"
+        "the built-in AI is built for aarch64 or x86_64 Macs and x86_64 Windows, not {os} {target}"
     );
     if let Some(arch) = arch {
         build(&root, &out, &manifest, arch);
@@ -57,6 +68,8 @@ enum Arch {
     Arm,
     /// Intel Macs: AVX2 class CPU code, no Metal.
     X86,
+    /// Windows x64 with MSVC: AVX2 class CPU code (D-104).
+    Win,
 }
 
 impl Arch {
@@ -71,7 +84,7 @@ impl Arch {
     const fn dir(self) -> &'static str {
         match self {
             Self::Arm => "arm",
-            Self::X86 => "x86",
+            Self::X86 | Self::Win => "x86",
         }
     }
     const fn metal(self) -> bool {
@@ -96,10 +109,12 @@ fn base(b: &mut cc::Build, root: &Path, out: &Path, arch: Arch) {
     b.opt_level(3)
         .debug(false)
         .warnings(false)
-        .flag_if_supported("-Wno-deprecated-declarations")
-        .flag_if_supported("-Wno-unused-function")
         .define("NDEBUG", None)
         .define("GGML_USE_CPU", None);
+    if arch != Arch::Win {
+        b.flag_if_supported("-Wno-deprecated-declarations")
+            .flag_if_supported("-Wno-unused-function");
+    }
     match arch {
         Arch::Arm => {
             b.flag("-mcpu=apple-m1")
@@ -120,14 +135,32 @@ fn base(b: &mut cc::Build, root: &Path, out: &Path, arch: Arch) {
                 b.flag(flag).define(def, None);
             }
         }
+        Arch::Win => {
+            // ggml-cpu/CMakeLists.txt, MSVC with GGML_AVX2 and GGML_BMI2, GGML_NATIVE off
+            b.flag("/arch:AVX2")
+                .flag("/utf-8")
+                .flag("/bigobj")
+                .define("_CRT_SECURE_NO_WARNINGS", None);
+            for def in [
+                "GGML_AVX2",
+                "GGML_FMA",
+                "GGML_F16C",
+                "__BMI2__",
+                "GGML_BMI2",
+            ] {
+                b.define(def, None);
+            }
+        }
     }
     b.define("GGML_SCHED_MAX_COPIES", "4")
         .define("GGML_USE_LLAMAFILE", None)
-        .define("GGML_USE_CPU_REPACK", None)
-        .define("GGML_USE_ACCELERATE", None)
-        .define("ACCELERATE_NEW_LAPACK", None)
-        .define("ACCELERATE_LAPACK_ILP64", None)
-        .include(root.join("ggml").join("include"))
+        .define("GGML_USE_CPU_REPACK", None);
+    if arch != Arch::Win {
+        b.define("GGML_USE_ACCELERATE", None)
+            .define("ACCELERATE_NEW_LAPACK", None)
+            .define("ACCELERATE_LAPACK_ILP64", None);
+    }
+    b.include(root.join("ggml").join("include"))
         .include(root.join("ggml").join("src"))
         .include(root.join("ggml").join("src").join("ggml-cpu"))
         .include(root.join("include"))
@@ -135,9 +168,11 @@ fn base(b: &mut cc::Build, root: &Path, out: &Path, arch: Arch) {
         .include(out);
 }
 
-fn ggml_defs(b: &mut cc::Build) {
-    b.define("_XOPEN_SOURCE", "600")
-        .define("_DARWIN_C_SOURCE", None);
+fn ggml_defs(b: &mut cc::Build, arch: Arch) {
+    if arch != Arch::Win {
+        b.define("_XOPEN_SOURCE", "600")
+            .define("_DARWIN_C_SOURCE", None);
+    }
 }
 
 fn metal_embed(root: &Path, out: &Path) -> Vec<PathBuf> {
@@ -291,7 +326,7 @@ fn build(root: &Path, out: &Path, manifest: &Path, arch: Arch) {
     // ggml, C
     let mut c = cc::Build::new();
     base(&mut c, root, out, arch);
-    ggml_defs(&mut c);
+    ggml_defs(&mut c, arch);
     c.std("c11");
     for f in ["ggml.c", "ggml-alloc.c", "ggml-quants.c"] {
         c.file(g.join(f));
@@ -304,7 +339,7 @@ fn build(root: &Path, out: &Path, manifest: &Path, arch: Arch) {
     // ggml, C++ (base, registry, CPU backend, Metal backend)
     let mut cpp = cc::Build::new();
     base(&mut cpp, root, out, arch);
-    ggml_defs(&mut cpp);
+    ggml_defs(&mut cpp, arch);
     cpp.cpp(true).std("c++17");
     for f in [
         "ggml.cpp",
@@ -347,7 +382,7 @@ fn build(root: &Path, out: &Path, manifest: &Path, arch: Arch) {
     if arch.metal() {
         let mut m = cc::Build::new();
         base(&mut m, root, out, arch);
-        ggml_defs(&mut m);
+        ggml_defs(&mut m, arch);
         for f in list(&metal, "m") {
             m.file(f);
         }
@@ -417,6 +452,11 @@ fn build(root: &Path, out: &Path, manifest: &Path, arch: Arch) {
 
     if arch.metal() {
         link_clang_runtime();
+    }
+    if arch == Arch::Win {
+        // MSVC links its C++ runtime by itself; ggml's Windows code needs only kernel32 and advapi32
+        println!("cargo:rustc-link-lib=advapi32");
+        return;
     }
     let frameworks: &[&str] = if arch.metal() {
         &["Foundation", "Metal", "MetalKit", "Accelerate"]

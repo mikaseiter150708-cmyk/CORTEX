@@ -748,6 +748,77 @@ full, a birth animation driven by the first import, demo films, SMAppService bri
 (need the network / the owner), universal build not run here (both targets are installed; `bundle.sh universal`).
 The owner's steps: docs/RELEASE.md.
 
+### Phase 7 – round 2: the app a buyer meets, the package, every proof · 2026-12-12 (A `p7/app` D-100/101, B `p7/ship2` D-102/103, S `p7/shots` D-106)
+
+Main session's full test run of merged main b833dfc (A and B): `cargo fmt` clean; clippy `-D warnings
+--workspace --all-targets --all-features` clean; `cargo test --workspace`: 1,441 passed, 0 failed,
+16 ignored; app: tsc, eslint, prettier clean, vitest 93 files / 785 tests passed; `scripts/forbidden.sh` ok.
+
+Built (A, B): "What can leave this Mac" computed by the service (`GET /api/outbound`, 17 rows, tests against
+the settings registry and the code's network callers); every Settings part of 08 §5.31 (three say "not in
+this version"); onboarding whose brain grows with the first import; the hub's drop and "Locate…"; the
+menu-bar menu of 08 §5.35; the Chrome extension (Manifest V3, only 127.0.0.1, pairing code → own token);
+Research and wording fixes of D-094/D-089; the universal `.dmg` (arm64 + x86_64, macOS 13, Intel helper on
+the CPU; replaced by an Apple silicon only .dmg the same evening, D-106); the updater behind `updates.check`; signing and notarisation prepared to the owner's identity; the
+acceptance run as a script (`scripts/dod_run.mjs`); witnesses in the proof package (17 test 9).
+
+Agent S (one record, every proof; `docs/reviews/phase7_s.md`):
+- Fixes, each with a test: `POST /api/service/restart?after_update=1` with `backups/pre-update-<version>.db`
+  (three kept) before an install; a `cortex` call held for the person's approval says so (`APPROVAL_PENDING`,
+  exit 5) instead of "the CORTEX service is not running"; Ask without AI keeps a right first source (the
+  conversation rule of D-106); an agent's last read and the extension's last use agree with "What can leave
+  this Mac"; Memory proxy's Off | On shows the chosen half; `#startfilm=off` no longer freezes the boot
+  scramble (blank sidebar after the onboarding); the popup hides "Allow on this site" off the chat sites; the
+  example digest plugin no longer cuts an address; `pack_extension.sh` filled the .dmg's extension folder
+  (it was empty).
+- Owner's decision the same evening (D-106): the Mac app ships for Apple silicon only (M1 or newer,
+  macOS 13+), not universal as spec 07 asked. `scripts/bundle.sh aarch64` → `CORTEX_0.1.0_aarch64.dmg`
+  (39 MB; contents `docs/logs/phase7/dmg_contents.log`, mounted read-only without a Finder window); every
+  binary arm64 only, checked by `bundle.sh`, `release.sh` and the acceptance run; the release workflow and
+  `latest.json` name only aarch64; README, INSTALL, RELEASE say so. The acceptance run from that image:
+  `docs/logs/phase7/dod_run.log` — install, first start, a script's write that waits for approval and says
+  so, the helper's answer, Set Up, Record Live, brain grows (first growth 110.7 s after the first start,
+  limit 300 s; in the app's window on a fresh home 36 s), the question answered from the person's own
+  words, the lesson in Claude Code's hook, 40 views without a console error. The proof step waits for 00:00
+  (kept in `/tmp/cortex-dod`; `node scripts/dod_run.mjs proof`).
+- Pictures from one invented record (`scripts/p7_one_record.sh`, `scripts/p7_shots.mjs`,
+  `scripts/p7_ext_shots.mjs`): `docs/screenshots/phase7/` — What can leave this Mac (whole list), 23 Settings
+  parts, Permissions asking for Touch ID (STAGED), menu-bar menu (STAGED, drawn from the rows the native menu
+  is built from), Research without raw ids or false "contradicts", Agent Ops (LATENCY 18.1 S), the Council's
+  one answer per sub-question, the hub with a dropped vault and "Locate…", the update line (STAGED), the
+  extension's popup, pairing code, saved page and row; the first run (`first-run/` stills,
+  `docs/videos/phase7/first-run.mp4`, real time).
+- The demo film of 09 §11: `docs/videos/phase7/demo-9x16.mp4`, `docs/videos/phase7/demo-16x9.mp4` — frame-exact
+  (`scripts/demo.mjs film --aspect …`), 60 fps, the real app on the demo record in the frame of
+  `scripts/film/composer.mjs` with the words of `demo/film.yaml`. Not built: the real-time ScreenCaptureKit
+  take and `cortex demo film` as a CLI command; no music (phase 12).
+
+Waits for the owner: real Claude Code following a lesson on camera; the proof on a foreign computer; a real
+Touch ID sheet, native menu and signed update (Developer ID, updater key and host: `docs/RELEASE.md`).
+
+### Phase 7 – round 3: the unsigned package works, the signed one compiles · 2026-12-12 (F `p7/r2`, D-109/D-110)
+
+After critic A (5.0 / 5.8, two release blockers; `docs/reviews/phase7_criticA.md`). Table finding → change →
+proof: `docs/reviews/phase7_round2_f.md`.
+- **The app proves itself on every request (D-109, SECURITY item 10 built).** An image that meets the app's
+  code requirement is not the app; a request is, with a service nonce signed by the app's own key. The key is
+  pinned only with the record's password typed into the app's window ("Create your cortex" on a new record).
+  Team build: the key in the app's keychain access group; the build guard on `CORTEX_TEAM_ID` is gone
+  (`scripts/release.sh --standin-compile`, STANDIN01). Unsigned build: also the app's code hash and the helper
+  file are pinned; the built-in AI's helper is trusted through that pin.
+- **The unsigned `.dmg` works and says what it is**: "Unsigned test build" in About, INSTALL, README; what it
+  protects less in SECURITY and D-109. Proven through the real bundle (`d109_adhoc_bundle_trust.log`, 10/10)
+  and in an acceptance run through the release window (`dod_window.log`).
+- Truth in the app (D-110): "Use my AI subscription" is Later; About with version, update switch, never-training
+  line, licences; Advanced no longer red when read from outside the app; Settings menus styled; the
+  extension's install steps in INSTALL; the first start's brain is born from nothing.
+- Retaken from this branch: demo films 16:9 and 9:16 (answer with sources, portrait composition, end card,
+  phone copies), the first run (film and stills), Settings stills (About, Advanced, Backup, Permissions,
+  Sources), stills of the unsigned build's window.
+- Not done here: the per-task model menus, the menu-bar dot, "Forget them", hub rows named alike, the research
+  and agent-ops slips of finding 11; the built-in AI shown running inside the package (needs Touch ID and the
+  model download).
+
 ## Phase 8 – Superset I · Learn (spec/15 Part A) · built 2026-12-04 on `p8/learn` (D-059)
 
 Built: decks (nested), seven built-in note types and own ones in Anki template syntax (cloze incl. nested,

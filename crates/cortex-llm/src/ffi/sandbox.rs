@@ -5,12 +5,10 @@
     reason = "sandbox_init, sysctl and the inherited descriptor have no safe wrapper"
 )]
 
-use cortex_llm::proto::SOCKET_FD;
-use std::os::unix::net::UnixStream;
-
 /// The sandbox profile: everything a model runtime needs (reading the model file, Metal), and no
 /// network at all — no TCP, no UDP, no new Unix-socket connection (DNS goes through one). I/O on
 /// the socket pair the service handed over is not a network operation and keeps working.
+#[cfg(target_os = "macos")]
 const PROFILE: &str = "(version 1)\n(allow default)\n(deny network*)\n";
 
 #[cfg(target_os = "macos")]
@@ -40,10 +38,13 @@ pub fn deny_network() -> bool {
 }
 
 /// Elsewhere there is no sandbox to enter; the helper is not offered there (spec 22 §1: Apple
-/// silicon only).
+/// silicon only). On Windows the helper is built and shipped (CPU, AVX2), but without a network
+/// fence like `sandbox_init` it refuses to run (D-104: an `AppContainer` is the way, not built).
 #[cfg(not(target_os = "macos"))]
 pub fn deny_network() -> bool {
-    false
+    // not a constant for the optimiser: the Windows build still links the whole engine (llama.cpp,
+    // MSVC, AVX2), ready for the day the fence exists, and refuses at run time
+    std::hint::black_box(false)
 }
 
 /// The memory pressure level macOS reports: 1 normal, 2 warn, 4 critical.
@@ -97,8 +98,11 @@ pub fn watch_pressure() {
 }
 
 /// The socket the service handed over as standard input (descriptor 0), if it is one.
-pub fn socket() -> Option<UnixStream> {
+#[cfg(unix)]
+pub fn socket() -> Option<std::os::unix::net::UnixStream> {
+    use cortex_llm::proto::SOCKET_FD;
     use std::os::fd::FromRawFd as _;
+    use std::os::unix::net::UnixStream;
     // SAFETY: fstat on a descriptor number only reads its type.
     let mut st: libc::stat = unsafe { std::mem::zeroed() };
     if unsafe { libc::fstat(SOCKET_FD, &raw mut st) } != 0

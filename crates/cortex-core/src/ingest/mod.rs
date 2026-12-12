@@ -169,7 +169,8 @@ impl Sniff {
                     }
                     let p = e.path();
                     if let Ok(rel) = p.strip_prefix(path) {
-                        s.dir_entries.push(rel.to_string_lossy().into_owned());
+                        // `/` between parts on every system (Windows paths use `\`, D-104)
+                        s.dir_entries.push(cortex_sys::slash(rel));
                     }
                     if depth < 2 && p.is_dir() {
                         stack.push((p, depth + 1));
@@ -303,8 +304,8 @@ pub fn project_name(cwd: &str) -> String {
     if cwd.starts_with("/tmp") || cwd.starts_with("/private/tmp") {
         return "Scratch".into();
     }
-    if let Some(home) = std::env::var_os("HOME") {
-        if p == std::path::Path::new(&home) {
+    if let Some(home) = cortex_sys::user_home() {
+        if p == home {
             return "Home".into();
         }
     }

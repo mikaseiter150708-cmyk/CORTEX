@@ -1,85 +1,81 @@
-== CORTEX phase 7 Definition of Done, 2026-12-12T14:29:50.639Z
-   Mac: Apple M2 Pro, macOS 26.5.2, load { 6.59 6.72 6.70 }
-   commit 16e2eb1; folder /tmp/cortex-dod; times from the first start of the installed app
+== CORTEX phase 7 Definition of Done, 2026-12-12T19:25:41.928Z
+   Mac: Apple M2 Pro, macOS 26.5.2, load { 26.81 21.79 17.32 }
+   commit d1a308d; folder /tmp/cortex-dod; times from the first start of the installed app
 
-[00:00.5] dmg: CORTEX_0.1.0_universal.dmg (82.0 MB), mounted: /private/tmp/cortex-dod/mnt (hfs, local, nodev, nosuid, read-only, noowners, nobrowse, mounted by <user>)
-[00:00.5] PASS  1 install: the disk image mounted read-only
-[00:00.9] copied CORTEX.app into the invented Applications folder in 0.4 s; also on the image: Applications, CORTEX.app, Read me first.md
-[00:01.2] PASS  1 install: codesign --verify --deep --strict: holds (ad-hoc)
-[00:01.2]   cortex-app    lipo: x86_64 arm64  minos: 13.0  file: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-[00:01.3]   cortex        lipo: x86_64 arm64  minos: 13.0  file: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-[00:01.3]   cortex-verify lipo: x86_64 arm64  minos: 13.0  file: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-[00:01.3]   cortex-llm    lipo: x86_64 arm64  minos: 13.0  file: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64]
-[00:01.3] PASS  1 install: all four binaries are universal (arm64 + x86_64) and say macOS 13.0
+[00:14.8] dmg: CORTEX_0.1.0_aarch64.dmg (41.0 MB), mounted: /private/tmp/cortex-dod/mnt (hfs, local, nodev, nosuid, read-only, noowners, nobrowse, mounted by <user>)
+[00:14.8] PASS  1 install: the disk image mounted read-only
+[00:17.9] copied CORTEX.app into the invented Applications folder in 2.7 s; also on the image: Applications, CORTEX.app, Chrome extension, Read me first.md
+[00:20.2] PASS  1 install: codesign --verify --deep --strict: holds (ad-hoc)
+[00:23.1]   cortex-app    lipo: arm64         minos: 13.0  file: Mach-O 64-bit executable arm64
+[00:23.4]   cortex        lipo: arm64         minos: 13.0  file: Mach-O 64-bit executable arm64
+[00:23.7]   cortex-verify lipo: arm64         minos: 13.0  file: Mach-O 64-bit executable arm64
+[00:23.9]   cortex-llm    lipo: arm64         minos: 13.0  file: Mach-O 64-bit executable arm64
+[00:23.9] PASS  1 install: all four binaries are arm64 only (Apple silicon, D-106) and say macOS 13.0
 [00:00.0] --- 2 first start of the installed app (release, no window, service under a test launchd label)
-[00:07.2] PASS  2 first start: the service answered (version 0.1.0, 0 entries)
-[00:07.2] PASS  2 first start: <record>/bin/cortex points at the installed app's sidecar
-[00:07.3] PASS  2 first start: registered with launchd (test label, invented home)
-[00:07.4] doctor (exit 0): 0 failed · 3 warnings
-[00:07.4] --- 3 the Intel half under Rosetta (a second invented record)
-[00:15.0] x86_64 service: socket up; health 200, x-cortex-version 0.1.0; 56341 /tmp/cortex-dod/Applications/CORTEX.app/Contents/MacOS/cortex daemon --por
-[00:15.0] PASS  3 Intel: the x86_64 service runs under Rosetta and answers status: {"service":"ready","demo":false,"version":"0.1.0","now":"2026-12-12T14:30:06.915Z","counts":{"records":0,"conversations"
-[00:15.1]   x86_64 doctor: WARN  port       API on 127.0.0.1:7882 — not the standard port 7788: agent configs point at this one
-[00:15.1]   x86_64 doctor: FAIL  symlink    bin/cortex is missing: hooks and agent configs cannot start cortex
-[00:15.1]   x86_64 doctor: WARN  filevault  FileVault is off: a stolen Mac's disk can be read (System Settings → Privacy & Security → FileVault)
-[00:15.1]   x86_64 doctor: WARN  keychain   development key file in use (CORTEX_KEY_SOURCE=file), not the keychain
-[00:15.1] x86_64 doctor (exit 7; the FAIL is the missing bin/cortex link, which only the app makes): 1 failed · 3 warnings
-[00:45.2] x86_64 add from this script (an agent's process tree: it waits for the person's approval in the app, spec 23; the client gives up after 30 s): exit 3: the CORTEX service is not running
-[01:05.5]   helper x86_64: ready after 11.3 s: {"kind": "ready", "n_ctx": 1024, "model_bytes": 2729969664, "params": 4205751296, "load_ms": 9088}
-[01:05.5]   helper x86_64: answer after 8.4 s: {"kind": "done", "id": 1, "text": "<think>\n\n</think>\n\nBlue", "tokens_in": 28, "tokens_out": 5, "stop": "end", "ms": 8389}
-[01:05.5]   helper x86_64: OK
-[01:05.5] PASS  3 Intel: the built-in AI helper (x86_64 slice, CPU) loads the model and answers
-[01:05.5] --- the release service steps aside for the person stand-in (same record)
-[01:06.1] person stand-in service (debug build of this commit, dev-identity) answers on the same record
-[01:06.1] --- 4 Set Up (as the person)
-[01:06.3] profile made (200); start film off for the headless views
-[01:06.3] Set-Up found: Claude Code (~/.claude exists)
-[01:06.3] Set Up → Claude Code MCP entry: 200 {"path":"/tmp/cortex-dod/home/.claude.json","applied":true,"changed":true,"backup":null,"restart":null}
-[01:06.3] Set Up → Claude Code hooks: 200 {"settings":"/tmp/cortex-dod/home/.claude/settings.json","changed":true,"diff":"--- /tmp/cortex-dod/home/.claude/settings.json\n+++ /tmp/cor
-[01:06.3] PASS  4 Set Up: the invented Claude Code home has the hooks (UserPromptSubmit … present) and the MCP entry (present)
-[01:06.4] --- 5 Record Live with an invented Claude Code session
-[01:06.4] live on: exit 0: {"on":true,"changed":true}
-[01:06.4] session part written (2 lines)
-[01:14.5] session part written (4 lines)
-[01:22.6] session part written (6 lines)
-[01:30.6] entries while the session was written: 0 → 2 → 4 → 6
-[01:30.6] PASS  5 Record Live: every line of the session became an entry of the record
-[01:30.6] PASS  6 brain grows: first growth 67.2 s after the first start of the installed app (limit 300 s)
-[01:30.6] --- 7 a question with its sources
-[01:30.7] asked after the session; answered with sources 0.1 s later (No AI mode: the answer is the closest passages)
-[01:30.7] answer: I couldn't find this in your record. Closest entries: [1] [2] [3].
-[01:30.7]   [1] … In this repo we always use pnpm to install packages. Remember this.  (rec_01M9NAMAYE3VBXK8H2KE6G1V34, rec_01M9NAMAYG1S52G8TDHMPXEF21)
-[01:30.7]   [2] Set up the garden planner: a list of beds, what grows in each, and when to water.  (rec_01M9NAM322H8FCM3CHD9AK6E81, rec_01M9NAM324NNBK0R22K4307BKP)
-[01:30.7]   [3] … The planner shows it in the morning list.  (rec_01M9NAMJV8ER15V1GRAF9TYSWT)
-[01:30.7]   first source: rec_01M9NAMAYE3VBXK8H2KE6G1V34, author human, conversation conv_01M9NAM3213C8NE3Y6MSG1R7A5
-[01:30.7] PASS  7 question: the first source is the person's own words from the session ("we always use pnpm")
-[01:30.8] --- 8 the lesson reaches Claude Code
-[02:01.2] lesson les_01M9NANR187EWGMGFE3JAPZX1P: "Use pnpm, never npm, to install packages in the garden planner." — not detected in time; recorded by the person with `cortex correct` (the Talk-to-it path)
-[02:01.2] hook session-start before the approval: exit 0, message "CORTEX: allow Claude Code in the CORTEX menu bar to use your memory."
-[02:01.2] the person allows Claude Code (Touch ID stand-in: the development key): 200 approved
-[02:01.2] hook prompt (release hook client, 20 ms process start to exit): <cortex_memory project="none" generated="2026-12-12T15:31:53+01:00" recall_id="rcl_01M9NANR3RSEF1J6XG583783TH" as_of="2026-12-12"> LESSONS (must follow): - [med] Use pnpm, never npm, to install packages in the garden planner. (corrected 1×,
-[02:01.2] PASS  8 lesson: Claude Code's prompt hook receives the lesson
-[02:01.3] OWNER  8 lesson: real Claude Code following the lesson on camera (spec 10 phase 4/7): the owner
-[02:01.3] --- 9 proof
-[02:01.3] prove 9: {"error":{"code":"CONFLICT","message":"proof_not_ready: this entry is sealed tonight at 00:00","retryable":false}}
-[02:01.3] WAITS  9 proof: today's day block seals at 00:00; run `node scripts/dod_run.mjs proof` after midnight (the folder is kept)
-[02:01.3] --- 10 every view headless, console errors counted
-[02:04.3] page ready: true
-[03:06.0] opened 40: Brain, Navigator, Numbers, Pulse, You
+[00:45.6] PASS  2 first start: the service answered (version 0.1.0, 0 entries)
+[00:45.6] PASS  2 first start: <record>/bin/cortex points at the installed app's sidecar
+[00:45.7] PASS  2 first start: registered with launchd (test label, invented home)
+[00:46.4] doctor (exit 0): 0 failed · 3 warnings
+[00:46.6] --- 3 a script on a second invented record (no Intel half: the Mac app ships for Apple silicon only, D-106)
+[00:49.0] PASS  3 script: the installed service answers on a second record: {"service":"ready","demo":false,"version":"0.1.0","now":"2026-12-12T19:26:54.890Z","counts":{"records":0,"conversations"
+[01:19.1] add from this script (an agent's process tree: it waits for the person's approval in the app, spec 23; the client gives up after 30 s): exit 5: CORTEX is waiting for you to allow this program to use your memory.
+[01:19.3] PASS  3 script: a script's write waits for the person and says so (not "the service is not running")
+[01:38.7]   helper: ready after 8.8 s: {"kind": "ready", "n_ctx": 1024, "model_bytes": 2729969664, "params": 4205751296, "load_ms": 8297}
+[01:39.2]   helper: answer after 0.3 s: {"kind": "done", "id": 1, "text": "<think>\n\n</think>\n\nBlue", "tokens_in": 28, "tokens_out": 5, "stop": "end", "ms": 301}
+[01:39.3]   helper: OK
+[01:39.3] PASS  3 script: the built-in AI helper (arm64, Metal) loads the model and answers
+[01:39.6] --- the release service steps aside for the person stand-in (same record)
+[01:47.3] person stand-in service (debug build of this commit, dev-identity) answers on the same record
+[01:47.6] --- 4 Set Up (as the person)
+[01:48.6] profile made (200); start film off for the headless views
+[01:48.8] Set-Up found: Claude Code (~/.claude exists)
+[01:49.1] Set Up → Claude Code MCP entry: 200 {"path":"/tmp/cortex-dod/home/.claude.json","applied":true,"changed":true,"backup":null,"restart":null}
+[01:49.8] Set Up → Claude Code hooks: 200 {"settings":"/tmp/cortex-dod/home/.claude/settings.json","changed":true,"diff":"--- /tmp/cortex-dod/home/.claude/settings.json\n+++ /tmp/cor
+[01:49.8] PASS  4 Set Up: the invented Claude Code home has the hooks (UserPromptSubmit … present) and the MCP entry (present)
+[01:49.8] --- 5 Record Live with an invented Claude Code session
+[01:49.9] live on: exit 0: {"on":true,"changed":true}
+[01:49.9] session part written (2 lines)
+[01:58.7] session part written (4 lines)
+[02:08.0] session part written (6 lines)
+[02:16.3] entries while the session was written: 0 → 2 → 4 → 6
+[02:16.3] PASS  5 Record Live: every line of the session became an entry of the record
+[02:16.5] PASS  6 brain grows: first growth 110.7 s after the first start of the installed app (limit 300 s)
+[02:16.7] --- 7 a question with its sources
+[02:17.1] asked after the session; answered with sources 0.2 s later (No AI mode: the answer is the closest passages)
+[02:17.1] answer: Closest passages in your record: [1] [2] [3].
+[02:17.2]   [1] … In this repo we always use pnpm to install packages. Remember this.  (rec_01M9NVM38M10EBY4P0RX53065S, rec_01M9NVM38N7JBKX194XA3MXFD9)
+[02:17.2]   [2] Set up the garden planner: a list of beds, what grows in each, and when to water.  (rec_01M9NVKV1NF19FS58TJCR94RB5, rec_01M9NVKV1RXZBXHSZ079GVASB2)
+[02:17.2]   [3] … The planner shows it in the morning list.  (rec_01M9NVMC7AQ1HX0W2V6S84BHWM)
+[02:17.2]   first source: rec_01M9NVM38M10EBY4P0RX53065S, author human, conversation conv_01M9NVKV1M3FB2MK546FC9141P
+[02:17.2] PASS  7 question: the first source is the person's own words from the session ("we always use pnpm")
+[02:17.3] --- 8 the lesson reaches Claude Code
+[02:48.4] lesson les_01M9NVNKE8V2HTXEEF06JFVGMD: "Use pnpm, never npm, to install packages in the garden planner." — not detected in time; recorded by the person with `cortex correct` (the Talk-to-it path)
+[02:48.5] hook session-start before the approval: exit 0, message "CORTEX: allow Claude Code in the CORTEX menu bar to use your memory."
+[02:48.6] the person allows Claude Code (Touch ID stand-in: the development key): 200 approved
+[02:48.7] hook prompt (release hook client, 95 ms process start to exit): <cortex_memory project="none" generated="2026-12-12T20:28:54+01:00" recall_id="rcl_01M9NVNKQCF37ZWHZFE20XF26C" as_of="2026-12-12"> LESSONS (must follow): - [med] Use pnpm, never npm, to install packages in the garden planner. (corrected 1×,
+[02:48.7] PASS  8 lesson: Claude Code's prompt hook receives the lesson
+[02:48.7] OWNER  8 lesson: real Claude Code following the lesson on camera (spec 10 phase 4/7): the owner
+[02:48.7] --- 9 proof
+[02:48.7] prove 9: {"error":{"code":"CONFLICT","message":"proof_not_ready: this entry is sealed tonight at 00:00","retryable":false}}
+[02:48.7] WAITS  9 proof: today's day block seals at 00:00; run `node scripts/dod_run.mjs proof` after midnight (the folder is kept)
+[02:48.7] --- 10 every view headless, console errors counted
+[03:06.9] page ready: true
+[04:10.7] opened 40: Brain, Navigator, Numbers, Pulse, You
 1, Lab, Review, Files, Learn, Add, Settings, grid, ribbon, wheel, spheres, shells, clusters, folders, stream, flow, chord, clock, calendar, returns, lifelines, balance, waves, columns, bars, ranks, quiet, strata, seals, origins, directions, range, bridges, fieldtime, transfers, lineage
-[03:06.0] PASS  10 views: 40 pages and views opened, 0 console errors or page exceptions
-[03:07.0] --- summary
+[04:10.8] PASS  10 views: 40 pages and views opened, 0 console errors or page exceptions
+[04:15.2] --- summary
   PASS  1 install: the disk image mounted read-only
   PASS  1 install: codesign --verify --deep --strict: holds (ad-hoc)
-  PASS  1 install: all four binaries are universal (arm64 + x86_64) and say macOS 13.0
+  PASS  1 install: all four binaries are arm64 only (Apple silicon, D-106) and say macOS 13.0
   PASS  2 first start: the service answered (version 0.1.0, 0 entries)
   PASS  2 first start: <record>/bin/cortex points at the installed app's sidecar
   PASS  2 first start: registered with launchd (test label, invented home)
-  PASS  3 Intel: the x86_64 service runs under Rosetta and answers status: {"service":"ready","demo":false,"version":"0.1.0","now":"2026-12-12T14:30:06.915Z","counts":{"records":0,"conversations"
-  PASS  3 Intel: the built-in AI helper (x86_64 slice, CPU) loads the model and answers
+  PASS  3 script: the installed service answers on a second record: {"service":"ready","demo":false,"version":"0.1.0","now":"2026-12-12T19:26:54.890Z","counts":{"records":0,"conversations"
+  PASS  3 script: a script's write waits for the person and says so (not "the service is not running")
+  PASS  3 script: the built-in AI helper (arm64, Metal) loads the model and answers
   PASS  4 Set Up: the invented Claude Code home has the hooks (UserPromptSubmit … present) and the MCP entry (present)
   PASS  5 Record Live: every line of the session became an entry of the record
-  PASS  6 brain grows: first growth 67.2 s after the first start of the installed app (limit 300 s)
+  PASS  6 brain grows: first growth 110.7 s after the first start of the installed app (limit 300 s)
   PASS  7 question: the first source is the person's own words from the session ("we always use pnpm")
   PASS  8 lesson: Claude Code's prompt hook receives the lesson
   OWNER 8 lesson: real Claude Code following the lesson on camera (spec 10 phase 4/7): the owner

@@ -349,14 +349,35 @@ pub fn password(a: &Account) -> Result<String> {
     String::from_utf8(b).map_err(|_| Error::Invalid("the IMAP password is not text".into()))
 }
 
+/// Windows (D-104): the password lives in Credential Manager (never in the record).
+#[cfg(windows)]
+pub fn set_password(a: &Account, password: &str) -> Result<()> {
+    cortex_sys::win::cred_write(
+        &format!("{KEYCHAIN_SERVICE}:{}", keychain_account(a)),
+        cortex_sys::win::CRED_USER,
+        password.as_bytes(),
+    )
+    .map_err(|e| Error::Invalid(format!("Credential Manager: {e}")))
+}
+
+/// Windows: the password from Credential Manager.
+#[cfg(windows)]
+pub fn password(a: &Account) -> Result<String> {
+    let b = cortex_sys::win::cred_read(&format!("{KEYCHAIN_SERVICE}:{}", keychain_account(a)))
+        .ok()
+        .flatten()
+        .ok_or_else(|| Error::Invalid("no IMAP password in Credential Manager yet".into()))?;
+    String::from_utf8(b).map_err(|_| Error::Invalid("the IMAP password is not text".into()))
+}
+
 /// Keep the password in the keychain (never in the record).
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn set_password(_a: &Account, _password: &str) -> Result<()> {
     Err(Error::Invalid("the keychain exists on macOS only".into()))
 }
 
 /// The password from the keychain.
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 pub fn password(_a: &Account) -> Result<String> {
     Err(Error::Invalid("the keychain exists on macOS only".into()))
 }

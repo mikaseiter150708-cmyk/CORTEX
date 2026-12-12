@@ -34,12 +34,20 @@ pub const REASON: &str = "unlock your cortex";
 /// confirms is the ownership of this Mac, whatever a page would like it to say.
 pub const OWNER_REASON: &str = "confirm that you own this Mac, for CORTEX";
 /// The fallback button of the sheet: it jumps to our password field, not to the Mac password.
+#[cfg(target_os = "macos")]
 pub const FALLBACK_TITLE: &str = "Use password";
 /// Keychain service of the Touch-ID key.
 pub const KEYCHAIN_SERVICE: &str = "app.cortex.touch-id";
 
 /// What an evaluation of `LAContext` ended with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    windows,
+    allow(
+        dead_code,
+        reason = "Windows has no Touch ID: only `NotAvailable` is made there (D-104)"
+    )
+)]
 pub enum Verdict {
     /// The finger (or the owner) was accepted.
     Ok,
@@ -350,10 +358,22 @@ fn parse_answer(raw: &[u8]) -> Option<(u16, Value)> {
     ))
 }
 
-impl Service for Socket {
-    fn call(&self, method: &str, path: &str, body: &Value) -> Option<(u16, Value)> {
+impl Socket {
+    /// The record folder of this socket (`<home>/run/cortexd.sock`).
+    fn home(&self) -> Option<&std::path::Path> {
+        self.path.parent()?.parent()
+    }
+
+    /// One request, with the app's proof when the service takes this app as trusted (D-109).
+    fn raw(
+        &self,
+        method: &str,
+        path: &str,
+        body: &Value,
+        proof: Option<&str>,
+    ) -> Option<(u16, Value)> {
         use std::io::{Read as _, Write as _};
-        let mut s = std::os::unix::net::UnixStream::connect(&self.path).ok()?;
+        let mut s = cortex_sys::link::connect(&self.path).ok()?;
         let wait = Some(std::time::Duration::from_secs(10));
         s.set_read_timeout(wait).ok()?;
         s.set_write_timeout(wait).ok()?;
@@ -362,15 +382,33 @@ impl Service for Socket {
         } else {
             body.to_string()
         };
+        let proof = proof.map_or_else(String::new, |p| {
+            format!("{}: {p}\r\n", crate::app_key::HEADER)
+        });
         write!(
             s,
-            "{method} {path} HTTP/1.1\r\nHost: cortexd\r\nConnection: close\r\nUser-Agent: cortex-app\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
+            "{method} {path} HTTP/1.1\r\nHost: cortexd\r\nConnection: close\r\nUser-Agent: cortex-app\r\n{proof}Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
             payload.len()
         )
         .ok()?;
         let mut raw = Vec::new();
         s.take(256 * 1024).read_to_end(&mut raw).ok()?;
         parse_answer(&raw)
+    }
+}
+
+impl Service for Socket {
+    fn call(&self, method: &str, path: &str, body: &Value) -> Option<(u16, Value)> {
+        // the nonce and the trust step go without a proof; every other request carries one
+        let proof = match (self.home(), path) {
+            (_, "/api/app/nonce" | "/api/app/trust") | (None, _) => None,
+            (Some(home), _) => {
+                crate::app_key::proof_for(home, &*crate::app_key::store(home), &|m, p| {
+                    self.raw(m, p, &Value::Null, None)
+                })
+            }
+        };
+        self.raw(method, path, body, proof.as_deref())
     }
 }
 
@@ -381,7 +419,73 @@ pub use mac::{watch_system, EnclaveKey, LocalAuth};
 #[path = "ffi/lock_mac.rs"]
 mod mac;
 
+#[cfg(windows)]
+pub use win::{watch_system, LocalAuth};
+
+/// Windows (D-104): no Touch ID. Windows Hello is not built in this version (its key, like the
+/// Secure Enclave's, only means something in a signed app); sign-in is the password. The Touch-ID
+/// key's item would live in Credential Manager. Locking when the screen locks is not watched yet.
+#[cfg(windows)]
+mod win {
+    use super::{Biometrics, Secrets, Verdict, KEYCHAIN_SERVICE};
+
+    /// No biometric sensor CORTEX can use on Windows.
+    #[derive(Default)]
+    pub struct LocalAuth {
+        _none: (),
+    }
+
+    impl LocalAuth {
+        /// Credential Manager.
+        #[must_use]
+        #[allow(clippy::unused_self, reason = "the same call as on the Mac")]
+        pub fn keychain(&self) -> Keychain {
+            Keychain
+        }
+    }
+
+    impl Biometrics for LocalAuth {
+        fn available(&self) -> bool {
+            false
+        }
+        fn domain(&self) -> Option<Vec<u8>> {
+            None
+        }
+        fn evaluate(&self, _owner: bool, _reason: &str) -> Verdict {
+            Verdict::NotAvailable
+        }
+    }
+
+    /// Generic credentials of Windows Credential Manager (`app.cortex.touch-id:<account>`).
+    pub struct Keychain;
+
+    fn target(account: &str) -> String {
+        format!("{KEYCHAIN_SERVICE}:{account}")
+    }
+
+    impl Secrets for Keychain {
+        fn get(&self, account: &str) -> Option<Vec<u8>> {
+            cortex_sys::win::cred_read(&target(account)).ok().flatten()
+        }
+        fn set(&self, account: &str, value: &[u8], _strict: bool) -> bool {
+            cortex_sys::win::cred_write(&target(account), cortex_sys::win::CRED_USER, value).is_ok()
+        }
+        fn delete(&self, account: &str) {
+            let _ = cortex_sys::win::cred_delete(&target(account));
+        }
+    }
+
+    /// Not watched on Windows yet (the session's lock and sleep notifications need a window
+    /// message loop of their own); the record locks after its idle time as everywhere.
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "the same call as on the Mac, where the observers keep it"
+    )]
+    pub fn watch_system(_on_lock: impl Fn() + Send + Sync + 'static) {}
+}
+
 /// The reason text, never empty.
+#[cfg(target_os = "macos")]
 #[allow(
     non_snake_case,
     reason = "a tiny helper named like the constant it falls back to"

@@ -10,12 +10,13 @@
 //
 // Steps (times from the first start of the installed app):
 //  1 install      the .dmg mounted read-only, the app copied into an invented Applications folder;
-//                 signature, architectures (lipo, file) and the macOS 13 minimum of every binary
+//                 signature, architecture (arm64 only, D-106) and the macOS 13 minimum of every binary
 //  2 first start  the installed app (release) starts without a window, registers its service with
 //                 launchd under a test label from the invented home; the service answers; doctor
-//  3 Intel        the x86_64 half of the same binaries under Rosetta on a second invented record:
-//                 service, status, doctor, an agent's write (refused until the person allows it),
-//                 and one answer of the built-in AI's Intel helper (with --model; the file is only read)
+//  3 a script     on a second invented record: the installed service answers, a script's write waits
+//                 for the person's approval and says so (spec 23), and one answer of the built-in AI's
+//                 helper (with --model; the file is only read). The Mac app ships for Apple silicon
+//                 only (owner, D-106): there is no Intel half to check.
 //  4..8           the person's steps. The release service accepts the person only through the app's
 //                 window with Touch ID (spec 23), which a script cannot give. So from here the
 //                 service is the debug build of the same commit (feature dev-identity) on the same
@@ -67,10 +68,15 @@ const MACOS = join(APP, "Contents/MacOS");
 const REC = join(ROOT, "rec");
 const HOME = join(ROOT, "home");
 const RELEASE_CLI = join(REC, "bin/cortex");
-const DEBUG_CLI = join(REPO, "target/debug/cortex");
-const PORT = 7881;
-const UI_PORT = 5281;
-const LABEL = "app.cortex.daemon.dodb";
+// cargo's output folder (CARGO_TARGET_DIR when the worktrees share one); ports and the launchd
+// label can be moved so that two runs never meet
+const DEBUG_CLI = join(
+  process.env.CARGO_TARGET_DIR ?? join(REPO, "target"),
+  "debug/cortex",
+);
+const PORT = Number(process.env.CORTEX_DOD_PORT ?? 7881);
+const UI_PORT = Number(process.env.CORTEX_DOD_UI_PORT ?? 5281);
+const LABEL = process.env.CORTEX_DOD_LABEL ?? "app.cortex.daemon.dodb";
 const [mode, ...rest] = process.argv.slice(2);
 const opt = (k) => {
   const i = rest.indexOf(`--${k}`);
@@ -321,19 +327,17 @@ async function install(dmg) {
     log(
       `  ${b.padEnd(13)} lipo: ${archs.padEnd(13)} minos: ${[...new Set(minos)].join(",")}  file: ${f}`,
     );
-    archsOk &&=
-      archs.includes("x86_64") &&
-      archs.includes("arm64") &&
-      minos.every((m) => m === "13.0");
+    // Apple silicon only (owner, D-106): one architecture, arm64
+    archsOk &&= archs.trim() === "arm64" && minos.every((m) => m === "13.0");
   }
   result(
     "1 install",
     archsOk,
-    "all four binaries are universal (arm64 + x86_64) and say macOS 13.0",
+    "all four binaries are arm64 only (Apple silicon, D-106) and say macOS 13.0",
   );
 }
 
-async function firstStartAndRosetta(model) {
+async function firstStartAndScript(model) {
   firstStart = Date.now();
   log(
     "--- 2 first start of the installed app (release, no window, service under a test launchd label)",
@@ -373,7 +377,9 @@ async function firstStartAndRosetta(model) {
   const doc = sh(RELEASE_CLI, ["doctor"], { env: releaseEnv });
   log(`doctor (exit ${doc.code}): ${doc.out.split("\n").slice(-1)[0]}`);
 
-  log("--- 3 the Intel half under Rosetta (a second invented record)");
+  log(
+    "--- 3 a script on a second invented record (no Intel half: the Mac app ships for Apple silicon only, D-106)",
+  );
   const rx = join(ROOT, "rx");
   const xenv = {
     ...releaseEnv,
@@ -382,48 +388,32 @@ async function firstStartAndRosetta(model) {
   };
   delete xenv.CORTEX_SERVICE_LABEL;
   const x = spawn(
-    "arch",
-    ["-x86_64", join(MACOS, "cortex"), "daemon", "--port", String(PORT + 1)],
+    join(MACOS, "cortex"),
+    ["daemon", "--port", String(PORT + 1)],
     { env: xenv, stdio: "ignore" },
   );
   const xs = join(rx, "run/cortexd.sock");
   const xup = await waitFor(() => existsSync(xs), 120_000, 500);
   await sleep(500);
-  const ps = sh("ps", ["-o", "pid=,command=", "-p", String(x.pid)]).out;
   const h = await uds("GET", "/api/health", undefined, xs);
-  const xst = sh(
-    "arch",
-    ["-x86_64", join(MACOS, "cortex"), "--json", "status"],
-    { env: xenv },
-  );
-  log(
-    `x86_64 service: ${xup ? "socket up" : "no socket"}; health ${h.status}, x-cortex-version ${h.headers["x-cortex-version"] ?? "?"}; ${ps.replace(/\s+/g, " ").slice(0, 80)}`,
-  );
+  const xst = sh(join(MACOS, "cortex"), ["--json", "status"], { env: xenv });
   result(
-    "3 Intel",
+    "3 script",
     xup && h.status === 200 && xst.code === 0,
-    `the x86_64 service runs under Rosetta and answers status: ${xst.out.slice(0, 120)}`,
-  );
-  const xdoc = sh("arch", ["-x86_64", join(MACOS, "cortex"), "doctor"], {
-    env: xenv,
-  });
-  for (const l of xdoc.out.split("\n").filter((x) => /^(FAIL|WARN)/.test(x)))
-    log(`  x86_64 doctor: ${l}`);
-  log(
-    `x86_64 doctor (exit ${xdoc.code}; the FAIL is the missing bin/cortex link, which only the app makes): ${xdoc.out.split("\n").slice(-1)[0]}`,
+    `the installed service answers on a second record: ${xst.out.slice(0, 120)}`,
   );
   const xadd = sh(
-    "arch",
-    [
-      "-x86_64",
-      join(MACOS, "cortex"),
-      "add",
-      "An entry written by a script on the Intel half.",
-    ],
+    join(MACOS, "cortex"),
+    ["add", "An entry written by a script."],
     { env: xenv },
   );
   log(
-    `x86_64 add from this script (an agent's process tree: it waits for the person's approval in the app, spec 23; the client gives up after 30 s): exit ${xadd.code}: ${xadd.out.split("\n")[0].slice(0, 160)}`,
+    `add from this script (an agent's process tree: it waits for the person's approval in the app, spec 23; the client gives up after 30 s): exit ${xadd.code}: ${xadd.out.split("\n")[0].slice(0, 160)}`,
+  );
+  result(
+    "3 script",
+    xadd.code === 5 && /waiting for you to allow/.test(xadd.out),
+    "a script's write waits for the person and says so (not \"the service is not running\")",
   );
   x.kill("SIGTERM");
   await waitFor(() => !existsSync(xs), 15_000);
@@ -432,19 +422,17 @@ async function firstStartAndRosetta(model) {
       join(REPO, "scripts/llm_helper_smoke.py"),
       join(MACOS, "cortex-llm"),
       model,
-      "--arch",
-      "x86_64",
     ]);
     for (const l of s.out.split("\n"))
       log(
-        `  helper x86_64: ${l.split(model).join("<model " + model.split("/").pop() + ">")}`,
+        `  helper: ${l.split(model).join("<model " + model.split("/").pop() + ">")}`,
       );
     result(
-      "3 Intel",
+      "3 script",
       s.code === 0,
-      "the built-in AI helper (x86_64 slice, CPU) loads the model and answers",
+      "the built-in AI helper (arm64, Metal) loads the model and answers",
     );
-  } else log("  helper x86_64: no --model given, not run");
+  } else log("  helper: no --model given, not run");
 
   log(
     "--- the release service steps aside for the person stand-in (same record)",
@@ -1003,7 +991,7 @@ async function main() {
       `   commit ${sh("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]).out}; folder ${ROOT}; times from the first start of the installed app\n\n`,
   );
   await install(dmg);
-  await firstStartAndRosetta(opt("model"));
+  await firstStartAndScript(opt("model"));
   if (!(await startPerson())) process.exit(1);
   try {
     await personSteps();

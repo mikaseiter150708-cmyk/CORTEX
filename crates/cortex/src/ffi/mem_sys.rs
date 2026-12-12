@@ -7,6 +7,7 @@
     reason = "system calls of macOS that have no safe wrapper in the dependencies"
 )]
 
+#[cfg(target_os = "macos")]
 use std::ffi::c_void;
 
 /// Memory pressure as macOS reports it (20 §3.6).
@@ -278,9 +279,17 @@ mod other {
     pub fn pids() -> Vec<i32> {
         Vec::new()
     }
-    /// Not known here.
-    pub fn path(_pid: i32) -> Option<String> {
-        None
+    /// The program of a process (Windows: `QueryFullProcessImageNameW`).
+    pub fn path(pid: i32) -> Option<String> {
+        #[cfg(windows)]
+        {
+            cortex_sys::win::exe_path(u32::try_from(pid).ok()?)
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = pid;
+            None
+        }
     }
     /// Not known here.
     pub fn command(_pid: i32) -> Option<(Vec<String>, Vec<String>)> {
@@ -310,12 +319,14 @@ pub use other::{
 };
 
 /// [`parse_procargs`] for the caller detection (spec 23 §2).
+#[cfg_attr(windows, allow(dead_code, reason = "macOS's KERN_PROCARGS2 layout"))]
 pub fn split_procargs(buf: &[u8]) -> Option<(Vec<String>, Vec<String>)> {
     parse_procargs(buf)
 }
 
 /// Split a `KERN_PROCARGS2` buffer: `argc`, the program path, padding, `argc` arguments, then the
 /// environment up to the first empty string.
+#[cfg_attr(windows, allow(dead_code, reason = "macOS's KERN_PROCARGS2 layout"))]
 fn parse_procargs(buf: &[u8]) -> Option<(Vec<String>, Vec<String>)> {
     let count = usize::try_from(i32::from_ne_bytes(buf.get(..4)?.try_into().ok()?)).ok()?;
     let mut parts = buf.get(4..)?.split(|b| *b == 0);

@@ -34,6 +34,10 @@ use std::sync::Mutex;
 
 /// What the person chose in the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    windows,
+    allow(dead_code, reason = "Windows has no native panel yet (D-104)")
+)]
 pub enum Choice {
     /// "Allow with Touch ID".
     Allow,
@@ -313,7 +317,7 @@ pub fn follow(
     show: &dyn Fn(String),
 ) -> std::io::Result<()> {
     use std::io::Write as _;
-    let mut s = std::os::unix::net::UnixStream::connect(sock)?;
+    let mut s = cortex_sys::link::connect(sock)?;
     // the service sends a keep-alive every 15 s: a minute of silence is a dead stream
     s.set_read_timeout(Some(std::time::Duration::from_secs(60)))?;
     write!(
@@ -368,6 +372,31 @@ pub fn follow(
 
 #[cfg(target_os = "macos")]
 pub use mac::NativePanel;
+
+/// Windows (D-104): no native panel in this version; a request waits for the person in the
+/// window's own approval list ("could not be shown" here).
+#[cfg(windows)]
+pub struct NativePanel;
+
+#[cfg(windows)]
+impl NativePanel {
+    /// The panel of this app.
+    #[must_use]
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "the same call as on the Mac, where the panel keeps the handle"
+    )]
+    pub fn new(_app: tauri::AppHandle) -> Self {
+        Self
+    }
+}
+
+#[cfg(windows)]
+impl Panel for NativePanel {
+    fn ask(&self, _panel: &Value, _touch_id: bool) -> Option<Choice> {
+        None
+    }
+}
 
 #[cfg(target_os = "macos")]
 mod mac {
@@ -817,6 +846,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn the_listener_follows_a_real_socket_and_shows_open_and_new_requests() {
         use std::io::{Read as _, Write as _};

@@ -65,6 +65,9 @@ pub struct Builtin {
     /// The person's model calls running now, for the progress line (critic 8A G15).
     runs: Mutex<Vec<RunInfo>>,
     next_run: std::sync::atomic::AtomicU64,
+    /// Unsigned build (D-109): the SHA-256 of the helper file pinned with the app at the person's
+    /// trust step.
+    helper_pin: Mutex<Option<String>>,
 }
 
 /// One running model call the person started (Ask, a notebook's output, Research, the launcher's `?`):
@@ -174,7 +177,7 @@ impl Builtin {
     }
 
     /// Use another helper program (tests: a debug `cortex-llm --test-engine`).
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub fn set_program(&self, program: PathBuf, args: Vec<String>, env: Vec<(String, String)>) {
         *self
             .program
@@ -183,7 +186,7 @@ impl Builtin {
     }
 
     /// Another view of the memory (tests).
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub fn set_memory(&self, m: Arc<dyn Memory>) {
         *self
             .memory
@@ -245,8 +248,13 @@ impl Builtin {
         dir: &std::path::Path,
     ) -> Option<Arc<BuiltinProvider>> {
         let (program, args, env) = self.program();
+        let pin = self
+            .helper_pin
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
         if !models::is_installed(dir, e)
-            || !trusted_helper(&program)
+            || !trusted_helper(&program, pin.as_deref())
             || !models::allowed(e, mem_bytes())
         {
             return None;
@@ -406,18 +414,45 @@ impl Memory for TestMargin {
     }
 }
 
-/// Is the helper binary the one that came with the app? A release build checks its code signature
-/// (the owner's Developer ID, spec 22 §7) and, until a team id is built in, refuses — like every
-/// other signature check of D-066 it fails closed. Debug builds take the sibling binary.
-fn trusted_helper(program: &std::path::Path) -> bool {
+/// Is the helper binary the one that came with the app? A release build with a team id checks its
+/// code signature (the owner's Developer ID, spec 22 §7). An unsigned (ad-hoc) release trusts the
+/// helper the person's trust step pinned (D-109): the file next to this service, with the
+/// helper's identifier, whose SHA-256 is the one taken when the person typed the password into the
+/// app's window. Nothing pinned, another file, or a file elsewhere: refused (fails closed, D-066).
+/// Debug builds take the sibling binary.
+fn trusted_helper(program: &std::path::Path, pinned: Option<&str>) -> bool {
     if !program.is_file() {
         return false;
     }
     if cfg!(debug_assertions) {
         return true;
     }
-    helper_requirement()
-        .is_some_and(|req| crate::caller::sys::file_meets(&program.to_string_lossy(), &req))
+    match helper_requirement() {
+        Some(req) => crate::caller::sys::file_meets(&program.to_string_lossy(), &req),
+        None => unsigned_helper_ok(program, pinned),
+    }
+}
+
+/// The unsigned build's rule (D-109): a pin exists, the file is next to this service, its SHA-256 is
+/// the pinned one, and it is signed as the helper.
+fn unsigned_helper_ok(program: &std::path::Path, pinned: Option<&str>) -> bool {
+    pinned.is_some()
+        && crate::app_trust::helper_beside_me(program)
+        && crate::app_trust::file_sha256(program).as_deref() == pinned
+        && crate::caller::sys::file_meets(
+            &program.to_string_lossy(),
+            &format!("identifier \"{HELPER_ID}\""),
+        )
+}
+
+impl Builtin {
+    /// The helper file the person's trust step pinned (unsigned build, D-109).
+    pub fn set_helper_pin(&self, sha256: Option<String>) {
+        *self
+            .helper_pin
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = sha256;
+    }
 }
 
 /// The code requirement of the helper: the app's (Developer ID, team) with the helper's own
@@ -1452,5 +1487,51 @@ mod quality_line_tests {
         assert!(l.iter().all(|x| !x.contains("critic")), "{l:?}");
         let none = quality_lines(&q, false);
         assert!(none.contains(&"Notes: No-AI method (no model chosen yet)".to_string()));
+    }
+}
+
+#[cfg(test)]
+mod helper_pin_tests {
+    #![allow(clippy::unwrap_used, reason = "test code")]
+    use super::unsigned_helper_ok;
+
+    /// D-109: the unsigned build starts only the helper the person's trust step pinned.
+    #[test]
+    fn the_unsigned_build_starts_only_the_pinned_helper_beside_it() {
+        let me = std::env::current_exe().unwrap();
+        let beside = me.parent().unwrap().join("cortex-llm-pin-test");
+        std::fs::write(&beside, b"not a helper").unwrap();
+        let sha = crate::app_trust::file_sha256(&beside).unwrap();
+        // nothing pinned: refused
+        assert!(!unsigned_helper_ok(&beside, None));
+        // another file's hash pinned: refused
+        assert!(!unsigned_helper_ok(&beside, Some(&"00".repeat(32))));
+        // the pinned hash, but not signed as the helper: refused
+        assert!(!unsigned_helper_ok(&beside, Some(&sha)));
+        // a file with the pinned hash somewhere else: refused
+        let elsewhere = tempfile::tempdir().unwrap();
+        let copy = elsewhere.path().join("cortex-llm");
+        std::fs::copy(&beside, &copy).unwrap();
+        assert!(!crate::app_trust::helper_beside_me(&copy));
+        assert!(!unsigned_helper_ok(&copy, Some(&sha)));
+        assert!(crate::app_trust::helper_beside_me(&beside));
+        // a program beside this one, signed (ad hoc) as the helper, with the pinned hash: taken
+        let signed = me.parent().unwrap().join("cortex-llm-pin-test-signed");
+        std::fs::copy("/usr/bin/true", &signed).unwrap();
+        let ok = std::process::Command::new("/usr/bin/codesign")
+            .args(["--force", "--sign", "-", "--identifier", super::HELPER_ID])
+            .arg(&signed)
+            .output()
+            .is_ok_and(|o| o.status.success());
+        if ok {
+            let pin = crate::app_trust::file_sha256(&signed).unwrap();
+            assert!(unsigned_helper_ok(&signed, Some(&pin)));
+            assert!(
+                !unsigned_helper_ok(&signed, Some(&sha)),
+                "another file's pin"
+            );
+        }
+        let _ = std::fs::remove_file(&signed);
+        let _ = std::fs::remove_file(&beside);
     }
 }

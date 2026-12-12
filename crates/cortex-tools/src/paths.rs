@@ -6,7 +6,8 @@ use crate::error::{ToolError, ToolResult};
 use std::path::{Component, Path, PathBuf};
 
 fn home() -> Option<PathBuf> {
-    std::env::var_os("HOME").map(PathBuf::from)
+    // Windows: USERPROFILE (D-104)
+    cortex_sys::user_home()
 }
 
 fn real(p: &Path) -> PathBuf {
@@ -62,6 +63,11 @@ pub fn allowed(p: &str, cortex_home: &Path) -> ToolResult<PathBuf> {
         home_real.join("Library/Keychains"),
         home_real.join(".ssh"),
         home_real.join(".gnupg"),
+        // Windows: the stores of Credential Manager and DPAPI's keys (D-104)
+        home_real.join("AppData/Roaming/Microsoft/Credentials"),
+        home_real.join("AppData/Local/Microsoft/Credentials"),
+        home_real.join("AppData/Roaming/Microsoft/Protect"),
+        home_real.join("AppData/Local/Microsoft/Vault"),
         real(cortex_home),
     ];
     if forbidden.iter().any(|f| resolved.starts_with(f)) {
@@ -94,5 +100,18 @@ mod tests {
             "PATH_NOT_ALLOWED"
         );
         assert!(allowed("~/Documents/notes.md", &cortex).is_ok());
+        // the Windows key stores, refused like the keychains (D-104)
+        for p in [
+            "~/AppData/Roaming/Microsoft/Credentials/x",
+            "~/AppData/Roaming/Microsoft/Protect/x",
+            "~/AppData/Local/Microsoft/Credentials/x",
+            "~/AppData/Local/Microsoft/Vault/x",
+        ] {
+            assert_eq!(
+                allowed(p, &cortex).unwrap_err().code,
+                "PATH_NOT_ALLOWED",
+                "{p}"
+            );
+        }
     }
 }

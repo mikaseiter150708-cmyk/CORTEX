@@ -55,6 +55,9 @@ pub struct Gate {
     pub relock: Notify,
     /// The sealed service of strict mode was unlocked: the daemon opens the record now.
     pub unsealed: Notify,
+    /// `POST /api/service/restart`: the daemon ends with [`crate::daemon::RESTART_EXIT`] so that
+    /// launchd starts it again (07 §1.5, §8.7).
+    pub restart: Notify,
 }
 
 impl Gate {
@@ -76,6 +79,7 @@ impl Gate {
             ops: Mutex::new(()),
             relock: Notify::new(),
             unsealed: Notify::new(),
+            restart: Notify::new(),
         }
     }
     /// Locked right now.
@@ -180,6 +184,8 @@ pub trait LockHost: Door {
     fn publish(&self, kind: &'static str, data: Value);
     /// Now, ms.
     fn clock_ms(&self) -> i64;
+    /// The person trusted the app (D-109): the built-in AI's helper pin is read again.
+    fn app_pinned(&self) {}
 }
 
 impl LockHost for State {
@@ -191,6 +197,15 @@ impl LockHost for State {
     }
     fn publish(&self, kind: &'static str, data: Value) {
         self.emit(kind, data);
+    }
+    fn app_pinned(&self) {
+        let pin = self.db().reader().ok().and_then(|r| {
+            cortex_core::db::get_setting(&r, crate::app_trust::HELPER_SETTING)
+                .ok()
+                .flatten()
+                .and_then(|v| v.as_str().map(str::to_string))
+        });
+        self.builtin().set_helper_pin(pin);
     }
     fn clock_ms(&self) -> i64 {
         self.now()
@@ -214,6 +229,8 @@ pub fn open_while_locked(method: &Method, path: &str) -> bool {
             | "/api/events"
             | "/api/memory"
             | "/api/app/token"
+            | "/api/app/nonce"
+            | "/api/app/trust"
             | "/api/la/key"
             | "/api/la/challenge"
     ) || path.starts_with("/api/lock/")
@@ -288,7 +305,10 @@ pub fn routes<H: LockHost>() -> Router<Arc<H>> {
         .route("/api/lock/touch-id", post(touch_id_unlock::<H>))
         .route("/api/lock/touch-id/enroll", post(touch_id_enroll::<H>))
         .route("/api/lock/device", post(device::<H>))
-        .route("/api/lock/owner-confirmed", post(owner_confirmed::<H>));
+        .route("/api/lock/owner-confirmed", post(owner_confirmed::<H>))
+        // D-109: the app proves itself per request; the person trusts it with the password
+        .route("/api/app/nonce", post(app_nonce::<H>))
+        .route("/api/app/trust", post(app_trust::<H>));
     #[cfg(all(feature = "test-unlock", debug_assertions))]
     let r = r.route("/api/lock/test-unlock", post(test_unlock::<H>));
     r
@@ -436,6 +456,186 @@ async fn unlock<H: LockHost>(
     tracing::info!(event = "lock.unlocked", via = "password");
     announce(&*h);
     Ok(Json(lock_json(&*h)))
+}
+
+/// `POST /api/app/nonce` (socket, an image of the app, D-109): a one-time value for the app's proof
+/// and whether this image is the one the person trusted. The sealed service of strict mode has no
+/// pin to check against: the app signs in with the password through `/api/app/trust` there.
+async fn app_nonce<H: LockHost>(
+    AxState(h): AxState<Arc<H>>,
+    caller: Option<Extension<crate::caller::Caller>>,
+    via: Option<Extension<Via>>,
+) -> ApiResult<Json<Value>> {
+    socket_only(via)?;
+    let c = caller
+        .map(|Extension(c)| c)
+        .unwrap_or_else(|| crate::caller::Caller::of(crate::caller::Class::Unknown));
+    let sealed = h.record_db().is_none();
+    let pin = h.app_pin();
+    crate::app_trust::nonce_answer(&c, pin.as_ref(), h.app_nonces(), sealed, h.clock_ms())
+        .map(Json)
+        .ok_or_else(|| ApiError::new("UNAUTHENTICATED", "only the CORTEX app can ask for this"))
+}
+
+#[derive(Deserialize)]
+struct TrustBody {
+    public_key: String,
+    password: String,
+    #[serde(default)]
+    username: Option<String>,
+    #[serde(default)]
+    create: bool,
+    #[serde(default)]
+    touch_id: bool,
+}
+
+/// What the person finds in the Inbox when another copy of the app was trusted.
+fn trust_card(db: &Db, short: &str, now: i64) -> cortex_core::Result<()> {
+    let payload = json!({
+        "title": "CORTEX trusts a new copy of its app",
+        "message": format!("You typed your password into a new copy of the CORTEX app (new key {short}…), so it may open your record. This happens after an update or a reinstall. If you did neither, look at Settings → Security."),
+    });
+    let item = cortex_core::inbox::NewItem {
+        kind: "security_app_trust",
+        object_type: Some("setting"),
+        object_id: Some(crate::app_trust::KEY_SETTING),
+        key: Some(short),
+        payload: &payload,
+        priority: 100,
+        dedupe: cortex_core::inbox::Dedupe::Open,
+    };
+    cortex_core::inbox::add(&db.writer(), &item, now)?;
+    Ok(())
+}
+
+/// `POST /api/app/trust {public_key, password, username?, create?, touch_id?}` (socket, an image of
+/// the app, D-109): the person's password — typed into the app's own window — trusts this app and
+/// its key. On a record without a password yet it is "Create your cortex" (`create`, `username`).
+/// The password also signs the person in. Unsigned builds pin the app's code hash and the helper
+/// file of the built-in AI with it. The sealed service of strict mode only unlocks (the record is
+/// not open yet): the app asks again once it is (`again`).
+async fn app_trust<H: LockHost>(
+    AxState(h): AxState<Arc<H>>,
+    caller: Option<Extension<crate::caller::Caller>>,
+    via: Option<Extension<Via>>,
+    Json(b): Json<TrustBody>,
+) -> ApiResult<Json<Value>> {
+    socket_only(via)?;
+    let Some(img) = caller.and_then(|Extension(c)| c.app_image) else {
+        return Err(ApiError::new(
+            "UNAUTHENTICATED",
+            "only the CORTEX app can ask for this",
+        ));
+    };
+    let key = b.public_key.to_ascii_lowercase();
+    if !hex::decode(&key).is_ok_and(|k| k.len() == 65 && k[0] == 4) {
+        return Err(ApiError::new(
+            "INVALID_ARGUMENT",
+            "public_key is an uncompressed P-256 point (65 bytes, hex)",
+        ));
+    }
+    let password = Zeroizing::new(b.password);
+    let sealed = h.record_db().is_none();
+    let h2 = h.clone();
+    let create = b.create;
+    let touch_id = b.touch_id;
+    let username = b.username.map(Zeroizing::new);
+    let r = blocking(
+        move || -> cortex_core::Result<Result<Option<Zeroizing<String>>, ApiError>> {
+            let gate = h2.lock_gate();
+            let _op = gate.op();
+            let now = h2.clock_ms();
+            match core_lock::profile(gate.home())? {
+                None => {
+                    if !create || sealed {
+                        return Ok(Err(ApiError::new(
+                            "CONFLICT",
+                            "this record has no password yet",
+                        )
+                        .details(json!({"no_profile": true}))));
+                    }
+                    let Some(name) = username.as_deref() else {
+                        return Ok(Err(ApiError::new("INVALID_ARGUMENT", "a name is needed")));
+                    };
+                    if password.chars().count() < core_lock::MIN_PASSWORD {
+                        return Ok(Err(ApiError::new(
+                            "INVALID_ARGUMENT",
+                            "the password needs at least 8 characters",
+                        )));
+                    }
+                    let mk = gate.master()?;
+                    let c = core_lock::create(gate.home(), &mk, name, &password, touch_id, now)?;
+                    gate.opened(mk, now);
+                    mirror(h2.record_db(), gate.home(), now)?;
+                    Ok(Ok(Some(c.recovery_key)))
+                }
+                Some(p) => {
+                    let name = username
+                        .as_deref()
+                        .map_or(p.username.as_str(), |u| u.as_str());
+                    match core_lock::unlock_password(gate.home(), name, &password, now)? {
+                        Ok(mk) => {
+                            gate.opened(mk, now);
+                            Ok(Ok(None))
+                        }
+                        Err(e) => Ok(Err(refused(&e))),
+                    }
+                }
+            }
+        },
+    )
+    .await?;
+    let words = match r {
+        Ok(w) => w,
+        Err(e) => {
+            tracing::info!(event = "app.trust_refused");
+            return Err(e);
+        }
+    };
+    announce(&*h);
+    if sealed {
+        // the record opens now; the pin needs it open
+        return Ok(Json(json!({"ok": true, "again": true})));
+    }
+    let h2 = h.clone();
+    let changed = blocking(move || {
+        let Some(db) = h2.record_db() else {
+            return Ok(false);
+        };
+        let now = h2.clock_ms();
+        let w = db.writer();
+        let old = cortex_core::db::get_setting(&w, crate::app_trust::KEY_SETTING)?
+            .and_then(|v| v.as_str().map(str::to_string));
+        let set = |k: &str, v: Value| cortex_core::db::set_setting(&w, k, &v, now);
+        set(crate::app_trust::KEY_SETTING, json!(key))?;
+        match img.kind {
+            crate::caller::AppKind::AdHoc => {
+                set(crate::app_trust::CODE_SETTING, json!(img.cdhash))?;
+                set(
+                    crate::app_trust::HELPER_SETTING,
+                    json!(crate::app_trust::helper_to_pin()),
+                )?;
+            }
+            crate::caller::AppKind::Team => {
+                set(crate::app_trust::CODE_SETTING, Value::Null)?;
+            }
+        }
+        drop(w);
+        let changed = old.as_deref().is_some_and(|o| o != key);
+        if changed {
+            trust_card(db, key.get(2..18).unwrap_or(&key), now)?;
+        }
+        Ok(changed)
+    })
+    .await?;
+    h.app_pinned();
+    tracing::info!(event = "app.trusted", replaced = changed);
+    let mut out = lock_json(&*h);
+    out["ok"] = json!(true);
+    if let Some(w) = words {
+        out["recovery_key"] = json!(w.as_str());
+    }
+    Ok(Json(out))
 }
 
 /// Locks now (`⌘⇧L`, the menu-bar item, screen lock and sleep from the shell, the idle timer).
@@ -863,6 +1063,7 @@ pub struct Sealed {
     uid: u32,
     port: std::sync::atomic::AtomicU16,
     callers: crate::caller::Callers,
+    app_nonces: crate::app_trust::Nonces,
 }
 
 impl Sealed {
@@ -875,6 +1076,7 @@ impl Sealed {
             uid,
             port: std::sync::atomic::AtomicU16::new(0),
             callers,
+            app_nonces: crate::app_trust::Nonces::default(),
         }
     }
     /// Remember the bound port.
@@ -938,6 +1140,9 @@ impl Door for Sealed {
     fn callers(&self) -> &crate::caller::Callers {
         &self.callers
     }
+    fn app_nonces(&self) -> &crate::app_trust::Nonces {
+        &self.app_nonces
+    }
 }
 
 impl LockHost for Sealed {
@@ -964,7 +1169,6 @@ mod tests {
     use cortex_core::clock::SystemClock;
     use cortex_core::discover::Roots;
     use std::io::{Read as _, Write as _};
-    use std::os::unix::fs::MetadataExt;
     use std::time::Duration;
 
     const PASSWORD: &str = "correct horse battery";
@@ -982,7 +1186,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let token = "t".repeat(64);
         let state = Arc::new(State::new(record, token.clone(), uid, Roots::none()));
         let rt = tokio::runtime::Builder::new_multi_thread()
@@ -1002,7 +1206,7 @@ mod tests {
         ));
         let port = {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             let std_tcp = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
             std_tcp.set_nonblocking(true).unwrap();
             let port = std_tcp.local_addr().unwrap().port();

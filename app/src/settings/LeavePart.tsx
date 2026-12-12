@@ -24,6 +24,7 @@ function RowSwitch({ w, changed }: { w: Way; changed: () => void }): ReactElemen
   return (
     <div>
       <Toggle
+        bare
         label={`${w.name}: ${w.state === 'on' ? 'on' : 'off'}`}
         checked={w.state === 'on'}
         hint="Turning it on asks for Touch ID"

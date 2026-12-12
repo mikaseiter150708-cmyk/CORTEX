@@ -253,6 +253,21 @@ describe('the onboarding (08 §5.34)', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/sources/scan')).toBe(true)
   })
 
+  it('says it is looking until the first scan has answered, then what it found (agent S)', async () => {
+    let answer: (v: Response | PromiseLike<Response>) => void = () => undefined
+    serve([], {
+      'POST /api/sources/scan': () =>
+        new Promise<Response>((r) => {
+          answer = r
+        }),
+    })
+    render(<OnboardingScreen />)
+    expect(await screen.findByText('Looking for sources on this Mac…')).toBeTruthy()
+    expect(screen.queryByText(/No sources found/)).toBeNull()
+    answer(json(sourcesOf([source()])))
+    expect(await screen.findByText('Claude Code')).toBeTruthy()
+  })
+
   it('with nothing found it says so and Next still goes on', async () => {
     serve([])
     render(<OnboardingScreen />)
@@ -263,10 +278,18 @@ describe('the onboarding (08 §5.34)', () => {
     expect(useOnboarding.getState().step).toBe(2)
   })
 
-  it.each([
-    ['Use my AI subscription', 'api'],
-    ['No AI', 'no_ai'],
-  ])('saves "%s" as memory.mode %s', async (label, value) => {
+  it('shows "Use my AI subscription" as Later: it cannot be picked (critic 7A finding 3)', () => {
+    serve([])
+    render(<OnboardingScreen />)
+    next()
+    const later = screen.getByRole('radio', { name: 'Use my AI subscription' })
+    expect((later as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(later)
+    expect(useOnboarding.getState().mode).not.toBe('api')
+    expect(screen.getByText('Later')).toBeTruthy()
+  })
+
+  it.each([['No AI', 'no_ai']])('saves "%s" as memory.mode %s', async (label, value) => {
     const { calls } = serve([], { 'PUT /api/settings/memory.mode': () => json({ value }) })
     render(<OnboardingScreen />)
     next()
@@ -282,9 +305,10 @@ describe('the onboarding (08 §5.34)', () => {
     serve([])
     render(<OnboardingScreen />)
     next()
+    // the "later" choice is passed over: with only No AI (no built-in offered here) the arrow stays on it
     fireEvent.keyDown(screen.getByRole('radio', { name: 'No AI' }), { key: 'ArrowRight' })
-    expect(useOnboarding.getState().mode).toBe('api')
-    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Use my AI subscription' }))
+    expect(useOnboarding.getState().mode).toBe('no_ai')
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'No AI' }))
   })
 
   it('a service without the route (404) goes on without an error', async () => {

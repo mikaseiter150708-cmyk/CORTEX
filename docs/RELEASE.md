@@ -2,19 +2,24 @@
 
 What is built and what only the owner can do.
 
+The Mac app is for an Apple silicon Mac (M1 or newer) with macOS 13 or later: one architecture,
+arm64 (owner decision, D-106). The release file is `CORTEX_<version>_aarch64.dmg`.
+
 ## Ready without the owner
 
 | Piece | Where | State |
 |---|---|---|
-| App bundle `CORTEX.app` with the sidecars `cortex`, `cortex-verify` and `cortex-llm` (the built-in AI's helper), the launchd plist in `Contents/Library/LaunchAgents`, usage texts, entitlements | `app/src-tauri/tauri.bundle.conf.json`, `Info.plist`, `entitlements.plist`, `launchd/` | built by `scripts/bundle.sh universal` |
-| Sidecars per architecture or universal (`lipo`); the helper's llama.cpp with Metal on Apple silicon and on the CPU (AVX2 class, no Metal) on Intel, all binaries for macOS 13 (D-102) | `scripts/build-sidecars.sh [aarch64\|x86_64\|universal]` | built, x86_64 checked under Rosetta |
-| Ad-hoc signature (hardened runtime) and a plain `.dmg` (hdiutil, with an Applications link and the install note) | `scripts/bundle.sh universal` | built: `CORTEX_<version>_universal.dmg` |
+| App bundle `CORTEX.app` with the sidecars `cortex`, `cortex-verify` and `cortex-llm` (the built-in AI's helper), the launchd plist in `Contents/Library/LaunchAgents`, usage texts, entitlements | `app/src-tauri/tauri.bundle.conf.json`, `Info.plist`, `entitlements.plist`, `launchd/` | built by `scripts/bundle.sh aarch64` |
+| Sidecars for Apple silicon only (owner, D-106); the helper's llama.cpp with Metal, all binaries arm64 for macOS 13 (`scripts/bundle.sh` stops when a binary is not arm64 only) | `scripts/build-sidecars.sh aarch64` | built |
+| Ad-hoc signature (hardened runtime) and a plain `.dmg` (hdiutil, with an Applications link and the install note) | `scripts/bundle.sh aarch64` | built: `CORTEX_<version>_aarch64.dmg` |
 | Updater: `tauri-plugin-updater`, registered only when the configuration names a key and an address; checks at start and every 6 h only while `updates.check` is on; a download whose signature does not match is never installed | `app/src-tauri/src/updates.rs` | wired, tested with a local fake server (D-102) |
 | Product acceptance run (install from the `.dmg` → Set Up → Record Live → … → views) | `scripts/dod_run.mjs` | log in `docs/logs/phase7/dod_run.log` |
 | Release script that checks the identity first and stops with a list of what is missing | `scripts/release.sh [--check]` | stops at the identity |
+| The team-id build compiles (the per-request app proof of D-109 replaced the old build guard on `CORTEX_TEAM_ID`); the signing adds the app's keychain access group `<TEAMID>.app.cortex.desktop` | `scripts/release.sh --standin-compile` (stand-in team id `STANDIN01`, nothing signed) | proven: `docs/logs/phase7/spec07_release_dry_run.log` |
+| The unsigned test build's own trust path (the person's password pins the app, D-109) | `scripts/adhoc_trust_test.sh` on the `.dmg` | proven: `docs/logs/phase7/d109_adhoc_bundle_trust.log` |
 | Manual fallback for signing/notarising | `scripts/notarize.sh` | stops at the identity |
 | Updater manifest `latest.json` | `scripts/make-latest-json.mjs` | needs the update host |
-| CI: rust, rust-x86, web, demo, verify-standalone (Linux/Windows/macOS), bundle smoke | `.github/workflows/ci.yml` | written, not run here |
+| CI: rust, rust-x86 (the core crates' tests on an Intel runner; no Intel app is shipped), web, demo, verify-standalone (Linux/Windows/macOS), bundle smoke | `.github/workflows/ci.yml` | written, not run here |
 | Release workflow on tag `v*` (temporary keychain, notarisation, draft release) | `.github/workflows/release.yml` | written, needs the secrets |
 | Install guide with "Open Anyway" (EN + DE) | `docs/INSTALL.md` | done |
 
@@ -59,19 +64,60 @@ Locally: set the variables named at the top of `scripts/release.sh`, run `script
 scripts/release.sh
 ```
 
-It builds the same universal app as `scripts/bundle.sh universal` (with your team id built into the
-service), then signs inside out — `cortex`, `cortex-verify`, the helper `cortex-llm` with its own
+It builds the same Apple silicon app as `scripts/bundle.sh aarch64` (with your team id built into the
+service and the app: the service then trusts only your team's app, which proves each request with a
+key in its own keychain access group — D-109), then signs inside out — `cortex`, `cortex-verify`, the helper `cortex-llm` with its own
 identifier `app.cortex.llm`, then the app — makes the `.dmg` with hdiutil, notarises it, staples app
 and image, and only then packs and signs the updater archive of the stapled app and writes
 `latest.json`. Or push a tag `v<version>`: the release
 workflow does the same and leaves a **draft** release; publishing it is a click by the owner.
 
-Checks (07 tests 49–51): `lipo -archs` shows `arm64 x86_64` for app and sidecars; `spctl --assess`
+One thing to check by hand on the first signed build: `codesign -d --entitlements - CORTEX.app`
+names `<TEAMID>.app.cortex.desktop` (release.sh stops otherwise), and the app opens its window after
+the first sign-in without asking again at the next start (its key was stored in the group).
+
+Checks (07 tests 49–51): `lipo -archs` shows `arm64` (only) for app and sidecars; `spctl --assess`
 says *Notarized Developer ID*; `stapler validate` ok; an update n → n+1 with the test key installs,
 a changed archive is refused, the `pre-update` database copy exists and `cortex verify` is green.
 
+## Windows (D-104, D-105)
+
+What is ready without the owner:
+
+| Piece | Where | State |
+|---|---|---|
+| NSIS installer `CORTEX_<version>_x64-setup.exe` (per user, WebView2 bootstrapper inside, sidecars `cortex.exe`, `cortex-verify.exe`, `cortex-llm.exe`) | `app/src-tauri/tauri.win-bundle.conf.json`, `scripts/build-sidecars-windows.sh` | built on the Windows runner, unsigned, kept as the artifact `cortex-windows-installer` |
+| Windows CI: clippy `-D warnings`, `cargo test --workspace`, installer, smoke run | `.github/workflows/windows.yml`, `scripts/win_smoke.mjs` | runs on every push of `scripts/ci_push.sh`; logs in `docs/logs/phase7/windows_*.log` |
+
+What the owner must do for a signed Windows release:
+
+1. **A code-signing identity.** Either Microsoft's *Trusted Signing* (an Azure account; the
+   certificate lives in Azure and is used through `signtool` with the Trusted Signing plug-in) or a
+   code-signing certificate from a certificate authority (OV or EV; today's certificates come on a
+   hardware token or in a cloud HSM). SmartScreen trusts a new publisher only after downloads build
+   a reputation; EV and Trusted Signing get there faster.
+2. **Tell the bundle how to sign.** In `app/src-tauri/tauri.win-bundle.conf.json` under
+   `bundle.windows`: either `"certificateThumbprint"` (the certificate in the Windows store of the
+   build machine) with `"digestAlgorithm": "sha256"` and `"timestampUrl"` (the CA's time-stamp
+   server), or `"signCommand"` (the Trusted Signing command line). Tauri then signs the app, the
+   sidecars and the installer.
+3. **The updater for Windows.** Set `"createUpdaterArtifacts": true` in the same file and give the
+   build the updater's private key (`TAURI_SIGNING_PRIVATE_KEY`, the same key as for the Mac). The
+   installer's `.sig` goes into `latest.json` under `windows-x86_64` (`scripts/make-latest-json.mjs`
+   names the Mac only today).
+4. **Recognising the signed app (code, not the owner).** On the Mac the service recognises the app
+   by its Developer ID; on Windows the counterpart — the Authenticode publisher of the process at
+   the other end of the pipe, checked with `WinVerifyTrust` — is not built yet (open item, D-104).
+   Until it is, the release app is not the person on Windows either, exactly as the Mac build waits
+   for its team id (docs/SECURITY.md, open item 10).
+5. **Build:** Actions → *windows* → *Run workflow* on the release commit (or push it with
+   `scripts/ci_push.sh`), download the artifact `cortex-windows-installer`, and check it with
+   `signtool verify /pa /v CORTEX_<version>_x64-setup.exe` on a Windows machine.
+
 ## Until then
 
-`scripts/bundle.sh` gives an ad-hoc signed app and `.dmg`. Gatekeeper asks once (docs/INSTALL.md,
-"Open Anyway"). The updater stays off in this state (07 §8.7: without a stable signature every
+`scripts/bundle.sh` gives an ad-hoc signed app and `.dmg`: the **unsigned test build** (Settings →
+About says so). Gatekeeper asks once (docs/INSTALL.md, "Open Anyway"). Its window works after the
+person's first sign-in, which pins that copy of the app (D-109); what it protects less is in
+docs/SECURITY.md, "The unsigned test build". The updater stays off in this state (07 §8.7: without a stable signature every
 update would break the keychain approvals).

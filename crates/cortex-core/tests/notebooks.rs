@@ -1159,7 +1159,9 @@ fn model_on_the_cloud_path_never_sees_a_secret_of_the_sources() {
 }
 
 /// A voice on this Mac that writes half a second of silence per line (the real one is `say`).
+#[cfg(target_os = "macos")]
 struct Quiet;
+#[cfg(target_os = "macos")]
 impl cortex_core::studio::voice::Voice for Quiet {
     fn engine(&self) -> String {
         "local_macos".into()
@@ -1181,7 +1183,9 @@ impl cortex_core::studio::voice::Voice for Quiet {
 }
 
 /// A voice that sends the text away (an external service).
+#[cfg(target_os = "macos")]
 struct Cloud;
+#[cfg(target_os = "macos")]
 impl cortex_core::studio::voice::Voice for Cloud {
     fn engine(&self) -> String {
         "external_elevenlabs".into()
@@ -1196,6 +1200,8 @@ impl cortex_core::studio::voice::Voice for Cloud {
 
 /// N1: the overview is read aloud into one file, every line with its start and end, so the player
 /// can show the line being read and "Interrupt and ask" knows where it stopped.
+// the local voice is macOS's (`say`, `afinfo`)
+#[cfg(target_os = "macos")]
 #[test]
 fn the_audio_overview_is_read_by_a_local_voice_line_by_line() {
     let c = corpus();

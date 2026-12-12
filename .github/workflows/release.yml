@@ -1,4 +1,5 @@
-# 07 §8.6 release: on a tag v*, a signed, notarised, stapled universal build and a DRAFT release.
+# 07 §8.6 release: on a tag v*, a signed, notarised, stapled build for Apple silicon (arm64 only,
+# D-106) and a DRAFT release.
 # Publishing stays a person's click. Needs the secrets listed in 07 §8.6 (the owner sets them in
 # the repository settings); without them scripts/release.sh stops with the list of what is missing.
 name: release
@@ -18,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+        with: { targets: "aarch64-apple-darwin" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Certificate into a temporary keychain
@@ -44,9 +45,9 @@ jobs:
       - name: Draft release (published by hand)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          B=target/universal-apple-darwin/release/bundle
+          B=target/aarch64-apple-darwin/release/bundle
           V=${GITHUB_REF_NAME#v}
-          cp "$B/macos/CORTEX.app.tar.gz" "$B/CORTEX_${V}_universal.app.tar.gz"
-          cp "$B/macos/CORTEX.app.tar.gz.sig" "$B/CORTEX_${V}_universal.app.tar.gz.sig"
+          cp "$B/macos/CORTEX.app.tar.gz" "$B/CORTEX_${V}_aarch64.app.tar.gz"
+          cp "$B/macos/CORTEX.app.tar.gz.sig" "$B/CORTEX_${V}_aarch64.app.tar.gz.sig"
           gh release create "$GITHUB_REF_NAME" --draft --title "CORTEX $V" \
-            "$B"/dmg/*.dmg "$B/CORTEX_${V}_universal.app.tar.gz" "$B/CORTEX_${V}_universal.app.tar.gz.sig" "$B/latest.json"
+            "$B"/dmg/*.dmg "$B/CORTEX_${V}_aarch64.app.tar.gz" "$B/CORTEX_${V}_aarch64.app.tar.gz.sig" "$B/latest.json"

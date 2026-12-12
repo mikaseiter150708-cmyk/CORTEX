@@ -130,16 +130,30 @@ fn app_marker(slug: &str) -> Option<&'static str> {
 
 /// Program names running now (`ps`), only for the person's own service.
 fn running_programs() -> Vec<String> {
-    std::process::Command::new("/bin/ps")
-        .args(["-Axo", "comm="])
-        .output()
-        .map(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .filter_map(|l| l.trim().rsplit('/').next().map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default()
+    // Windows: the process list, program names without `.exe` (D-104)
+    #[cfg(windows)]
+    {
+        cortex_sys::win::processes()
+            .into_iter()
+            .map(|(_, _, name)| {
+                name.strip_suffix(".exe")
+                    .map_or_else(|| name.clone(), str::to_string)
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        std::process::Command::new("/bin/ps")
+            .args(["-Axo", "comm="])
+            .output()
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .filter_map(|l| l.trim().rsplit('/').next().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
 }
 
 fn display_name(slug: &str) -> String {
@@ -416,6 +430,32 @@ async fn command(AxState(s): St, headers: HeaderMap) -> ApiResult<Json<Value>> {
             let (home, _) = base(&s);
             let home = home.ok_or_else(no_home)?;
             let stable = crate::hooks_install::default_bin(s.home());
+            command_link(&home, &stable)
+        })
+        .await?,
+    ))
+}
+
+/// Windows (D-104): no links; the installer's folder holds `cortex.exe`, and the answer says
+/// whether that folder is on the PATH.
+#[cfg(windows)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "the same answer shape as the Mac's, which can fail"
+)]
+fn command_link(_home: &Path, stable: &Path) -> Result<Value, ApiError> {
+    let dir = stable.parent().unwrap_or(stable);
+    let on_path = std::env::var_os("PATH")
+        .is_some_and(|p| std::env::split_paths(&p).any(|p| p.as_path() == dir));
+    Ok(json!({"path": stable, "target": stable,
+              "hint": (!on_path).then_some("Add the CORTEX program folder to your PATH to type `cortex` anywhere.")}))
+}
+
+#[cfg(unix)]
+fn command_link(home: &Path, stable: &Path) -> Result<Value, ApiError> {
+    let stable = stable.to_path_buf();
+    {
+        {
             let io = |e: std::io::Error| ApiError::new("INTERNAL", e.to_string());
             if std::fs::symlink_metadata(&stable).is_err() {
                 // the app keeps this link (07 §1.1); a service started without the app makes it
@@ -448,9 +488,8 @@ async fn command(AxState(s): St, headers: HeaderMap) -> ApiResult<Json<Value>> {
                 .any(|p| Path::new(p) == dir);
             Ok(json!({"path": link, "target": stable,
                       "hint": (!on_path).then_some("Add ~/.local/bin to your PATH to type `cortex` anywhere.")}))
-        })
-        .await?,
-    ))
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -541,7 +580,6 @@ mod tests {
     use cortex_core::clock::SystemClock;
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
-    use std::os::unix::fs::MetadataExt;
     use std::time::Duration;
 
     struct Svc {
@@ -561,7 +599,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let state = Arc::new(State::new(record, "t".repeat(64), uid, roots(dir.path())));
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(1)
@@ -575,7 +613,7 @@ mod tests {
         ));
         {
             let _g = rt.enter();
-            let l = tokio::net::UnixListener::bind(&sock).unwrap();
+            let l = crate::local::bind(&sock).unwrap();
             rt.spawn(async move {
                 let _ =
                     axum::serve(l, app.into_make_service_with_connect_info::<api::Peer>()).await;
@@ -693,6 +731,7 @@ mod tests {
         assert!(a["backup"]
             .as_str()
             .unwrap()
+            .replace('\\', "/")
             .contains("backups/config/cursor"));
         assert_eq!(a["restart"], Value::Null);
         let after: Value =
@@ -705,7 +744,7 @@ mod tests {
         assert!(after["mcpServers"]["cortex"]["command"]
             .as_str()
             .unwrap()
-            .ends_with("/bin/cortex"));
+            .ends_with(if cfg!(windows) { ".exe" } else { "/bin/cortex" }));
         let (_, d) = s.call("GET", "/api/agents/detect", None, false);
         assert_eq!(agent(&d, "cursor")["connected"], true);
         // a second apply changes nothing
@@ -753,9 +792,18 @@ mod tests {
         // the command, the setting, the tutorial
         let (st, c) = s.call("POST", "/api/setup/command", Some(json!({})), true);
         assert_eq!(st, 200, "{c}");
+        // the Mac links ~/.local/bin/cortex; Windows names the installed program (D-104)
+        #[cfg(unix)]
         assert_eq!(
             std::fs::read_link(home.join(".local/bin/cortex")).unwrap(),
             s.dir.path().join("rec/bin/cortex")
+        );
+        #[cfg(windows)]
+        assert!(
+            std::path::Path::new(c["path"].as_str().unwrap())
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("exe")),
+            "{c}"
         );
         let (st, _) = s.call(
             "PUT",

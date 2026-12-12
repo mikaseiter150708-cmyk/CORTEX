@@ -94,11 +94,7 @@ pub fn copy_v1(src: &Path, dst: &Path) -> Result<()> {
             let to = dst.join(f);
             std::fs::copy(&p, &to)?;
             // the source may be a read-only backup; the working copy belongs to us (owner only)
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                std::fs::set_permissions(&to, std::fs::Permissions::from_mode(0o600))?;
-            }
+            cortex_sys::rights::private_file(&to)?;
         }
     }
     Ok(())
@@ -379,11 +375,7 @@ pub fn bridge(
     )?;
     v1c.query_row("SELECT sqlcipher_export('keep')", [], |_| Ok(()))?;
     v1c.execute_batch("DETACH DATABASE keep;")?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&ledger_path, std::fs::Permissions::from_mode(0o600))?;
-    }
+    cortex_sys::rights::private_file(&ledger_path)?;
 
     // 3. open the v2 record with a genesis bound to the v1 head
     let bridge_lines = vec![

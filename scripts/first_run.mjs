@@ -7,6 +7,10 @@
 //
 //   cargo build -p cortex --features cortex/test-unlock,cortex/dev-identity
 //   node scripts/first_run.mjs [--log docs/logs/phase7/first_run_growing_brain.log]
+//     [--film out.mp4]   the whole run as a film (real time, a frame every ~100 ms, 30 fps)
+//     [--stills dir]     a still at each step (sign-in, recovery key, sources, AI mode, birth, grown)
+// CORTEX_FR_DIR moves the record, the invented home and the profile into a neutral folder (pictures
+// must not show a checkout path); CARGO_TARGET_DIR is where the debug build is.
 import { spawn, execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -15,9 +19,15 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const PORT = Number(process.env.CORTEX_API_PORT ?? 7880)
 const VITE = Number(process.env.CORTEX_VITE_PORT ?? 5280)
-const HOME = join(ROOT, 'target/fr-home')
-const FAKE = join(HOME, 'fake-home')
-const PROFILE = join(ROOT, 'target/fr-chrome')
+const DIR = process.env.CORTEX_FR_DIR ?? join(ROOT, 'target')
+const HOME = join(DIR, 'fr-home')
+// the invented home is not inside the record: the hub would list the record's own folder
+const FAKE = process.env.CORTEX_FR_DIR ? join(DIR, 'home') : join(HOME, 'fake-home')
+const PROFILE = join(DIR, 'fr-chrome')
+const BIN = join(process.env.CARGO_TARGET_DIR ?? join(ROOT, 'target'), 'debug/cortex')
+const argAt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null)
+const filmOut = argAt('--film')
+const stillDir = argAt('--stills')
 const LIMIT_S = 300
 const logAt = process.argv.includes('--log') ? process.argv[process.argv.indexOf('--log') + 1] : null
 const lines = []
@@ -39,6 +49,7 @@ const load = () => {
 
 // ------------------------------------------------------------------ a fresh invented home
 rmSync(HOME, { recursive: true, force: true })
+rmSync(FAKE, { recursive: true, force: true })
 const F = join(ROOT, 'crates/cortex-core/tests/fixtures/ingest')
 mkdirSync(join(FAKE, '.claude'), { recursive: true })
 mkdirSync(join(FAKE, 'Downloads'), { recursive: true })
@@ -52,12 +63,18 @@ const stop = () => {
 }
 process.on('exit', () => {
   stop()
-  rmSync(PROFILE, { recursive: true, force: true })
+  // Chrome may still write into its profile as it dies
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 600)
+  try {
+    rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  } catch {}
   rmSync(HOME, { recursive: true, force: true })
+  rmSync(FAKE, { recursive: true, force: true })
+  if (frameDir !== null) rmSync(frameDir, { recursive: true, force: true })
 })
 process.on('SIGINT', () => process.exit(1))
 
-const svc = spawn(join(ROOT, 'target/debug/cortex'), ['daemon', '--port', String(PORT)], {
+const svc = spawn(BIN, ['daemon', '--port', String(PORT)], {
   env: { ...process.env, CORTEX_HOME: HOME, CORTEX_KEY_SOURCE: 'file', CORTEX_DEV: '1', CORTEX_DISCOVERY_HOME: FAKE },
   stdio: ['ignore', 'ignore', 'ignore'],
 })
@@ -143,6 +160,50 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, dev
 await send('Page.navigate', { url: `http://localhost:${String(VITE)}/#startfilm=off&page=onboarding` })
 log(`chrome: pid ${String(chrome.pid)}, invented profile, window 1440 × 900`)
 
+// ------------------------------------------------------------------ film and stills (agent S)
+let frameDir = null
+const frames = []
+let filming = filmOut !== null
+if (filming) {
+  frameDir = join(DIR, 'fr-frames')
+  rmSync(frameDir, { recursive: true, force: true })
+  mkdirSync(frameDir, { recursive: true })
+  void (async () => {
+    while (filming) {
+      const at = Date.now()
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90 })
+      if (r.result?.data) {
+        const f = join(frameDir, `f-${String(frames.length).padStart(5, '0')}.jpg`)
+        writeFileSync(f, Buffer.from(r.result.data, 'base64'))
+        frames.push({ f, at })
+      }
+      const rest = 100 - (Date.now() - at)
+      if (rest > 0) await sleep(rest)
+    }
+  })()
+}
+const still = async (name) => {
+  if (stillDir === null) return
+  mkdirSync(stillDir, { recursive: true })
+  const { settle } = await import('./lib/settle.mjs')
+  await settle(js, { timeoutMs: 15_000 }).catch((e) => log(`still ${name}: ${String(e)}`))
+  const r = await send('Page.captureScreenshot', { format: 'png' })
+  writeFileSync(join(stillDir, `${name}.png`), Buffer.from(r.result.data, 'base64'))
+  log(`still: ${name}.png`)
+}
+const endFilm = async () => {
+  if (!filming) return
+  filming = false
+  await sleep(300)
+  // real time: each frame stands as long as it stood on the screen
+  const list = frames.map((x, i) => `file '${x.f}'\nduration ${(((frames[i + 1]?.at ?? x.at + 100) - x.at) / 1000).toFixed(3)}`).join('\n')
+  writeFileSync(join(frameDir, 'list.txt'), `${list}\nfile '${frames[frames.length - 1].f}'\n`)
+  mkdirSync(join(filmOut, '..'), { recursive: true })
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(frameDir, 'list.txt'),
+    '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '20', filmOut])
+  log(`film: ${String(frames.length)} frames over ${((frames[frames.length - 1].at - frames[0].at) / 1000).toFixed(1)} s → ${filmOut.split('/').pop()}`)
+}
+
 // ------------------------------------------------------------------ the sign-in a new record asks for
 // (spec 21 §5): an invented name and a password made up for this run only, never shown
 const fill = (expr) => js(`(() => {
@@ -155,11 +216,13 @@ const fill = (expr) => js(`(() => {
 if (await waitFor("document.body.innerText.includes('Create your cortex')", 60_000)) {
   const pass = `fr-${Math.random().toString(36).slice(2)}-${String(Date.now())}`
   await fill(JSON.stringify(['invented-user', pass, pass]))
+  await still('1-sign-in')
   await click('Create')
   log('sign-in created: an invented name, a password made up for this run')
   for (let i = 0; i < 20; i++) {
     if (await js("document.body.innerText.includes('The earlier your record runs')")) break
     // further first-start screens (a recovery key to note, Touch ID later): go on
+    if (await js("/recovery key/i.test(document.body.innerText)")) await still('2-recovery-key')
     for (const t of ['I saved it', 'I have noted it', 'Continue', 'Not now', 'Later', 'Skip', 'Done', 'Open cortex']) {
       if (await click(t)) {
         log(`first start: “${t}”`)
@@ -177,6 +240,7 @@ if (!(await waitFor("document.body.innerText.includes('The earlier your record r
 }
 log('onboarding open: “The earlier your record runs, the more you can prove.”')
 await waitFor("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Bring it in')", 30_000)
+await still('3-onboarding-sources')
 const brought = await clickAll('Bring it in')
 log(`step 1 Sources: “Bring it in” on ${String(brought)} found source(s)`)
 if (brought === 0) {
@@ -187,20 +251,27 @@ await sleep(800)
 await click('Next')
 await waitFor("document.body.innerText.includes('No AI')", 10_000)
 await js(`(() => { const r = [...document.querySelectorAll('[role=radio], button, label')].find((x) => x.textContent.trim().startsWith('No AI')); r?.click(); return !!r })()`)
+await sleep(400)
+await still('4-onboarding-ai-mode')
 await click('Next')
+await waitFor("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Start')", 15_000)
+await still('5-onboarding-start')
 log('step 2 AI mode: No AI')
 await waitFor("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Start')", 15_000)
 await click('Start')
 const started = secs()
 log('step 3: Start → the Brain')
 // --shots <dir>: throwaway frames of the birth for a quick look (not proofs)
-const shotDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null
+const shotDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : stillDir
 if (shotDir !== null) {
   mkdirSync(shotDir, { recursive: true })
   for (const at of [1.5, 4, 7, 11]) {
     while (secs() - started < at) await sleep(50)
-    const shot = await send('Page.captureScreenshot', { format: 'png' })
-    writeFileSync(join(shotDir, `birth-${String(at)}s.png`), Buffer.from(shot.result.data, 'base64'))
+    if (stillDir !== null) await still(`6-birth-${String(at)}s`)
+    else {
+      const shot = await send('Page.captureScreenshot', { format: 'png' })
+      writeFileSync(join(shotDir, `6-birth-${String(at)}s.png`), Buffer.from(shot.result.data, 'base64'))
+    }
   }
 }
 
@@ -234,9 +305,18 @@ while (secs() - started < LIMIT_S) {
   }
   await sleep(1000)
 }
+if (stillDir !== null) {
+  // the brain as it stands once it grew, then the hub with what came in
+  await sleep(2500)
+  await waitFor("!document.body.innerText.includes('Connecting to the CORTEX')", 20_000)
+  await still('7-brain-grown')
+  if (process.env.CORTEX_FR_PROBE)
+    log(`probe: ${String(await js(`(async () => { const t0 = performance.now(); const raf = await Promise.race([new Promise((r) => requestAnimationFrame(() => r('raf ok'))), new Promise((r) => setTimeout(() => r('raf stalled'), 1000))]); const nav = [...document.querySelectorAll('[data-boot-scramble]')].map((e) => e.getAttribute('data-boot-scramble') + ':' + JSON.stringify(e.innerText.slice(0, 60))); return JSON.stringify({ vis: document.visibilityState, raf, settle: window.__cortexSettle?.(), nav, dt: performance.now() - t0 }) })()`))}`)
+}
 const total = secs()
 const birth = await js("document.body.innerText.includes('Living files are loading.')")
 log(`canvas line “Living files are loading.”: ${birth ? 'shown' : 'gone (the import ended)'}`)
+await endFilm()
 if (errors.length > 0) log(`console errors: ${errors.slice(0, 5).join(' | ')}`)
 else log('console errors: none')
 const ok = grown !== null && total < LIMIT_S

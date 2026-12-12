@@ -279,7 +279,7 @@ fn append_daily(
         std::fs::rename(&tmp, &path)?;
         let rel = path
             .strip_prefix(v)
-            .map(|p| p.to_string_lossy().into_owned())
+            .map(cortex_sys::slash)
             .unwrap_or_default();
         let file_body = norm_body(&crate::notes::vault::parse(&text).1);
         tx.execute(

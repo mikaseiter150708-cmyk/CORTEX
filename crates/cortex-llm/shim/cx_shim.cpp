@@ -7,7 +7,9 @@
 #include "llama.h"
 #include "ggml.h"
 
+#ifdef __APPLE__
 #include <malloc/malloc.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -160,7 +162,10 @@ static const int32_t CX_GRAMMAR_WIDE = 4096;
 // vocabulary or the grammar's stacks of a long schema left 25-35 MB counted until the allocator got
 // round to it (spec 22 §5: + 350 MB while working).
 static void cx_give_back() {
+#ifdef __APPLE__
     malloc_zone_pressure_relief(nullptr, 0);
+#endif
+    // Windows (D-104): the CRT heap gives pages back on its own; nothing to ask
 }
 
 static bool cx_any(const llama_token_data_array & a) {

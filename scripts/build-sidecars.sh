@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # 07 §8.5: the service binary `cortex`, the standalone checker `cortex-verify` and the built-in AI's
-# helper `cortex-llm` (spec 22 §4, with llama.cpp: Metal on Apple silicon, CPU only on Intel, D-102)
-# as Tauri sidecars, named <name>-<target triple> in app/src-tauri/binaries/ (git-ignored).
-#   scripts/build-sidecars.sh [aarch64|x86_64|universal]     (default: this Mac's architecture)
-# universal = both architectures, joined with lipo into <name>-universal-apple-darwin.
+# helper `cortex-llm` (spec 22 §4, llama.cpp with Metal) as Tauri sidecars, named
+# <name>-<target triple> in app/src-tauri/binaries/ (git-ignored).
+#   scripts/build-sidecars.sh [aarch64]
+# The Mac app ships for Apple silicon only (owner, D-106). x86_64 and universal still build for a
+# developer's look (`x86_64`, `universal`), but no shipped bundle uses them.
 # The llama.cpp source must be in crates/cortex-llm/vendor (scripts/fetch_llama_cpp.sh).
 # CORTEX_TEAM_ID (release.sh sets it from APPLE_TEAM_ID) is built into `cortex`: without it no
 # process can be the app in a release build (fail closed, D-066).
@@ -16,6 +17,8 @@ JOBS="${CARGO_BUILD_JOBS:-3}"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 BINS="cortex cortex-verify cortex-llm"
 OUT=app/src-tauri/binaries
+# cargo's output folder (CARGO_TARGET_DIR when set, e.g. a shared folder of several worktrees)
+TGT="${CARGO_TARGET_DIR:-target}"
 mkdir -p "$OUT"
 build() {
   local triple="$1-apple-darwin"
@@ -25,7 +28,7 @@ build() {
   # crate too and link llama.cpp (and Metal) into `cortex`
   CARGO_BUILD_JOBS="$JOBS" CARGO_INCREMENTAL=0 nice -n 15 cargo build --release -p cortex-llm \
     --features engine --target "$triple"
-  for b in $BINS; do cp "target/$triple/release/$b" "$OUT/$b-$triple"; done
+  for b in $BINS; do cp "$TGT/$triple/release/$b" "$OUT/$b-$triple"; done
 }
 case "$ARCH" in
   aarch64|x86_64) build "$ARCH" ;;

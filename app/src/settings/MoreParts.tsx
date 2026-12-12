@@ -241,8 +241,10 @@ function ExtensionPairing(): ReactElement {
   return (
     <Section title="Chrome extension" note="talks only to this Mac (127.0.0.1)">
       <p className={s.quiet}>
-        Save the page you see, and keep your chats on claude.ai as you write them. Install the extension from
-        the CORTEX folder (chrome://extensions → Load unpacked), then pair it with the code below.
+        Save the page you see, and keep your chats on claude.ai as you write them. Install it once: copy the
+        “Chrome extension” folder from the CORTEX disk image to your Documents, open chrome://extensions in
+        Chrome, turn on Developer mode, click Load unpacked and choose that folder. Then click the extension’s
+        icon and type the code and port shown below.
       </p>
       <dl className={x.facts}>
         <dt>Paired</dt>
@@ -525,6 +527,7 @@ export function PermissionsPart(): ReactElement {
                   return (
                     <td key={sp.key}>
                       <select
+                        className={x.select}
                         aria-label={`${c.name} in ${sp.name}`}
                         value={now}
                         disabled={sealed}

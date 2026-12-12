@@ -22,21 +22,27 @@
 mod answers_api;
 mod answers_b_api;
 mod api;
+mod app_trust;
+#[cfg(test)]
+mod app_trust_tests;
 mod audit;
 mod builtin_api;
-#[cfg(test)]
+// the built-in AI (Apple silicon) and the spec-23 seats it runs as (macOS process tree)
+#[cfg(all(test, target_os = "macos"))]
 mod builtin_tests;
 mod caller;
 mod carry_api;
 mod carry_cli;
-#[cfg(test)]
+// the pasteboard and the spec-23 seats (macOS)
+#[cfg(all(test, target_os = "macos"))]
 mod carry_tests;
 mod cli;
 mod client;
 mod confirm;
 mod daemon;
 mod error;
-#[cfg(test)]
+// the process tree, terminals and exec of macOS (spec 23; Windows has its own check, D-104)
+#[cfg(all(test, target_os = "macos"))]
 #[path = "ffi/test_procs.rs"]
 mod ffi_test_procs;
 mod forget_api;
@@ -46,9 +52,11 @@ mod hooks_install;
 mod hub_api;
 mod la_proof;
 mod launcher_api;
-#[cfg(test)]
+// the launcher's seats of spec 23 (macOS process tree)
+#[cfg(all(test, target_os = "macos"))]
 mod launcher_tests;
 mod learn_api;
+mod local;
 mod lock;
 mod logs;
 mod mcp_host;
@@ -72,9 +80,9 @@ mod range_api;
 mod reader_api;
 mod recall_api;
 mod research_api;
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod sec23_tests;
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod sec23b_tests;
 mod service;
 mod setup_api;
@@ -891,6 +899,10 @@ impl Ctx {
         let tty = human_tty();
         match client::request(&self.sock, method, path, body, tty, self.timeout) {
             Ok(r) => Ok(r),
+            // the service took the call and is still working on it (or waits for the person)
+            Err(e) if client::connected_but_silent(&e) => {
+                Err(self.fail(&client::silent_error(&self.sock, self.timeout)))
+            }
             Err(_) if !self.autostart => {
                 self.fail(&json!({"error": {"code": "CORTEX_UNAVAILABLE", "message": "the CORTEX service is not running", "retryable": true,
                     "hint": "Start it with `cortex daemon` for this record."}}));
@@ -901,10 +913,12 @@ impl Ctx {
                 let _ = service::control("start");
                 for _ in 0..30 {
                     std::thread::sleep(Duration::from_millis(100));
-                    if let Ok(r) =
-                        client::request(&self.sock, method, path, body, tty, self.timeout)
-                    {
-                        return Ok(r);
+                    match client::request(&self.sock, method, path, body, tty, self.timeout) {
+                        Ok(r) => return Ok(r),
+                        Err(e) if client::connected_but_silent(&e) => {
+                            return Err(self.fail(&client::silent_error(&self.sock, self.timeout)));
+                        }
+                        Err(_) => {}
                     }
                 }
                 self.fail(&json!({"error": {"code": "CORTEX_UNAVAILABLE", "message": "the CORTEX service is not running", "retryable": true,
@@ -2665,18 +2679,10 @@ fn url_encode(s: &str) -> String {
 /// socket is missing and this is the person's own record, the service is started once through
 /// launchd and given 3 s (07 §1.5); a test or development home is never started this way.
 fn mcp_bridge(sock: &std::path::Path, client: Option<String>, own_home: bool) -> u8 {
-    if !sock.exists() && !own_home && std::env::var_os("CORTEX_HOME").is_none() {
-        let uid = std::fs::metadata(sock.parent().unwrap_or(sock)).map_or(0, |m| {
-            use std::os::unix::fs::MetadataExt;
-            m.uid()
-        });
-        let _ = std::process::Command::new("/bin/launchctl")
-            .args(["kickstart", &format!("gui/{uid}/app.cortex.daemon")])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+    if !cortex_sys::link::present(sock) && !own_home && std::env::var_os("CORTEX_HOME").is_none() {
+        service::kickstart();
         for _ in 0..30 {
-            if sock.exists() {
+            if cortex_sys::link::present(sock) {
                 break;
             }
             std::thread::sleep(Duration::from_millis(100));
@@ -2684,7 +2690,7 @@ fn mcp_bridge(sock: &std::path::Path, client: Option<String>, own_home: bool) ->
     }
     let o = cortex_mcp::bridge::Options {
         client,
-        peer_pid: Some(std::os::unix::process::parent_id()),
+        peer_pid: cortex_sys::parent_pid(),
         retries: 3,
         retry_pause: Duration::from_secs(1),
     };

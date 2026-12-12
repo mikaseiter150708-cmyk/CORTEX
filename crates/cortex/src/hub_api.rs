@@ -683,7 +683,6 @@ mod tests {
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
     use serde_json::{json, Value};
-    use std::os::unix::fs::MetadataExt;
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::time::Duration;
@@ -693,6 +692,10 @@ mod tests {
         _rt: tokio::runtime::Runtime,
         sock: PathBuf,
         home: PathBuf,
+        #[cfg_attr(
+            not(target_os = "macos"),
+            allow(dead_code, reason = "read by the macOS memory test")
+        )]
         record: PathBuf,
     }
 
@@ -725,7 +728,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let roots = if with_places {
             Roots::under(&home)
         } else {
@@ -743,7 +746,7 @@ mod tests {
             .layer(axum::middleware::from_fn_with_state(state, api::uds_guard));
         {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             rt.spawn(async move {
                 let _ =
                     axum::serve(uds, app.into_make_service_with_connect_info::<api::Peer>()).await;
@@ -1207,6 +1210,8 @@ mod tests {
         );
     }
 
+    // the family's memory as macOS measures it (`phys_footprint`)
+    #[cfg(target_os = "macos")]
     #[test]
     fn memory_lists_the_family_the_budgets_and_what_the_service_holds() {
         let s = service(false);

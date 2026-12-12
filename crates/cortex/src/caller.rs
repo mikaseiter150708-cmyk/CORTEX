@@ -11,9 +11,13 @@
 //! 1. **Agents** — a program of `known_clients.toml` among the caller and its ancestors (by program
 //!    name or a path marker), or an agent environment variable of one of them (`KERN_PROCARGS2`,
 //!    the list of 07 §4.1) → `cli:<agent>`.
-//! 2. **The app** — the image the audit token names meets the requirement "Apple anchor,
-//!    identifier `app.cortex.desktop`, team `CORTEX_TEAM_ID`" (`SecCodeCheckValidity`) and runs with
-//!    the hardened runtime, without `get-task-allow`, not debugged. Debug builds with the feature
+//! 2. **The app** — the image the audit token names is CORTEX.app ([`AppImage`]): a build with a
+//!    team id checks "Apple anchor, identifier `app.cortex.desktop`, team `CORTEX_TEAM_ID`"
+//!    (`SecCodeCheckValidity`), an unsigned (ad-hoc) build the identifier and that it sits next to
+//!    this service in the same bundle; both need the hardened runtime, no `get-task-allow`, not
+//!    debugged. That image is **not yet the app**: it becomes [`Class::App`] only per request, when
+//!    the request carries a proof made with the app's own key (D-109, [`crate::app_trust`]) — the
+//!    audit token follows an `exec`, so the image alone is no proof. Debug builds with the feature
 //!    `dev-identity` (and test builds) also accept a program called `cortex-app` under this
 //!    workspace's `target/` — on an invented record only ([`Callers::for_record`]).
 //! 3. **A terminal** — the caller has a controlling terminal, descends from its session's leader
@@ -127,6 +131,27 @@ pub struct Caller {
     /// When the agent was matched by an argument of an interpreter (`node …/@google/gemini-cli/…`):
     /// the real path of that script, part of the agent's identity (D-072).
     pub agent_script: Option<String>,
+    /// The running image is CORTEX.app (signature, hardened runtime). Not the app yet: the class
+    /// stays `Unknown` until a request carries the app key's proof (D-109).
+    pub app_image: Option<AppImage>,
+}
+
+/// How an image was recognised as CORTEX.app.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppKind {
+    /// Signed with the team id built into this service (`CORTEX_TEAM_ID`).
+    Team,
+    /// An unsigned (ad-hoc) build: identifier and place only, pinned by its code hash (D-109).
+    AdHoc,
+}
+
+/// A running image that is CORTEX.app by its code signature.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppImage {
+    /// Team-signed or ad-hoc.
+    pub kind: AppKind,
+    /// The code directory hash of the running image (hex).
+    pub cdhash: String,
 }
 
 impl Caller {
@@ -143,6 +168,7 @@ impl Caller {
             dev_app: false,
             tainted: false,
             agent_script: None,
+            app_image: None,
         }
     }
 
@@ -227,8 +253,9 @@ pub trait Procs: Send + Sync {
     fn tty_name(&self, dev: u32) -> Option<String>;
     /// The working folder of a process.
     fn cwd(&self, pid: i32) -> Option<String>;
-    /// Is the image `token` names CORTEX.app (signature and hardened runtime)?
-    fn is_app(&self, token: [u32; 8]) -> bool;
+    /// Is the image `token` names (its program `exe`) CORTEX.app by its signature and hardened
+    /// runtime? Not yet the app: see [`AppImage`].
+    fn app_image(&self, token: [u32; 8], exe: &str) -> Option<AppImage>;
     /// Does `token` still name the running image of its pid (no `exec` since)?
     fn current(&self, token: [u32; 8]) -> bool;
 }
@@ -237,14 +264,10 @@ pub trait Procs: Send + Sync {
 #[derive(Debug, Default)]
 pub struct SystemProcs;
 
-// D-072 (critic L3): the audit token follows an `exec` (test `sec23_r27`), so a process that
-// connects and execs the signed app is the app for that connection. Until the app proves itself per
-// connection (docs/SECURITY.md, open item 10), a build that would recognise a signed app must not
-// exist: setting `CORTEX_TEAM_ID` does not compile.
-const _: () = assert!(
-    option_env!("CORTEX_TEAM_ID").is_none(),
-    "CORTEX_TEAM_ID is set, but the per-connection proof of the app (docs/SECURITY.md, open item 10) is not built yet"
-);
+// D-072 (critic L3) held a build guard here: the audit token follows an `exec` (test `sec23_r27`),
+// so a process that connects and execs the signed app was the app for that connection. D-109 lifts
+// it: an image that meets the requirement is only an [`AppImage`]; each request becomes the app's
+// only with a proof made by the app's own key ([`crate::app_trust`], docs/SECURITY.md item 10).
 
 /// The code requirement of CORTEX.app: Apple's anchor (Developer ID), our bundle identifier and our
 /// team. Without a team id at build time (`CORTEX_TEAM_ID`) no process can be the app in a release
@@ -274,7 +297,9 @@ pub fn dev_identity(exe: &str) -> bool {
     let Ok(p) = std::fs::canonicalize(exe) else {
         return false;
     };
-    p.starts_with(&target) && p.file_name().is_some_and(|n| n == "cortex-app")
+    p.starts_with(&target)
+        && p.file_name()
+            .is_some_and(|n| n == "cortex-app" || n == "cortex-app.exe")
 }
 
 #[cfg(not(any(test, all(debug_assertions, feature = "dev-identity"))))]
@@ -315,18 +340,55 @@ impl Procs for SystemProcs {
     fn cwd(&self, pid: i32) -> Option<String> {
         sys::cwd(pid)
     }
-    fn is_app(&self, token: [u32; 8]) -> bool {
-        app_requirement().is_some_and(|r| sys::meets(Some(token), 0, &r))
-            && sys::hardened(Some(token))
+    fn app_image(&self, token: [u32; 8], exe: &str) -> Option<AppImage> {
+        if !sys::hardened(Some(token)) {
+            return None;
+        }
+        let kind = match app_requirement() {
+            // a team build knows only the team's app: the ad-hoc path does not exist in it
+            Some(r) => sys::meets(Some(token), 0, &r).then_some(AppKind::Team)?,
+            None => (sys::meets(Some(token), 0, &format!("identifier \"{APP_ID}\""))
+                && beside_me(exe))
+            .then_some(AppKind::AdHoc)?,
+        };
+        Some(AppImage {
+            kind,
+            cdhash: sys::cdhash(token)?,
+        })
     }
     fn current(&self, token: [u32; 8]) -> bool {
         sys::current(token)
     }
 }
 
+/// An unsigned release: the app's program sits next to this service's own program, in the same
+/// bundle (`CORTEX.app/Contents/MacOS/`). A program made elsewhere with the app's identifier is not
+/// the app. Debug and test builds run from anywhere.
+fn beside_me(exe: &str) -> bool {
+    if cfg!(debug_assertions) {
+        return true;
+    }
+    let dir = |p: &std::path::Path| {
+        std::fs::canonicalize(p)
+            .ok()
+            .and_then(|c| c.parent().map(std::path::Path::to_path_buf))
+    };
+    match (
+        std::env::current_exe().ok().as_deref().and_then(dir),
+        dir(std::path::Path::new(exe)),
+    ) {
+        (Some(a), Some(b)) => a == b && a.ends_with("Contents/MacOS"),
+        _ => false,
+    }
+}
+
 fn base_name(p: &str) -> &str {
-    let name = p.rsplit('/').next().unwrap_or(p);
-    name.strip_suffix(".app").unwrap_or(name)
+    // Windows paths use `\` and programs end in `.exe` (D-104)
+    let name = p.rsplit(['/', '\\']).next().unwrap_or(p);
+    let name = name.strip_suffix(".app").unwrap_or(name);
+    name.strip_suffix(".exe")
+        .or_else(|| name.strip_suffix(".EXE"))
+        .unwrap_or(name)
 }
 
 /// The catalogued agent a program path (or its first arguments, for `node` clients) stands for,
@@ -501,9 +563,10 @@ pub fn file_hash(path: &str) -> Option<String> {
     let key = (
         path.to_string(),
         meta.len(),
-        std::os::unix::fs::MetadataExt::mtime(&meta)
-            .saturating_mul(1_000_000_000)
-            .saturating_add(std::os::unix::fs::MetadataExt::mtime_nsec(&meta)),
+        meta.modified()
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map_or(0, |d| i64::try_from(d.as_nanos()).unwrap_or(i64::MAX)),
     );
     let cache = H.get_or_init(|| Mutex::new(VecDeque::new()));
     if let Some((_, h)) = cache
@@ -703,11 +766,15 @@ pub fn classify(p: &dyn Procs, pid: Option<i32>, token: Option<[u32; 8]>, uid: u
     }
     let exe = p.exe(pid).unwrap_or_default();
     if let Some(t) = token {
-        if !exe.is_empty() && p.is_app(t) {
-            return Caller {
-                pid: Some(pid),
-                ..Caller::of(Class::App)
-            };
+        if !exe.is_empty() {
+            if let Some(img) = p.app_image(t, &exe) {
+                // the image is CORTEX.app; the app it is only with its key's proof (D-109)
+                return Caller {
+                    pid: Some(pid),
+                    app_image: Some(img),
+                    ..Caller::of(Class::Unknown)
+                };
+            }
         }
         if !p.current(t) {
             // the image that connected is gone: what was read by pid belongs to another one
@@ -744,6 +811,7 @@ pub fn classify(p: &dyn Procs, pid: Option<i32>, token: Option<[u32; 8]>, uid: u
                     script: None,
                     tainted: false,
                     agent_script: None,
+                    app_image: None,
                     term: Some(Terminal {
                         key,
                         tty: p
@@ -898,8 +966,8 @@ impl Callers {
         *self.mode.lock().unwrap_or_else(PoisonError::into_inner) = Mode::System;
     }
 
-    /// Every connection is `c` (tests).
-    #[cfg(test)]
+    /// Every connection is `c` (the macOS tests of spec 23).
+    #[cfg(all(test, target_os = "macos"))]
     pub fn fixed(&self, c: Caller) {
         *self.mode.lock().unwrap_or_else(PoisonError::into_inner) = Mode::Fixed(Box::new(c));
     }
@@ -1163,8 +1231,11 @@ mod tests {
         fn cwd(&self, _pid: i32) -> Option<String> {
             None
         }
-        fn is_app(&self, token: [u32; 8]) -> bool {
-            self.app == i32::try_from(token[5]).ok()
+        fn app_image(&self, token: [u32; 8], _exe: &str) -> Option<AppImage> {
+            (self.app == i32::try_from(token[5]).ok()).then(|| AppImage {
+                kind: AppKind::AdHoc,
+                cdhash: "ab".repeat(20),
+            })
         }
         fn current(&self, _token: [u32; 8]) -> bool {
             !self.stale
@@ -1269,7 +1340,10 @@ mod tests {
             70,
         );
         f.app = Some(70);
-        assert_eq!(classify(&f, Some(70), tok(70), 501).class, Class::App);
+        // the image is the app's, but without its key's proof it is not the app (D-109)
+        let c = classify(&f, Some(70), tok(70), 501);
+        assert_eq!(c.class, Class::Unknown);
+        assert_eq!(c.app_image.map(|i| i.kind), Some(AppKind::AdHoc));
         assert_eq!(
             classify(&f, Some(70), None, 501).class,
             Class::Unknown,
@@ -1296,6 +1370,28 @@ mod tests {
         // a vanished peer: unknown
         assert_eq!(classify(&f, Some(999), tok(999), 501).class, Class::Unknown);
         assert_eq!(classify(&f, None, None, 501).class, Class::Unknown);
+    }
+
+    /// D-109: a build with a team id (release.sh, or `--standin-compile` with STANDIN01) checks that
+    /// team's requirement and has no ad-hoc path; a build without one is the unsigned build.
+    #[test]
+    fn a_team_build_names_its_team() {
+        match option_env!("CORTEX_TEAM_ID") {
+            Some(team) => {
+                let r = app_requirement().unwrap();
+                assert!(
+                    r.contains(&format!("certificate leaf[subject.OU] = \"{team}\"")),
+                    "{r}"
+                );
+                assert!(r.starts_with("anchor apple generic and identifier \"app.cortex.desktop\""));
+                assert_eq!(crate::app_trust::build(), "team");
+                println!("team build: {r}");
+            }
+            None => {
+                assert!(app_requirement().is_none());
+                assert_eq!(crate::app_trust::build(), "unsigned");
+            }
+        }
     }
 
     #[test]

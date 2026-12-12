@@ -120,3 +120,30 @@
   margin: var(--s-2) 0 0;
   color: var(--text-label);
 }
+
+/* critic 7A finding 8: the native menus of Settings drawn like the other controls (a square box on the
+   control line, the page's type, a plain chevron), and a button beside a field never spills its words */
+.segRow select,
+.select {
+  height: var(--h-m);
+  min-width: 0;
+  padding: 0 var(--s-6) 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aaa' stroke-width='1.2'/%3E%3C/svg%3E")
+    no-repeat right var(--s-2) center;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-ui-l);
+  appearance: none;
+}
+.segRow select:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-image: var(--search-gradient) 1;
+}
+.nameRow > button {
+  flex: none;
+  white-space: nowrap;
+}

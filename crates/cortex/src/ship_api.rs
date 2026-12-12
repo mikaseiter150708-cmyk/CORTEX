@@ -41,6 +41,83 @@ pub fn routes() -> Router<Arc<State>> {
         .route("/api/backup", post(backup_now))
         .route("/api/crashes", get(crashes))
         .route("/api/crashes/seen", post(crashes_seen))
+        .route("/api/service/restart", post(service_restart))
+}
+
+/// Copies of the database kept before updates (07 §8.7: "3 werden behalten").
+pub const PRE_UPDATE_KEEP: usize = 3;
+
+/// `<record>/backups/pre-update-<version>.db`: a copy of the database as this version leaves it,
+/// made before an update is installed (07 §8.7). `VACUUM INTO` writes a consistent copy under the
+/// same key while the service runs. The oldest copies beyond [`PRE_UPDATE_KEEP`] are deleted.
+pub fn pre_update_copy(
+    db: &cortex_core::db::Db,
+    root: &std::path::Path,
+) -> cortex_core::Result<std::path::PathBuf> {
+    let dir = root.join("backups");
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join(format!("pre-update-{}.db", cortex_core::VERSION));
+    // a second update of the same version replaces its copy (VACUUM INTO needs a new file)
+    let _ = std::fs::remove_file(&path);
+    db.writer()
+        .execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
+    let mut copies: Vec<(std::time::SystemTime, std::path::PathBuf)> = std::fs::read_dir(&dir)?
+        .flatten()
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("pre-update-")
+                && std::path::Path::new(&n)
+                    .extension()
+                    .is_some_and(|x| x.eq_ignore_ascii_case("db"))
+        })
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .collect();
+    copies.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
+    for (_, old) in copies.into_iter().skip(PRE_UPDATE_KEEP) {
+        if old != path {
+            let _ = std::fs::remove_file(old);
+        }
+    }
+    Ok(path)
+}
+
+/// `POST /api/service/restart[?after_update=1]` (07 §1.5, §8.7; socket only): the service ends
+/// cleanly (jobs paused, WAL checkpoint) with exit code 75 so that launchd starts it again — the
+/// new binary after an update. With `after_update=1` it first copies the database to
+/// `backups/pre-update-<version>.db`; when that copy fails, the service keeps running and says so.
+async fn service_restart(
+    AxState(s): St,
+    via: Option<axum::Extension<crate::api::Via>>,
+    axum::extract::Query(q): axum::extract::Query<std::collections::HashMap<String, String>>,
+) -> ApiResult<Json<Value>> {
+    if via.map(|axum::Extension(v)| v) != Some(crate::api::Via::Uds) {
+        return Err(ApiError::new(
+            "UNAUTHENTICATED",
+            "the service is restarted only through its socket",
+        ));
+    }
+    let after_update = q
+        .get("after_update")
+        .is_some_and(|v| v == "1" || v == "true");
+    let copy = if after_update {
+        let s2 = s.clone();
+        let p = blocking(move || pre_update_copy(s2.db(), s2.home().root())).await?;
+        Some(p.to_string_lossy().into_owned())
+    } else {
+        None
+    };
+    tracing::info!(event = "service.restart", after_update);
+    // the answer goes out first; then the run ends like on SIGTERM
+    let s3 = s.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        s3.gate().restart.notify_one();
+    });
+    Ok(Json(json!({
+        "restarting": true,
+        "after_update": after_update,
+        "pre_update_copy": copy,
+    })))
 }
 
 /// A registered setting.

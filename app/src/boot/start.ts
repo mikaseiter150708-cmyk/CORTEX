@@ -7,9 +7,10 @@ import { openOnboarding } from '../onboarding/store'
 import { isReopen } from '../lib/shellBridge'
 import { useStore } from '../lib/store'
 import { useStartFlow } from './flow'
-import { LockError, lockApi, type Lock } from './lockApi'
+import { Lock, LockError, lockApi } from './lockApi'
 import { useLock } from './lockStore'
 import { planStart } from './model'
+import { connectShell } from './trust'
 
 /** How long a page waits for a service that does not answer yet before it shows the app offline. */
 const PATIENCE_MS = 3000
@@ -40,6 +41,16 @@ async function askLock(): Promise<Lock | null | undefined> {
  * no service at all — then every record route fails anyway, and a later 423 brings the sign-in back).
  */
 export async function startPage(reopen = isReopen()): Promise<void> {
+  // D-109: inside the app without a token, the shell waits for the service and says whether the person
+  // has to trust this copy of the app with the password first
+  const shellLock = Lock.safeParse(await connectShell())
+  if (shellLock.success) {
+    const l = shellLock.data
+    useLock.getState().setLock(l)
+    const first = l.profile === null
+    useStartFlow.getState().begin(first ? 'first' : 'cold', first ? 'create' : 'unlock', { withWindow: true })
+    return
+  }
   const lock = await askLock()
   if (lock === undefined) return
   useLock.getState().setLock(lock)

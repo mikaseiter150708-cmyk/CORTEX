@@ -104,7 +104,10 @@ describe('What can leave this Mac shows the service’s rows (D-100)', () => {
   it('switches a way of this page through /api/settings', async () => {
     render(<LeavePart />)
     await settle()
-    fireEvent.click(screen.getByRole('switch', { name: /Research web search/ }))
+    const sw = screen.getByRole('switch', { name: /Research web search/ })
+    // the row names the way once: the switch beside it has no second visible label (agent S)
+    expect(sw.textContent).toBe('')
+    fireEvent.click(sw)
     await settle()
     const put = fetched.mock.calls.find(([u, i]) => u === '/api/settings/research.web' && i?.method === 'PUT')
     expect(put).toBeTruthy()

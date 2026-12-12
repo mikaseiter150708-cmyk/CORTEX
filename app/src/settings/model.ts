@@ -133,6 +133,9 @@ export interface MemoryView {
   externalShown: boolean
   /** What the service says about memory pressure, when it says it. */
   pressure: PressureLevel | null
+  /** The service found no window of the app while this page is open: the page runs outside the app (a
+   *  browser), so the "window closed" budget is not the line to compare with (critic 7A finding 8). */
+  outside: boolean
 }
 
 const rank = (order: readonly string[], id: string): number => {
@@ -167,8 +170,12 @@ export function view(raw: Memory): MemoryView {
   const largest = processes.reduce<ProcRow | null>((m, p) => (m === null || p.bytes > m.bytes ? p : m), null)
 
   const state = stateOf(raw.state)
+  // whoever reads this is a page that is open; a service that sees no window of the app is being read
+  // from outside it (a browser): its "window closed" line does not apply to what this page costs
+  const outside = raw.state === 'background'
   let limit: number | null = null
-  if (raw.state === 'window' && typeof raw.rest_limit_bytes === 'number') limit = raw.rest_limit_bytes
+  if (outside) limit = null
+  else if (raw.state === 'window' && typeof raw.rest_limit_bytes === 'number') limit = raw.rest_limit_bytes
   else if (raw.state === 'background' && typeof raw.limit_bytes === 'number') limit = raw.limit_bytes
   else {
     const base = state === null ? undefined : limits.get(state)?.bytes
@@ -206,11 +213,14 @@ export function view(raw: Memory): MemoryView {
     external,
     externalShown: raw.external_models_shown ?? true,
     pressure: said === 'normal' || said === 'warn' || said === 'critical' ? said : null,
+    outside,
   }
 }
 
 /** The sentence under the total: within the line, over it, or no line to compare with. */
 export function verdict(v: MemoryView): string {
+  if (v.outside)
+    return 'This page runs outside the CORTEX window, so no budget is compared. The budgets hold for the app.'
   if (v.limit === null) return 'No budget is known for this state.'
   if (v.over > 0) {
     const cause = v.largest === null ? '' : ` · largest: ${v.largest.label}, ${mb(v.largest.bytes)}`

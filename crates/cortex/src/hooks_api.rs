@@ -1430,7 +1430,6 @@ mod tests {
     use cortex_core::clock::SystemClock;
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
-    use std::os::unix::fs::MetadataExt;
 
     struct Service {
         dir: tempfile::TempDir,
@@ -1451,7 +1450,7 @@ mod tests {
         std::fs::create_dir_all(fake_home.join(".claude/projects")).unwrap();
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let state = Arc::new(State::new(
             record,
             "t".repeat(64),
@@ -1480,7 +1479,7 @@ mod tests {
         let plain = dir.path().join("plain.sock");
         {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             rt.spawn(async move {
                 let _ = axum::serve(
                     uds,
@@ -1489,7 +1488,7 @@ mod tests {
                 .await;
             });
             // the same routes without the socket's mark: like a request that came over TCP
-            let p = tokio::net::UnixListener::bind(&plain).unwrap();
+            let p = crate::local::bind(&plain).unwrap();
             rt.spawn(async move {
                 let _ = axum::serve(p, inner).await;
             });
@@ -1508,7 +1507,7 @@ mod tests {
                     }
                 }),
             );
-            let r = tokio::net::UnixListener::bind(&recall_sock).unwrap();
+            let r = crate::local::bind(&recall_sock).unwrap();
             rt.spawn(async move {
                 let _ = axum::serve(r, fake).await;
             });

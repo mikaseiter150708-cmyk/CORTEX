@@ -67,3 +67,10 @@ test('a turn goes once it was still for 2 s and nothing streams; a new text goes
   assert.deepEqual(t.due(again, STABLE_MS * 4, false), [])
   assert.equal(t.due(again, STABLE_MS * 6, false).length, 1, 'a regenerated text goes again')
 })
+
+test('the popup hides what it marks hidden ("Allow on this site" only on chat sites)', () => {
+  const css = readFileSync(fileURLToPath(new URL('../extension/popup.css', import.meta.url)), 'utf8')
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/)
+  const html = readFileSync(fileURLToPath(new URL('../extension/popup.html', import.meta.url)), 'utf8')
+  assert.match(html, /<button id="allow"[^>]*\bhidden\b/)
+})

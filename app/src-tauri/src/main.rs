@@ -6,6 +6,7 @@
 //! is the first window of this start (`window.__CORTEX_WINDOW__`); every datum comes over REST.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_key;
 mod approve;
 mod carry;
 mod glyph;
@@ -30,23 +31,23 @@ use tauri::{Manager as _, RunEvent};
 /// Open CORTEX · Lock CORTEX · Quit CORTEX and Stop Recording. Screen Memory's pause is not listed:
 /// Screen Memory is not in this version (08 §5.35 shows it only while it is on).
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
-    let live = CheckMenuItemBuilder::with_id("live", "Record Live")
-        .accelerator("Alt+Cmd+R")
+    let live = CheckMenuItemBuilder::with_id("live", live::menu_label("live"))
+        .accelerator(live::menu_key("live"))
         .build(app)?;
-    let status = MenuItemBuilder::with_id("status", "No AI running now")
+    let status = MenuItemBuilder::with_id("status", live::menu_label("status"))
         .enabled(false)
         .build(app)?;
-    let capture = MenuItemBuilder::with_id("capture", "Quick Capture")
-        .accelerator("Alt+Cmd+K")
+    let capture = MenuItemBuilder::with_id("capture", live::menu_label("capture"))
+        .accelerator(live::menu_key("capture"))
         .build(app)?;
-    let mut export = SubmenuBuilder::with_id(app, "export", "Request an Export");
+    let mut export = SubmenuBuilder::with_id(app, "export", live::menu_label("export"));
     for (id, name, _) in live::EXPORTS {
         export = export.item(&MenuItemBuilder::with_id(format!("export:{id}"), name).build(app)?);
     }
     let export = export.build()?;
-    let open = MenuItemBuilder::with_id("open", "Open CORTEX").build(app)?;
-    let lock = MenuItemBuilder::with_id("lock", "Lock CORTEX").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Quit CORTEX and Stop Recording").build(app)?;
+    let open = MenuItemBuilder::with_id("open", live::menu_label("open")).build(app)?;
+    let lock = MenuItemBuilder::with_id("lock", live::menu_label("lock")).build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", live::menu_label("quit")).build(app)?;
     let menu = MenuBuilder::new(app)
         .item(&live)
         .item(&status)
@@ -194,7 +195,14 @@ fn lock_shell() -> std::sync::Arc<lock::LockShell> {
 fn install_crash_report() {
     let dir = std::env::var_os("CORTEX_HOME")
         .map(|h| PathBuf::from(h).join("logs"))
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Logs/CORTEX")));
+        .or_else(|| {
+            // Windows: %APPDATA%\CORTEX\logs (D-104)
+            if cfg!(windows) {
+                std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX").join("logs"))
+            } else {
+                std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Logs/CORTEX"))
+            }
+        });
     let Some(dir) = dir else { return };
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -228,6 +236,8 @@ fn main() {
             shell::window_mark,
             shell::window_flushed,
             shell::test_shot,
+            shell::app_connect,
+            shell::app_trust,
             lock::lock_touch_id,
             lock::lock_owner_check,
             lock::touch_id_available,
@@ -312,14 +322,27 @@ fn main() {
             _ => 1,
         }),
     };
-    app.run(|app, event| match event {
+    app.run(on_run_event);
+}
+
+/// The app's own events.
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(
+        unused_variables,
+        reason = "the app handle serves the Dock's reopen only"
+    )
+)]
+fn on_run_event(app: &tauri::AppHandle, event: RunEvent) {
+    match event {
         // the last window closing is not the end: the menu-bar item stays (spec 20 §3.1). "Quit
         // CORTEX" of the menu-bar item carries a code and ends the app; ⌘Q never comes by here.
         RunEvent::ExitRequested {
             code: None, api, ..
         } => api.prevent_exit(),
-        // a click on the Dock icon
+        // a click on the Dock icon (macOS only)
+        #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => shell::open_or_show(app, true),
         _ => {}
-    });
+    }
 }

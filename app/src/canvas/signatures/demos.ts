@@ -43,6 +43,9 @@ export const DEMO_SECONDS: Record<string, number> = {
   round: 100,
   // every form once, for the look comparison of spec 20 §3.5
   forms: 19.5,
+  // the demo film of 09 §11.3 (24 s, its default cut): the views in order; the words and the frame
+  // (window or punch-in) are laid over it by scripts/demo.mjs --aspect from demo/film.yaml
+  film: 24,
   // phase 4 (09 §9.7, §9.8, §9.10, §9.14): the AI thinks, answers, a new lesson, an undo backwards
   // each runs until the brain is back to normal (critic round 1: the films ended before it was)
   aithink: 7.2,
@@ -327,6 +330,53 @@ export function runDemo(name: string, e: Engine): void {
         director.after(i * 2.4, () => {
           useViz.getState().setForm(form)
         })
+      })
+      return
+    }
+    case 'film': {
+      // 09 §11.3, re-cut after critic 7A finding 5: Anatomy turning → Clock → Chord → an AI asks (its
+      // quote and recall sparks) → Your AI answers that very question with its numbered sources →
+      // Clusters 3D → Grid → Ribbon, then the end card of the frame. The lens panel stays closed: no
+      // counts that read "0 folders" or "lens needs embeddings", no text caught mid-scramble.
+      const v = useViz.getState()
+      v.setLens({ closed: true })
+      v.setView({ turning: true })
+      const at = (t: number, f: () => void): void => {
+        director.after(t, f)
+      }
+      const question = `Why does the ${THINK_QUERY} fail on the slow device?`
+      at(5.0, () => {
+        useViz.getState().setForm('clock')
+      })
+      at(7.0, () => {
+        useViz.getState().setForm('chord')
+      })
+      const hits = searchNums(THINK_QUERY).catch(() => new Uint32Array(0))
+      at(9.5, () => {
+        think(question, 'claude-code')
+      })
+      at(9.8, () => {
+        void hits.then((nums) => {
+          thinkHits(Array.from(nums.slice(0, 200), (n) => oidOfNum(n)))
+        })
+      })
+      at(11.4, () => {
+        thinkDone()
+        // the answer to the question just asked, with the entries it stands on (D-110)
+        useAi.getState().setOpen(true)
+        void useAi.getState().send(question)
+      })
+      at(16.5, () => {
+        useAi.getState().setOpen(false)
+        useViz.getState().setForm('clusters')
+        useViz.getState().setSpec({ dims: 3 })
+      })
+      at(18.5, () => {
+        useViz.getState().setSpec({ dims: 2 })
+        useViz.getState().setForm('grid')
+      })
+      at(20.0, () => {
+        useViz.getState().setForm('ribbon')
       })
       return
     }

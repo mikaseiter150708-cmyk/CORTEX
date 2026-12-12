@@ -4,6 +4,8 @@
 //! real helper process over its socket; the helper runs its scripted stand-in engine
 //! (`--test-engine`, debug builds), so no model file is needed. Test 5 and test 6 also read what
 //! the eval measured with the real models (`tests/eval/builtin/results/`).
+// the built-in AI's helper runs on Apple silicon only (spec 22 §1; on Windows it refuses, D-104)
+#![cfg(target_os = "macos")]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

@@ -106,8 +106,12 @@ describe('memory view', () => {
       ['MCP bridge', 2 * MIB],
     ])
     expect(v.state).toBe('background')
-    expect(v.limit).toBe(49 * MIB)
+    // the page reading this is open: a service that sees no app window is read from outside the app, so
+    // the "window closed" line is not compared (critic 7A finding 8: "OVER BUDGET · 119 MB")
+    expect(v.outside).toBe(true)
+    expect(v.limit).toBeNull()
     expect(v.over).toBe(0)
+    expect(verdict(v)).toMatch(/outside the CORTEX window/)
   })
 
   it('reads the short form too: budgets by state, `external`, extra fields ignored', () => {

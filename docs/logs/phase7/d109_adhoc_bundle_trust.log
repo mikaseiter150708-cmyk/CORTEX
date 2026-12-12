@@ -1,0 +1,36 @@
+[   0s] # D-109 through the real ad-hoc bundle · 2026-12-12T21:36Z · commit aa58937 · load { 7.98 12.73 14.46 }
+[   4s] installed from CORTEX_0.1.0_aarch64.dmg into <root>/Applications
+[   4s] app:     Identifier=app.cortex.desktop CodeDirectory v=20500 size=43859 flags=0x10002(adhoc,runtime) hashes=1360+7 location=embedded Signature=adhoc 
+[   4s] cdhash:  CDHash=49eadf8edf752a0cb746c5437691777239aa287d
+[   4s] helper:  Identifier=app.cortex.llm 5a01ae1712928a53…
+[   4s] the invented home's own login keychain: <root>/home/Library/Keychains/login.keychain-db
+[   6s] the bundle's own service runs (pid 17725) on <root>/rec, port 7790
+[   6s] 1 a plain process (curl, below this test's shell): nonce 403, token 403
+[   6s] PASS  1 a plain process gets neither a nonce nor the window's token
+[   7s] the bundle's own app runs (pid 17760), its window unfocused
+   seen: Create your cortex
+[  13s] PASS  2 the window shows "Create your cortex" (no token yet: the page asked the shell)
+[  13s]    the window's token for anybody before the password: 403
+   set cx-username
+   pressed Create
+   seen: Your recovery key
+[  14s] PASS  3a the password went through the shell: the profile exists, the recovery key shows
+   pressed I saved it
+   seen: The earlier your record runs
+[  16s] PASS  3b the window opens the record (the onboarding reads it with the window's token)
+   service log: app.trusted
+[  16s] PASS  3c the service pinned the app (event app.trusted)
+[  17s] 4 item present: true · another program, prompts off: silent read status -25293
+[  17s] PASS  4 the app's key item is there and cannot be read in silence by another program
+[  20s] 5 connect, then exec the real app: {"nonce": [200, true, null], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
+[  20s] PASS  5 the exec'd real app's image gets a nonce, but no token without the app's key, and no Touch-ID challenge
+[  23s] 6 a copy at <root>/fake signed as app.cortex.desktop: {"nonce": [403, null, "AGENT_NOT_APPROVED"], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
+[  23s] PASS  6 a copy outside the bundle is not even an image of the app
+   seen: Sign in
+[  32s] PASS  7a a new start of the same app is trusted at once (its key from the keychain): the plain sign-in, no trust line
+   pressed Sign in
+[  38s] PASS  7b the sign-in over the window's token opens the app
+[  38s] 8 helper file pinned at trust: 5a01ae1712928a53… (its start rule: builtin_api::helper_pin_tests)
+[  38s] 
+[  38s] result: 10 passed, 0 failed · load { 9.56 12.55 14.32 }
+[  38s] the invented keychain goes with the folder (nothing was written to the real login keychain)

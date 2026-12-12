@@ -19,11 +19,21 @@ export const STEPS: readonly (readonly [Step, string])[] = [
  *  is chosen in Settings → Models. */
 export type Mode = 'api' | 'builtin' | 'no_ai'
 
-export const MODES: readonly { mode: Mode; label: string; means: string }[] = [
+/** A choice this version shows but does not offer yet (`later`): it cannot be picked. */
+export interface ModeChoice {
+  mode: Mode
+  label: string
+  means: string
+  later?: boolean
+}
+
+export const MODES: readonly ModeChoice[] = [
   {
     mode: 'api',
     label: 'Use my AI subscription',
-    means: 'Sorting uses your own AI account and sends the text of entries to it.',
+    // critic 7A finding 3: no place for an AI account's key exists in this version
+    means: 'Later. This version has no place for an AI account’s key yet, so nothing can be sent to one.',
+    later: true,
   },
   {
     mode: 'builtin',
@@ -45,8 +55,13 @@ export function modeLabel(m: Mode): string {
 }
 
 /** The choices this Mac is offered: no built-in AI where it is not offered (Intel, spec 22 §1). */
-export function modesFor(builtinOffered: boolean): readonly { mode: Mode; label: string; means: string }[] {
+export function modesFor(builtinOffered: boolean): readonly ModeChoice[] {
   return builtinOffered ? MODES : MODES.filter((m) => m.mode !== 'builtin')
+}
+
+/** The modes that can be picked now. */
+export function choosable(builtinOffered: boolean): readonly ModeChoice[] {
+  return modesFor(builtinOffered).filter((m) => m.later !== true)
 }
 
 /** Actions the compact hub offers (08 §5.33): "Bring it in" (Secondary) · "Keep it out" · "Later" (Ghost). */

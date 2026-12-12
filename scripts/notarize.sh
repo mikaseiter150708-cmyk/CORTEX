@@ -8,7 +8,12 @@ APP="${1:?usage: notarize.sh <CORTEX.app> [<CORTEX.dmg>]}"; DMG="${2:-}"
 for v in APPLE_SIGNING_IDENTITY APPLE_API_KEY_PATH APPLE_API_KEY APPLE_API_ISSUER; do
   [ -n "${!v:-}" ] || { echo "STOP: $v is not set (the owner's Apple developer identity, see scripts/release.sh)"; exit 3; }
 done
-ENT="$(dirname "$0")/../app/src-tauri/entitlements.plist"
+ENT="$(mktemp "${TMPDIR:-/tmp}/cortex-ent.XXXXXX").plist"
+cp "$(dirname "$0")/../app/src-tauri/entitlements.plist" "$ENT"
+# the app's own keychain access group (D-109); APPLE_TEAM_ID must be the team of the certificate
+[ -n "${APPLE_TEAM_ID:-}" ] || { echo "STOP: APPLE_TEAM_ID is not set"; exit 3; }
+/usr/libexec/PlistBuddy -c "Add :keychain-access-groups array" \
+  -c "Add :keychain-access-groups:0 string $APPLE_TEAM_ID.app.cortex.desktop" "$ENT" >/dev/null
 for b in "$APP/Contents/MacOS/cortex" "$APP/Contents/MacOS/cortex-verify"; do
   codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$b"
 done

@@ -1,6 +1,7 @@
 // State of the onboarding (08 §5.34): the step, the AI mode chosen, saving and its error, and the
 // canvas line "Living files are loading." while the first imports run. The sources themselves live in
 // the Bring-in hub's store (hub/store.ts); this store only reads them.
+import { holdForBirth, releaseBirth } from '../canvas/birthHold'
 import { z } from 'zod'
 import { create } from 'zustand'
 import { recordOpen } from '../boot/flow'
@@ -87,6 +88,8 @@ function fireBirth(): boolean {
   const l = vizIndex.layout
   if (e === null || l === null || l.target.length === 0) return false
   runDemo('birth', e)
+  // the birth starts from nothing: the held canvas shows again in its first frame
+  releaseBirth()
   return true
 }
 
@@ -138,6 +141,10 @@ function grow(): void {
         born = fireBirth()
         if (born) quiet = Date.now() + BIRTH_MS
       }
+    }
+    if (!born && Date.now() - t0 >= GROW_MS) {
+      // nothing arrived in 5 minutes: show what stands rather than an empty canvas for ever
+      releaseBirth()
     }
     if ((busy || !born) && Date.now() - t0 < GROW_MS) growTimer = window.setTimeout(() => void step(), 2000)
     else growTimer = 0
@@ -209,6 +216,9 @@ export const useOnboarding = create<OnboardingState>((set, get) => ({
     }
     const living = importing(useHub.getState().data?.sources ?? [])
     set({ ...INITIAL, mode: get().mode, builtin: get().builtin, living })
+    // the brain is born from the record's points (09 §9.2): until then nothing of the start film's
+    // template stands on the canvas (critic 7A finding 6: a full brain, then nothing, then growth)
+    holdForBirth()
     useNav.getState().setPage('brain')
     // the brain grows with the first import and is born once it has points (09 §9.2)
     grow()
@@ -219,6 +229,7 @@ export const useOnboarding = create<OnboardingState>((set, get) => ({
 /** Back to the first step, with no AI chosen (a new onboarding). */
 export function resetOnboarding(): void {
   stopGrow()
+  releaseBirth()
   stopWatch?.()
   stopWatch = null
   useOnboarding.setState(INITIAL)

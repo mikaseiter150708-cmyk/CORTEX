@@ -1,4 +1,8 @@
 // Weekly Digest 1.2.0 — bundled from main.ts (spec 02 §10.5).
+// at most 120 characters, cut between words (a cut inside a word broke addresses: "https://…exam")
+const short = (t) =>
+  t.length <= 120 ? t : `${t.slice(0, 120).replace(/\s+\S*$/, "")} …`;
+
 const plugin = {
   async activate({ api, log }) {
     api.commands.register({
@@ -7,7 +11,7 @@ const plugin = {
       run: async () => {
         const since = new Date(Date.now() - 7 * 864e5).toISOString();
         const hits = await api.records.list({ from: since, authors: ["human"] });
-        const ideas = hits.items.filter((r) => r.kind === "idea").map((r) => `- ${r.text.slice(0, 120)}`);
+        const ideas = hits.items.filter((r) => r.kind === "idea").map((r) => `- ${short(r.text)}`);
         await api.notes.create({ title: `Weekly digest ${since.slice(0, 10)}`,
           bodyMd: ideas.length ? ideas.join("\n") : "No new ideas this week." });
         log.info("digest written", { ideas: ideas.length });

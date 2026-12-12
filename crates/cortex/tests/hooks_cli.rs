@@ -176,7 +176,7 @@ fn load_per_core() -> f64 {
 /// the token lives only in the service's memory, so the test asks like the CLI does).
 fn service_p95_ms(home: &Path, ev: &str) -> u64 {
     use std::io::Read;
-    let mut s = std::os::unix::net::UnixStream::connect(home.join("rec/run/cortexd.sock")).unwrap();
+    let mut s = cortex_sys::link::connect(&home.join("rec/run/cortexd.sock")).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
     write!(
         s,
@@ -478,10 +478,13 @@ fn installer_round_trip_on_an_invented_settings_file() {
     let ours = after["hooks"]["Stop"][1]["hooks"][0]["command"]
         .as_str()
         .unwrap();
-    assert_eq!(
-        ours,
-        format!("\"{}\" hook stop", home.join("rec/bin/cortex").display())
-    );
+    // the stable link on the Mac; on Windows the program itself (D-104)
+    let bin = if cfg!(windows) {
+        PathBuf::from(BIN)
+    } else {
+        home.join("rec/bin/cortex")
+    };
+    assert_eq!(ours, format!("\"{}\" hook stop", bin.display()));
     assert_eq!(
         after["hooks"]["PreToolUse"].as_array().unwrap().len(),
         1,

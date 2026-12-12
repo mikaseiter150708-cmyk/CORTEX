@@ -1,16 +1,27 @@
-# node scripts/first_run.mjs (2026-12-12T14:28:46.506Z)
-   0.0 s  fresh invented home: Claude Code and Codex sessions from the fixtures · load { 7.86 6.73 6.69 }
-   0.7 s  service: pid 54875, new record on 127.0.0.1:7880
-   1.0 s  page server: pid 54885 on localhost:5280
-   2.1 s  chrome: pid 54904, invented profile, window 1440 × 900
-   4.4 s  sign-in created: an invented name, a password made up for this run
-   5.9 s  first start: “I saved it”
-   7.4 s  onboarding open: “The earlier your record runs, the more you can prove.”
-   7.4 s  step 1 Sources: “Bring it in” on 2 found source(s)
-   8.2 s  step 2 AI mode: No AI
-   8.5 s  step 3: Start → the Brain
-  10.5 s  first points on the canvas: 118539 points for 32 entries (0 s after Start) · birth plays · load { 8.65 6.95 6.77 }
-  28.6 s  the import ended before a second reading: the brain was born whole (118539 points)
-  28.6 s  canvas line “Living files are loading.”: gone (the import ended)
-  28.6 s  console errors: none
-  28.7 s  PASS: from a fresh home to a growing brain in 28.6 s (limit 300 s) · load { 8.51 7.01 6.79 }
+# node scripts/first_run.mjs (2026-12-12T21:32:30.312Z)
+   0.1 s  fresh invented home: Claude Code and Codex sessions from the fixtures · load { 13.18 13.65 15.05 }
+   5.0 s  service: pid 12174, new record on 127.0.0.1:7888
+  14.5 s  page server: pid 12272 on localhost:5288
+  25.2 s  chrome: pid 12437, invented profile, window 1440 × 900
+  28.2 s  still: 1-sign-in.png
+  28.2 s  sign-in created: an invented name, a password made up for this run
+  30.1 s  still: 2-recovery-key.png
+  30.1 s  first start: “I saved it”
+  31.6 s  onboarding open: “The earlier your record runs, the more you can prove.”
+  32.8 s  still: 3-onboarding-sources.png
+  32.8 s  step 1 Sources: “Bring it in” on 2 found source(s)
+  34.3 s  still: 4-onboarding-ai-mode.png
+  34.5 s  still: 5-onboarding-start.png
+  34.5 s  step 2 AI mode: No AI
+  34.5 s  step 3: Start → the Brain
+  36.3 s  still: 6-birth-1.5s.png
+  38.8 s  still: 6-birth-4s.png
+  41.8 s  still: 6-birth-7s.png
+  45.8 s  still: 6-birth-11s.png
+  45.9 s  first points on the canvas: 118539 points (anatomy nodes and entries) for 32 entries (0 s after Start) · birth plays · load { 18.89 15.51 15.68 }
+  54.9 s  the import ended before a second reading: the brain was born whole (118539 points)
+  57.7 s  still: 7-brain-grown.png
+  57.7 s  canvas line “Living files are loading.”: gone (the import ended)
+  60.4 s  film: 311 frames over 32.5 s → first-run.mp4
+  60.4 s  console errors: none
+  60.4 s  PASS: from a fresh home to a growing brain in 57.7 s (limit 300 s) · load { 16.53 15.11 15.54 }

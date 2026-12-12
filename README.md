@@ -19,16 +19,30 @@ listens on `127.0.0.1` only, and nothing leaves the Mac unless you switch it on 
 
 ## Install
 
-Download `CORTEX_<version>_universal.dmg`, open it, drag CORTEX into Applications, open it. Until the
+Download `CORTEX_<version>_aarch64.dmg`, open it, drag CORTEX into Applications, open it. Until the
 app is notarised by Apple, macOS asks once: see **[docs/INSTALL.md](docs/INSTALL.md)** ("Open
-Anyway"). The first start sets up the background service and an empty record, then shows the
+Anyway").
+
+**The `.dmg` testers get today is the unsigned test build** (Settings → About says so). It works
+fully; your password at the first sign-in pins that copy of the app to your record. What it
+protects less than the signed build is listed in [docs/INSTALL.md](docs/INSTALL.md) ("What the
+unsigned test build protects less") and in [docs/SECURITY.md](docs/SECURITY.md). The first start sets up the background service and an empty record, then shows the
 start film, the sign-in and a short onboarding (sources, AI mode, start).
 
-Requirements: macOS 13 Ventura or later, Apple silicon or Intel (one universal app).
+Requirements: an Apple silicon Mac (M1 or newer), macOS 13 Ventura or later.
 
 ### Windows
 
-Coming.
+Download `CORTEX_<version>_x64-setup.exe` and run it. It installs for your Windows user only (no
+administrator needed) and brings the WebView2 runtime if Windows does not have it yet. Until the
+installer is signed, Windows SmartScreen asks once: see **[docs/INSTALL.md](docs/INSTALL.md)**
+("More info → Run anyway").
+
+Requirements: Windows 10 or 11, 64-bit (x64). On Windows the record lives in `%APPDATA%\CORTEX`,
+only your Windows user can open it, and its key is kept by Windows Credential Manager. Sign-in is
+your CORTEX password (no Touch ID; Windows Hello is not in this version). The tray icon takes the
+place of the menu bar icon. The built-in AI is not offered on Windows yet. What differs from the Mac
+and what is not done is listed in [docs/reviews/phase7_w.md](docs/reviews/phase7_w.md).
 
 ## The command line
 
@@ -64,10 +78,14 @@ has never heard of CORTEX.
 
 ```sh
 scripts/gate.sh                 # the quality gate: fmt, clippy, tests, web checks
-scripts/bundle.sh universal     # CORTEX.app + an ad-hoc signed .dmg (arm64 + x86_64) in target/universal-apple-darwin/release/bundle
+scripts/bundle.sh aarch64       # CORTEX.app + an ad-hoc signed .dmg (arm64) in target/aarch64-apple-darwin/release/bundle
 scripts/ship_check.sh           # export, backup, restore, doctor on a throw-away record
 scripts/release.sh --check      # what a signed, notarised release still needs
 ```
+
+Windows (x64): `scripts/build-sidecars-windows.sh`, then `npx tauri build --bundles nsis --config
+src-tauri/tauri.win-bundle.conf.json` in `app/` on a Windows machine with Visual Studio's C++ tools and
+Strawberry Perl; `.github/workflows/windows.yml` does exactly this, tests and smoke-tests the installer.
 
 Toolchain: Rust (stable, see `rust-toolchain.toml`), Node 22. The specification is in `spec/`,
 decisions in `docs/DECISIONS.md`, progress in `docs/PROGRESS.md`. Releases: `docs/RELEASE.md`.

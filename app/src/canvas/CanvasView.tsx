@@ -1,4 +1,5 @@
 // Zone C particle view (09 §1.1): talks only to the Engine facade and the viz worker.
+import { useBirthHold } from './birthHold'
 import { onPressure } from '../lib/pressure'
 import { useEffect, useRef, type ReactElement } from 'react'
 import { RECORD_SWITCHED } from '../lib/recordSwitch'
@@ -1042,6 +1043,12 @@ export function CanvasView(): ReactElement {
       stopWorker()
       requestForm(useViz.getState().form)
     }
+    // D-109: a window that got its token only at the first sign-in (the shell's trust step) reads the
+    // record again — the layout asked before it had no address
+    const apiReady = (): void => {
+      vizIndex.reload?.()
+    }
+    window.addEventListener('cortex:api', apiReady)
 
     // search wave (09 §9.9): hits of the sidebar search light up as a front runs left to right
     const unsub = useStore.subscribe((st, prev) => {
@@ -1346,6 +1353,7 @@ export function CanvasView(): ReactElement {
       window.removeEventListener('keydown', onKey)
       document.removeEventListener('visibilitychange', onVisibility)
       unsub()
+      window.removeEventListener('cortex:api', apiReady)
       vizIndex.reload = null
       unsubMotion()
       unsubTutorial()
@@ -1371,10 +1379,18 @@ export function CanvasView(): ReactElement {
   // the canvas's own overlays belong to the app: none of them shows while the start film runs (critic
   // round 1: the histogram and the view cube stood in the welcome)
   const started = useStartFlow((st) => st.stage === 'app')
+  // the first start's birth (09 §9.2): nothing stands before the brain is born from the record's points
+  const held = useBirthHold((st) => st.held)
   return (
     <>
-      <canvas ref={ref} className={s.canvas} aria-label="Your record as particles" />
-      {started ? (
+      <canvas
+        ref={ref}
+        className={s.canvas}
+        aria-label="Your record as particles"
+        style={held ? { opacity: 0 } : undefined}
+        data-held={held ? 'birth' : undefined}
+      />
+      {started && !held ? (
         <>
           <Watermark />
           <Fx />

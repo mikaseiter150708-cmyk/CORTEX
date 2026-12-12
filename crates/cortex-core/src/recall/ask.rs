@@ -483,7 +483,17 @@ pub fn material_line(c: &Citation, place: Option<&str>) -> String {
 /// lesson that the similarity rules of §18.7 let in. The words are counted in the packed unit itself
 /// when the ranking is not at hand (an answer from the results cache has none): the same question
 /// passes or fails the gate the same way, cached or not.
-fn strong(recall: &RecallAnswer, ranked: &[Scored], q: &super::query::Understood) -> usize {
+///
+/// A person's line often leaves out what the conversation already said ("in this repo we always use
+/// pnpm", in a session about the garden planner): a record that holds at least two of the question's
+/// words and a third of them is strong too when it and its conversation together hold two thirds
+/// (phase 7: the acceptance run's right first source came with "I couldn't find this").
+fn strong(
+    conn: &Connection,
+    recall: &RecallAnswer,
+    ranked: &[Scored],
+    q: &super::query::Understood,
+) -> usize {
     let by_id: HashMap<&str, &Scored> = ranked.iter().map(|u| (u.key.1.as_str(), u)).collect();
     let qbag: HashSet<String> = q.tokens.iter().map(|w| super::index::stem(w)).collect();
     let units = recall
@@ -502,13 +512,51 @@ fn strong(recall: &RecallAnswer, ranked: &[Scored], q: &super::query::Understood
                 },
                 |u| u.coverage,
             );
-            coverage >= 0.5 || u.and_then(|u| u.cos).is_some_and(|c| c >= 0.45)
+            coverage >= 0.5
+                || u.and_then(|u| u.cos).is_some_and(|c| c >= 0.45)
+                || in_its_conversation(conn, c, &qbag)
         })
         .count();
     units
         + recall.dead_ends.len()
         + recall.lessons.len()
         + recall.decisions.iter().filter(|d| d.score >= 0.55).count()
+}
+
+/// The conversation rule of [`strong`]: the record holds at least two of the question's words and
+/// a third of them, and the record with its conversation (title and first 60 records) holds two
+/// thirds. Only for records; a question of fewer than three words never takes this way.
+fn in_its_conversation(conn: &Connection, c: &super::ContextOut, qbag: &HashSet<String>) -> bool {
+    if c.kind != "record" || qbag.len() < 3 {
+        return false;
+    }
+    let own = super::index::bag(&c.text);
+    let held = qbag.intersection(&own).count();
+    if held < 2 || held * 3 < qbag.len() {
+        return false;
+    }
+    let rec = c.sources.first().unwrap_or(&c.id);
+    let mut text = String::new();
+    if let Ok(t) = conn.query_row(
+        "SELECT coalesce(c.title, '') FROM records r JOIN conversations c ON c.id = r.conversation_id WHERE r.id = ?1",
+        [rec],
+        |r| r.get::<_, String>(0),
+    ) {
+        text.push_str(&t);
+    }
+    if let Ok(mut st) = conn.prepare(
+        "SELECT substr(o.text, 1, 2000) FROM records r JOIN records o ON o.conversation_id = r.conversation_id \
+          WHERE r.id = ?1 ORDER BY o.position, o.num LIMIT 60",
+    ) {
+        if let Ok(rows) = st.query_map([rec], |r| r.get::<_, String>(0)) {
+            for t in rows.flatten() {
+                text.push('\n');
+                text.push_str(&t);
+            }
+        }
+    }
+    let around: HashSet<String> = own.union(&super::index::bag(&text)).cloned().collect();
+    qbag.intersection(&around).count() * 3 >= qbag.len() * 2
 }
 
 fn sentences(text: &str) -> Vec<String> {
@@ -653,7 +701,7 @@ pub fn ask(
     } else {
         Vec::new()
     };
-    let found = strong(&recall, &run.ranked, &run.q) > 0 || counted || !first.is_empty();
+    let found = strong(conn, &recall, &run.ranked, &run.q) > 0 || counted || !first.is_empty();
     if !found {
         abstain(&mut out, &mat, &run.q, de);
     } else if let Some(m) = model {

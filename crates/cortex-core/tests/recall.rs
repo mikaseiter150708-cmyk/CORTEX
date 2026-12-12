@@ -1378,3 +1378,78 @@ fn a_project_carries_over_only_inside_a_conversation() {
         "inside a session the project carries over"
     );
 }
+
+/// Phase 7 (agent B's finding in the acceptance run): a No-AI answer whose first source is the
+/// right one must not open with "I couldn't find this in your record". The question names a slot
+/// ("which package manager") that the answer fills with a word the question does not hold
+/// ("pnpm"), and a project name the person did not repeat in that line.
+#[test]
+fn a_no_ai_answer_does_not_disown_its_right_first_source() {
+    let env = bare();
+    env.talk(
+        "garden",
+        None,
+        T0,
+        &[
+            (
+                "user",
+                "Set up the garden planner: a list of beds, what grows in each, and when to water.",
+            ),
+            (
+                "assistant",
+                "I created beds.ts with three beds and a watering table. I will install the date library with npm install date-fns.",
+            ),
+            (
+                "user",
+                "No, not npm! In this repo we always use pnpm to install packages. Remember this.",
+            ),
+            (
+                "assistant",
+                "Understood. I removed package-lock.json and ran pnpm add date-fns instead.",
+            ),
+            (
+                "user",
+                "Good. The tomatoes in bed 2 need water every morning before 9.",
+            ),
+            (
+                "assistant",
+                "Added: bed 2, tomatoes, water daily before 09:00. The planner shows it in the morning list.",
+            ),
+        ],
+        false,
+    );
+    {
+        let w = env.db.writer();
+        cortex_core::chunks::chunk_pending(&w, &Words, 1_000).unwrap();
+    }
+    let r = env.db.reader().unwrap();
+    let e = engine(&env, &Words, None);
+    let ask_it = |question: &str| {
+        ask::ask(
+            &r,
+            &e,
+            &AskRequest {
+                question: question.into(),
+                ..AskRequest::default()
+            },
+            None,
+        )
+        .unwrap()
+        .answer
+    };
+    let a = ask_it("Which package manager do we use to install packages in the garden planner?");
+    assert!(
+        a.citations
+            .first()
+            .is_some_and(|c| c.quote.contains("pnpm")),
+        "{a:?}"
+    );
+    assert!(a.found, "{}", a.answer);
+    assert!(!a.answer.contains("couldn't find"), "{}", a.answer);
+    // still honest when nothing answers: a question about something the record never held
+    let none = ask_it("Which vet do we take the cat to?");
+    assert!(!none.found, "{}", none.answer);
+    assert!(none
+        .answer
+        .starts_with("I couldn't find this in your record."));
+}

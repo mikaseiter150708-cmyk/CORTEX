@@ -7,6 +7,7 @@ import { useEffect, useRef, type ReactElement } from 'react'
 import { project } from './engine/math'
 import { useViz } from './vizStore'
 import { vizIndex } from './vizIndex'
+import { filmHash } from '../lib/uiClock'
 import { fitBox, placeBox, type OverlayBox } from './overlayBox'
 import s from './canvas.module.css'
 
@@ -18,7 +19,7 @@ export function Fx(): ReactElement {
   const dot = useRef<HTMLDivElement>(null)
   const cursor = useRef<HTMLDivElement>(null)
   // films hide the pointer (09 §11.2: "Cursor ausgeblendet"); the demo pointer shows only in live demos
-  const demoCursor = useViz((st) => st.demoCursor !== null) && !window.location.hash.includes('film')
+  const demoCursor = useViz((st) => st.demoCursor !== null) && !filmHash(window.location.hash)
   const boot = useViz((st) => st.bootPhase)
   const motion = useViz((st) => st.motion)
   // the engine exists once data has loaded (child effects run before the canvas creates it)

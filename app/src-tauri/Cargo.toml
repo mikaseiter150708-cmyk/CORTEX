@@ -11,11 +11,14 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+cortex-sys = { path = "../../crates/cortex-sys" }
 # spec 23: the development key of the Touch-ID proofs (debug builds with `dev-identity`); already in
 # the lock file through rustls
-ring = { version = "0.17", optional = true }
+ring = "0.17"
 serde_json = "1"
 sha2 = "0.10"
+# D-109: the app key's bytes are wiped after use
+zeroize = "1"
 tauri = { version = "2", features = ["tray-icon"] }
 # 07 §8.7: the updater (D-102). Asks only while `updates.check` is on and only when the release
 # configuration names a public key and an update address; a download whose signature does not match
@@ -37,7 +40,7 @@ tauri = { version = "2", features = ["tray-icon", "test"] }
 [features]
 # spec 23 §2: debug builds only — the app signs its Touch-ID proofs with the public test key of
 # crates/cortex/tests/fixtures/la/ (a release build with it does not compile)
-dev-identity = ["dep:ring"]
+dev-identity = []
 
 [lints]
 workspace = true

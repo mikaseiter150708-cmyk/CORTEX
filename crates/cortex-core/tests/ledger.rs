@@ -626,10 +626,7 @@ fn migrations_pragmas_and_tamper() {
         Db::open(&p, &KEY),
         Err(Error::MigrationTampered(3))
     ));
-    let mode =
-        std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&p).unwrap().permissions())
-            & 0o777;
-    assert_eq!(mode, 0o600);
+    assert_eq!(cortex_sys::rights::is_private(&p).ok(), Some(true));
 }
 
 #[test]

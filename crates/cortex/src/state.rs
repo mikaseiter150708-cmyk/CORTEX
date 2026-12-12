@@ -92,6 +92,7 @@ pub struct State {
     callers: crate::caller::Callers,
     /// Open Touch-ID challenges of the app (spec 23 §3).
     proofs: crate::la_proof::Proofs,
+    app_nonces: crate::app_trust::Nonces,
     /// The tutorial's demo record (08 §5.17): while it runs, `db()` and `home()` are its.
     tutorial: crate::tutorial::Tutorial,
     /// The built-in AI (spec 22): its helper process, started only by a job that needs it.
@@ -120,7 +121,7 @@ impl State {
     ) -> Self {
         let (bus, _) = broadcast::channel(4096);
         let callers = crate::caller::Callers::for_record(record.home.root());
-        Self {
+        let s = Self {
             record,
             clock: SystemClock,
             token,
@@ -144,9 +145,19 @@ impl State {
             mcp_asks: std::sync::OnceLock::new(),
             callers,
             proofs: crate::la_proof::Proofs::default(),
+            app_nonces: crate::app_trust::Nonces::default(),
             tutorial: crate::tutorial::Tutorial::default(),
             builtin: crate::builtin_api::Builtin::default(),
+        };
+        // the helper file pinned with the app (unsigned build, D-109)
+        if let Ok(r) = s.db().reader() {
+            let pin = cortex_core::db::get_setting(&r, crate::app_trust::HELPER_SETTING)
+                .ok()
+                .flatten()
+                .and_then(|v| v.as_str().map(str::to_string));
+            s.builtin.set_helper_pin(pin);
         }
+        s
     }
     /// The built-in AI (spec 22).
     pub fn builtin(&self) -> &crate::builtin_api::Builtin {
@@ -164,6 +175,11 @@ impl State {
     /// The open Touch-ID challenges (spec 23 §3).
     pub fn proofs(&self) -> &crate::la_proof::Proofs {
         &self.proofs
+    }
+
+    /// The nonces of the app's per-request proof (D-109).
+    pub fn app_nonces(&self) -> &crate::app_trust::Nonces {
+        &self.app_nonces
     }
     /// The cell of the MCP server (`crate::mcp_host::server`).
     pub fn mcp_cell(&self) -> &std::sync::OnceLock<std::sync::Arc<cortex_mcp::Mcp<State>>> {
