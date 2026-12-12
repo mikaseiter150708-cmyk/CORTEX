@@ -905,8 +905,8 @@ impl Callers {
         *self.mode.lock().unwrap_or_else(PoisonError::into_inner) = Mode::System;
     }
 
-    /// Every connection is `c` (tests).
-    #[cfg(test)]
+    /// Every connection is `c` (the macOS tests of spec 23).
+    #[cfg(all(test, target_os = "macos"))]
     pub fn fixed(&self, c: Caller) {
         *self.mode.lock().unwrap_or_else(PoisonError::into_inner) = Mode::Fixed(Box::new(c));
     }

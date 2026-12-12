@@ -853,6 +853,8 @@ mod tests {
         assert_eq!(fake.seen.lock().unwrap()[1].1, 1_234_567);
         assert!(is_installed(dir.path(), &e));
         assert_eq!(std::fs::read(path_of(dir.path(), &e)).unwrap(), data);
+        // Time Machine's exclusion: a Mac thing
+        #[cfg(target_os = "macos")]
         assert!(is_excluded_from_backup(&path_of(dir.path(), &e)));
         assert_eq!(
             installed(dir.path()).len(),

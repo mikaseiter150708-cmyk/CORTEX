@@ -24,9 +24,8 @@ use windows_sys::Win32::Foundation::{
     INVALID_HANDLE_VALUE, WAIT_TIMEOUT,
 };
 use windows_sys::Win32::Security::Authorization::{
-    ConvertSecurityDescriptorToStringSecurityDescriptorW, ConvertSidToStringSidW,
-    ConvertStringSecurityDescriptorToSecurityDescriptorW, GetNamedSecurityInfoW,
-    SetNamedSecurityInfoW, SDDL_REVISION_1, SE_FILE_OBJECT,
+    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW,
+    GetNamedSecurityInfoW, SetNamedSecurityInfoW, SDDL_REVISION_1, SE_FILE_OBJECT,
 };
 use windows_sys::Win32::Security::Credentials::{
     CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE,
@@ -319,12 +318,32 @@ pub fn protect(path: &Path, folder: bool) -> io::Result<()> {
     }
 }
 
-/// The owner (SID) and the access list (SDDL, `D:…`) of `path`.
-pub fn rights(path: &Path) -> io::Result<(Option<String>, String)> {
+/// What the access list of a file or folder says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rights {
+    /// The owner (SID as text).
+    pub owner: Option<String>,
+    /// The list is protected: nothing is inherited from the parent folder.
+    pub protected: bool,
+    /// Every entry: (allow entry, SID as text, always in full — never an alias such as `LA`).
+    pub entries: Vec<(bool, String)>,
+}
+
+/// `ACCESS_ALLOWED_ACE_TYPE` of `<winnt.h>`.
+const ACCESS_ALLOWED: u8 = 0;
+
+/// The owner and the entries of the access list of `path`.
+pub fn rights(path: &Path) -> io::Result<Rights> {
+    use windows_sys::Win32::Security::{
+        AclSizeInformation, GetAce, GetAclInformation, GetSecurityDescriptorControl,
+        ACCESS_ALLOWED_ACE, ACL_SIZE_INFORMATION, SE_DACL_PROTECTED,
+    };
     let p = wide(path.as_os_str());
     let mut owner: PSID = null_mut();
+    let mut dacl: *mut ACL = null_mut();
     let mut sd: PSECURITY_DESCRIPTOR = null_mut();
-    // SAFETY: `p` is NUL-terminated; `owner` points into `sd`, which the system allocates.
+    // SAFETY: `p` is NUL-terminated; `owner` and `dacl` point into `sd`, which the system
+    // allocates and `Local` frees after the last use below.
     let rc = unsafe {
         GetNamedSecurityInfoW(
             p.as_ptr(),
@@ -332,7 +351,7 @@ pub fn rights(path: &Path) -> io::Result<(Option<String>, String)> {
             OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
             &raw mut owner,
             null_mut(),
-            null_mut(),
+            &raw mut dacl,
             null_mut(),
             &raw mut sd,
         )
@@ -343,20 +362,46 @@ pub fn rights(path: &Path) -> io::Result<(Option<String>, String)> {
         ));
     }
     let sd = Local(sd);
-    let owner = sid_string(owner);
-    let mut text: PWSTR = null_mut();
-    // SAFETY: `sd.0` is the descriptor read above; the system allocates `text`.
-    ok(unsafe {
-        ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            sd.0,
-            SDDL_REVISION_1,
-            DACL_SECURITY_INFORMATION,
-            &raw mut text,
-            null_mut(),
-        )
-    })?;
-    let _free = Local(text.cast());
-    Ok((owner, from_wide(text)))
+    let (mut control, mut revision) = (0u16, 0u32);
+    // SAFETY: `sd.0` is the descriptor read above.
+    ok(unsafe { GetSecurityDescriptorControl(sd.0, &raw mut control, &raw mut revision) })?;
+    let mut entries = Vec::new();
+    if !dacl.is_null() {
+        // SAFETY: a plain structure the call fills.
+        let mut info: ACL_SIZE_INFORMATION = unsafe { std::mem::zeroed() };
+        // SAFETY: `dacl` points into `sd`; the buffer is an ACL_SIZE_INFORMATION.
+        ok(unsafe {
+            GetAclInformation(
+                dacl,
+                (&raw mut info).cast(),
+                u32::try_from(std::mem::size_of::<ACL_SIZE_INFORMATION>()).unwrap_or(0),
+                AclSizeInformation,
+            )
+        })?;
+        for k in 0..info.AceCount {
+            let mut ace: *mut c_void = null_mut();
+            // SAFETY: `k` is below the entry count of this list.
+            ok(unsafe { GetAce(dacl, k, &raw mut ace) })?;
+            // SAFETY: every entry starts with an ACE_HEADER; allow entries are ACCESS_ALLOWED_ACE
+            // with the SID starting at `SidStart`.
+            let (allow, sid) = unsafe {
+                let a = ace.cast::<ACCESS_ALLOWED_ACE>();
+                let allow = (*a).Header.AceType == ACCESS_ALLOWED;
+                let sid = if allow {
+                    sid_string((&raw mut (*a).SidStart).cast())
+                } else {
+                    None
+                };
+                (allow, sid)
+            };
+            entries.push((allow, sid.unwrap_or_default()));
+        }
+    }
+    Ok(Rights {
+        owner: sid_string(owner),
+        protected: control & SE_DACL_PROTECTED != 0,
+        entries,
+    })
 }
 
 /// Read a generic credential of Credential Manager (`None` if there is none).
@@ -666,4 +711,20 @@ pub fn kill(pid: u32) -> bool {
     let h = Owned(unsafe { OpenProcess(PROCESS_TERMINATE, 0, pid) });
     // SAFETY: a process handle with the terminate right.
     !h.0.is_null() && unsafe { TerminateProcess(h.0, 1) } != 0
+}
+
+/// The NTFS file index of `path` (the counterpart of an inode: it stays with the file across
+/// renames and changes for a new file of the same name).
+#[must_use]
+pub fn file_index(path: &Path) -> Option<u64> {
+    use std::os::windows::io::AsRawHandle as _;
+    use windows_sys::Win32::Storage::FileSystem::{
+        GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
+    };
+    let f = std::fs::File::open(path).ok()?;
+    // SAFETY: a plain structure the call fills.
+    let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
+    // SAFETY: `f` is an open file handle for the whole call.
+    let rc = unsafe { GetFileInformationByHandle(f.as_raw_handle(), &raw mut info) };
+    (rc != 0).then(|| (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow))
 }

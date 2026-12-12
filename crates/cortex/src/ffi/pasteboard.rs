@@ -237,7 +237,10 @@ pub fn write_concealed(name: Option<&str>, text: &str) -> Result<(), String> {
 }
 
 /// The text of one type on a pasteboard (tests and `cortex doctor`).
-#[cfg_attr(not(test), allow(dead_code, reason = "the read side serves the tests"))]
+#[cfg_attr(
+    any(not(test), not(target_os = "macos")),
+    allow(dead_code, reason = "the read side serves the macOS tests")
+)]
 pub fn read_type(name: Option<&str>, ty: &str) -> Result<Option<String>, String> {
     #[cfg(target_os = "macos")]
     {
@@ -251,7 +254,14 @@ pub fn read_type(name: Option<&str>, ty: &str) -> Result<Option<String>, String>
 }
 
 /// Give a named pasteboard back to the system.
-#[cfg_attr(not(test), allow(dead_code, reason = "the read side serves the tests"))]
+#[cfg_attr(
+    any(not(test), not(target_os = "macos")),
+    allow(dead_code, reason = "the read side serves the macOS tests")
+)]
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(clippy::unnecessary_wraps, reason = "the same answer as on the Mac")
+)]
 pub fn release_named(name: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {

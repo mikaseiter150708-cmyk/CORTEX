@@ -35,7 +35,7 @@ impl Resp {
 }
 
 /// The body of a chunked answer.
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 pub(crate) fn decode_chunked_pub(b: &[u8]) -> Vec<u8> {
     decode_chunked(b)
 }

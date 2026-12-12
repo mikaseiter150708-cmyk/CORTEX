@@ -1206,6 +1206,8 @@ mod tests {
         );
     }
 
+    // the family's memory as macOS measures it (`phys_footprint`)
+    #[cfg(target_os = "macos")]
     #[test]
     fn memory_lists_the_family_the_budgets_and_what_the_service_holds() {
         let s = service(false);

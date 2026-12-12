@@ -174,7 +174,7 @@ impl Builtin {
     }
 
     /// Use another helper program (tests: a debug `cortex-llm --test-engine`).
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub fn set_program(&self, program: PathBuf, args: Vec<String>, env: Vec<(String, String)>) {
         *self
             .program
@@ -183,7 +183,7 @@ impl Builtin {
     }
 
     /// Another view of the memory (tests).
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "macos"))]
     pub fn set_memory(&self, m: Arc<dyn Memory>) {
         *self
             .memory

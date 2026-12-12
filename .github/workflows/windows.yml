@@ -33,6 +33,9 @@ jobs:
     timeout-minutes: 90
     defaults: { run: { shell: bash } }
     steps:
+      # the repository's text is LF; Git for Windows would turn it into CRLF and the tests that
+      # compare prompts, fixtures and hashes with the spec's own text would differ
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
@@ -60,6 +63,9 @@ jobs:
     timeout-minutes: 120
     defaults: { run: { shell: bash } }
     steps:
+      # the repository's text is LF; Git for Windows would turn it into CRLF and the tests that
+      # compare prompts, fixtures and hashes with the spec's own text would differ
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2

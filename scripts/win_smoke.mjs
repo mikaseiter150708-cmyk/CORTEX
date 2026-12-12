@@ -222,16 +222,25 @@ let person = null;
 async function startPerson() {
   person = spawn(DEBUG_CLI, ["daemon", "--port", String(PORT)], {
     env: personEnv,
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
   });
+  let stderr = "";
+  let exited = null;
+  person.stderr.on("data", (d) => (stderr = (stderr + d).slice(-4000)));
+  person.on("exit", (code) => (exited = code));
   const ok = await waitFor(
-    async () => (await uds("GET", "/api/status")).status === 200,
+    async () =>
+      exited === null && (await uds("GET", "/api/status")).status === 200,
     120_000,
     300,
   );
   log(
     `person stand-in service (debug build of this commit, dev-identity) ${ok ? "answers" : "did not answer"} on the same record`,
   );
+  if (!ok) {
+    log(`  it ${exited === null ? "still runs" : `ended with ${exited}`}; pipes named cortex-*: ${cortexPipes().length}`);
+    for (const l of stderr.split("\n").slice(-15)) log(`  stderr: ${l.slice(0, 220)}`);
+  }
   return ok;
 }
 const cli = (args) => sh(DEBUG_CLI, args, { env: personEnv });

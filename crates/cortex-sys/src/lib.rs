@@ -81,10 +81,10 @@ pub mod rights {
         }
         #[cfg(windows)]
         {
-            let (_, dacl) = super::ffi_win::rights(p)?;
+            let r = super::ffi_win::rights(p)?;
             let me = super::ffi_win::current_user()
                 .ok_or_else(|| io::Error::other("the current user is not known"))?;
-            Ok(dacl_is_private(&dacl, &me))
+            Ok(entries_are_private(r.protected, &r.entries, &me))
         }
     }
 
@@ -112,8 +112,7 @@ pub mod rights {
         }
         #[cfg(windows)]
         {
-            let (owner, _) = super::ffi_win::rights(p)?;
-            let owner = owner.unwrap_or_default();
+            let owner = super::ffi_win::rights(p)?.owner.unwrap_or_default();
             Ok(
                 Some(owner.as_str()) == super::ffi_win::current_user().as_deref()
                     || Some(owner.as_str()) == super::ffi_win::current_owner().as_deref(),
@@ -121,21 +120,11 @@ pub mod rights {
         }
     }
 
-    /// An access list (SDDL `D:…`) is private when it is protected (`D:P`) and every entry is an
+    /// An access list is private when it is protected (nothing inherited) and every entry is an
     /// allow entry for `sid`.
     #[must_use]
-    pub fn dacl_is_private(dacl: &str, sid: &str) -> bool {
-        let Some(rest) = dacl.strip_prefix("D:") else {
-            return false;
-        };
-        let (flags, aces) = rest.split_at(rest.find('(').unwrap_or(rest.len()));
-        if !flags.contains('P') || aces.is_empty() {
-            return false;
-        }
-        aces.split(')').filter(|a| !a.is_empty()).all(|a| {
-            let f: Vec<&str> = a.trim_start_matches('(').split(';').collect();
-            f.len() >= 6 && f[0] == "A" && f[5] == sid
-        })
+    pub fn entries_are_private(protected: bool, entries: &[(bool, String)], sid: &str) -> bool {
+        protected && !entries.is_empty() && entries.iter().all(|(allow, s)| *allow && s == sid)
     }
 }
 
@@ -163,20 +152,32 @@ pub const fn uid() -> u32 {
     0
 }
 
-/// The person's home folder: `HOME` on Unix; on Windows `USERPROFILE` (where Claude Code keeps
-/// `.claude`), else `HOME`.
+/// The person's home folder: `HOME` on Unix; on Windows `HOME` when it is set (as Git Bash and
+/// tests set it), else `USERPROFILE` (where Claude Code keeps `.claude`).
 #[must_use]
 pub fn user_home() -> Option<std::path::PathBuf> {
     #[cfg(windows)]
     {
-        std::env::var_os("USERPROFILE")
+        std::env::var_os("HOME")
             .filter(|h| !h.is_empty())
-            .or_else(|| std::env::var_os("HOME").filter(|h| !h.is_empty()))
+            .or_else(|| std::env::var_os("USERPROFILE").filter(|h| !h.is_empty()))
             .map(std::path::PathBuf::from)
     }
     #[cfg(not(windows))]
     {
         std::env::var_os("HOME").map(std::path::PathBuf::from)
+    }
+}
+
+/// A relative path as CORTEX stores it: parts joined by `/` on every system (Windows writes `\`,
+/// D-104), so a record, an archive or an import reads the same on a Mac and on Windows.
+#[must_use]
+pub fn slash(p: &std::path::Path) -> String {
+    let s = p.to_string_lossy();
+    if cfg!(windows) {
+        s.replace('\\', "/")
+    } else {
+        s.into_owned()
     }
 }
 
@@ -198,16 +199,18 @@ pub fn parent_pid() -> Option<u32> {
 }
 
 /// What names a file across renames, to tell a rotated log from the one read before: the inode on
-/// Unix, the creation time (100 ns units) on Windows, where a rotated file is a new file.
+/// Unix, the NTFS file index on Windows (the file's creation time when the index cannot be read).
 #[must_use]
-pub fn file_id(m: &std::fs::Metadata) -> u64 {
+pub fn file_id(path: &std::path::Path, m: &std::fs::Metadata) -> u64 {
     #[cfg(unix)]
     {
+        let _ = path;
         std::os::unix::fs::MetadataExt::ino(m)
     }
     #[cfg(windows)]
     {
-        std::os::windows::fs::MetadataExt::creation_time(m)
+        ffi_win::file_index(path)
+            .unwrap_or_else(|| std::os::windows::fs::MetadataExt::creation_time(m))
     }
 }
 
@@ -413,27 +416,27 @@ mod tests {
 
     #[test]
     fn private_access_lists() {
-        let me = "S-1-5-21-1-2-3-1001";
-        assert!(rights::dacl_is_private(
-            &format!("D:P(A;OICI;FA;;;{me})"),
-            me
-        ));
-        assert!(rights::dacl_is_private(&format!("D:PAI(A;;FA;;;{me})"), me));
+        let me = "S-1-5-21-1-2-3-500";
+        let e = |list: &[(bool, &str)]| -> Vec<(bool, String)> {
+            list.iter().map(|(a, s)| (*a, (*s).to_string())).collect()
+        };
+        assert!(rights::entries_are_private(true, &e(&[(true, me)]), me));
         // not protected: the parent's entries come in
-        assert!(!rights::dacl_is_private(&format!("D:(A;;FA;;;{me})"), me));
+        assert!(!rights::entries_are_private(false, &e(&[(true, me)]), me));
         // another entry (Administrators, Everyone, another user)
-        assert!(!rights::dacl_is_private(
-            &format!("D:P(A;;FA;;;{me})(A;;FA;;;BA)"),
+        assert!(!rights::entries_are_private(
+            true,
+            &e(&[(true, me), (true, "S-1-5-32-544")]),
             me
         ));
-        assert!(!rights::dacl_is_private(
-            &format!("D:P(A;;FA;;;{me})(A;;FR;;;WD)"),
+        assert!(!rights::entries_are_private(
+            true,
+            &e(&[(true, me), (true, "S-1-1-0")]),
             me
         ));
         // a deny entry is not "only me" either
-        assert!(!rights::dacl_is_private(&format!("D:P(D;;FA;;;{me})"), me));
-        assert!(!rights::dacl_is_private("D:P", me));
-        assert!(!rights::dacl_is_private("", me));
+        assert!(!rights::entries_are_private(true, &e(&[(false, "")]), me));
+        assert!(!rights::entries_are_private(true, &[], me));
     }
 
     #[test]

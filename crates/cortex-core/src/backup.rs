@@ -413,12 +413,12 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) -> Result<()>
         if t.is_dir() {
             walk(root, &p, out)?;
         } else if t.is_file() {
+            // `/` inside the archive on every system (Windows paths use `\`, D-104)
             let rel = p
                 .strip_prefix(root)
                 .map_err(|e| Error::Invalid(e.to_string()))?
-                .to_string_lossy()
-                .into_owned();
-            out.push((rel, p));
+                .to_path_buf();
+            out.push((cortex_sys::slash(&rel), p));
         }
     }
     Ok(())

@@ -47,7 +47,8 @@ fn set_cursor(conn: &Connection, source: &str, file: &Path, offset: u64, now: i6
         params![
             source,
             file.to_string_lossy(),
-            m.as_ref().map(|m| i64::try_from(cortex_sys::file_id(m)).unwrap_or(0)),
+            m.as_ref()
+                .map(|m| i64::try_from(cortex_sys::file_id(file, m)).unwrap_or(0)),
             i64::try_from(offset).unwrap_or(i64::MAX),
             m.as_ref()
                 .and_then(|m| m.modified().ok())
@@ -122,7 +123,7 @@ pub fn tail_file(db: &Db, clock: &dyn Clock, root: &Path, file: &Path) -> Result
     };
     let meta = std::fs::metadata(file)?;
     if offset > meta.len()
-        || inode.is_some_and(|i| u64::try_from(i).unwrap_or(0) != cortex_sys::file_id(&meta))
+        || inode.is_some_and(|i| u64::try_from(i).unwrap_or(0) != cortex_sys::file_id(file, &meta))
     {
         offset = 0; // rotated or rewritten: dedupe prevents doubles (04 §3.5 point 3)
     }

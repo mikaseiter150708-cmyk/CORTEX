@@ -105,7 +105,7 @@ fn page(root: &Path, file: &Path, journal: bool, opts: &FileOptions<'_>) -> Resu
         .map_or_else(|| stem.replace("___", "/"), str::to_string);
     let rel = file
         .strip_prefix(root)
-        .map_or_else(|_| stem.clone(), |p| p.to_string_lossy().into_owned());
+        .map_or_else(|_| stem.clone(), cortex_sys::slash);
     let mut meta = json!({"path": rel});
     let tags = tc::tags(props.get("tags"));
     if !tags.is_empty() {

@@ -408,7 +408,7 @@ pub const CS_RUNTIME: u32 = 0x1_0000;
 /// `CS_DEBUGGED`: a debugger is (or was) attached.
 pub const CS_DEBUGGED: u32 = 0x1000_0000;
 /// `CS_PLATFORM_BINARY`: part of macOS.
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 pub const CS_PLATFORM_BINARY: u32 = 0x400_0000;
 
 /// The running image `token` names is valid, hardened, not open to other processes' task ports
@@ -453,10 +453,10 @@ mod win {
     /// Parent, user, start time of a process (no terminal).
     pub fn bsd(pid: i32) -> Option<Bsd> {
         let p = u32::try_from(pid).ok()?;
-        let ppid = win::processes()
+        let parent = win::processes()
             .into_iter()
             .find(|(id, _, _)| *id == p)
-            .map(|(_, parent, _)| parent)?;
+            .map(|(_, up, _)| up)?;
         let me = win::current_user();
         let uid = if me.is_some() && win::process_user(p) == me {
             cortex_sys::uid()
@@ -465,7 +465,7 @@ mod win {
         };
         let start = win::start_time(p).unwrap_or(0);
         Some(Bsd {
-            ppid: i32::try_from(ppid).unwrap_or(0),
+            ppid: i32::try_from(parent).unwrap_or(0),
             uid,
             ctty: false,
             tdev: u32::MAX,

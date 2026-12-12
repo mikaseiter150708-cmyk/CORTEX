@@ -180,7 +180,12 @@ fn other_value(key: &str, default: &Value) -> Option<Value> {
             json!({"kind": "searxng", "url": "https://search.invented.example"})
         }
         "reader.review.count" => json!(7),
-        "vault.path" => json!("/tmp/invented-vault"),
+        // an absolute path on this system (`/tmp/…` is not absolute on Windows)
+        "vault.path" => json!(if cfg!(windows) {
+            r"C:\invented-vault"
+        } else {
+            "/tmp/invented-vault"
+        }),
         "council.max_cost_usd" => json!(1.25),
         _ => match default.as_bool() {
             Some(b) => json!(!b),
@@ -351,12 +356,7 @@ fn every_network_caller_in_the_code_has_a_row() {
             // only the code before the file's test module counts
             let code = text.split("#[cfg(test)]").next().unwrap_or("");
             if needles.iter().any(|n| code.contains(n)) {
-                let rel = path
-                    .strip_prefix(&root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .to_string();
-                found.push(rel);
+                found.push(cortex_sys::slash(path.strip_prefix(&root).unwrap()));
             }
         }
     }

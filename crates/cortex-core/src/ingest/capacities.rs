@@ -83,7 +83,7 @@ pub fn parse_with(path: &Path, opts: &FileOptions<'_>) -> Result<Vec<Parsed>> {
         let (mut front, body) = tc::split_front(&content);
         let rel = file
             .strip_prefix(root)
-            .map_or_else(|_| text::stem(&file), |p| p.to_string_lossy().into_owned());
+            .map_or_else(|_| text::stem(&file), cortex_sys::slash);
         let kind = front
             .remove("type")
             .and_then(|v| v.as_str().map(str::to_string))

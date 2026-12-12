@@ -208,7 +208,8 @@ mod tests {
         std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
     }
 
-    /// Serves `/latest.json` (version 9.9.9 for both Mac architectures) and `/CORTEX.app.tar.gz`;
+    /// Serves `/latest.json` (version 9.9.9 for both Mac architectures and Windows x64) and
+    /// `/CORTEX.app.tar.gz`;
     /// returns the base address and the log of requested paths.
     fn fake_server() -> (String, Arc<Mutex<Vec<String>>>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -223,6 +224,9 @@ mod tests {
             "platforms": {
                 "darwin-aarch64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
                 "darwin-x86_64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
+                // the same signed test archive under the Windows key: the updater's check, download
+                // and signature test are what is tested here, not the installer format
+                "windows-x86_64": {"signature": sig.trim(), "url": format!("{base}/CORTEX.app.tar.gz")},
             }
         })
         .to_string()

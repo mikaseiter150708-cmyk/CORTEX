@@ -837,7 +837,7 @@ fn parse_note(
     let id_path = opts.identity_path(&path);
     let id_rel = id_path
         .strip_prefix(text::absolute(&tree.root))
-        .map_or_else(|_| rel.to_string(), |p| p.to_string_lossy().into_owned());
+        .map_or_else(|_| rel.to_string(), cortex_sys::slash);
     let messages: Vec<NormMessage> = text::sections(&blocks(body), "\n")
         .iter()
         .map(|s| {

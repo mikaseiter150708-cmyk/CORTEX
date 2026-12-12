@@ -2876,7 +2876,9 @@ Mac path is unchanged.
   and the access list; a folder others can read is set private, as mode 755 was set to 700.
 - **Where things live.** The record: `%APPDATA%\CORTEX`. Logs: `<record>\logs`. Claude Code's
   settings and projects: `%USERPROFILE%\.claude`. Cursor: `%APPDATA%\Cursor\User`. The person's
-  home folder is `USERPROFILE`.
+  home folder is `HOME` when it is set (Git Bash sets it), else `USERPROFILE`. The tools of the MCP
+  host refuse the Windows key stores as they refuse `~/Library/Keychains` (`AppData\Roaming\Microsoft\Credentials`,
+  `…\Protect`, `AppData\Local\Microsoft\Credentials`, `…\Vault`).
 - **Keys.** The master key, the IMAP password and the Touch-ID key's item are generic credentials of
   Windows Credential Manager (`app.cortex.master-key:<record folder>`, …), kept by Windows for the
   signed-in user (DPAPI). Unlike a keychain item of a signed Mac app they carry no per-app access
@@ -2903,7 +2905,12 @@ Mac path is unchanged.
   critical). No load average. The tray icon is the menu bar's counterpart (Tauri's tray works on
   both). Locking when the screen locks or the PC sleeps is not watched on Windows yet (the record
   still locks after its idle time). The native approval panel is not built on Windows (requests wait
-  in the window). Rotated log files are told apart by their creation time instead of the inode.
+  in the window). Rotated log files are told apart by the NTFS file index instead of the inode.
+- **Windows' own rules.** The main thread of `cortex.exe` and the app gets 8 MB of stack, as on the
+  Mac (Windows gives 1 MB, and the command line overflowed it). Relative paths CORTEX stores or packs
+  (import paths, the daily note's file, the backup's entries) use `/` on every system. An open file
+  cannot be deleted on Windows: the tutorial's demo record of an earlier run stays open for the life
+  of the service, so a new run takes a folder of its own and the old ones go at a later start.
 Principles: one code base; fail closed where Windows cannot prove what the Mac proves; say what
 differs.
 Reversible: yes.

@@ -1196,6 +1196,8 @@ impl cortex_core::studio::voice::Voice for Cloud {
 
 /// N1: the overview is read aloud into one file, every line with its start and end, so the player
 /// can show the line being read and "Interrupt and ask" knows where it stopped.
+// the local voice is macOS's (`say`, `afinfo`)
+#[cfg(target_os = "macos")]
 #[test]
 fn the_audio_overview_is_read_by_a_local_voice_line_by_line() {
     let c = corpus();

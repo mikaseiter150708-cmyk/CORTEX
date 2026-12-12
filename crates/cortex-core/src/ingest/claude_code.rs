@@ -441,11 +441,7 @@ pub fn read_memory(path: &Path, root: &Path) -> std::io::Result<Chunk> {
     let raw = std::fs::read(path)?;
     let text = cortex_verify::hash::normalize_bytes(&raw);
     let (front, body) = split_frontmatter(&text);
-    let rel = path
-        .strip_prefix(root)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .into_owned();
+    let rel = cortex_sys::slash(path.strip_prefix(root).unwrap_or(path));
     let mtime = std::fs::metadata(path)
         .and_then(|m| m.modified())
         .ok()

@@ -731,6 +731,7 @@ mod tests {
         assert!(a["backup"]
             .as_str()
             .unwrap()
+            .replace('\\', "/")
             .contains("backups/config/cursor"));
         assert_eq!(a["restart"], Value::Null);
         let after: Value =
