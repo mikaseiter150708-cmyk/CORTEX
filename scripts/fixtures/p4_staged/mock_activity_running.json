@@ -1,0 +1,1299 @@
+{
+ "/api/builtin": {
+  "subscription_found": false,
+  "bench": null,
+  "offer": {
+   "offered": "yes",
+   "tier": "medium",
+   "default": "qwen3.5-4b",
+   "choices": [
+    "qwen3.5-4b"
+   ]
+  },
+  "engine": "builtin",
+  "mode": "no_ai",
+  "model": null,
+  "tier": "small",
+  "choices": [
+   {
+    "name": "qwen3.5-4b",
+    "display": "Qwen3.5 4B",
+    "version": "3.5",
+    "tier": "small",
+    "default": true,
+    "license": "Apache-2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "notice": "Qwen3.5-4B by the Qwen team, Alibaba Cloud (GGUF by Unsloth AI), Apache License 2.0.",
+    "size_bytes": 2740937888,
+    "size": "2.7 GB",
+    "params_b": 4.0,
+    "context": 8192,
+    "languages": [
+     "de",
+     "en"
+    ],
+    "host": "huggingface.co",
+    "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "installed": false,
+    "partial_bytes": 1123000000,
+    "measured": {
+     "device": "Apple M2 Pro, 16 GB (the owner's Mac, under its usual load)",
+     "date": "2026-12-05",
+     "words_per_s": 20.6,
+     "tokens_in_per_s": 488.0,
+     "tokens_out_per_s": 26.1,
+     "load_s": 5.9,
+     "extra_mb": 392.0,
+     "tasks": {
+      "ask": {
+       "cases": 40,
+       "f1": 1.0,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": null,
+       "raw_quote_share": null,
+       "s_per_case": 4.315,
+       "critic": null,
+       "quality": "full",
+       "note": "F1 1.000 \u2265 0.80"
+      },
+      "classify": {
+       "cases": 200,
+       "f1": 0.9838,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": null,
+       "raw_quote_share": null,
+       "s_per_case": 13.5371,
+       "critic": null,
+       "quality": "full",
+       "note": "F1 0.984 \u2265 0.80"
+      },
+      "facts": {
+       "cases": 120,
+       "f1": 0.8205,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": 1.0,
+       "raw_quote_share": 1.0,
+       "s_per_case": 18.9244,
+       "critic": null,
+       "quality": "full",
+       "note": "F1 0.821 \u2265 0.70"
+      },
+      "lessons": {
+       "cases": 80,
+       "f1": 0.9639,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": 1.0,
+       "raw_quote_share": 1.0,
+       "s_per_case": 10.8934,
+       "critic": null,
+       "quality": "full",
+       "note": "F1 0.964 \u2265 0.80"
+      },
+      "notes": {
+       "cases": 30,
+       "f1": null,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": null,
+       "raw_quote_share": null,
+       "s_per_case": 26.3737,
+       "critic": null,
+       "quality": null,
+       "note": "waiting for the critic"
+      },
+      "prefs": {
+       "cases": 60,
+       "f1": 0.8636,
+       "reference_f1": null,
+       "json_valid": 1.0,
+       "quote_fidelity": 1.0,
+       "raw_quote_share": 1.0,
+       "s_per_case": 4.9316,
+       "critic": null,
+       "quality": "full",
+       "note": "F1 0.864 \u2265 0.75"
+      }
+     }
+    }
+   }
+  ],
+  "installed": [],
+  "quality": {
+   "ask": "no_ai",
+   "classify": "no_ai",
+   "facts": "no_ai",
+   "lessons": "no_ai",
+   "notes": "no_ai",
+   "prefs": "no_ai"
+  },
+  "quality_lines": [
+   "Sorting: No-AI method (no model chosen yet)",
+   "Facts: No-AI method (no model chosen yet)",
+   "Lessons: No-AI method (no model chosen yet)",
+   "Preferences and decisions: No-AI method (no model chosen yet)",
+   "Notes: No-AI method (no model chosen yet)",
+   "Ask: No-AI method (no model chosen yet)"
+  ],
+  "helper": null,
+  "pause_ms": 0,
+  "download": {
+   "job": "job_01DEMO",
+   "status": "running",
+   "progress": 0.4097137716679262,
+   "detail": {
+    "done": 1123000000,
+    "total": 2740937888,
+    "bytes_per_s": 18400000,
+    "eta_s": 88
+   },
+   "error": null
+  },
+  "leave": {
+   "name": "Model download",
+   "host": "huggingface.co",
+   "last": null
+  },
+  "runtime": {
+   "name": "llama.cpp",
+   "version": "v1.1.1",
+   "license": "MIT",
+   "license_url": "https://github.com/ggml-org/llama.cpp/blob/v1.1.1/LICENSE",
+   "notice": "llama.cpp v1.1.1 (commit 1579b025) and ggml: Copyright (c) 2023-2026 The ggml authors. MIT License."
+  },
+  "free_disk": 18154459136,
+  "catalogue": {
+   "this_tier": "medium",
+   "models": [
+    {
+     "name": "qwen3.5-4b",
+     "display": "Qwen3.5 4B",
+     "version": "3.5",
+     "tier": "small",
+     "default": true,
+     "license": "Apache-2.0",
+     "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+     "notice": "Qwen3.5-4B by the Qwen team, Alibaba Cloud (GGUF by Unsloth AI), Apache License 2.0.",
+     "size_bytes": 2740937888,
+     "size": "2.7 GB",
+     "params_b": 4.0,
+     "context": 8192,
+     "languages": [
+      "de",
+      "en"
+     ],
+     "host": "huggingface.co",
+     "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+     "installed": true,
+     "partial_bytes": 0,
+     "measured": {
+      "device": "Apple M2 Pro, 16 GB (the owner's Mac, under its usual load)",
+      "date": "2026-12-05",
+      "words_per_s": 20.6,
+      "tokens_in_per_s": 488.0,
+      "tokens_out_per_s": 26.1,
+      "load_s": 5.9,
+      "extra_mb": 392.0,
+      "tasks": {
+       "ask": {
+        "cases": 40,
+        "f1": 1.0,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": null,
+        "raw_quote_share": null,
+        "s_per_case": 4.315,
+        "critic": null,
+        "quality": "full",
+        "note": "F1 1.000 \u2265 0.80"
+       },
+       "classify": {
+        "cases": 200,
+        "f1": 0.9838,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": null,
+        "raw_quote_share": null,
+        "s_per_case": 13.5371,
+        "critic": null,
+        "quality": "full",
+        "note": "F1 0.984 \u2265 0.80"
+       },
+       "facts": {
+        "cases": 120,
+        "f1": 0.8205,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": 1.0,
+        "raw_quote_share": 1.0,
+        "s_per_case": 18.9244,
+        "critic": null,
+        "quality": "full",
+        "note": "F1 0.821 \u2265 0.70"
+       },
+       "lessons": {
+        "cases": 80,
+        "f1": 0.9639,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": 1.0,
+        "raw_quote_share": 1.0,
+        "s_per_case": 10.8934,
+        "critic": null,
+        "quality": "full",
+        "note": "F1 0.964 \u2265 0.80"
+       },
+       "notes": {
+        "cases": 30,
+        "f1": null,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": null,
+        "raw_quote_share": null,
+        "s_per_case": 26.3737,
+        "critic": null,
+        "quality": null,
+        "note": "waiting for the critic"
+       },
+       "prefs": {
+        "cases": 60,
+        "f1": 0.8636,
+        "reference_f1": null,
+        "json_valid": 1.0,
+        "quote_fidelity": 1.0,
+        "raw_quote_share": 1.0,
+        "s_per_case": 4.9316,
+        "critic": null,
+        "quality": "full",
+        "note": "F1 0.864 \u2265 0.75"
+       }
+      }
+     },
+     "allowed": true
+    }
+   ],
+   "not_offered": [
+    {
+     "name": "qwen3.5-9b",
+     "display": "Qwen3.5 9B",
+     "tier": "medium",
+     "reason": "Measured, not taken: on the reference Mac it never had the free memory it needs to load, and it was three times slower than Qwen3.5 4B."
+    },
+    {
+     "name": "ministral-3-3b",
+     "display": "Ministral 3 3B",
+     "tier": "small",
+     "reason": "Measured, not taken: weaker at facts and lessons, and its working memory is far above the 350 MB limit."
+    }
+   ],
+   "empty_tiers": [
+    {
+     "tier": "large",
+     "reason": "No model for Macs with 32 GB or more has been measured yet. Such a Mac uses Qwen3.5 4B."
+    }
+   ]
+  }
+ },
+ "/api/jobs": {
+  "jobs": [
+   {
+    "id": "job_01DEMO",
+    "type": "model_download",
+    "payload": {
+     "model": "qwen3.5-4b"
+    },
+    "status": "running",
+    "priority": 1,
+    "progress": 0.4097137716679262,
+    "progress_detail": {
+     "done": 1123000000,
+     "total": 2740937888,
+     "bytes_per_s": 18400000,
+     "eta_s": 88
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587178406
+   },
+   {
+    "id": "job_01M96F7S7KAKXTJW71APEWPXFY",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796587020000,
+     "until": 1796587380000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587382003
+   },
+   {
+    "id": "job_01M96F6TSMJNTYCRJTVGZFXC3H",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796587020000,
+     "until": 1796587320000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587350836
+   },
+   {
+    "id": "job_01M96F5YMKEQ5QMN4RBWPH8Y99",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586960000,
+     "until": 1796587320000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587322002
+   },
+   {
+    "id": "job_01M96F441VDEY5D9EMX2XAMC9K",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586900000,
+     "until": 1796587260000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587262009
+   },
+   {
+    "id": "job_01M96F29FAMN1RJKX3BQ2E8DPY",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586840000,
+     "until": 1796587200000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587202024
+   },
+   {
+    "id": "job_01M96F0EVQXPWCPQ64GTS0RV5D",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586780000,
+     "until": 1796587140000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587142001
+   },
+   {
+    "id": "job_01M96EYM8KW3TB3CB305SNDMZB",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586720000,
+     "until": 1796587080000,
+     "minutes": 1,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587082003
+   },
+   {
+    "id": "job_01M96EWSNJ8CVPSSZTRS8NW8JZ",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586660000,
+     "until": 1796587020000,
+     "minutes": 1,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796587022001
+   },
+   {
+    "id": "job_01M96EVXRMMH7MJTQR7QQMACA4",
+    "type": "reconcile_facts",
+    "payload": {},
+    "status": "done",
+    "priority": 24,
+    "progress": 1.0,
+    "progress_detail": {
+     "candidates": 1012,
+     "created": 9,
+     "refinements": 0,
+     "superseded": 0,
+     "history": 0,
+     "disputed": 0,
+     "retracted": 0,
+     "duplicates": 1003,
+     "dropped": 0,
+     "waiting_entities": 0,
+     "judged": 0,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EVXYGJCQ763SQJM15G73A",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "done": 1012
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586993425
+   },
+   {
+    "id": "job_01M96ETZ6EFGD1H1RJ4XB9CG10",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586600000,
+     "until": 1796586960000,
+     "minutes": 1,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586962120
+   },
+   {
+    "id": "job_01M96ESCJAT9J8VNR17BQ6STSP",
+    "type": "resolve_entities",
+    "payload": {},
+    "status": "done",
+    "priority": 24,
+    "progress": 1.0,
+    "progress_detail": {
+     "candidates": 20359,
+     "known": 19391,
+     "created": 795,
+     "merged_auto": 173,
+     "merged_llm": 0,
+     "distinct": 0,
+     "asked": 737,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96ESGXECEGZ8K4JDGAF3XNT",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "done": 20359
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586910282
+   },
+   {
+    "id": "job_01M96ES6FMP1S2NDYNXRY5HK9S",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586540000,
+     "until": 1796586900000,
+     "minutes": 1,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586904050
+   },
+   {
+    "id": "job_01M96EQFBHYG8G1AMJJZ5RTDS7",
+    "type": "detect_outcomes",
+    "payload": {},
+    "status": "done",
+    "priority": 24,
+    "progress": 1.0,
+    "progress_detail": {
+     "conversations": 1908,
+     "records": 1,
+     "matched": 0,
+     "outcomes": 0,
+     "asked": 0,
+     "dropped": 0,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96ESCM9CM1T50HPNQQ5TS5Y",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1908
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586847601
+   },
+   {
+    "id": "job_01M96EQ9XNKXJFK97YJW9RM4CX",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586480000,
+     "until": 1796586840000,
+     "minutes": 1,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586842037
+   },
+   {
+    "id": "job_01M96EPXHHCERMKXVXH8R0ARXK",
+    "type": "write_notes",
+    "payload": {},
+    "status": "done",
+    "priority": 15,
+    "progress": 1.0,
+    "progress_detail": {
+     "targets": 51,
+     "created": 44,
+     "updated": 0,
+     "unchanged": 0,
+     "suggested": 0,
+     "thin": 7,
+     "statements": [
+      691,
+      0,
+      0
+     ],
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "files": 44,
+     "human_edits": 0,
+     "edited_outside": 0,
+     "notes": [
+      "note_01M96EWBYHQF4J0BTKTNT9A9B6",
+      "note_01M96EWC1N6H6TT0QVZFADGY88",
+      "note_01M96EWC3PSZQEDMBF77Z70E7V",
+      "note_01M96EWC4NM1C09FJ7WRZ0V7EW",
+      "note_01M96EWC6VBANPKEZN5TY5ZXJG",
+      "note_01M96EWC947589FYE3K4N664V2",
+      "note_01M96EWCB5STNCWFE2K8CFDG2S",
+      "note_01M96EWCD25WX7WGAWG9KKJVA6",
+      "note_01M96EWCFZV3ZCGPJVBGYH8VPN",
+      "note_01M96EWCM2MY230VHCCT90KDBH",
+      "note_01M96EWCZ2TN8RNDT4SH838DAH",
+      "note_01M96EWD1QW7S1QMGXDHXKG837",
+      "note_01M96EWD7EATT5PRZ5NDZ063VN",
+      "note_01M96EWDA2Z952SVC36NX0WYZA",
+      "note_01M96EWDBZ9E5HSYWDBW8D8P20",
+      "note_01M96EWDD2N60RBW98213FG8X1",
+      "note_01M96EWDEK10F88VNVM2YF78FB",
+      "note_01M96EWDGX4R2CT5Z4VA4H9D0C",
+      "note_01M96EWDJMRM2GR1EPH5VWPVA9",
+      "note_01M96EWDKN0TTW89YC2P2QVF41",
+      "note_01M96EWDMQJH4C3H8AM0KC2RFV",
+      "note_01M96EWDNHX9WJXY0YHVSWXHC5",
+      "note_01M96EWDPXJT16T7N0WNY69E10",
+      "note_01M96EWDRG4A4ARJ1439D3AV7F",
+      "note_01M96EWDSA8DY46EEBKBKE289V",
+      "note_01M96EWDTK4D4A0ZT0WS285384",
+      "note_01M96EWDVHAQXA9H0K2FXW7BT0",
+      "note_01M96EWDY9T8H5P07XBBR414RC",
+      "note_01M96EWDZWAYPYA05CA1171BX1",
+      "note_01M96EWE10W0D6T16WT2YB4EG4",
+      "note_01M96EWE43H2ZFP982KDA18RBH",
+      "note_01M96EWE52YS2Q0VGR5ZDAY91N",
+      "note_01M96EWE661ZAC6HFGNQ22539G",
+      "note_01M96EWE74S3NN183TSJF8SCHC",
+      "note_01M96EWE855YW2VX13366EZKV5",
+      "note_01M96EWECMSJJZ6Z2F7385REZW",
+      "note_01M96EWEE6TRV7WRM4NVCRD9PP",
+      "note_01M96EWEGHQBPCF4KTKXP1WKD6",
+      "note_01M96EWEMH3NNFK1A1D4W99M4D",
+      "note_01M96EWEPSC60ZZGATNQREMTET",
+      "note_01M96EWES6ZR1JM7JN86D29K9K",
+      "note_01M96EWEV0KQVPS5GSFVT7Q06D",
+      "note_01M96EWEXMN7QHBKXSF5WKT1ND",
+      "note_01M96EWEZRDTRJP4MX3QHJM96A"
+     ],
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EWBWRERJQ0SPM7TSS1WY6",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "project:prj_01M96EMMHMFF9KB0KMBJ7ACWKG",
+     "done": 51
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586829361
+   },
+   {
+    "id": "job_01M96EPSMXH0VQA2F3A0DC4Y8Q",
+    "type": "merge_lessons",
+    "payload": {},
+    "status": "done",
+    "priority": 28,
+    "progress": 1.0,
+    "progress_detail": {
+     "candidates": 621,
+     "created": 614,
+     "joined": 7,
+     "reread": 0,
+     "merged_lessons": 0,
+     "retired": 0,
+     "restored": 0,
+     "conflicts": 0,
+     "suggestions": 0,
+     "dropped": 0,
+     "held": 0,
+     "violated": [],
+     "fallbacks": 0,
+     "without_embeddings": true,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EPSPX9BZYBTCC4C17DZS6"
+    },
+    "checkpoint": {
+     "done": 621
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586825373
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350F",
+    "type": "detect_lessons",
+    "payload": {},
+    "status": "done",
+    "priority": 28,
+    "progress": 1.0,
+    "progress_detail": {
+     "conversations": 1908,
+     "signals": 4552,
+     "moments": 712,
+     "candidates": 621,
+     "rejected": 91,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "retired": 0,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EPM9RRXH598TNHS3T4A2P",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1908
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350G",
+    "type": "extract_conv",
+    "payload": {},
+    "status": "done",
+    "priority": 24,
+    "progress": 1.0,
+    "progress_detail": {
+     "conversations": 1910,
+     "entities": 20359,
+     "facts": 1012,
+     "windows": 0,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "warnings": 0,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96ES6SCED4E8C8CX6TYT012",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1910
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350H",
+    "type": "extract_prefs_decisions",
+    "payload": {},
+    "status": "done",
+    "priority": 27,
+    "progress": 1.0,
+    "progress_detail": {
+     "conversations": 1908,
+     "selected": 781,
+     "preferences": 0,
+     "decisions": 0,
+     "joined": 0,
+     "superseded": 0,
+     "revisited": 0,
+     "dead_ends": 0,
+     "candidates": 169,
+     "conflicts": 0,
+     "dropped": 0,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EPXK4QS3NSMKFD0G9AN8W",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1908
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350J",
+    "type": "extract_directions",
+    "payload": {},
+    "status": "done",
+    "priority": 25,
+    "progress": 1.0,
+    "progress_detail": {
+     "conversations": 1908,
+     "selected": 1052,
+     "directions": 324,
+     "dead_ends": 12,
+     "joined": 1560,
+     "outcomes": 0,
+     "asked": 0,
+     "check_dates": 0,
+     "dropped": 0,
+     "fallbacks": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EQ1N9CC2M002VTPEA7D6Q",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1908
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350K",
+    "type": "assign_folders",
+    "payload": {},
+    "status": "done",
+    "priority": 24,
+    "progress": 1.0,
+    "progress_detail": {
+     "basis": "lexical.v1",
+     "units": 1910,
+     "assigned": 0,
+     "clustered": 1778,
+     "clusters": 26,
+     "folders_created": 26,
+     "folders_kept": 0,
+     "folders_dissolved": 0,
+     "filed": 1607,
+     "unnamed": 0,
+     "merge_suggestions": 0,
+     "model_calls": 0,
+     "fallback_reason": null,
+     "waiting_budget": null,
+     "stopped": false,
+     "run_id": "run_01M96EQFG7XTE33M3XA2Y26TCN",
+     "no_ai_run_id": null
+    },
+    "checkpoint": {
+     "after": "conversation:conv_01M96EMZ4RR6Y5Q9SZ7TE8ZQ00",
+     "done": 1910
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96EPM1XK30ZXAZ1AMNR350M",
+    "type": "classify_fields",
+    "payload": {},
+    "status": "done",
+    "priority": 23,
+    "progress": 1.0,
+    "progress_detail": {
+     "run_id": "run_01M96EVZBJPY6AJYKRYRFJAZYR",
+     "mode": "no_ai",
+     "seen": 50051,
+     "by_keywords": 38797,
+     "by_model": 0,
+     "by_centroid": 0,
+     "by_conversation": 11215,
+     "unplaced": 39,
+     "human": 0,
+     "model_calls": 0,
+     "model_note": "mode_no_ai",
+     "rows": 68250,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0.0,
+     "stopped": false
+    },
+    "checkpoint": {
+     "cursor": 50051
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586819645
+   },
+   {
+    "id": "job_01M96ENFP9MS6MBS2F2SW0FX89",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1796586420000,
+     "until": 1796586780000,
+     "minutes": 1,
+     "records": 50051,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586782409
+   },
+   {
+    "id": "job_01M96EN9S20SFTHPFNGJ14QMCC",
+    "type": "classify",
+    "payload": {},
+    "status": "done",
+    "priority": 25,
+    "progress": 1.0,
+    "progress_detail": {
+     "run_id": "run_01M96EN9XTPV95Z848EGDHVJMF",
+     "mode": "no_ai",
+     "todo": 50051,
+     "classified": 50051,
+     "by_rule": {
+      "R1": 1194,
+      "R2": 3613,
+      "R5": 5795,
+      "R6": 145,
+      "R7": 2,
+      "R8": 22090,
+      "none": 17212
+     },
+     "queued": 50051,
+     "model_todo": 0,
+     "model_calls": 0,
+     "answered": 0,
+     "held": 0,
+     "failed": 0,
+     "unsorted": 50051,
+     "protected": 0,
+     "cards": 0,
+     "tokens_in": 0,
+     "tokens_cached": 0,
+     "tokens_out": 0,
+     "cost_usd": 0.0,
+     "model_pass": "mode_no_ai",
+     "stopped": false,
+     "waiting_budget": null,
+     "blocked": null,
+     "provider_error": null
+    },
+    "checkpoint": {
+     "classified": 50051,
+     "answered": 0
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586776354
+   },
+   {
+    "id": "job_01M96EN9PGNNP4N8TVXSF1KMSM",
+    "type": "embed",
+    "payload": {},
+    "status": "blocked",
+    "priority": 30,
+    "progress": 0.0,
+    "progress_detail": {},
+    "checkpoint": {},
+    "attempts": 1,
+    "error": "No embedding provider is set up. Search by meaning is off.",
+    "error_code": "no_embedding_provider",
+    "created_at": 1796586776272
+   },
+   {
+    "id": "job_01M96EMYY7WA3QN4BXGPNH0QRM",
+    "type": "import_path",
+    "payload": {
+     "path": "/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p4r4f/.dev-home/home/.codeium/windsurf",
+     "kind": "windsurf",
+     "source_id": "src_01M96EMWRTFE6MM347F2JES216",
+     "whose": "mine"
+    },
+    "status": "done",
+    "priority": 80,
+    "progress": 1.0,
+    "progress_detail": {
+     "kind": "windsurf",
+     "conversations": 2,
+     "empty": 0,
+     "known": 0,
+     "new_conversations": 2,
+     "changed_conversations": 0,
+     "re_export": false,
+     "absent_messages": 0,
+     "absent_conversations": 0,
+     "stats": {
+      "new": 3,
+      "duplicates": 0,
+      "versions": 0,
+      "aliases": 0,
+      "redacted": 0,
+      "empty": 0,
+      "excluded": 0
+     },
+     "source_status": "partial"
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765254
+   },
+   {
+    "id": "job_01M96EMYY49T6A4Z4D16Q19CHW",
+    "type": "chunk",
+    "payload": {},
+    "status": "done",
+    "priority": 40,
+    "progress": 1.0,
+    "progress_detail": {
+     "records": 50051,
+     "chunks": 50051,
+     "skipped_short": 2623,
+     "remaining": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765252
+   },
+   {
+    "id": "job_01M96EMYXG3M864M700V3G599P",
+    "type": "import_path",
+    "payload": {
+     "path": "/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p4r4f/.dev-home/home/.gemini/antigravity",
+     "kind": "antigravity",
+     "source_id": "src_01M96EMWRTFE6MM347F2JES215",
+     "whose": "mine"
+    },
+    "status": "done",
+    "priority": 80,
+    "progress": 1.0,
+    "progress_detail": {
+     "kind": "antigravity",
+     "conversations": 2,
+     "empty": 0,
+     "known": 0,
+     "new_conversations": 2,
+     "changed_conversations": 0,
+     "re_export": false,
+     "absent_messages": 0,
+     "absent_conversations": 0,
+     "stats": {
+      "new": 2,
+      "duplicates": 0,
+      "versions": 0,
+      "aliases": 0,
+      "redacted": 0,
+      "empty": 0,
+      "excluded": 0
+     },
+     "source_status": "partial"
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765232
+   },
+   {
+    "id": "job_01M96EMYWX6RVE9973BKS9A0EW",
+    "type": "import_path",
+    "payload": {
+     "path": "/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p4r4f/.dev-home/home/.gemini/tmp",
+     "kind": "gemini_cli",
+     "source_id": "src_01M96EMWRTFE6MM347F2JES214",
+     "whose": "mine"
+    },
+    "status": "done",
+    "priority": 80,
+    "progress": 1.0,
+    "progress_detail": {
+     "kind": "gemini_cli",
+     "conversations": 3,
+     "empty": 0,
+     "known": 0,
+     "new_conversations": 3,
+     "changed_conversations": 0,
+     "re_export": false,
+     "absent_messages": 0,
+     "absent_conversations": 0,
+     "stats": {
+      "new": 14,
+      "duplicates": 0,
+      "versions": 0,
+      "aliases": 0,
+      "redacted": 0,
+      "empty": 0,
+      "excluded": 0
+     },
+     "source_status": "up_to_date"
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765213
+   },
+   {
+    "id": "job_01M96EMYWARV1G13SDG0CEE3T0",
+    "type": "import_path",
+    "payload": {
+     "path": "/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p4r4f/.dev-home/home/.codex",
+     "kind": "codex_cli",
+     "source_id": "src_01M96EMWRTFE6MM347F2JES213",
+     "whose": "mine"
+    },
+    "status": "done",
+    "priority": 80,
+    "progress": 1.0,
+    "progress_detail": {
+     "kind": "codex_cli",
+     "conversations": 3,
+     "empty": 0,
+     "known": 0,
+     "new_conversations": 3,
+     "changed_conversations": 0,
+     "re_export": false,
+     "absent_messages": 0,
+     "absent_conversations": 0,
+     "stats": {
+      "new": 11,
+      "duplicates": 0,
+      "versions": 0,
+      "aliases": 0,
+      "redacted": 0,
+      "empty": 0,
+      "excluded": 0
+     },
+     "source_status": "up_to_date"
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765194
+   },
+   {
+    "id": "job_01M96EMYVJA5Z5SPCBZ214E7EW",
+    "type": "import_source",
+    "payload": {
+     "root": "/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p4r4f/.dev-home/home/.claude/projects",
+     "source": "claude_code",
+     "source_id": "src_01M96EMWRTFE6MM347F2JES212"
+    },
+    "status": "done",
+    "priority": 80,
+    "progress": 1.0,
+    "progress_detail": {
+     "new": 21,
+     "duplicates": 0,
+     "versions": 0,
+     "files": 7
+    },
+    "checkpoint": {
+     "file_index": 7
+    },
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586765170
+   },
+   {
+    "id": "job_01M96EM0A7XD1FM4S9B38JWZK9",
+    "type": "pulse_minutely",
+    "payload": {},
+    "status": "done",
+    "priority": 30,
+    "progress": 1.0,
+    "progress_detail": {
+     "from": 1762458720000,
+     "until": 1796586720000,
+     "minutes": 0,
+     "records": 0,
+     "pruned": 0
+    },
+    "checkpoint": {},
+    "attempts": 0,
+    "error": null,
+    "error_code": null,
+    "created_at": 1796586733895
+   }
+  ]
+ },
+ "/api/status": {
+  "service": "ready",
+  "version": "0.1.0",
+  "now": "2026-12-06T13:36:48.613Z",
+  "counts": {
+   "records": 50056,
+   "conversations": 1918,
+   "sealed_blocks": 0,
+   "head_seq": 50061
+  },
+  "head": {
+   "seq": 50061,
+   "hash": "46fed5c0fc0e",
+   "sealed_at": "2026-12-06T13:35:03.544Z"
+  },
+  "open_block": {
+   "day": "2026-12-06",
+   "entries": 50061
+  },
+  "last_block": null,
+  "jobs": [
+   {
+    "id": "job_01DEMO",
+    "type": "model_download",
+    "progress": 0.4097137716679262,
+    "detail": {
+     "done": 1123000000,
+     "total": 2740937888,
+     "bytes_per_s": 18400000,
+     "eta_s": 88
+    }
+   }
+  ],
+  "record_live": false,
+  "stamping": {
+   "enabled": false,
+   "rfc3161": [
+    "digicert"
+   ],
+   "opentimestamps": true
+  },
+  "last_verify": null,
+  "builtin_running": false
+ }
+}

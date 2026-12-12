@@ -1,0 +1,394 @@
+/* Themes (08 §2.2 and spec/14 §4): each block sets every token of THEMED_TOKENS (themes.ts); a test
+   checks that and the contrasts of 08. Original is the :root block of tokens.css. Data colours of the
+   light themes are in palettes-ink.css. Switched by `:root[data-theme=…]` (design/appearance.ts). */
+
+:root[data-theme='graphite'],
+[data-theme-preview='graphite'] {
+  color-scheme: dark;
+  --bg: #111113;
+  --panel: #111113;
+  --panel-raised: #1a1a1d;
+  --scrim: rgba(0, 0, 0, 0.72);
+  --hover-bg: rgba(255, 255, 255, 0.06);
+  --press-bg: rgba(255, 255, 255, 0.1);
+  --selected-bg: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.36);
+  --line-control: rgba(255, 255, 255, 0.4);
+  --line-focus: #ffffff;
+  --focus-w: 1px;
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.64);
+  --text-label: rgba(255, 255, 255, 0.52);
+  --text-3: rgba(255, 255, 255, 0.4);
+  --text-inverse: #111113;
+  --active-bg: #ffffff;
+  --active-fg: #111113;
+  --human: #ffffff;
+  --data-dim: rgba(255, 255, 255, 0.22);
+  --watermark: rgba(255, 255, 255, 0.06);
+  --search-gradient: linear-gradient(90deg, #ffffff 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #7b5cff;
+  --selection-fg: #ffffff;
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.28);
+  --text-glow: none;
+  --particle-blend: additive;
+  --glow-strength: 0.9;
+  --grain-strength: 0.03;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* a near-black fir green; lines and text slightly green-white (08 §2.2) */
+:root[data-theme='pine'],
+[data-theme-preview='pine'] {
+  color-scheme: dark;
+  --bg: #06100c;
+  --panel: #06100c;
+  --panel-raised: #0c1a14;
+  --scrim: rgba(2, 8, 5, 0.74);
+  --hover-bg: rgba(200, 240, 220, 0.06);
+  --press-bg: rgba(200, 240, 220, 0.1);
+  --selected-bg: rgba(200, 240, 220, 0.08);
+  --line: rgba(200, 240, 220, 0.15);
+  --line-soft: rgba(200, 240, 220, 0.09);
+  --line-strong: rgba(220, 245, 232, 0.38);
+  --line-control: rgba(220, 245, 232, 0.42);
+  --line-focus: #e8f2ec;
+  --focus-w: 1px;
+  --text: #e8f2ec;
+  --text-2: rgba(232, 242, 236, 0.64);
+  --text-label: rgba(232, 242, 236, 0.52);
+  --text-3: rgba(232, 242, 236, 0.42);
+  --text-inverse: #06100c;
+  --active-bg: #e8f2ec;
+  --active-fg: #06100c;
+  --human: #e8f2ec;
+  --data-dim: rgba(232, 242, 236, 0.22);
+  --watermark: rgba(200, 240, 220, 0.06);
+  --search-gradient: linear-gradient(90deg, #e8f2ec 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #2ec9a0;
+  --selection-fg: #06100c;
+  --scroll-thumb: rgba(200, 240, 220, 0.16);
+  --scroll-thumb-hover: rgba(200, 240, 220, 0.28);
+  --text-glow: none;
+  --particle-blend: additive;
+  --glow-strength: 0.9;
+  --grain-strength: 0.03;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* dark brown-red like glowing coal; warm-white lines (08 §2.2) */
+:root[data-theme='ember'],
+[data-theme-preview='ember'] {
+  color-scheme: dark;
+  --bg: #170a07;
+  --panel: #170a07;
+  --panel-raised: #22110c;
+  --scrim: rgba(10, 4, 2, 0.74);
+  --hover-bg: rgba(255, 214, 196, 0.06);
+  --press-bg: rgba(255, 214, 196, 0.1);
+  --selected-bg: rgba(255, 214, 196, 0.08);
+  --line: rgba(255, 214, 196, 0.15);
+  --line-soft: rgba(255, 214, 196, 0.09);
+  --line-strong: rgba(255, 224, 210, 0.38);
+  --line-control: rgba(255, 224, 210, 0.42);
+  --line-focus: #f6e7df;
+  --focus-w: 1px;
+  --text: #f6e7df;
+  --text-2: rgba(246, 231, 223, 0.64);
+  --text-label: rgba(246, 231, 223, 0.52);
+  --text-3: rgba(246, 231, 223, 0.42);
+  --text-inverse: #170a07;
+  --active-bg: #f6e7df;
+  --active-fg: #170a07;
+  --human: #f6e7df;
+  --data-dim: rgba(255, 236, 214, 0.2);
+  --watermark: rgba(255, 214, 196, 0.06);
+  --search-gradient: linear-gradient(90deg, #f6e7df 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #ff7a1a;
+  --selection-fg: #170a07;
+  --scroll-thumb: rgba(255, 214, 196, 0.16);
+  --scroll-thumb-hover: rgba(255, 214, 196, 0.28);
+  --text-glow: none;
+  --particle-blend: additive;
+  --glow-strength: 0.8;
+  --grain-strength: 0.03;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* light: ink on warm paper, particles mixed normally, no bloom, grain 0.8 % (08 §2.2, 09 §1.9) */
+:root[data-theme='paper'],
+[data-theme-preview='paper'] {
+  --particle-size: 1.3;
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --panel: #f4f2ec;
+  --panel-raised: #f4f2ec;
+  --scrim: rgba(244, 242, 236, 0.8);
+  --hover-bg: rgba(11, 11, 12, 0.05);
+  --press-bg: rgba(11, 11, 12, 0.09);
+  --selected-bg: rgba(11, 11, 12, 0.07);
+  --line: rgba(11, 11, 12, 0.16);
+  --line-soft: rgba(11, 11, 12, 0.09);
+  --line-strong: rgba(11, 11, 12, 0.42);
+  --line-control: rgba(11, 11, 12, 0.48);
+  --line-focus: #0b0b0c;
+  --focus-w: 1px;
+  --text: #0b0b0c;
+  --text-2: rgba(11, 11, 12, 0.7);
+  --text-label: rgba(11, 11, 12, 0.6);
+  --text-3: rgba(11, 11, 12, 0.42);
+  --text-inverse: #f4f2ec;
+  --active-bg: #0b0b0c;
+  --active-fg: #f4f2ec;
+  --human: #0b0b0c;
+  --data-dim: rgba(11, 11, 12, 0.2);
+  --watermark: rgba(11, 11, 12, 0.06);
+  --search-gradient: linear-gradient(90deg, #0b0b0c 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #c9b8ff;
+  --selection-fg: #0b0b0c;
+  --scroll-thumb: rgba(11, 11, 12, 0.18);
+  --scroll-thumb-hover: rgba(11, 11, 12, 0.32);
+  --text-glow: none;
+  --particle-blend: normal;
+  --glow-strength: 0;
+  --grain-strength: 0.016;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* white 60 % zone lines, 2 px focus ring, no glow, no grain (08 §2.2) */
+:root[data-theme='high-contrast'],
+[data-theme-preview='high-contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #000000;
+  --panel-raised: #000000;
+  --scrim: rgba(0, 0, 0, 0.86);
+  --hover-bg: rgba(255, 255, 255, 0.16);
+  --press-bg: rgba(255, 255, 255, 0.22);
+  --selected-bg: rgba(255, 255, 255, 0.18);
+  --line: rgba(255, 255, 255, 0.6);
+  --line-soft: rgba(255, 255, 255, 0.4);
+  --line-strong: #ffffff;
+  --line-control: #ffffff;
+  --line-focus: #ffffff;
+  --focus-w: 2px;
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.88);
+  --text-label: rgba(255, 255, 255, 0.8);
+  --text-3: rgba(255, 255, 255, 0.62);
+  --text-inverse: #000000;
+  --active-bg: #ffffff;
+  --active-fg: #000000;
+  --human: #ffffff;
+  --data-dim: rgba(255, 255, 255, 0.36);
+  --watermark: rgba(255, 255, 255, 0.1);
+  --search-gradient: linear-gradient(90deg, #ffffff 0%, #4cff9a 50%, #7b5cff 100%);
+  --selection-bg: #ffffff;
+  --selection-fg: #000000;
+  --scroll-thumb: rgba(255, 255, 255, 0.5);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.8);
+  --text-glow: none;
+  --particle-blend: normal;
+  --glow-strength: 0;
+  --grain-strength: 0;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* Blueprint (14 §4.1): warm paper white, near-black hairlines at 85 %, orange/amber accent, particles
+   dark on light with a slight darkening by depth instead of glow */
+:root[data-theme='blueprint'],
+[data-theme-preview='blueprint'] {
+  --particle-size: 1.3;
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --panel: #f4f1ea;
+  --panel-raised: #f4f1ea;
+  --scrim: rgba(244, 241, 234, 0.82);
+  --hover-bg: rgba(232, 116, 44, 0.1);
+  --press-bg: rgba(232, 116, 44, 0.18);
+  --selected-bg: rgba(20, 20, 20, 0.07);
+  --line: rgba(20, 20, 20, 0.85);
+  --line-soft: rgba(20, 20, 20, 0.2);
+  --line-strong: #141414;
+  --line-control: rgba(20, 20, 20, 0.85);
+  --line-focus: #c4520c;
+  --focus-w: 1px;
+  --text: #141414;
+  --text-2: rgba(20, 20, 20, 0.74);
+  --text-label: rgba(20, 20, 20, 0.66);
+  --text-3: rgba(20, 20, 20, 0.45);
+  --text-inverse: #f4f1ea;
+  --active-bg: #141414;
+  --active-fg: #f4f1ea;
+  --human: #141414;
+  --data-dim: rgba(20, 20, 20, 0.22);
+  /* the Pipeline's green, dark enough to read on paper (14 test 13: 5.8:1 on #f4f1ea) */
+  --data-green: #1f6b3a;
+  --watermark: rgba(20, 20, 20, 0.07);
+  --search-gradient: linear-gradient(90deg, #141414 0%, #e8742c 50%, #f2a33a 100%);
+  --selection-bg: #f2a33a;
+  --selection-fg: #141414;
+  --scroll-thumb: rgba(20, 20, 20, 0.3);
+  --scroll-thumb-hover: rgba(20, 20, 20, 0.6);
+  --text-glow: none;
+  --particle-blend: normal;
+  --glow-strength: 0;
+  --grain-strength: 0.016;
+  --crt-scanlines: 0;
+  --crt-curvature: 0;
+  --crt-flicker: 0;
+  --crt-fringe: 0;
+}
+
+/* CRT (14 §4.2): grey-blue tube, phosphor text, scanlines, curvature, bloom, flicker. The pixel font is
+   Press Start 2P (OFL, public/licenses/OFL-PressStart2P.txt) for labels and titles; the interface font
+   stays (a mono body overflowed the 164 px lens), with the phosphor glow on all text. */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('./fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root[data-theme='crt'],
+[data-theme-preview='crt'] {
+  color-scheme: dark;
+  --bg: #2e3238;
+  --panel: #2e3238;
+  --panel-raised: #262a2f;
+  --scrim: rgba(18, 21, 25, 0.78);
+  --hover-bg: rgba(159, 211, 255, 0.08);
+  --press-bg: rgba(159, 211, 255, 0.14);
+  --selected-bg: rgba(159, 211, 255, 0.11);
+  --line: rgba(159, 211, 255, 0.22);
+  --line-soft: rgba(159, 211, 255, 0.12);
+  --line-strong: rgba(190, 226, 255, 0.5);
+  --line-control: rgba(190, 226, 255, 0.55);
+  --line-focus: #bfe3ff;
+  --focus-w: 1px;
+  --text: #dcefff;
+  --text-2: rgba(220, 239, 255, 0.78);
+  --text-label: rgba(220, 239, 255, 0.68);
+  --text-3: rgba(220, 239, 255, 0.46);
+  --text-inverse: #2e3238;
+  --active-bg: #dcefff;
+  --active-fg: #1c2025;
+  --human: #dcefff;
+  --data-dim: rgba(220, 239, 255, 0.24);
+  --watermark: rgba(159, 211, 255, 0.07);
+  --search-gradient: linear-gradient(90deg, #dcefff 0%, #6ec1ff 50%, #7b5cff 100%);
+  --selection-bg: #6ec1ff;
+  --selection-fg: #1c2025;
+  --scroll-thumb: rgba(159, 211, 255, 0.22);
+  --scroll-thumb-hover: rgba(159, 211, 255, 0.4);
+  --text-glow: 0 0 3px rgba(110, 193, 255, 0.55);
+  --particle-blend: additive;
+  --glow-strength: 1.25;
+  --grain-strength: 0.04;
+  --crt-scanlines: 0.22;
+  --crt-curvature: 0.045;
+  --crt-flicker: 0.035;
+  --crt-fringe: 1.2;
+  --font-pixel: 'Press Start 2P', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* phosphor: the text glows a little */
+:root[data-theme='crt'] body {
+  text-shadow: var(--text-glow);
+}
+
+/* the pixel font for the page titles, at twice its native 8 px grid so it stays crisp under the glow;
+   the capital section labels (lens headers, tile titles) keep a readable mono at full phosphor without
+   the glow (critic round p5: 8 px pixel capitals under a 3 px glow could not be read; 4.5:1 per theme) */
+:root[data-theme='crt'] h1 {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-theme='crt'] .label {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  text-shadow: none;
+}
+
+/* scanlines over the whole window and the rounded tube corners with a soft vignette */
+:root[data-theme='crt'] body::before,
+:root[data-theme='crt'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+:root[data-theme='crt'] body::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(8, 10, 14, calc(var(--crt-scanlines) * 1.4)) 0 1px,
+    transparent 1px 3px
+  );
+}
+:root[data-theme='crt'] body::after {
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 24px #0c0e11,
+    inset 0 0 120px rgba(6, 8, 12, 0.5);
+}
+
+/* an occasional flicker, only with motion Full (14 §4.2: none in Calm or Off) */
+:root[data-theme='crt'][data-motion='full'] body::before {
+  animation: cx-crt-flicker 7s steps(1, end) infinite;
+}
+@keyframes cx-crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.82;
+  }
+  32% {
+    opacity: 1;
+  }
+  73% {
+    opacity: 0.88;
+  }
+  74% {
+    opacity: 1;
+  }
+}
+
+/* High Contrast: --text-3 is never text alone; disabled controls are also struck through (08 §2.2) */
+:root[data-theme='high-contrast'] button:disabled,
+:root[data-theme='high-contrast'] [aria-disabled='true'] {
+  text-decoration: line-through;
+}
+
+/* a theme change cross-fades for 240 ms (08 §2.2) as one picture: the old frame fades into the new
+   one (a view transition, appearance.ts), so no panel lags behind the canvas (critic p5 item 8) */
+:root[data-theme-switch]::view-transition-old(root),
+:root[data-theme-switch]::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease);
+}

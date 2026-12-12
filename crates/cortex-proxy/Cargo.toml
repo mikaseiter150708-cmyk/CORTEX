@@ -1,0 +1,20 @@
+[package]
+name = "cortex-proxy"
+description = "Memory proxy for Anthropic- and OpenAI-compatible apps."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+name = "cortex_proxy"
+path = "src/lib.rs"
+
+[dependencies]
+hex = "0.4"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+
+[lints]
+workspace = true

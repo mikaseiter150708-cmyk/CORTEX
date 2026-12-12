@@ -1,0 +1,26 @@
+# Phase-6 sequence films (rework L): node scripts/demo.mjs <name> --motion <m> --skip-boot --record docs/videos/phase6/<name>-<m>.mp4
+# frame-exact film mode (virtual clock), 30 fps, 1440x900; load average of the Mac at the start of each recording (other agents and the model eval ran)
+19:03:29 seal full load: 18.24 30.27 27.40
+{"name":"seal","motion":"full","video":"docs/videos/phase6/seal-full.mp4","frames":161,"skippedBoot":83,"fps":30}
+19:06:09 seal calm load: 58.74 39.14 31.25
+{"name":"seal","motion":"calm","video":"docs/videos/phase6/seal-calm.mp4","frames":161,"skippedBoot":61,"fps":30}
+19:07:33 seal off load: 68.46 46.60 34.81
+{"name":"seal","motion":"off","video":"docs/videos/phase6/seal-off.mp4","frames":161,"skippedBoot":41,"fps":30}
+19:27:27 stamp full load: 41.66 40.49 44.50
+{"name":"stamp","motion":"full","video":"docs/videos/phase6/stamp-full.mp4","frames":83,"skippedBoot":107,"fps":30}
+19:29:30 stamp calm load: 45.05 42.79 44.92
+{"name":"stamp","motion":"calm","video":"docs/videos/phase6/stamp-calm.mp4","frames":83,"skippedBoot":129,"fps":30}
+19:30:36 stamp off load: 54.81 46.09 45.99
+{"name":"stamp","motion":"off","video":"docs/videos/phase6/stamp-off.mp4","frames":83,"skippedBoot":67,"fps":30}
+19:31:40 proof full load: 49.83 46.34 46.09
+{"name":"proof","motion":"full","video":"docs/videos/phase6/proof-full.mp4","frames":101,"skippedBoot":83,"fps":30}
+19:32:38 proof calm load: 46.48 45.89 45.93
+{"name":"proof","motion":"calm","video":"docs/videos/phase6/proof-calm.mp4","frames":101,"skippedBoot":65,"fps":30}
+19:33:37 proof off load: 101.94 61.80 51.86
+{"name":"proof","motion":"off","video":"docs/videos/phase6/proof-off.mp4","frames":101,"skippedBoot":57,"fps":30}
+19:58:23 idle full load: 110.27 87.15 95.39
+{"name":"idle","motion":"full","video":"docs/videos/phase6/idle-full.mp4","frames":648,"skippedBoot":83,"fps":30}
+20:05:47 idle calm load: 96.82 104.53 103.58
+{"name":"idle","motion":"calm","video":"docs/videos/phase6/idle-calm.mp4","frames":648,"skippedBoot":87,"fps":30}
+20:12:10 idle off load: 68.26 89.66 97.83
+{"name":"idle","motion":"off","video":"docs/videos/phase6/idle-off.mp4","frames":648,"skippedBoot":201,"fps":30}

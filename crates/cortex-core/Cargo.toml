@@ -1,0 +1,67 @@
+[package]
+name = "cortex-core"
+description = "The record: database, ledger, import, search, memory and recall."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+name = "cortex_core"
+path = "src/lib.rs"
+
+# The plugin process for the tests of this crate (02 §10.3); the app runs the same code as
+# `cortex plugin-host` of the multi-call binary.
+[[bin]]
+name = "cortex-plugin-host"
+path = "src/bin/plugin_host.rs"
+test = false
+
+[dependencies]
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "zeroize"] }
+base64 = "0.22"
+bip39 = { version = "2", default-features = false, features = ["std"] }
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+cortex-llm = { path = "../cortex-llm" }
+cortex-verify = { path = "../cortex-verify" }
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+hex = "0.4"
+hkdf = "0.12"
+jiff = { version = "1.1.0", features = ["tzdb-bundle-always"] }
+# spec 22: free disk and memory, the Time Machine exclusion of model files (already in the lock file)
+libc = "0.2"
+rand = "0.8"
+regex = "1"
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl", "blob", "hooks", "collation"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+tiktoken-rs = "0.7"
+tracing = "0.1"
+ulid = "3"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+# 17 A: IMAP over TLS (read only); both already in the lock file through ureq
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+webpki-roots = "0.26"
+zeroize = { version = "1", features = ["std"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+# 15 A7: Anki's newest package (`collection.anki21b`) is zstd-compressed; taken from the local cargo
+# cache (no network), the C library it wraps is built in
+zstd = { version = "0.13", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+[dev-dependencies]
+cortex-demo = { path = "../../demo" }
+tempfile = "3"
+# spec 22 test 12: the service's log lines of a call are read back (already in the lock file)
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+
+[lints]
+workspace = true

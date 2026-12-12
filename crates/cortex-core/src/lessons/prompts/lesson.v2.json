@@ -1,0 +1,45 @@
+{
+  "$id": "cortex/lesson.v2",
+  "type": "object",
+  "required": ["is_lesson", "lesson"],
+  "additionalProperties": false,
+  "properties": {
+    "is_lesson": { "type": "boolean" },
+    "not_lesson_reason": { "enum": [null, "one_off_content_fix", "user_self_correction", "answer_to_question",
+                                    "not_about_assistant", "too_vague", "praise_without_pattern", "other"] },
+    "lesson": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["polarity", "category", "title", "mistake", "correction", "rule", "applies_when",
+                   "never_when", "triggers", "scope", "severity", "confidence", "examples", "evidence"],
+      "properties": {
+        "polarity": { "enum": ["avoid", "keep_doing"] },
+        "category": { "enum": ["behavior", "style", "process", "technical", "safety", "communication"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "mistake": { "type": "string", "maxLength": 300, "description": "What the assistant did (for keep_doing: what it did right)" },
+        "correction": { "type": "string", "maxLength": 300, "description": "What the user wanted instead" },
+        "rule": { "type": "string", "maxLength": 160, "description": "One imperative sentence addressed to an AI assistant" },
+        "applies_when": { "type": "string", "maxLength": 240 },
+        "never_when": { "type": "string", "maxLength": 240 },
+        "triggers": {
+          "type": "object", "additionalProperties": false, "required": ["keywords", "tools", "commands", "file_globs"],
+          "properties": {
+            "keywords": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 8 },
+            "tools": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 5 },
+            "commands": { "type": "array", "items": { "type": "string", "maxLength": 60 }, "maxItems": 5 },
+            "file_globs": { "type": "array", "items": { "type": "string", "maxLength": 80 }, "maxItems": 5 } } },
+        "scope": { "enum": ["global", "space", "project"] },
+        "severity": { "enum": ["low", "med", "high", "critical"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "examples": { "type": "array", "maxItems": 2, "items": {
+          "type": "object", "required": ["bad", "good"], "properties": {
+            "bad": { "type": "string", "maxLength": 200 }, "good": { "type": "string", "maxLength": 200 } } } },
+        "evidence": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
+          "type": "object", "required": ["r", "role", "quote"], "properties": {
+            "r": { "type": "string" },
+            "role": { "enum": ["mistake", "correction", "confirmation", "original_instruction"] },
+            "quote": { "type": "string", "maxLength": 200 } } } }
+      }
+    }
+  }
+}

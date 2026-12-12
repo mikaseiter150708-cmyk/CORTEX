@@ -1,0 +1,21 @@
+# Frame times measured in real time (not film mode), headless Chrome on the GPU (ANGLE Metal,
+# Apple M2 Pro — not the M1 of the spec), 1440 × 900 at device scale 2, against the phase-6 service
+# with the demo record (50,000 entries). The Mac was shared with two other building agents and the
+# built-in model eval: load averages below. Window: 25 s after the picture stood. Source:
+# window.__cortexStats() (canvas engine) and window.__cortexHero.stats() (Pulse hero engine).
+
+## spec 16 test 7: turning the anatomy (idle turning 0.035 rad/s), 175,719 particles
+## (51,900 data nodes, 65,000 structure nodes, fine level and section nodes; WebGL2 path)
+load average before { 34.79 23.84 18.08 }, after { 42.68 28.30 20.16 }
+frames 2163 · p50 16.70 ms · p95 18.30 ms · max 347.2 ms · missed 0.97 % · governor at Q2
+fallback switched on: no
+=> 60 fps at the median, p95 55 fps, under a load average of 35–43. 200,000 particles were not
+   reached: the demo record has 51,900 data nodes. The WebGPU path was not measured.
+
+## Pulse test 2: hero scenes at 60 fps (Auto every 6 s for the measurement, 9,000 particles)
+first run (brain engine still drawing behind the page): load { 40.18 28.21 20.22 } → { 71.27 38.85 24.64 }
+frames 1342 · p50 16.80 ms · p95 26.80 ms · max 129.4 ms · missed 6.7 % · governor at Q0
+fix: the brain's engine holds while the Pulse scene runs (HeroScene → setHidden)
+second run: load { 32.58 34.85 24.84 } → { 37.69 36.21 25.87 }
+frames 1461 · p50 16.70 ms · p95 19.10 ms · max 78.1 ms · missed 2.6 % · governor at Q1
+=> 60 fps at the median, p95 52 fps, under a load average of 33–38. A quiet Mac is an owner item.

@@ -1,0 +1,551 @@
+/* You → Lessons (spec/08 §5.4): cards in a grid or a table, and the open lesson beside them.
+   Page frame, buttons, segments and dropdowns come from the Files page styles. Tokens only. */
+.bar {
+  flex: none;
+  min-height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  width: 100%;
+  padding: var(--s-1) var(--page-pad);
+}
+.bar + .bar {
+  border-bottom: var(--hairline) solid var(--line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.check input {
+  appearance: none;
+  width: var(--s-3);
+  height: var(--s-3);
+  margin: 0;
+  border: 1px solid var(--line-control);
+}
+.check input:checked {
+  background: var(--active-bg);
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+.check input:focus-visible {
+  outline: 1px solid var(--line-focus);
+  outline-offset: 1px;
+}
+.find {
+  height: var(--h-s);
+  width: 176px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-ui);
+}
+.find:focus-visible {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.find::placeholder {
+  color: var(--text-3);
+}
+.count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.segCount {
+  margin-left: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-weight: var(--fw-regular);
+  opacity: 0.62;
+}
+
+/* ---------- list and detail side by side ---------- */
+.split {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  container-type: inline-size;
+}
+.list {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--s-3) var(--page-pad) var(--s-12);
+}
+.loadingLine {
+  height: var(--hairline);
+  margin-bottom: var(--s-3);
+  background: linear-gradient(90deg, transparent, var(--text), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: run 1.2s var(--ease-linear) infinite;
+}
+@keyframes run {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingLine {
+    animation: none;
+    background: var(--line-strong);
+  }
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding-top: var(--s-20);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.danger {
+  color: var(--danger);
+}
+
+/* ---------- cards ---------- */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--s-3);
+  max-width: calc(4 * 320px + 3 * var(--s-3));
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  text-align: left;
+  color: var(--text);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card[aria-pressed='true'] {
+  border-color: var(--text);
+}
+.card:focus-visible {
+  outline: 1px solid var(--line-focus);
+  outline-offset: -3px;
+}
+/* a critical lesson carries a bar as well as the word: never colour alone (08 §2.3.2) */
+.card[data-severity='critical']::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--lesson);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.badge {
+  flex: none;
+  height: var(--h-chip);
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: 12px; /* grid-exception: chip height 14 minus the border */
+  letter-spacing: 0.06em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.badge[data-severity='critical'] {
+  border-color: var(--lesson);
+  color: var(--lesson);
+}
+.badge[data-severity='med'] {
+  color: var(--text-2);
+  border-color: var(--line);
+}
+.badge[data-severity='low'] {
+  color: var(--text-3);
+  border-color: var(--line);
+}
+.tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text);
+}
+.fresh::before {
+  content: '';
+  width: var(--s-1);
+  height: var(--s-1);
+  background: var(--text);
+}
+.ok {
+  color: var(--ok);
+}
+.usage {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.rule {
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+  overflow-wrap: anywhere;
+}
+.meta {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* grid-exception: two meta lines of one card */
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.src::before {
+  content: '';
+  display: inline-block;
+  width: var(--s-1);
+  height: var(--s-1);
+  margin-right: var(--s-2);
+  vertical-align: middle;
+  background: var(--text-label);
+}
+.archived .rule,
+.archived .usage {
+  color: var(--text-3);
+}
+
+/* ---------- table mode (08 §3.12) ---------- */
+.table {
+  --cols: minmax(200px, 1fr) 88px 100px 96px 96px 88px 100px 128px 84px;
+  min-width: 0;
+}
+.thead,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  width: 100%;
+}
+.thead {
+  position: sticky;
+  top: calc(-1 * var(--s-3));
+  z-index: 1;
+  height: var(--h-m);
+  background: var(--bg);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.thead > * {
+  padding: 0 var(--s-2);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thead button:hover {
+  color: var(--text-2);
+}
+.thead button[aria-sort='descending'],
+.thead button[aria-sort='ascending'] {
+  color: var(--text);
+}
+.row {
+  height: var(--h-l);
+  border-bottom: var(--hairline) solid var(--line-soft);
+  text-align: left;
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+.row:hover {
+  background: var(--hover-bg);
+}
+.row[aria-selected='true'] {
+  background: var(--selected-bg);
+  box-shadow: inset 2px 0 0 var(--text);
+}
+.row:focus-visible {
+  outline: 1px solid var(--line-focus);
+  outline-offset: -1px;
+}
+.row > span {
+  padding: 0 var(--s-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row > span:first-child {
+  font-size: var(--fs-ui-l);
+  color: var(--text);
+}
+.row.archived > span:first-child {
+  color: var(--text-3);
+}
+.num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- the open lesson ---------- */
+.detail {
+  flex: none;
+  width: 360px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-3) var(--s-4) var(--s-12);
+  border-left: var(--hairline) solid var(--line);
+  background: var(--bg);
+}
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-m);
+}
+.close {
+  margin-left: auto;
+  width: var(--h-s);
+  height: var(--h-s);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.close:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.detailRule {
+  margin: var(--s-2) 0 var(--s-1);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+  overflow-wrap: anywhere;
+}
+.detailMeta {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+}
+.sectionName {
+  margin: var(--s-5) 0 var(--s-2);
+  padding-bottom: var(--s-1);
+  border-bottom: var(--hairline) solid var(--line);
+  font-weight: var(--fw-regular);
+}
+.props {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  row-gap: var(--s-1);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.props dt {
+  color: var(--text-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.props dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.field {
+  margin: 0 0 var(--s-3);
+}
+.field > .label,
+.field > label {
+  display: block;
+  margin-bottom: var(--s-1);
+}
+.field p {
+  margin: 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.field p.none {
+  color: var(--text-3);
+}
+.saidList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.said {
+  margin: 0 0 var(--s-4);
+}
+.saidHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.saidHead b {
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+/* the words exactly as they stand in the record: the person's with a line on the left (08 §3.15) */
+.quote {
+  margin: var(--s-1) 0;
+  padding-left: var(--s-2);
+  border-left: 1px solid var(--line);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.quote[data-mine='true'] {
+  border-left-color: var(--line-strong);
+  color: var(--text);
+}
+.link {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link:hover {
+  color: var(--text);
+}
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.history li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--s-2);
+  min-height: var(--h-s);
+}
+.history time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+
+/* ---------- edit form ---------- */
+.form {
+  margin-top: var(--s-4);
+}
+.fit {
+  width: fit-content;
+}
+.input,
+.area {
+  width: 100%;
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line-control);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.input {
+  height: var(--h-l);
+}
+.area {
+  display: block;
+  min-height: 64px;
+  resize: vertical;
+}
+.input:focus-visible,
+.area:focus-visible {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.formNote {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+
+/* narrow: the open lesson takes the whole page, the list waits behind it */
+@container (max-width: 760px) {
+  .detail {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    border-left: 0;
+    padding-left: var(--page-pad);
+    padding-right: var(--page-pad);
+  }
+  .table {
+    --cols: minmax(160px, 1fr) 80px 76px 96px;
+  }
+  .thead > :nth-child(3),
+  .row > :nth-child(3),
+  .thead > :nth-child(5),
+  .row > :nth-child(5),
+  .thead > :nth-child(6),
+  .row > :nth-child(6),
+  .thead > :nth-child(8),
+  .row > :nth-child(8),
+  .thead > :nth-child(9),
+  .row > :nth-child(9) {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .withDetail {
+    right: var(--detail-w);
+  }
+}

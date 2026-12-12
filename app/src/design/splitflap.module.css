@@ -1,0 +1,37 @@
+/* Split-flap counter (09 §9.15): digits in fixed cells, each flip drops in from the top edge */
+.flap {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  perspective: 240px;
+}
+.flap > span {
+  display: inline-flex;
+}
+.cell {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.drop {
+  animation: flapDrop 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sep {
+  display: inline-block;
+}
+.lead {
+  opacity: 0.3;
+}
+@keyframes flapDrop {
+  /* never edge-on: the digit is readable from its first frame */
+  from {
+    transform: rotateX(-62deg);
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    animation: none;
+  }
+}

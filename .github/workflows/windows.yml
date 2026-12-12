@@ -1,0 +1,27 @@
+# Windows build of CORTEX (owner decision 2026-12-12: the app ships for Mac and Windows).
+# Runs on every snapshot pushed by scripts/ci_push.sh. First step: a full `cargo check` that
+# lists every place still tied to macOS or Unix; the log is kept as an artifact.
+name: windows
+on:
+  push:
+    branches: ["ci/**"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: rustup target add x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/fetch_llama_cpp.sh
+      - name: cargo check (all crates, keep going)
+        run: |
+          set +e
+          cargo check --workspace --all-targets --keep-going --target x86_64-pc-windows-msvc 2>&1 | tee check.log
+          echo "exit=${PIPESTATUS[0]}" | tee -a check.log
+          grep -c '^error' check.log | sed 's/^/errors: /' | tee -a check.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-check-log, path: check.log }

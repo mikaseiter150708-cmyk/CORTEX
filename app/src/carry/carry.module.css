@@ -1,0 +1,261 @@
+/* Carry over (spec 25 §7): the preview sheet is black with 1-px lines, labels in mono capitals,
+   references as chips; at the bottom "Refresh first" (ghost), "Copy" (primary) and "Cancel". */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--scrim);
+}
+.sheet {
+  width: 640px;
+  max-width: calc(100vw - 2 * var(--s-6));
+  max-height: calc(100vh - 2 * var(--s-8));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  animation: sheetIn var(--t-ui) var(--ease) both;
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5) var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+}
+.meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.body {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: var(--s-3) var(--s-5) var(--s-4);
+}
+.block {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+.line {
+  display: block;
+  min-height: var(--lh-mono);
+}
+.tag {
+  color: var(--text-3);
+}
+.label {
+  display: block;
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-label);
+  letter-spacing: var(--ls-label);
+}
+.mark {
+  display: block;
+  margin: var(--s-1) 0 var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.chip {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--fs-mono-s);
+  line-height: 12px;
+  white-space: nowrap;
+}
+.note {
+  margin: 0 var(--s-5) var(--s-3);
+}
+/* a note right under the header line keeps the header's air above it */
+.head + .note {
+  margin-top: var(--s-3);
+}
+.note {
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.note strong {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.spacer {
+  flex: 1;
+}
+.status {
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.ghost,
+.secondary,
+.primary {
+  height: var(--h-l);
+  padding: 0 var(--s-3);
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-ctl);
+  border: 1px solid transparent;
+}
+.ghost {
+  color: var(--text-2);
+}
+.ghost:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.secondary {
+  border-color: var(--line-control);
+  color: var(--text);
+}
+.secondary:hover {
+  background: var(--hover-bg);
+}
+.primary {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+.primary:disabled,
+.secondary:disabled,
+.ghost:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-2);
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+.row:hover,
+.row:focus-visible {
+  background: var(--hover-bg);
+}
+.rowSource {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.rowTitle {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowWhen {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.empty {
+  padding: var(--s-4) 0;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.error {
+  margin: 0 var(--s-5) var(--s-3);
+  font-size: var(--fs-ui);
+  color: var(--danger);
+}
+/* context menu (08 §3.20) */
+.menu {
+  position: fixed;
+  /* in the body (a portal), also over the carry sheet it may open from */
+  z-index: calc(var(--z-modal) + 5);
+  min-width: 200px;
+  max-width: 320px;
+  padding: 4px 0;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+}
+.menuItem {
+  width: 100%;
+  height: 22px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-ui);
+  color: var(--text);
+  text-align: left;
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--hover-bg);
+  outline: none;
+}
+.inline {
+  margin-left: var(--s-2);
+  padding: 0;
+  height: auto;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+.inline:hover {
+  color: var(--text);
+}

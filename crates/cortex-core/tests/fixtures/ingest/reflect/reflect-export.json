@@ -1,0 +1,26 @@
+{
+ "notes": [
+  {
+   "id": "rf-01",
+   "subject": "Tue, March 3rd, 2026",
+   "text": "Decided that the beta stays private until the sync conflicts are fixed.\n\n- [[Atlas]] launch order is final",
+   "created_at": "2026-03-03T20:10:00Z",
+   "updated_at": "2026-03-03T20:12:00Z",
+   "daily_at": "2026-03-03",
+   "tags": [
+    "daily"
+   ]
+  },
+  {
+   "id": "rf-02",
+   "subject": "Atlas",
+   "text": "# Atlas\n\nA calm note app that works offline first and syncs later without asking.",
+   "created_at": "2026-02-27T10:00:00Z",
+   "updated_at": "2026-03-01T10:00:00Z",
+   "daily_at": null,
+   "tags": [
+    "project"
+   ]
+  }
+ ]
+}

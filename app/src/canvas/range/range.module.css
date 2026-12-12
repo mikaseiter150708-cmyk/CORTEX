@@ -1,0 +1,148 @@
+/* The Range views (spec 19): lines, boxes and marks over the particles, the bridge card, the idea column. */
+.lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0; /* faded on the engine clock by RangeLines.tsx */
+  overflow: visible;
+}
+
+.mark {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* treemap: field edges 1 px in the field colour, project edges a hairline */
+.mark[data-cls='field'] {
+  stroke-opacity: 0.85;
+}
+.mark[data-cls='project'] {
+  stroke-opacity: 0.28;
+}
+/* bundled lines: faint each, dense bundles glow by overlap */
+.mark[data-cls='bundle'] {
+  stroke-opacity: 0.22;
+  stroke-width: 1.2px;
+}
+.mark[data-cls='arc'] {
+  stroke-opacity: 0.75;
+  stroke-width: 1.5px;
+}
+.mark[data-cls='link'] {
+  stroke-opacity: 0.6;
+  stroke-width: 1.2px;
+}
+.mark[data-cls='marker'] {
+  stroke: var(--text);
+  stroke-opacity: 0.9;
+  stroke-width: 1.5px;
+}
+.mark[data-cls='box'] {
+  stroke-opacity: 0.7;
+  fill: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.mark[data-cls='root'] {
+  stroke-width: 2px;
+  fill: color-mix(in srgb, var(--bg) 35%, transparent);
+  filter: drop-shadow(0 0 6px var(--text-glow));
+}
+circle.mark {
+  stroke: none;
+  fill: var(--text);
+}
+circle.mark[data-cls='bridge'] {
+  fill-opacity: 0.85;
+  filter: drop-shadow(0 0 4px var(--text-glow));
+}
+circle.mark[data-cls='marker'] {
+  fill: var(--text);
+}
+
+/* the bridge under the pointer: its evidence from both fields, verbatim (19 test 5) */
+.card {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  width: 340px; /* grid-exception: reading width of two quotes */
+  max-height: 60%;
+  overflow: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  pointer-events: none;
+}
+.cardTitle {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-ui-l);
+  font-weight: var(--fw-semi);
+}
+.quote {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-2);
+  border-left: 2px solid var(--line-strong);
+  white-space: pre-wrap;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text);
+}
+.quoteField {
+  display: block;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* Lineage: the chosen idea in the right-hand column */
+.idea {
+  position: absolute;
+  right: var(--s-4);
+  top: var(--s-16);
+  width: 280px; /* grid-exception: the column of 19 §2 */
+  max-height: 60%;
+  overflow: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  z-index: var(--z-labels);
+  color: var(--text);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.ideaKind {
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.ideaText {
+  margin: var(--s-2) 0 0;
+  white-space: pre-wrap;
+}
+
+/* Range zoomed into a field: the way back */
+.back {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-16);
+  transform: translateX(-50%);
+  z-index: var(--z-labels);
+  height: var(--h-s);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-ctl);
+  letter-spacing: var(--ls-ctl);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.back:hover {
+  background: var(--hover-bg);
+}

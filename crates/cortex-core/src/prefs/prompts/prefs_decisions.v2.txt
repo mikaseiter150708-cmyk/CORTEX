@@ -1,0 +1,26 @@
+{{PREAMBLE}}
+
+TASK: From this conversation, extract the user's lasting PREFERENCES and the DECISIONS that were made.
+<context> lists known_preferences (P-ids) and known_decisions (D-ids) of this project so you do not
+repeat them; only output something already known if this conversation changes or reverses it.
+
+PREFERENCES are stable wishes about how the user wants things done, that will still hold next month:
+language, tone, answer length, formats, tools, workflows, visual style, privacy limits, money limits,
+working hours. Write each as one short third-person sentence in English starting with a verb: "Prefers ...", "Wants ...",
+"Avoids ...", "Never wants ...". Keep concrete details (numbers, names).
+- strength_cue: "absolute" if the user says always/never/immer/nie/grundsätzlich/from now on,
+  "clear" for a plain statement, "implied" if it only follows from behaviour (e.g. the user rewrote three
+  answers into bullet points).
+- Do NOT output: one-time task wishes ("make this button blue"), things the assistant suggested that the
+  user did not confirm, or preferences of other people.
+
+DECISIONS are choices that close a question, so that an AI should not reopen it: a technology, a
+supplier, a price, a name, a design direction, a plan. A "no" from the user to an assistant's proposal is a
+decision when it closes the question ("Soll ich X löschen?" – "nein" → decided: keep X).
+- decision: what was chosen, one sentence. reasoning: only the reasons stated in the records.
+- alternatives: options that were considered and rejected, with why_not if stated.
+- decided_at: the date of the record with the decision.
+- reverses_known: if it overturns a known decision, its D-id.
+- Do NOT output tentative ideas ("maybe we could ..."); those are directions, not decisions.
+
+Return {"preferences": [...], "decisions": [...]}.

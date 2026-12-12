@@ -1,0 +1,108 @@
+{
+ "formatVersion": 1,
+ "docs": [
+  {
+   "id": "ws",
+   "props": {
+    "created": 1772442000000,
+    "name": "Lena's workspace",
+    "_docType": "workspace"
+   },
+   "children": [
+    "home"
+   ]
+  },
+  {
+   "id": "home",
+   "props": {
+    "created": 1772442000000,
+    "name": "Home",
+    "_docType": "home"
+   },
+   "children": [
+    "d1",
+    "d2"
+   ]
+  },
+  {
+   "id": "d1",
+   "props": {
+    "created": 1772528400000,
+    "name": "Atlas kickoff with the Tidepool group",
+    "_metaNodeId": "m1"
+   },
+   "children": [
+    "n1",
+    "n2"
+   ]
+  },
+  {
+   "id": "n1",
+   "props": {
+    "created": 1772528460000,
+    "name": "Offline mode ships before the share sheet"
+   },
+   "children": [
+    "n3"
+   ]
+  },
+  {
+   "id": "n3",
+   "props": {
+    "created": 1772528520000,
+    "name": "Sync conflicts are tested with three invented accounts"
+   }
+  },
+  {
+   "id": "n2",
+   "props": {
+    "created": 1772528580000,
+    "name": "Next check-in on Friday"
+   }
+  },
+  {
+   "id": "m1",
+   "props": {
+    "_docType": "metanode",
+    "_ownerId": "d1"
+   },
+   "children": [
+    "tp1"
+   ]
+  },
+  {
+   "id": "tp1",
+   "props": {
+    "_docType": "tuple"
+   },
+   "children": [
+    "SYS_A13",
+    "tag1"
+   ]
+  },
+  {
+   "id": "tag1",
+   "props": {
+    "name": "meeting",
+    "_docType": "tagDef",
+    "created": 1772442000000
+   }
+  },
+  {
+   "id": "d2",
+   "props": {
+    "created": 1772532000000,
+    "name": "Idea: a quiet mode for the launcher that only shows my own notes"
+   }
+  }
+ ],
+ "editors": [
+  [
+   "lena@invented.test",
+   0
+  ]
+ ],
+ "workspaces": {
+  "ws": "Lena's workspace"
+ }
+}

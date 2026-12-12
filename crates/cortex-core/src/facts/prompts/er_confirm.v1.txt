@@ -1,0 +1,20 @@
+{{PREAMBLE}}
+
+TASK: Decide whether two entity descriptions refer to the same real-world thing.
+
+Each pair in <material> has A and B, each with name, type, aliases, a short description and up to three
+context sentences from the user's records.
+
+Rules:
+- "same": the same person, project, organization, tool, file, place or concept. Different spellings,
+  abbreviations, translations, casing, version numbers of the same tool, and a project's code name vs. its
+  public name (if the context connects them) are the same.
+- "different": two things that only share a word (e.g. "Apple Notes" vs "Apple"), two different people
+  with the same first name unless the context makes clear it is one person, two different files with the
+  same name in different folders, a product vs. the company that makes it.
+- "unsure": the context does not allow a decision. Prefer "unsure" over a guess. Wrong merges are worse
+  than missed merges.
+- canonical_name: if "same", the best full name to show the user (the most specific form the user uses).
+- reason: one short sentence.
+
+Return {"pairs": [...]} with one entry per pair.

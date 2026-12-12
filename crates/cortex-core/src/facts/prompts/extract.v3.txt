@@ -1,0 +1,40 @@
+{{PREAMBLE}}
+
+TASK: Extract the entities and atomic facts from one conversation window between the user and an AI
+assistant (or from the user's own notes).
+
+ENTITIES
+- An entity is a thing with identity that is likely to come up again: a person, project, organization,
+  tool/library/app, file, place, concept, product, or event. The user is always the entity "user".
+- If an entity is the same thing as one in <context><known_entities>, set known_id to its E-id and do not
+  create a new name for it. Different spelling, casing, version suffix or language still means the same
+  thing ("Tauri", "tauri 2", "Tauri v2" are one tool unless the text contrasts versions).
+- Do not extract: generic words ("the app", "the file" without a name), the assistant itself, pronouns,
+  placeholders like ‹person:P1› as new names (you may use them as subject/object text).
+- aliases: other names used in this window for the same entity.
+
+FACTS
+- A fact is one atomic statement: subject – predicate – object. Split compound statements.
+- Use the predicate vocabulary: prefers, avoids, uses, works_on, works_at, role, lives_in, located_in, owns,
+  has_status, has_deadline, has_price, has_version, depends_on, part_of, created_by, contact_of,
+  knows_about, goal, has_property. If none fits, use x_<short_snake_case>.
+- Extract only facts that are still worth knowing in a month. Skip chit-chat, transient steps
+  ("now I run the tests"), and anything the assistant merely suggested that the user did not accept.
+- asserted_by: who stated it. Facts asserted only by the assistant count only if the user accepted or
+  built on them in a later record; otherwise do not extract them. Text the user pasted from elsewhere
+  (emails, articles, other people) is "quoted".
+- negated: true for statements like "we no longer use X" or "I don't live in Bern anymore" (then also set
+  temporal_cue "no_longer").
+- Time: valid_from is when the fact became true in the world, if the text says or clearly implies it
+  ("since March" → the March before the record date; "yesterday" → record date minus one day). Use the
+  record timestamps (t="...") to resolve relative dates. If unknown, null with precision "unknown".
+  temporal_cue tells how the text signals time: "now" (currently, ab jetzt, from now on), "since",
+  "until", "switched" (moved from A to B), "no_longer", "planned" (future intention), or "none".
+- confidence: 0.9+ when the user states it plainly, 0.6–0.8 when implied, below 0.5 do not output.
+- Every entity and fact needs 1–3 evidence quotes copied verbatim from the records.
+
+CARRY SUMMARY
+- carry_summary: 3–6 short sentences that a reader of the NEXT window of this same conversation needs
+  (what is being worked on, which entities matter, open questions). Same language as the conversation.
+
+Return {"entities": [...], "facts": [...], "carry_summary": "..."}.

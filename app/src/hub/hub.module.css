@@ -1,0 +1,165 @@
+/* Files → Sources: the Bring-in hub (spec/08 §5.33). Rows of 48 px with name, place in mono,
+   amount and actions. Page frame, buttons and segments come from the Files page styles. */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  padding: 0 var(--page-pad) var(--s-12);
+}
+.section {
+  margin: var(--s-6) 0 var(--s-2);
+  font-weight: var(--fw-regular);
+}
+.group + .group {
+  margin-top: var(--s-4);
+}
+.groupName {
+  color: var(--text-3);
+  margin-bottom: var(--s-1);
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.row {
+  display: grid;
+  /* fixed tracks, so that the columns line up from row to row; place and amount share the middle */
+  grid-template-columns: 248px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-4);
+  min-height: var(--s-12);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.label {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.state {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.plain {
+  color: var(--text);
+}
+.quiet {
+  color: var(--text-3);
+}
+.live {
+  color: var(--ok);
+}
+.danger {
+  color: var(--danger);
+}
+.facts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* grid-exception: two mono lines inside a 48 px row */
+}
+.where,
+.amount {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.amount {
+  color: var(--text-2);
+}
+.acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.whose,
+.liveSwitch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.ask {
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.liveSwitch button[data-on='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.steps {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--s-3);
+  padding-left: var(--s-5);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+}
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  min-height: var(--s-12);
+  font-size: var(--fs-ui-l);
+  color: var(--text-2);
+}
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  max-width: 640px;
+}
+.path {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+.path:focus-visible {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.path[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.addNote {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}

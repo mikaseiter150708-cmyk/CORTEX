@@ -1,0 +1,52 @@
+/* The progress line of a running model call (critic 8A G15): one line per call at the bottom centre,
+   stage in words, time in mono, Cancel. Tokens only. */
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-6);
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.run {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+}
+.what {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.stage {
+  color: var(--text);
+}
+.time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-2);
+  min-width: 40px; /* grid-exception: "12:05" does not jump */
+}
+.cancel {
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cancel:disabled {
+  color: var(--text-3);
+  cursor: default;
+}

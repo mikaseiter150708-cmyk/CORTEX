@@ -1,0 +1,16 @@
+Media / Medien
+==============
+
+attachments.jsonl lists every file that came into the record (PDFs, audio, images): its SHA-256,
+type, size, original name and the records that were made from it. The text CORTEX read from each
+file is in ../records/records.jsonl, and the file's SHA-256 is sealed in the ledger entry of that
+record (envelope field 0x08), so an original kept anywhere else can still be proven later.
+
+The originals themselves stay encrypted inside the CORTEX record folder ("attachments/"). Open
+CORTEX and use Files -> the file -> "Save original" to get one back, or make a backup.
+
+attachments.jsonl listet jede Datei, die in die Akte kam (PDF, Audio, Bilder): SHA-256, Typ,
+Grösse, ursprünglicher Name und die Einträge, die daraus wurden. Der gelesene Text steht in
+../records/records.jsonl; der SHA-256 der Datei ist im Ledger-Eintrag versiegelt (Feld 0x08), so
+lässt sich ein anderswo aufbewahrtes Original auch später noch beweisen. Die Originale selbst
+bleiben verschlüsselt im CORTEX-Ordner.

@@ -1,0 +1,66 @@
+[package]
+name = "cortex"
+description = "The cortex multi-call binary: daemon, CLI, MCP bridge, hooks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[[bin]]
+name = "cortex"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["macros"] }
+clap = { version = "4", features = ["derive"] }
+cortex-core = { path = "../cortex-core" }
+cortex-demo = { path = "../../demo" }
+cortex-mcp = { path = "../cortex-mcp" }
+cortex-proxy = { path = "../cortex-proxy" }
+cortex-tools = { path = "../cortex-tools" }
+cortex-verify = { path = "../cortex-verify" }
+futures-util = "0.3"
+hex = "0.4"
+jiff = { version = "1.1.0", features = ["tzdb-bundle-always"] }
+libc = "0.2"
+memmap2 = "0.9"
+notify = "9"
+rand = "0.8"
+# spec 23: la_proof signatures (ECDSA P-256), already in the lock file through rustls
+ring = "0.17"
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower-http = { version = "0.6", features = ["cors"] }
+tower-service = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+zeroize = "1"
+
+# spec 23 §2: code signatures of callers (system framework; already in the lock file)
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+security-framework = { version = "3", features = ["OSX_10_15"] }
+
+[features]
+# 21 §5: unlock with the test password of crates/cortex-core/tests/fixtures/lock/ (demo.mjs, tests,
+# the gate). Debug builds only: a release build with it does not compile, and
+# scripts/check_no_test_unlock.sh proves a release binary does not contain it.
+test-unlock = []
+# 23 §2: debug builds only. A program called `cortex-app` under this workspace's `target/` stands for
+# the signed app, and `CORTEX_DEV_CALLER` may pin one caller class for a service on an invented
+# record (integration tests). A release build with it does not compile; scripts/check_no_dev_identity.sh
+# proves a release binary does not contain it.
+dev-identity = []
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

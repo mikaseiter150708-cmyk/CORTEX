@@ -1,0 +1,17 @@
+[package]
+name = "cortex-ai"
+description = "Provider abstraction for API, local and no-AI modes, with the budget guard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+name = "cortex_ai"
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints]
+workspace = true

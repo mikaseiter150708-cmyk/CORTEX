@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><title>Picking a sync backend</title>
+<meta property="og:site_name" content="DB Weekly"></head><body>
+<article><h1>Picking a sync backend</h1>
+<p>A sync server built on Postgres handles thousands of concurrent writers and gives you mature tooling for backups.</p>
+<p>SQLite works well for a sync design where each device writes its own file and the server only relays changes.</p>
+<p>Whichever store you pick, keep the protocol independent of it, so the backend can change without touching clients.</p>
+</article></body></html>

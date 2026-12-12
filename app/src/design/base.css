@@ -1,0 +1,220 @@
+/* Base rules of 08 §1, §2.4, §2.10: black surface, square corners, tiny but readable type,
+   tabular numbers, chrome not selectable, thin overlay scrollbars. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: var(--radius);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  letter-spacing: 0.01em;
+  font-feature-settings:
+    'cv11' 1,
+    'ss01' 0;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-w) solid var(--line-focus);
+  outline-offset: 1px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+
+.selectable {
+  user-select: text;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-fg);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* the thumb shows only while the pointer is over its area (which is also where wheel and trackpad
+   scrolling happen), 08 §2.10; it was permanent in WebKit */
+::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+:hover::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+}
+:hover::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+@keyframes cortex-loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333%);
+  }
+}
+
+@keyframes cortex-search-run {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* text for assistive technology only (announcements of the orientation cube, 16 §1.2) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Off (09 §8.5): no CSS movement anywhere — animations and transitions end at once */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  /* no animation at all: every element shows its end state from its first frame (a 0.01 ms animation
+     still starts at its first keyframe, which in a film showed a panel late) */
+  animation-name: none !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+/* film (09 §11): CSS animations do not run on wall time; uiClock.stepUi sets their time per frame, so a
+   new animation is at its first keyframe in the frame it appears in */
+:root[data-film] *,
+:root[data-film] *::before,
+:root[data-film] *::after {
+  animation-play-state: paused !important;
+}
+
+/* boot in Calm (09 §9.1): no scramble, the panels' texts fade in over 200 ms */
+:root[data-motion='calm'][data-boot='pulse'] [data-boot-scramble],
+:root[data-motion='calm'][data-boot='burst'] [data-boot-scramble] {
+  animation: cx-boot-fade 200ms ease-out both;
+}
+@keyframes cx-boot-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* boot in Full (09 §9.1): t = 0 is black; each part of the interface appears at its region's time
+   (title and sidebar 300 ms, lens 420, canvas head and tools 520, SPACES 600), its texts scrambling in */
+:root[data-motion='full']:is([data-boot='pulse'], [data-boot='burst']) [data-boot-scramble='300'] {
+  animation: cx-boot-show 120ms ease-out 300ms both;
+}
+:root[data-motion='full']:is([data-boot='pulse'], [data-boot='burst']) [data-boot-scramble='420'] {
+  animation: cx-boot-show 120ms ease-out 420ms both;
+}
+:root[data-motion='full']:is([data-boot='pulse'], [data-boot='burst']) [data-boot-scramble='520'] {
+  animation: cx-boot-show 120ms ease-out 520ms both;
+}
+:root[data-motion='full']:is([data-boot='pulse'], [data-boot='burst']) [data-boot-scramble='600'] {
+  animation: cx-boot-show 120ms ease-out 600ms both;
+}
+@keyframes cx-boot-show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the start film's act E (spec 21): the brain is already there and morphs; the panels come after it,
+   one after the other, each wiping in from its top edge with a short slide over ten frames (critic
+   round 4 of the start film: two blocks popped on in three frames each, mid-morph) */
+:root[data-motion='full'][data-boot-film]:is([data-boot='pulse'], [data-boot='burst'])
+  [data-boot-scramble='300'] {
+  animation: cx-boot-wipe 330ms cubic-bezier(0.45, 0, 0.25, 1) 520ms both;
+}
+:root[data-motion='full'][data-boot-film]:is([data-boot='pulse'], [data-boot='burst'])
+  [data-boot-scramble='420'] {
+  /* the lens is tall and its content sits at the top: a slower, even wipe fills it over about nine
+     frames instead of three (critic round 5) */
+  animation: cx-boot-wipe 420ms cubic-bezier(0.3, 0, 0.6, 1) 660ms both;
+}
+:root[data-motion='full'][data-boot-film]:is([data-boot='pulse'], [data-boot='burst'])
+  [data-boot-scramble='520'] {
+  animation: cx-boot-wipe 330ms cubic-bezier(0.45, 0, 0.25, 1) 800ms both;
+}
+:root[data-motion='full'][data-boot-film]:is([data-boot='pulse'], [data-boot='burst'])
+  [data-boot-scramble='600'] {
+  animation: cx-boot-wipe 330ms cubic-bezier(0.45, 0, 0.25, 1) 880ms both;
+}
+@keyframes cx-boot-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+    opacity: 1;
+  }
+}

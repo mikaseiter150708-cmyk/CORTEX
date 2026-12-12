@@ -1,0 +1,620 @@
+/* Lab → Studio (02 §6, 08 §5.22): the selection line under the tab bar, the seven tiles (160 × 96),
+   the output under them with source chips, the list of results on the right and the source panel.
+   Page frame, buttons and segments come from the Files page styles. Tokens only. */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px; /* grid-exception: column widths of the page */
+  column-gap: var(--s-6);
+  padding: var(--s-4) var(--page-pad) 0;
+}
+/* the source panel opens over the list column: the tiles keep their row (critic S5) */
+.body {
+  position: relative;
+}
+.center,
+.list,
+.evidence {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--s-12);
+}
+.banner {
+  margin: var(--s-2) var(--page-pad) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.colHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: var(--h-l);
+}
+.count,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.quiet {
+  color: var(--text-3);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.lead {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.dim {
+  color: var(--text-3);
+}
+
+/* ---------- selection line ---------- */
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--page-pad) 0;
+}
+.input,
+.select,
+.date {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  min-width: 0;
+}
+.input {
+  flex: 1;
+  max-width: 420px; /* grid-exception: a search field's comfortable width */
+}
+.input:focus,
+.select:focus,
+.date:focus {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.resolved {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.large {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+
+/* ---------- tiles ---------- */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+.tile {
+  position: relative;
+  width: 160px; /* grid-exception: 08 §5.22 tile 160 × 96 */
+}
+.tileButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 96px; /* grid-exception: 08 §5.22 tile 160 × 96 */
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition:
+    border-color var(--t-ui) var(--ease),
+    background var(--t-ui) var(--ease);
+}
+.tileButton:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--hover-bg);
+}
+.tileButton:disabled {
+  color: var(--text-3);
+}
+.tiles[data-compact='true'] .tileButton {
+  height: 56px; /* grid-exception: tiles step back while an output is open */
+}
+.tiles[data-compact='true'] .tileHint {
+  display: none;
+}
+.tile[data-blocked='true'] .tileEst {
+  color: var(--text-3);
+}
+.tileName {
+  font-weight: var(--fw-semi);
+}
+.tileHint {
+  color: var(--text-3);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+.tileEst {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line);
+}
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--text);
+  animation: cx-studio-run 1.1s var(--ease-linear) infinite;
+}
+.confirm {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: calc(100% + var(--s-1));
+  left: 0;
+  width: 320px; /* grid-exception: the yes of 02 §2.2 */
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  animation: cx-studio-in var(--t-panel) var(--ease-panel) both;
+}
+.confirmLine {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  margin-bottom: var(--s-2);
+}
+.confirmOpts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.confirmActions {
+  display: flex;
+  gap: var(--s-2);
+}
+
+/* ---------- output ---------- */
+.output {
+  border-top: var(--hairline) solid var(--line);
+  padding-top: var(--s-4);
+  animation: cx-studio-in var(--t-panel) var(--ease-panel) both;
+}
+.outHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.outTitle {
+  margin: var(--s-1) 0;
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+}
+.outMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+/* reports are set in the editorial serif (spec/10 phase 8, 13 §2.5, test 17); chips stay mono */
+.report {
+  max-width: 720px; /* grid-exception: a page's reading width */
+  font-family: var(--font-editorial);
+  font-size: var(--fs-edit);
+}
+.report .h2 {
+  font-family: var(--font-editorial);
+  font-weight: var(--fw-semi);
+}
+.intro {
+  color: var(--text-2);
+}
+.h2 {
+  margin: var(--s-5) 0 var(--s-2);
+  padding-bottom: var(--s-1);
+  border-bottom: var(--hairline) solid var(--line);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  font-weight: var(--fw-semi);
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.items li {
+  padding: var(--s-1) 0;
+  line-height: var(--lh-body);
+}
+.items li.plain {
+  color: var(--text-3);
+}
+.itemLabel {
+  display: inline-block;
+  min-width: 140px; /* grid-exception: date column of the timeline */
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px; /* grid-exception: chip width */
+  height: 14px; /* grid-exception: a footnote chip sits in the text line */
+  margin: 0 2px; /* grid-exception: chips between words */
+  padding: 0 3px; /* grid-exception: chip padding */
+  vertical-align: 2px;
+  border: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1;
+  color: var(--text-2);
+}
+.chip:hover,
+.chip:focus-visible {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--hover-bg);
+}
+/* 02 §2.3: a forgotten source is a hollow, dashed tombstone, never an error */
+.chip[data-state='forgotten'] {
+  border-style: dashed;
+  color: var(--text-3);
+}
+.chip[data-state='amended'] {
+  border-color: var(--line-strong);
+}
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sources li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr); /* grid-exception: number, quote */
+  column-gap: var(--s-2);
+  padding: var(--s-1) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.fnNo {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.fnQuote {
+  color: var(--text-2);
+}
+.fnPlace {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.tomb,
+.tombCard {
+  color: var(--text-3);
+  border: 1px dashed var(--line);
+  padding: var(--s-1) var(--s-2);
+}
+.sealed {
+  margin-top: var(--s-6);
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+.slides {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* grid-exception: slide width */
+  gap: var(--s-4);
+}
+.slide {
+  position: relative;
+  border: 1px solid var(--line);
+  padding: var(--s-4);
+}
+.slideNo {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.slideTitle {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+}
+.bullets {
+  margin: 0 0 var(--s-2);
+  padding-left: var(--s-4);
+}
+.notes {
+  border-top: var(--hairline) solid var(--line-soft);
+  padding-top: var(--s-2);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-2);
+}
+.notes p {
+  margin: var(--s-1) 0 0;
+}
+.quiz {
+  max-width: 720px; /* grid-exception: reading width */
+}
+.question {
+  border: 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+  margin: 0;
+  padding: var(--s-3) 0;
+}
+.question legend {
+  font-weight: var(--fw-semi);
+  margin-bottom: var(--s-2);
+}
+/* right and wrong in words, never in green or red (08 rule 2: green means verified, red a broken seal) */
+.verdictWord {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+.question[data-graded='blank'] .verdictWord {
+  color: var(--text-3);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+}
+.verdict {
+  margin-top: var(--s-2);
+  color: var(--text-2);
+}
+.quizFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) 0;
+}
+.score {
+  font-family: var(--font-mono);
+}
+.cards {
+  max-width: 640px; /* grid-exception: reading width */
+}
+.pre {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  white-space: pre-wrap;
+}
+.printFrame {
+  position: fixed;
+  width: 0;
+  height: 0;
+  border: 0;
+  visibility: hidden;
+}
+
+/* mind map */
+.mindWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mind {
+  width: 100%;
+  max-width: 600px; /* grid-exception: the map's largest drawing size */
+  height: auto;
+  overflow: visible;
+}
+.edge {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.node {
+  cursor: pointer;
+  outline: none;
+}
+.node circle {
+  fill: var(--text-2);
+}
+.node[data-depth='0'] circle {
+  fill: var(--text);
+}
+.node[data-gone='true'] circle {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-dasharray: 2 2;
+}
+.node text {
+  fill: var(--text-2);
+  font-size: var(--fs-ctl);
+}
+.node[data-depth='0'] text,
+.node[data-depth='1'] text {
+  fill: var(--text);
+}
+.node[data-depth='0'] text {
+  font-weight: var(--fw-semi);
+}
+.node:hover circle,
+.node:focus-visible circle {
+  fill: var(--violet);
+}
+.mind[data-motion='full'] .node {
+  animation: cx-studio-grow var(--t-morph) var(--ease) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mind[data-motion='full'] .edge,
+.mind[data-motion='calm'] .edge,
+.mind[data-motion='calm'] .node {
+  animation: cx-studio-fade var(--t-panel) var(--ease-panel) both;
+}
+
+/* ---------- results list and source panel ---------- */
+.outList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.outList li {
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.outList li[data-current='true'] {
+  background: var(--selected-bg);
+}
+.outList button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--s-2) var(--s-1);
+  text-align: left;
+}
+.outList button:hover {
+  background: var(--hover-bg);
+}
+.outName {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.outSub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.evidence {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--page-pad);
+  bottom: 0;
+  width: calc(232px + var(--s-6)); /* grid-exception: the list column and its gap */
+  background: var(--bg);
+  z-index: 2;
+  border-left: var(--hairline) solid var(--line);
+  padding-left: var(--s-4);
+  animation: cx-studio-in var(--t-panel) var(--ease-panel) both;
+}
+.quote {
+  margin: var(--s-2) 0;
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--line-strong);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+@keyframes cx-studio-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes cx-studio-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cx-studio-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes cx-studio-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading::after,
+  .confirm,
+  .output,
+  .evidence {
+    animation: none;
+  }
+}
+
+/* quiz radios in the page's own tokens, not the system's blue control (critic round 2 G7) */
+.option input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 14px; /* grid-exception: control size */
+  height: 14px;
+  margin: 0;
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+.option input[type='radio']::before {
+  content: '';
+  width: 6px; /* grid-exception: control mark */
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text);
+  transform: scale(0);
+}
+.option input[type='radio']:checked {
+  border-color: var(--text);
+}
+.option input[type='radio']:checked::before {
+  transform: scale(1);
+}
+.option input[type='radio']:focus-visible {
+  outline: var(--hairline) solid var(--text);
+  outline-offset: 2px;
+}
+.option input[type='radio']:disabled {
+  cursor: default;
+}

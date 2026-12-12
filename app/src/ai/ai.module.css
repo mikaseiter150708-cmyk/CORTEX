@@ -1,0 +1,848 @@
+/* Your AI (spec/08 §5.9, §3.15, §3.16), the banner with Undo (§3.11) and the AI's overlays over the
+   canvas (09 §9.7, §9.8, §9.10, §9.16). Tokens only; squares only; colour only where it carries data
+   (the lesson's pink). */
+
+/* ---------- zone D2 ---------- */
+.zonesAi.zonesAi.zonesAi {
+  grid-template-columns: var(--sidebar-w) 1fr var(--ai-w);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: var(--hairline) solid var(--line);
+  background: var(--bg);
+  animation: slideIn var(--t-panel) var(--ease) both;
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@media (max-width: 1099px) {
+  .zonesAi.zonesAi.zonesAi {
+    grid-template-columns: var(--sidebar-w) 1fr;
+  }
+  .column {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--ai-w);
+    z-index: var(--z-overlay-zone);
+  }
+}
+@media (max-width: 959px) {
+  .zonesAi.zonesAi.zonesAi {
+    grid-template-columns: var(--sidebar-rail) 1fr;
+  }
+}
+.head {
+  flex: none;
+  height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.title {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.modelPick {
+  flex: 1;
+  min-width: 0;
+  height: var(--h-s);
+  line-height: 18px; /* grid-exception: 20 minus the border */
+  padding: 0 6px; /* grid-exception: field padding of 08 §3.4 */
+  border: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.modelName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* grid-exception: box and word */
+  font-size: var(--fs-ctl);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.worldSwitch:hover {
+  color: var(--text);
+}
+.box,
+.boxOn {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-control);
+}
+.boxOn {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+}
+.iconButton {
+  width: var(--h-s);
+  height: var(--h-s);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  flex: none;
+}
+.iconButton:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.iconButton:disabled,
+.iconButton:disabled:hover {
+  color: var(--text-3);
+  background: none;
+}
+/* the tabs and, at the row's right end, "+ world knowledge" (the head keeps the model's whole name) */
+.tabRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: var(--s-2) var(--s-3);
+}
+.tabs {
+  flex: none;
+  display: flex;
+  border: 1px solid var(--line-control);
+}
+.tabs button {
+  height: 18px; /* grid-exception: 20 minus the border */
+  padding: 0 6px; /* grid-exception: segment padding of 08 §3.2 */
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+.tabs button + button {
+  border-left: 1px solid var(--line);
+}
+.tabs button:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.tabs button[aria-selected='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+
+/* ---------- chat (08 §3.15) ---------- */
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-1) var(--s-3) var(--s-4);
+}
+.logInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.msg {
+  position: relative;
+  animation: rowIn var(--t-ui) var(--ease) both;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.msgHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  white-space: nowrap;
+  margin-bottom: var(--s-1);
+  color: var(--text-label);
+}
+.model {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* hover actions sit over the head's right end (08 §3.15 "rechts oben"), they take no room from it */
+.msgTools {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  padding-left: var(--s-2);
+  background: var(--bg);
+  display: flex;
+  gap: var(--s-1);
+  visibility: hidden;
+}
+.msg:hover .msgTools,
+.msgTools:focus-within {
+  visibility: visible;
+}
+.msgTools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--h-s);
+  height: var(--h-s);
+  padding: 0;
+  font-size: var(--fs-ctl);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+.msgTools button:hover {
+  color: var(--text);
+}
+.msgTools button[aria-pressed='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+.youText {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  border-left: 1px solid var(--line-strong);
+  padding-left: var(--s-2);
+  white-space: pre-wrap;
+}
+.aiText {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.aiText p {
+  margin: 0;
+}
+.aiText p + p,
+.aiText p + ul,
+.aiText ul + p {
+  margin-top: var(--s-2);
+}
+.aiText ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aiText li {
+  position: relative;
+  padding-left: var(--s-3);
+}
+.aiText li + li {
+  margin-top: var(--s-1);
+}
+.aiText li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--text-2);
+}
+.aiText em {
+  font-style: normal;
+  font-weight: var(--fw-semi);
+}
+.cursor {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  margin-left: 2px; /* grid-exception: cursor after the last letter */
+  vertical-align: -1px;
+  background: var(--text);
+  animation: blink 1s steps(2) infinite;
+}
+:global(html[data-motion='off']) .cursor {
+  animation: none;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--h-chip);
+  padding: 0 var(--s-1);
+  margin: 0 2px; /* grid-exception: chips between words */
+  border: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: 12px; /* grid-exception: 14 minus the border */
+  color: var(--text-2);
+  vertical-align: 1px;
+  animation: chipFlash 240ms var(--ease) 1;
+}
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--text);
+  color: var(--text);
+}
+@keyframes chipFlash {
+  0% {
+    border-color: var(--line-control);
+  }
+  40% {
+    border-color: var(--text);
+    background: var(--active-bg);
+    color: var(--active-fg);
+  }
+}
+.chipDot {
+  width: 4px;
+  height: 4px;
+  background: var(--text-2);
+}
+.world {
+  display: inline-block;
+  height: var(--h-chip);
+  padding: 0 var(--s-1);
+  margin: 0 2px; /* grid-exception: tags between words */
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: 12px; /* grid-exception: 14 minus the border */
+  color: var(--text-3);
+}
+.actionLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.actionLine {
+  align-items: flex-start;
+}
+.actionLine > span {
+  min-width: 0;
+  /* the line wraps: the entry count at its end is never cut (08 §3.15) */
+  overflow-wrap: anywhere;
+}
+.actionLine > button {
+  flex: none;
+}
+.undone,
+.undone span {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+.ghost {
+  height: var(--h-s);
+  padding: 0 var(--s-1);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.ghost:hover {
+  color: var(--text);
+}
+.sources {
+  margin-top: var(--s-2);
+}
+.sourcesHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--h-s);
+  color: var(--text-label);
+}
+.sourceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line-soft);
+}
+.sourceList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  padding: var(--s-1) 0;
+  gap: var(--s-2);
+  min-height: var(--h-m);
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.sourceList .chip {
+  animation: none;
+}
+/* excerpt on its line, who and when under it: the excerpt gets the column's width */
+.sourceBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* two lines of the excerpt around the topic (critic round 2: one cut line hid what it is cited for) */
+.sourceQuote {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sourceSeal {
+  display: inline-flex;
+  vertical-align: -1px;
+  margin-left: var(--s-1);
+}
+/* a chip and the mark after it stay on one line */
+.glued {
+  white-space: nowrap;
+}
+.sourceMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+}
+.footnote {
+  margin-top: var(--s-2);
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.thinking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--fs-ui);
+  color: var(--text-label);
+}
+.loadLine {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loadLine::after {
+  content: '';
+  position: absolute;
+  inset: 0 70% 0 0;
+  background: var(--search-gradient);
+  animation: load 1.2s linear infinite;
+}
+@keyframes load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+:global(html[data-motion='off']) .loadLine::after {
+  animation: none;
+  opacity: 0.6;
+}
+.failed p {
+  margin: 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.tableWrap {
+  margin-top: var(--s-2);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+.miniTable {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-variant-numeric: tabular-nums;
+}
+.miniTable th,
+.miniTable td {
+  padding: 0 var(--s-1);
+  height: var(--h-xs);
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.miniTable th {
+  font-weight: var(--fw-regular);
+  color: var(--text-label);
+}
+.miniTable tbody th {
+  text-align: left;
+}
+.empty {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-2) var(--s-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.suggestion {
+  min-height: var(--h-m);
+  padding: 0;
+  text-align: left;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.suggestion:hover {
+  color: var(--text);
+}
+.emptyNote {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.actionList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--s-3);
+}
+.actionRow {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.actionTime {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+.actionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+/* wraps like the chat's action line: the count at its end is never cut (critic round 2) */
+.actionView {
+  color: var(--text-label);
+  overflow-wrap: anywhere;
+}
+.field {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-1);
+  margin: var(--s-2) var(--s-3) var(--s-3);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-2);
+  border: 1px solid var(--line-control);
+}
+.field:focus-within {
+  border-color: var(--text-2);
+}
+.field textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  background: none;
+  border: 0;
+  outline: none;
+  font: inherit;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text);
+  user-select: text;
+}
+.field textarea::placeholder {
+  color: var(--text-label);
+}
+/* budget used up: the field is visibly off (08 §5.9 "Eingabe disabled") */
+.field[data-disabled] {
+  border-style: dashed;
+  border-color: var(--line);
+  opacity: 0.5;
+}
+.field[data-disabled] textarea {
+  cursor: not-allowed;
+}
+.field[data-disabled] textarea::placeholder {
+  color: var(--text-3);
+}
+.fieldTools {
+  display: flex;
+  gap: var(--s-1);
+}
+.send {
+  width: var(--h-s);
+  height: var(--h-s);
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.send:disabled {
+  background: none;
+  color: var(--text-3);
+  border: 1px solid var(--line);
+}
+
+/* ---------- banner (08 §3.11) ---------- */
+.banners {
+  position: absolute;
+  top: 72px; /* grid-exception: y = 72 under the find field and the canvas status (08 §4.5) */
+  left: 50%;
+  transform: translateX(-50%);
+  /* as wide as its text up to 640 (08 §3.11); without it the half of Zone C right of the centre
+     was the limit and the banner cut its last word (critic round 2) */
+  width: max-content;
+  z-index: var(--z-banner);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  max-width: min(640px, calc(100% - var(--s-12)));
+}
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 320px;
+  height: var(--h-l);
+  padding: 0 var(--s-1) 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  animation: bannerIn var(--t-banner) var(--ease) both;
+}
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.bannerPrefix {
+  flex: none;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.lessonInk {
+  color: var(--lesson);
+}
+.bannerText {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bannerMore {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.bannerButton {
+  flex: none;
+  height: var(--h-s);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.bannerButton:hover {
+  background: var(--hover-bg);
+}
+.bannerButton:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+}
+.kbd {
+  margin-left: var(--s-1);
+  font-family: var(--font-mono);
+  color: var(--text-label);
+}
+.bannerClose {
+  width: var(--h-s);
+  height: var(--h-s);
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.bannerClose:hover {
+  color: var(--text);
+}
+.life {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--text-2);
+  transform-origin: left;
+}
+.bannerFailed {
+  animation: flicker 240ms steps(1) 1;
+}
+@keyframes flicker {
+  0%,
+  50% {
+    border-color: var(--line);
+  }
+  25%,
+  75% {
+    border-color: var(--text);
+  }
+}
+
+/* ---------- canvas overlays (09 §9.7–§9.10, §9.16) ---------- */
+.fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-labels);
+  pointer-events: none;
+}
+.quote {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-quote);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  /* centred in the free canvas right of the floating lens (z-lens is above the quote) */
+  padding: 0 var(--s-12) 0 calc(var(--lens-w) + var(--s-12));
+  pointer-events: none;
+  /* the view keeps running behind a soft darkening (09 §9.16: --bg at α 0.35, radius 60 % of the width) */
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 50%,
+    color-mix(in srgb, var(--bg) 35%, transparent),
+    transparent
+  );
+  opacity: 0;
+}
+.quoteText {
+  max-width: 920px;
+  font-size: clamp(28px, 4.2vw, 64px);
+  line-height: 1.15;
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quoteCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* no AI set up / budget used up (08 §5.9): one line and its action, above the field */
+.notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: var(--hairline) solid var(--line);
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.notice p {
+  flex: 1;
+  margin: 0;
+}
+
+/* the rings around a few lit entries (LitMarks): 14 px, a hairline in --text, centred on the point */
+.marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: var(--z-labels);
+  pointer-events: none;
+}
+.mark {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  visibility: hidden;
+}
+.mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.markTag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .mark {
+    animation: markIn 360ms var(--ease) both;
+  }
+  :root[data-motion='calm'] .mark {
+    animation-name: markFade;
+  }
+}
+@keyframes markIn {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+@keyframes markFade {
+  from {
+    opacity: 0;
+  }
+}
+/* under a cut table: how many more columns the table builder holds */
+.tableMore {
+  margin: 0;
+  padding: var(--s-1) var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  white-space: normal;
+}

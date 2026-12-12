@@ -1,0 +1,307 @@
+/* Phase-6 windows of rework L: Range numbers, witnesses and seal strokes, activity sources, Day view.
+   Tokens only; the page frame comes from ledger.module.css. */
+
+.note {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+
+/* ---------- Range numbers (Today, Pulse) ---------- */
+.range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  padding: var(--s-3) 0;
+}
+.rangeCompact {
+  border: 1px solid var(--line);
+  padding: 0;
+}
+.rangeCompact .rangeCell {
+  padding: var(--s-3);
+}
+.rangeCompact .rangeCell + .rangeCell {
+  border-left: 1px solid var(--line);
+}
+.rangeCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.rangeLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  color: var(--text-label);
+}
+.rangeValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-variant-numeric: tabular-nums;
+}
+.rangeLine {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+
+/* ---------- witnesses (Inspector) ---------- */
+.witness {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.strokes {
+  color: var(--text);
+  flex: none;
+}
+.scoreValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+}
+.wlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wrow {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: var(--s-2);
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.wOk {
+  color: var(--ok);
+}
+.wBad {
+  color: var(--danger);
+}
+.wOpen {
+  color: var(--text-3);
+}
+.wWhat {
+  min-width: 0;
+}
+.wState {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-2);
+}
+.wDetail {
+  grid-column: 2 / 4;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+
+/* ---------- activity sources (Bring-in hub) ---------- */
+.srows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.srow {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-4);
+  min-height: var(--s-12);
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.srow[data-later] {
+  color: var(--text-3);
+}
+.sname {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.sTitle {
+  font-size: var(--fs-ui-l);
+  font-weight: var(--fw-medium);
+}
+.sState {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.sHow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.imapForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+}
+.imapForm input {
+  height: var(--h-m);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  width: 150px;
+}
+
+/* ---------- Day view ---------- */
+.dayBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  padding: var(--s-4) var(--page-pad) var(--s-12);
+}
+.dayBar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.stage {
+  perspective: 1400px;
+  perspective-origin: 50% 30%;
+  outline: none;
+  cursor: grab;
+  padding: var(--s-12) 0 var(--s-12);
+  user-select: none;
+}
+.stage:focus-visible {
+  outline: 1px solid var(--line-strong);
+}
+.plane {
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transition: transform 0.2s var(--ease-out, ease-out);
+}
+:global(html[data-motion='off']) .plane,
+:global(html[data-film]) .plane {
+  transition: none;
+}
+.hours {
+  position: relative;
+  height: 18px;
+  margin-left: 168px;
+}
+.hour {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-label);
+}
+.track {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  column-gap: var(--s-2);
+  align-items: center;
+  min-height: 120px;
+  transform-style: preserve-3d;
+  border-bottom: 1px solid var(--line-soft);
+}
+.trackName {
+  font-size: var(--fs-ui);
+  color: var(--text);
+}
+.trackCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+.lane {
+  position: relative;
+  height: 120px;
+  margin-right: 24px;
+  border-left: 1px solid var(--line);
+}
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-soft);
+}
+.mark {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  min-width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  padding: 0;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: pointer;
+}
+.markHuman {
+  background: var(--text);
+}
+.markQuoted {
+  border-style: dashed;
+}
+.markLabel {
+  position: absolute;
+  left: 10px;
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.markUp {
+  bottom: 6px;
+}
+.markDown {
+  top: 6px;
+}
+.markUp2 {
+  bottom: 28px;
+}
+.markDown2 {
+  top: 28px;
+}
+.markLeft {
+  left: auto;
+  right: 10px;
+}
+.markTime {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}

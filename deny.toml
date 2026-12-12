@@ -1,0 +1,33 @@
+# cargo-deny (spec/01 §4.5 rule 10): licences, advisories, sources.
+[graph]
+all-features = true
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC",
+         "Zlib", "Unicode-DFS-2016", "Unicode-3.0", "MPL-2.0", "CC0-1.0", "BSL-1.0",
+         # Mozilla CA root list data (webpki-roots, used by --online in cortex-verify): permissive data licence
+         "CDLA-Permissive-2.0"]
+confidence-threshold = 0.9
+# SQLCipher bundles SQLite (public-domain "blessing") and libtomcrypt (public domain / WTFPL); only there.
+exceptions = [{ crate = "sqlcipher-src", allow = ["blessing", "WTFPL"] }]
+private = { ignore = true }
+
+[advisories]
+yanked = "deny"
+# RUSTSEC-2023-0071 (rsa, Marvin attack): timing leak in private-key operations. CORTEX only verifies
+# RSA signatures with public keys (TSA tokens); no private RSA key is ever used. D-017.
+ignore = [
+  { id = "RUSTSEC-2023-0071", reason = "public-key signature verification only" },
+  # crypto-bigint 0.5 (via p256/p384): constant-time flaws matter for secret inputs; ECDSA here only
+  # verifies public signatures. The fix needs crypto-bigint 0.7 (next RustCrypto generation). D-017.
+  { id = "RUSTSEC-2026-0387", reason = "ECDSA verification on public data only" },
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

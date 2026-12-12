@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Nothing leaves this page: no network at all (06 §5.6). The online Bitcoin check of
+         OpenTimestamps is not built into this page; use cortex-verify --online for it. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>CORTEX proof verifier</title>
+    <style>
+      :root {
+        --bg: #000;
+        --text: #f2f2f2;
+        --text-2: #a8a8a8;
+        --line: #2a2a2a;
+        --ok: #7ad19a;
+        --fail: #ff5c7a;
+        --skip: #a8a8a8;
+        --font: -apple-system, 'Inter', system-ui, sans-serif;
+        --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #fafafa;
+          --text: #111;
+          --text-2: #555;
+          --line: #d9d9d9;
+          --ok: #1d7a44;
+          --fail: #c2183c;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 16px;
+      }
+      .wordmark {
+        font-size: 14px;
+        letter-spacing: -0.02em;
+      }
+      .wordmark b {
+        font-weight: 700;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+        margin: 16px 0 8px;
+      }
+      p {
+        color: var(--text-2);
+        margin: 0 0 16px;
+      }
+      .drop {
+        display: block;
+        border: 1px dashed var(--line);
+        padding: 32px 16px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .drop:focus-visible,
+      .drop.over {
+        outline: 1px solid var(--text);
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0 0;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 20px;
+        border-top: 1px solid var(--line);
+      }
+      li {
+        display: grid;
+        grid-template-columns: 32px 72px 1fr;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .OK {
+        color: var(--ok);
+      }
+      .FAIL {
+        color: var(--fail);
+      }
+      .SKIP,
+      .PENDING {
+        color: var(--skip);
+      }
+      .verdict {
+        margin-top: 24px;
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      blockquote {
+        margin: 16px 0 0;
+        padding: 12px 16px;
+        border: 1px solid var(--line);
+        white-space: pre-wrap;
+      }
+      input {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="wordmark">cor<b>tex</b></div>
+      <h1>Proof verifier</h1>
+      <p>
+        Check a <code>cortex-proof</code> package on this computer. Nothing is uploaded; this page has no
+        network access. It checks the package, the entry, its place in the day block and the fingerprint.
+        Public time stamps need <code>cortex-verify</code>, <code>openssl ts -verify</code> or
+        <code>ots verify</code> (see README.txt in the package).
+      </p>
+      <label class="drop" id="drop" tabindex="0">
+        Drop a proof .zip here, or click to choose one.
+        <input id="file" type="file" accept=".zip,application/zip" />
+      </label>
+      <div id="out" aria-live="polite"></div>
+    </main>
+    <script type="module" id="cortex-verifier">
+      // ---- verifier (pure; also imported by the app's test) ----
+      const enc = new TextEncoder()
+      const MAX_UNPACKED = 10 * 1024 * 1024
+
+      export async function sha256(bytes) {
+        return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+      }
+      export function hex(b) {
+        return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+      }
+      function unhex(s, what) {
+        if (typeof s !== 'string' || !/^[0-9a-fA-F]{64}$/.test(s))
+          throw new Error(`${what} is not 32 bytes of hex`)
+        const out = new Uint8Array(32)
+        for (let i = 0; i < 32; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16)
+        return out
+      }
+      function concat(parts) {
+        const n = parts.reduce((a, p) => a + p.length, 0)
+        const out = new Uint8Array(n)
+        let o = 0
+        for (const p of parts) {
+          out.set(p, o)
+          o += p.length
+        }
+        return out
+      }
+      function u32(n) {
+        const b = new Uint8Array(4)
+        new DataView(b.buffer).setUint32(0, n)
+        return b
+      }
+      function i64(n) {
+        const b = new Uint8Array(8)
+        new DataView(b.buffer).setBigInt64(0, BigInt(n))
+        return b
+      }
+      function u64(n) {
+        const b = new Uint8Array(8)
+        new DataView(b.buffer).setBigUint64(0, BigInt(n))
+        return b
+      }
+      function lp(s) {
+        const b = enc.encode(s)
+        return concat([u32(b.length), b])
+      }
+      function opt(v, f) {
+        return v === null || v === undefined ? new Uint8Array([0]) : concat([new Uint8Array([1]), f(v)])
+      }
+      async function inflateRaw(bytes) {
+        const ds = new DecompressionStream('deflate-raw')
+        const out = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer()
+        return new Uint8Array(out)
+      }
+
+      /** Read a ZIP in memory with the limits of P1. Returns [name, bytes] in archive order. */
+      export async function readZip(buf) {
+        const b = new Uint8Array(buf)
+        const dv = new DataView(b.buffer, b.byteOffset, b.byteLength)
+        let eocd = -1
+        for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) {
+            eocd = i
+            break
+          }
+        }
+        if (eocd < 0) throw new Error('not a ZIP file')
+        const count = dv.getUint16(eocd + 10, true)
+        let p = dv.getUint32(eocd + 16, true)
+        const files = []
+        let total = 0
+        for (let n = 0; n < count; n++) {
+          if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('broken ZIP directory')
+          const method = dv.getUint16(p + 10, true)
+          const csize = dv.getUint32(p + 20, true)
+          const usize = dv.getUint32(p + 24, true)
+          const nlen = dv.getUint16(p + 28, true)
+          const xlen = dv.getUint16(p + 30, true)
+          const clen = dv.getUint16(p + 32, true)
+          const local = dv.getUint32(p + 42, true)
+          const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nlen))
+          p += 46 + nlen + xlen + clen
+          if (name.startsWith('/') || name.split('/').includes('..') || name.includes('\\'))
+            throw new Error(`unsafe path ${name}`)
+          total += usize
+          if (total > MAX_UNPACKED) throw new Error('package unpacks to more than 10 MiB')
+          const lnl = dv.getUint16(local + 26, true)
+          const lxl = dv.getUint16(local + 28, true)
+          const start = local + 30 + lnl + lxl
+          const raw = b.subarray(start, start + csize)
+          let data
+          if (method === 0) data = raw.slice()
+          else if (method === 8) data = await inflateRaw(raw)
+          else throw new Error(`unsupported compression in ${name}`)
+          if (data.length !== usize) throw new Error(`${name} has the wrong size`)
+          files.push([name, data])
+        }
+        return files
+      }
+
+      async function leaf(d) {
+        return sha256(concat([new Uint8Array([0]), d]))
+      }
+      async function node(l, r) {
+        return sha256(concat([new Uint8Array([1]), l, r]))
+      }
+      function same(a, b) {
+        return a.length === b.length && a.every((x, i) => x === b[i])
+      }
+      /** RFC 9162 §2.1.3.2 */
+      export async function verifyPath(index, size, leafHash, audit, root) {
+        if (index >= size) return false
+        let fn = index
+        let sn = size - 1
+        let r = leafHash
+        for (const c of audit) {
+          if (sn === 0) return false
+          if (fn % 2 === 1 || fn === sn) {
+            r = await node(c, r)
+            if (fn % 2 === 0) {
+              do {
+                fn = Math.floor(fn / 2)
+                sn = Math.floor(sn / 2)
+              } while (!(fn % 2 === 1 || fn === 0))
+            }
+          } else {
+            r = await node(r, c)
+          }
+          fn = Math.floor(fn / 2)
+          sn = Math.floor(sn / 2)
+        }
+        return sn === 0 && same(r, root)
+      }
+      /** jiff's `{t:.6}`: RFC 3339 UTC with six decimals. */
+      export function fmtUs(us) {
+        const ms = Math.floor(us / 1000)
+        const iso = new Date(ms).toISOString()
+        const frac = String(((us % 1000000) + 1000000) % 1000000).padStart(6, '0')
+        return `${iso.slice(0, 19)}.${frac}Z`
+      }
+      function b64(s) {
+        const bin = atob(s)
+        return Uint8Array.from(bin, (c) => c.charCodeAt(0))
+      }
+
+      /** P1–P7 of 06 §5.5; P8 (RFC 3161) and P9 (OpenTimestamps) are SKIP here. */
+      export async function verifyProof(buf) {
+        const checks = []
+        const push = (id, status, detail) => checks.push({ id, status, detail })
+        let files
+        try {
+          files = await readZip(buf)
+        } catch (e) {
+          push('P1', 'FAIL', String(e.message ?? e))
+          return { result: 'INVALID', checks }
+        }
+        const get = (n) => files.find((f) => f[0] === n)?.[1]
+        const pj = get('proof.json')
+        if (pj === undefined) {
+          push('P1', 'FAIL', 'proof.json is missing')
+          return { result: 'INVALID', checks }
+        }
+        let p
+        try {
+          p = JSON.parse(new TextDecoder().decode(pj))
+        } catch {
+          push('P1', 'FAIL', 'proof.json is not JSON')
+          return { result: 'INVALID', checks }
+        }
+        let p1 = null
+        for (const [name, data] of files) {
+          if (name === 'proof.json') continue
+          const want = p.files?.[name]
+          if (want === undefined) p1 = `${name} is not listed in proof.json`
+          else if (want !== hex(await sha256(data))) p1 = `${name} does not match its hash in proof.json`
+        }
+        for (const name of Object.keys(p.files ?? {}))
+          if (get(name) === undefined) p1 = `${name} is listed but missing`
+        push('P1', p1 === null ? 'OK' : 'FAIL', p1 ?? `package intact, ${String(files.length)} files`)
+        if (p.format !== 'cortex-proof' || p.version !== 2) {
+          push('P2', 'FAIL', 'not a cortex-proof version 2 package')
+          return { result: 'INVALID', checks }
+        }
+        push('P2', 'OK', 'cortex-proof version 2')
+        const e = p.entry
+        let text = null
+        // P3
+        try {
+          if (e.salt && e.envelope_b64) {
+            const env = b64(e.envelope_b64)
+            const ch = await sha256(concat([enc.encode('cortex:content:v2\0'), unhex(e.salt, 'salt'), env]))
+            if (hex(ch) !== e.content_hash) throw new Error('content does not match the sealed content hash')
+            text = e.content?.text ?? null
+            push(
+              'P3',
+              'OK',
+              `content matches the sealed hash (${String([...(text ?? '')].length)} characters)`,
+            )
+          } else if (p.variant === 'sealed' && !e.content) {
+            push('P3', 'SKIP', 'content sealed: the proof shows that an entry existed, not what it said')
+          } else {
+            throw new Error('variant and content fields do not agree')
+          }
+        } catch (err) {
+          push('P3', 'FAIL', String(err.message ?? err))
+        }
+        // P4
+        try {
+          if (fmtUs(e.sealed_at_us) !== e.sealed_at)
+            throw new Error('sealed_at text does not match sealed_at_us')
+          const eh = await sha256(
+            concat([
+              enc.encode('cortex:entry:v2\0'),
+              unhex(e.prev_hash, 'prev_hash'),
+              u64(e.seq),
+              i64(e.sealed_at_us),
+              lp(e.author),
+              unhex(e.content_hash, 'content_hash'),
+              lp(e.op),
+              opt(e.refers_to_seq, u64),
+              opt(e.reaction, lp),
+              opt(e.claimed_at_us, i64),
+              lp(e.entry_id),
+            ]),
+          )
+          if (hex(eh) !== e.entry_hash) throw new Error('entry hash does not recompute')
+          push('P4', 'OK', `entry #${String(e.seq)} recomputes`)
+        } catch (err) {
+          push('P4', 'FAIL', String(err.message ?? err))
+        }
+        // P5
+        const m = p.merkle
+        const b = p.block
+        try {
+          if (m.algorithm !== 'rfc9162-sha256') throw new Error('unknown Merkle algorithm')
+          if (
+            e.seq < b.first_seq ||
+            e.seq > b.last_seq ||
+            m.tree_size !== b.last_seq - b.first_seq + 1 ||
+            m.leaf_index !== e.seq - b.first_seq
+          )
+            throw new Error('entry position does not fit the block')
+          const ok = await verifyPath(
+            m.leaf_index,
+            m.tree_size,
+            await leaf(unhex(e.entry_hash, 'entry_hash')),
+            m.audit_path.map((h) => unhex(h, 'audit path')),
+            unhex(m.root, 'root'),
+          )
+          if (!ok) throw new Error('entry is not in this block')
+          push('P5', 'OK', `entry ${String(m.leaf_index + 1)} of ${String(m.tree_size)} on ${String(b.day)}`)
+        } catch (err) {
+          push('P5', 'FAIL', String(err.message ?? err))
+        }
+        // P6, P7
+        try {
+          const fp = await sha256(
+            concat([
+              enc.encode('cortex:fingerprint:v2\0'),
+              unhex(b.block_salt, 'block_salt'),
+              unhex(m.root, 'root'),
+            ]),
+          )
+          if (hex(fp) !== b.fingerprint) throw new Error('fingerprint does not recompute')
+          const file = get('block/fingerprint.bin')
+          if (file === undefined || !same(file, fp))
+            throw new Error('block/fingerprint.bin differs from the fingerprint')
+          push('P6', 'OK', `fingerprint ${b.fingerprint}`)
+          const sd = hex(await sha256(fp))
+          push(
+            'P7',
+            sd === b.stamped_digest ? 'OK' : 'FAIL',
+            sd === b.stamped_digest
+              ? `stamped value ${sd}`
+              : 'stamped_digest is not SHA-256 of the fingerprint',
+          )
+        } catch (err) {
+          push('P6', 'FAIL', String(err.message ?? err))
+        }
+        const stamps = p.timestamps ?? []
+        const rfc = stamps.filter((t) => t.type === 'rfc3161')
+        const ots = stamps.filter((t) => t.type === 'opentimestamps')
+        push(
+          'P8',
+          'SKIP',
+          rfc.length === 0
+            ? 'no RFC 3161 time stamp in the package'
+            : 'RFC 3161: check with openssl ts -verify or cortex-verify (README.txt)',
+        )
+        push(
+          'P9',
+          'SKIP',
+          ots.length === 0
+            ? 'no OpenTimestamps proof in the package'
+            : 'OpenTimestamps: check with ots verify or cortex-verify --online',
+        )
+        const failed = checks.some((c) => c.status === 'FAIL')
+        return {
+          result: failed ? 'INVALID' : 'INCOMPLETE',
+          checks,
+          text,
+          sealedAt: e.sealed_at,
+          claimedAt: e.claimed_at ?? null,
+          day: b.day,
+        }
+      }
+
+      // ---- page ----
+      function show(rep) {
+        const out = document.getElementById('out')
+        if (out === null) return
+        out.textContent = ''
+        const ol = document.createElement('ol')
+        for (const c of rep.checks) {
+          const li = document.createElement('li')
+          for (const [cls, t] of [
+            ['', c.id],
+            [c.status, c.status],
+            ['', c.detail],
+          ]) {
+            const span = document.createElement('span')
+            if (cls) span.className = cls
+            span.textContent = t
+            li.append(span)
+          }
+          ol.append(li)
+        }
+        out.append(ol)
+        const v = document.createElement('div')
+        v.className = 'verdict'
+        v.textContent =
+          rep.result === 'INVALID'
+            ? 'INVALID  This package does not hold.'
+            : `INCOMPLETE  The entry and its sealed day (${rep.day}, sealed ${rep.sealedAt}) check out. The public time stamps need cortex-verify.`
+        out.append(v)
+        if (rep.text) {
+          const q = document.createElement('blockquote')
+          q.textContent = rep.text
+          out.append(q)
+        }
+      }
+      async function take(file) {
+        if (file === undefined) return
+        try {
+          show(await verifyProof(await file.arrayBuffer()))
+        } catch (e) {
+          show({ result: 'INVALID', checks: [{ id: 'P1', status: 'FAIL', detail: String(e.message ?? e) }] })
+        }
+      }
+      if (typeof document !== 'undefined' && document.getElementById('drop')) {
+        const drop = document.getElementById('drop')
+        const input = document.getElementById('file')
+        input.addEventListener('change', () => void take(input.files?.[0]))
+        drop.addEventListener('dragover', (ev) => {
+          ev.preventDefault()
+          drop.classList.add('over')
+        })
+        drop.addEventListener('dragleave', () => drop.classList.remove('over'))
+        drop.addEventListener('drop', (ev) => {
+          ev.preventDefault()
+          drop.classList.remove('over')
+          void take(ev.dataTransfer?.files?.[0])
+        })
+      }
+    </script>
+  </body>
+</html>

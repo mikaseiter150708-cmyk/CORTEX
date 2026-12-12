@@ -1,0 +1,6 @@
+TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE,DURATION,DURATION_UNIT
+section,Launch,,,,,,,,,,
+task,Send the invoice to the Tidepool group,The March one,1,1,Lena Hart (40001),,every friday,en,Europe/Zurich,,
+note,Remember the new address,,,,Lena Hart (40001),,,,,,
+task,Write written feedback for Ines,,2,1,Lena Hart (40001),,2026-03-06,en,Europe/Zurich,30,minute
+task,Pick the beta testers,,4,2,Ines Varga (40002),,,en,Europe/Zurich,,

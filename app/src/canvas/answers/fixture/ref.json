@@ -1,0 +1,131 @@
+{
+  "now": 1795348800000,
+  "stream": {
+    "space": "Building",
+    "n": 102,
+    "total": 172,
+    "pct": 59
+  },
+  "space_counts": {
+    "Building": 1440,
+    "Business": 173,
+    "Home": 47,
+    "Medical": 174,
+    "Money": 231,
+    "Not in a space": 175,
+    "Resume": 132,
+    "Writing": 621
+  },
+  "flow": {
+    "space": "Building",
+    "project": "atlas",
+    "n": 486,
+    "kind": "answer"
+  },
+  "chord": {
+    "a": "you",
+    "b": "the AI",
+    "n": 2404,
+    "groups": 3
+  },
+  "speaker_counts": {
+    "the AI": 1300,
+    "tools": 256,
+    "you": 1437
+  },
+  "clock": {
+    "around": "hour",
+    "slot": 21,
+    "n": 400,
+    "space": "Building",
+    "slot2": 21,
+    "n2": 185
+  },
+  "hour_counts": [
+    77,
+    24,
+    0,
+    0,
+    0,
+    0,
+    0,
+    19,
+    92,
+    111,
+    96,
+    72,
+    128,
+    194,
+    54,
+    89,
+    158,
+    229,
+    274,
+    189,
+    332,
+    400,
+    280,
+    175
+  ],
+  "clock_weekday": {
+    "around": "weekday",
+    "slot": 4,
+    "n": 646,
+    "space": "Building",
+    "slot2": 4,
+    "n2": 383
+  },
+  "clock_month": {
+    "around": "month",
+    "slot": 5,
+    "n": 539,
+    "space": "Building",
+    "slot2": 3,
+    "n2": 316
+  },
+  "calendar": {
+    "d": 101,
+    "k": 5,
+    "end": 20782,
+    "first": 20514
+  },
+  "calendar_cells": 101,
+  "returns": {
+    "topic": "sync",
+    "k": 7,
+    "gap": 32,
+    "source": "entities"
+  },
+  "lifelines": {
+    "n": 9,
+    "p": "atlas",
+    "months": 9,
+    "days": 265,
+    "m": 3
+  },
+  "project_counts": {
+    "atlas": 516,
+    "harbor": 13,
+    "kiln": 340,
+    "lantern": 71,
+    "orbit": 113,
+    "pebble": 19,
+    "quill": 56,
+    "sundial": 60,
+    "tidepool": 341
+  },
+  "balance": {
+    "pct": 25.779758115849777,
+    "you": 17820,
+    "total": 69124,
+    "space": "Resume",
+    "ratio": 3.2
+  },
+  "waves": {
+    "phases": 1,
+    "kind": "praise",
+    "period": 101,
+    "month": 4,
+    "peak": 0.33285816772414406
+  }
+}

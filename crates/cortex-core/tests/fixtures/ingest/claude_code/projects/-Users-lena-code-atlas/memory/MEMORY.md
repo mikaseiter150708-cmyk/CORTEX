@@ -1,0 +1,1 @@
+- [Pricing](pricing.md) — one normal price per plan, no launch discounts

@@ -1,0 +1,17 @@
+// VS Code MCP servers
+{
+  "servers": {
+    // GitHub
+    "github": { "type": "http", "url": "https://api.example/mcp" },
+    "cortex": {
+      "type": "stdio",
+      "command": "/Users/test/Library/Application Support/CORTEX/bin/cortex",
+      "args": [
+        "mcp",
+        "--client",
+        "vscode"
+      ]
+    }
+  },
+  "inputs": []
+}

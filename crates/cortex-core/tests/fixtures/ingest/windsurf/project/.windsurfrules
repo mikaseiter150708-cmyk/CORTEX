@@ -1,0 +1,5 @@
+Tidepool is a tide table viewer written by Lena Hart.
+
+- Heights are metres above chart datum, never feet.
+- Times are stored in UTC and shown in the harbour's zone.
+- Do not add network calls to the core crate.

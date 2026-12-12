@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><title>Conflict-free replicated data types, gently</title>
+<meta property="og:site_name" content="Byte Atlas"></head><body>
+<article><h1>Conflict-free replicated data types, gently</h1>
+<p>A conflict-free replicated data type, a CRDT, is a data structure that two devices can change independently and still merge into the same result.</p>
+<p>The trick is that every change carries enough history to be applied in any order, so the merge never needs a central lock.</p>
+<h2>Text is the hard case</h2>
+<p>For text, each character gets a stable identity, which lets two people type into the same paragraph without overwriting each other.</p>
+<p>The price is metadata: a long document can carry more bookkeeping than words, so good libraries compact it when everyone has caught up.</p>
+<h2>When not to bother</h2>
+<p>If only one device ever writes, a simple append-only log with timestamps is easier to reason about than any CRDT.</p>
+<p>Most apps need conflict-free merging for a few fields only, such as the body of a note, and plain last-writer-wins for the rest.</p>
+</article></body></html>

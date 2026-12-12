@@ -1,0 +1,27 @@
+# spec 19 test 8 (recall: at most two entries from another field) and the Range numbers against their SQL reference queries. 2026-12-11 18:54 · 18:54  up 2 days,  1:07, 1 user, load averages: 45.77 29.57 20.74
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.41s
+     Running tests/recall.rs (target/debug/build/cortex-core/3dc755397037f619/out/recall-3dc755397037f619)
+
+running 1 test
+test entries_from_another_field_are_marked_at_most_twice ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.78s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running tests/p6b_range.rs (target/debug/build/cortex-core/71d242deaf68a7a3/out/p6b_range-71d242deaf68a7a3)
+
+running 3 tests
+test metrics_match_reference_queries ... ok
+test bridges_need_evidence_from_two_fields ... ok
+test transfer_from_january_to_may ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.85s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.51s
+     Running tests/pulse.rs (target/debug/build/cortex-core/d953c77bde6b3894/out/pulse-d953c77bde6b3894)
+
+running 1 test
+test range_bridges_and_transfers_count_when_their_tables_have_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.76s
+

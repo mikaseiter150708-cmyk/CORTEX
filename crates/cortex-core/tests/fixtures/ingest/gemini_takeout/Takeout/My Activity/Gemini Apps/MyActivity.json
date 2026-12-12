@@ -1,0 +1,141 @@
+[
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Plan a 3-day trip to Lyon",
+    "time": "2026-03-15T07:41:12.345Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 1: <a href=\"https://example.invalid/0\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Add a museum on day 2",
+    "time": "2026-03-15T07:45:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 2: <a href=\"https://example.invalid/1\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Make it cheaper",
+    "time": "2026-03-15T07:52:30.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 3: <a href=\"https://example.invalid/2\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Eingegebener Prompt: Wie lange kocht Risotto?",
+    "time": "2026-03-15T09:10:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 4: <a href=\"https://example.invalid/3\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Eingegebener Prompt: Und mit Steinpilzen?",
+    "time": "2026-03-15T09:20:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 5: <a href=\"https://example.invalid/4\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Translate the recipe to English",
+    "time": "2026-03-15T09:31:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted Write a haiku about tides",
+    "time": "2026-03-16T20:00:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 7: <a href=\"https://example.invalid/6\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Eingegebener Prompt: Noch eins, kürzer",
+    "time": "2026-03-16T20:12:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 8: <a href=\"https://example.invalid/7\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  },
+  {
+    "header": "Gemini Apps",
+    "title": "Prompted One about rain",
+    "time": "2026-03-16T20:20:00.000Z",
+    "products": [
+      "Gemini Apps"
+    ],
+    "activityControls": [
+      "Gemini Apps Activity"
+    ],
+    "safeHtmlItem": [
+      {
+        "html": "<p>Answer 9: <a href=\"https://example.invalid/8\">source</a> and <b>details</b>.</p>"
+      }
+    ]
+  }
+]

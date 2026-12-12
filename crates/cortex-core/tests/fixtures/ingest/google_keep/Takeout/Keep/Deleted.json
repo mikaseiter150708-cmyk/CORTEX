@@ -1,0 +1,15 @@
+{
+  "color": "DEFAULT",
+  "isPinned": false,
+  "isArchived": false,
+  "labels": [
+    {
+      "name": "ideas"
+    }
+  ],
+  "userEditedTimestampUsec": 1772571600000000,
+  "createdTimestampUsec": 1772485200000000,
+  "isTrashed": true,
+  "title": "Deleted",
+  "textContent": "This note is in the trash."
+}

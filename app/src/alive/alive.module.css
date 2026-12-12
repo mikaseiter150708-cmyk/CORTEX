@@ -1,0 +1,544 @@
+/* Phase 6 pages and parts (08 §5.2, §5.13, §5.14, §5.18; 12 §2; 09 §9.12, §9.13, §9.23).
+   Tokens only; the page frame comes from ledger.module.css. */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad));
+  padding: var(--s-4) var(--page-pad) var(--s-12);
+}
+.note {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+.subtitle {
+  margin: 0 0 var(--s-6);
+  color: var(--text-2);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.loadingLine {
+  height: var(--hairline);
+  background: linear-gradient(90deg, transparent, var(--text), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: run 1.2s var(--ease-linear) infinite;
+}
+@keyframes run {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingLine {
+    animation: none;
+  }
+}
+
+/* ---------- Today ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-4);
+  margin-bottom: var(--s-2);
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.kpiValue {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.kpiLabel {
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  color: var(--text-label);
+}
+.section {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--h-m);
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row,
+.bridge {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-l);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowMeta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+.flash {
+  color: var(--lesson);
+}
+.acts {
+  display: flex;
+  gap: var(--s-1);
+  flex: none;
+}
+.quote {
+  margin: 0;
+}
+.quote blockquote {
+  margin: 0 0 var(--s-1);
+  font-style: italic;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.quote figcaption {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+
+/* ---------- Looking back ---------- */
+.look {
+  padding: var(--s-2) 0;
+}
+.lookHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.lookTopic {
+  font-weight: var(--fw-semi);
+}
+.lookSentence {
+  margin: var(--s-1) 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.lookQuote {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+
+/* ---------- Write editor ---------- */
+.editBar {
+  flex: none;
+  height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--page-pad);
+  border-bottom: 1px solid var(--line);
+}
+.crumb {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--page-pad);
+  border-bottom: 1px solid var(--line-strong);
+}
+.editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--s-8);
+  padding: var(--s-6) var(--s-12);
+  overflow-y: auto;
+}
+.column {
+  position: relative;
+  flex: 1;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+}
+.titleInput {
+  font-family: var(--font-ui);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  border: none;
+  background: none;
+  color: var(--text);
+  padding: 0;
+  margin-bottom: var(--s-4);
+}
+.text {
+  flex: 1;
+  min-height: 360px;
+  resize: none;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-edit);
+  line-height: var(--lh-edit);
+  padding: 0;
+}
+.titleInput:focus,
+.text:focus {
+  outline: none;
+}
+.popover {
+  position: absolute;
+  left: 0;
+  top: var(--s-20);
+  width: 360px;
+  list-style: none;
+  margin: 0;
+  padding: var(--s-1) 0;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+  z-index: var(--z-popover);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: var(--h-l);
+  padding: 0 var(--s-3);
+  color: var(--text);
+  cursor: default;
+}
+.option[aria-selected='true'] {
+  background: var(--selected-bg);
+}
+.history {
+  width: 200px;
+  flex: none;
+}
+.version {
+  display: flex;
+  gap: var(--s-2);
+  min-height: var(--h-m);
+  align-items: center;
+}
+
+/* ---------- Quick capture ---------- */
+.captureScrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: flex;
+  justify-content: center;
+  /* the panel keeps its own height (it stretched to the window's bottom: critic L review) */
+  align-items: flex-start;
+  padding-top: 18vh;
+  pointer-events: none;
+}
+.capture {
+  position: relative;
+  width: 560px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  pointer-events: auto;
+}
+.captureField {
+  font-family: var(--font-ui);
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s-10) 0 var(--s-4);
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+}
+.captureField:focus {
+  outline: none;
+}
+.captureKey {
+  position: absolute;
+  right: var(--s-3);
+  top: 22px;
+  transform: translateY(-50%);
+  color: var(--text-3);
+}
+.captureLine {
+  height: var(--hairline);
+  background: var(--search-gradient);
+}
+.captureHint {
+  padding: var(--s-1) var(--s-4);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  min-height: var(--lh-label);
+}
+
+/* ---------- Pulse energy tiles ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  text-align: left;
+  color: var(--text);
+}
+.tile + .tile {
+  border-left: 1px solid var(--line);
+}
+.tileTitle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  color: var(--text-label);
+}
+.tileValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-variant-numeric: tabular-nums;
+}
+.tileNone {
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.tileMark,
+.tileSub {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+.sources {
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-top: none;
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+
+/* ---------- motion parts ---------- */
+.beam {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  height: 100vh;
+  background: var(--text);
+  box-shadow: 0 0 24px var(--text-glow);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+.fold {
+  position: fixed;
+  pointer-events: none;
+  perspective: 600px;
+  z-index: var(--z-overlay-zone);
+}
+.foldCard {
+  width: 260px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+}
+.foldTop,
+.foldMid,
+.foldBottom {
+  height: 24px;
+  line-height: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 var(--s-2);
+  background: var(--panel);
+}
+.foldTop {
+  transform-origin: bottom;
+  backface-visibility: hidden;
+}
+.foldBottom {
+  transform-origin: top;
+  backface-visibility: hidden;
+}
+.errorLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.errorRule {
+  flex: 1;
+  height: var(--hairline);
+  background: var(--line-strong);
+}
+
+/* ---------- settings parts ---------- */
+.addApp {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  margin: var(--s-4) 0;
+}
+.addApp input,
+.addApp select {
+  height: var(--h-l);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-control);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+}
+
+/* ---------- phase-6 sequences over the canvas (09 §9.11, §9.13, §9.22) ---------- */
+.crystal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--text);
+  overflow: visible;
+  z-index: var(--z-overlay-zone);
+}
+.crystalFp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.12em;
+  fill: var(--text);
+}
+.sparks {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  color: var(--text);
+  z-index: var(--z-overlay-zone);
+}
+.foldSeal {
+  display: block;
+  color: var(--text);
+}
+.idleQuote {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  max-width: 640px;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  color: var(--text-2);
+  z-index: var(--z-overlay-zone);
+}
+.idleQuote blockquote {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+}
+.idleQuote figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+.sealStatus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-1) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+.sealRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 16px;
+}
+.sealGlyph {
+  position: relative;
+  display: inline-flex;
+}
+.stampWord {
+  flex-basis: 100%;
+  padding-left: 16px;
+  color: var(--text);
+}
+
+.proxySwitch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-2) 0 var(--s-3);
+}
+
+.optionTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.optionMeta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+}
+
+.strength {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+.strengthBar {
+  position: relative;
+  width: 64px;
+  height: 3px;
+  background: var(--line);
+}
+.strengthBar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text-2);
+}

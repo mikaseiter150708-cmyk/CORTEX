@@ -1,0 +1,58 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 127 >>
+stream
+BT /F1 12 Tf 72 720 Td (Atlas field notes - internal) Tj 0 -24 Td (Page one: the merge loop drops the last row.) Tj 0 -24 Td ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 123 >>
+stream
+BT /F1 12 Tf 72 720 Td (Atlas field notes - internal) Tj 0 -24 Td (Page two: vector clocks order the queue.) Tj 0 -24 Td ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 114 >>
+stream
+BT /F1 12 Tf 72 720 Td (Atlas field notes - internal) Tj 0 -24 Td (Page three: launch on 14 April.) Tj 0 -24 Td ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+10 0 obj
+<< /Title (Atlas field notes) /Author (Lena Hart) /CreationDate (D:20260302090000+01'00') >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000431 00000 n 
+0000000557 00000 n 
+0000000731 00000 n 
+0000000857 00000 n 
+0000001022 00000 n 
+0000001092 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 10 0 R >>
+startxref
+1201
+%%EOF

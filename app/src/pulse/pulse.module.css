@@ -1,0 +1,1075 @@
+/* Pulse (spec/12_pulse_dashboard.md §1, §5): a compact hero band (four counters and the last 24 hours),
+   a grid of tiles with 1 px lines and no gaps (an instrument panel), the ticker at the bottom. Titles in
+   the label style (Inter, capitals by CSS, D-062), numbers in JetBrains Mono, tabular. Motion: tiles
+   spring in, charts draw, numbers count (Full); Calm fades; Off stands at once. Tokens only. */
+/* the whole page scrolls (the grid is no scroll box of its own): with the hero scene above it, a
+   scrolling grid showed one cut row of tiles (critic p5 item 3) */
+.pulse {
+  container-type: inline-size;
+  background: var(--bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ---------- head and hero band ---------- */
+.hero {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--page-pad) var(--s-5);
+}
+.heroHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+}
+.label {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.heroLive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.demoTag {
+  min-width: 0;
+  padding: 0 var(--s-2);
+  border: var(--hairline) solid var(--line-strong);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.heroHint {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.wallButton {
+  height: var(--h-m);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-control);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ctl);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wallButton:hover {
+  background: var(--hover-bg);
+}
+.wallButton[aria-pressed='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+.wallButton:focus-visible {
+  outline: var(--focus-w) solid var(--line-focus);
+  outline-offset: 1px;
+}
+.heroBand {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--s-10);
+}
+.heroNums {
+  display: flex;
+  gap: var(--s-8);
+  margin: 0;
+}
+.heroNum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.heroNums dd {
+  margin: 0;
+}
+.heroValue {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: calc(var(--fs-display) * 1.25);
+  line-height: calc(var(--lh-display) * 1.25);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-display);
+  white-space: nowrap;
+}
+/* the line of the last 24 hours (12 §4: the band shows the current state, live) */
+.heroLine {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  height: 112px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.heroLineHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+}
+.heroPlot svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.heroGrid {
+  stroke: var(--line-soft);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.heroArea {
+  fill: var(--data-0);
+  opacity: 0.12;
+}
+.heroStroke {
+  fill: none;
+  stroke: var(--data-0);
+  stroke-width: 1.5px;
+}
+.heroPlot {
+  position: relative;
+  min-height: 0;
+}
+.heroNow {
+  position: absolute;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--data-0);
+}
+.pulse[data-motion='full'] .heroNow {
+  animation:
+    fadeIn 300ms var(--ease) 1200ms both,
+    beat 1.6s var(--ease) 1500ms infinite;
+}
+.heroAxis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-3);
+}
+
+/* ---------- the grid: tiles 1×1, 2×1, 2×2, hairlines, no gaps; columns by the width so nothing is cut */
+.grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  /* a row grows with its tile's text: nothing is cut under a number (rework L) */
+  grid-auto-rows: minmax(124px, auto);
+  grid-auto-flow: row dense;
+  background: var(--bg);
+  border-top: var(--hairline) solid var(--line);
+}
+@container (min-width: 1240px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+@container (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border-right: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--bg);
+  container-type: inline-size;
+  transition: background-color var(--t-ui) var(--ease);
+}
+/* the hovered tile lies over its neighbours, so its hover text can stand above it */
+.tile:hover,
+.tile:focus-within,
+.tile[data-open] {
+  z-index: 3;
+}
+.tile:hover {
+  background: var(--hover-bg);
+}
+/* the tile's one control lies over all of it, under the hover text */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.hit[data-link] {
+  cursor: pointer;
+}
+.hit:focus-visible {
+  outline: var(--focus-w) solid var(--line-focus);
+  outline-offset: -1px;
+}
+.tileHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--lh-label);
+}
+.tileTitle {
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+  /* two lines rather than a cut word in a narrow tile */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.estimate {
+  display: inline-block;
+  margin-top: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-2);
+  border: 1px solid var(--line-strong);
+  padding: 0 var(--s-1);
+  white-space: nowrap;
+}
+.tileMain {
+  margin-top: var(--s-2);
+  min-width: 0;
+  overflow: hidden;
+}
+.value,
+.valueS {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-display);
+  white-space: nowrap;
+}
+/* 28–40 px (12 §5), smaller only where a narrow tile would cut the number */
+.value {
+  font-size: min(calc(var(--fs-display) * 1.25), 15cqi);
+  line-height: calc(var(--lh-display) * 1.25);
+}
+.valueS {
+  font-size: min(var(--fs-display), 19cqi);
+  line-height: var(--lh-display);
+}
+.note,
+.empty,
+.status {
+  margin: var(--s-1) 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-2);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.empty {
+  margin-top: var(--s-2);
+  color: var(--text-3);
+  -webkit-line-clamp: 3;
+}
+.status {
+  color: var(--danger);
+}
+/* the body keeps its content's height, so a row grows instead of drawing a chart over the text above
+   it (critic p5: overlaps at 1000 px) */
+.tileBody {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-1);
+  padding-top: var(--s-1);
+}
+.dim {
+  color: var(--text-3);
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* hover: source and calculation (12 §2) */
+.how {
+  position: absolute;
+  right: calc(-1 * var(--hairline));
+  bottom: 100%;
+  z-index: 2;
+  width: max(calc(100% + var(--hairline)), 260px);
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg);
+  border: var(--hairline) solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+  white-space: pre-line;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms linear;
+  pointer-events: none;
+}
+.tile[data-below] .how {
+  top: 100%;
+  bottom: auto;
+}
+.tile[data-open] .how {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ---------- charts ---------- */
+.spark {
+  display: block;
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+.line {
+  fill: none;
+  stroke: var(--data-0);
+  stroke-width: 1.25px;
+}
+.area {
+  fill: var(--data-0);
+  opacity: 0.16;
+}
+.bars {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+.bar {
+  fill: var(--data-dim);
+}
+.barZero {
+  fill: var(--line-soft);
+}
+.barOn {
+  fill: var(--data-1);
+}
+/* the gauge stands in the flow at the bottom right, never over the tile's text */
+.donut {
+  display: block;
+  align-self: flex-end;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4px;
+}
+.tick {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+.arc {
+  fill: none;
+  stroke: var(--data-1);
+  stroke-width: 4px;
+  stroke-linecap: butt;
+}
+.gaugeText {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-2);
+}
+.limit {
+  height: 3px;
+  background: var(--line);
+}
+.limit span {
+  display: block;
+  height: 100%;
+  background: var(--data-0);
+}
+.limit .limitFull {
+  background: var(--danger);
+}
+.list,
+.hbars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.list li > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.swatch {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--s-2);
+  vertical-align: middle;
+}
+.hbars li {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+.hbarLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.hbarTrack {
+  height: 3px;
+  background: var(--line-soft);
+}
+.hbarTrack span {
+  display: block;
+  height: 100%;
+  background: var(--data-0);
+  transition: width 600ms var(--ease);
+}
+.hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 52px;
+}
+.histCol {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 2px;
+}
+.histBar {
+  display: block;
+  min-height: 1px;
+  background: var(--data-0);
+  transition: height 600ms var(--ease);
+}
+.histLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-3);
+  text-align: center;
+  white-space: nowrap;
+}
+.stack {
+  display: flex;
+  height: 6px;
+  background: var(--line-soft);
+}
+.stack > span {
+  transition: width 600ms var(--ease);
+}
+.c0 {
+  background: var(--data-0);
+}
+.c1 {
+  background: var(--data-1);
+}
+.c2 {
+  background: var(--data-2);
+}
+.c3 {
+  background: var(--data-3);
+}
+.c4 {
+  background: var(--data-4);
+}
+.c5 {
+  background: var(--data-5);
+}
+/* hour × weekday: one grid row per weekday, its letter in the first column, so letters and dots stay
+   aligned at any width (critic p5) */
+.matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-3);
+}
+.matrixRow {
+  display: grid;
+  grid-template-columns: 1.4em repeat(24, minmax(0, 1fr));
+  column-gap: 1px;
+  align-items: center;
+  min-height: var(--lh-micro);
+}
+.matrixDay {
+  text-align: left;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.dotCell {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--lh-micro) - 2px);
+  aspect-ratio: 1;
+}
+.matrixHours {
+  grid-column: 2 / -1;
+  display: flex;
+  justify-content: space-between;
+}
+/* six steps of brightness of the palette colour (12 §5) */
+.l0 {
+  background: var(--line-soft);
+}
+.l1 {
+  background: var(--data-1);
+  opacity: 0.25;
+}
+.l2 {
+  background: var(--data-1);
+  opacity: 0.4;
+}
+.l3 {
+  background: var(--data-1);
+  opacity: 0.58;
+}
+.l4 {
+  background: var(--data-1);
+  opacity: 0.78;
+}
+.l5 {
+  background: var(--data-1);
+}
+.seal {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  letter-spacing: var(--ls-label);
+}
+.dot,
+.blink,
+.live {
+  display: inline-block;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-right: var(--s-2);
+  background: var(--ok);
+  vertical-align: middle;
+}
+.heroLive .dot,
+.heroLive .live,
+.tickerHead .dot,
+.tickerHead .live {
+  margin-right: 0;
+}
+.blink {
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+.live {
+  animation: livePulse 2s var(--ease) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- numbers: count (Full), cross-fade (Calm 240 ms, Off 120 ms; 12 test 4) ---------- */
+.counting {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.fade,
+.fadeCalm {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  animation: fadeIn 120ms linear both;
+}
+.fadeCalm {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease);
+}
+.value.fade,
+.valueS.fade,
+.heroValue.fade,
+.value.fadeCalm,
+.valueS.fadeCalm,
+.heroValue.fadeCalm {
+  display: block;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- entrance (09 §3: nothing appears in one frame) ---------- */
+/* Full: tiles spring up into place one after the other; charts draw, grow and widen after them */
+.pulse[data-motion='full'] .tile {
+  animation: tileIn 620ms var(--d, 0ms) both;
+  animation-timing-function: linear(
+    0,
+    0.034,
+    0.113,
+    0.215,
+    0.324,
+    0.432,
+    0.539,
+    0.628,
+    0.705,
+    0.77,
+    0.824,
+    0.867,
+    0.904,
+    0.931,
+    0.952,
+    0.967,
+    0.979,
+    0.987,
+    0.994,
+    0.998,
+    1,
+    1.002,
+    1.003,
+    1.003,
+    1
+  );
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.pulse[data-motion='calm'] .tile {
+  animation: fadeIn 360ms var(--ease) var(--d, 0ms) both;
+}
+.pulse[data-motion='full'] .heroNum {
+  animation: tileIn 620ms var(--ease) var(--d, 0ms) both;
+}
+.pulse[data-motion='full'] .draw {
+  stroke-dasharray: 1;
+  animation: draw 1100ms var(--ease-line) calc(var(--d, 0ms) + 200ms) both;
+}
+/* stretched SVGs (sparklines, the hero line) are revealed left to right: a dash cannot be measured on
+   a non-scaling stroke */
+.pulse[data-motion='full'] .reveal {
+  animation: reveal 1100ms var(--ease-line) calc(var(--d, 0ms) + 200ms) both;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pulse[data-motion='full'] .fadeIn {
+  animation: fadeIn 900ms var(--ease) 500ms both;
+}
+.pulse[data-motion='full'] .grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow 700ms var(--ease) calc(var(--d, 0ms) + 220ms + var(--k, 0) * 260ms) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.pulse[data-motion='full'] .widen {
+  transform-origin: 0 50%;
+  animation: widen 800ms var(--ease) calc(var(--d, 0ms) + 220ms + var(--k, 0) * 200ms) both;
+}
+@keyframes widen {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pulse[data-motion='full'] .dotIn {
+  animation: fadeIn 500ms var(--ease) calc(var(--d, 0ms) + 200ms + var(--k, 0) * 500ms) both;
+}
+/* the head of the hero line beats like a pulse (Full) */
+@keyframes beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--data-0);
+  }
+  30% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+/* ---------- ticker ---------- */
+.ticker {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  height: var(--h-l);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0 var(--page-pad);
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--bg);
+  border-top: var(--hairline) solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.tickerHead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.tickerWindow {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  /* the run enters and leaves through soft edges instead of cutting a word */
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--s-8),
+    #000 calc(100% - var(--s-8)),
+    transparent
+  );
+}
+.tickerRun {
+  display: inline-flex;
+  gap: var(--s-10);
+  padding-left: var(--s-8);
+  animation: run var(--secs, 60s) linear infinite;
+}
+.ticker:hover .tickerRun {
+  animation-play-state: paused;
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.tickerItem {
+  flex: none;
+}
+.message {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: var(--s-4) var(--page-pad);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+
+/* ---------- wall mode (12 §5): the whole window, composed for a second screen ---------- */
+.pulse[data-wall] {
+  --page-pad: var(--s-10);
+}
+.pulse[data-wall] .hero {
+  padding-top: var(--s-8);
+  padding-bottom: var(--s-8);
+  gap: var(--s-6);
+}
+.pulse[data-wall] .title {
+  font-size: calc(var(--fs-title) * 1.33);
+  line-height: calc(var(--lh-title) * 1.33);
+}
+.pulse[data-wall] .heroLive {
+  font-size: var(--fs-ui-l);
+}
+.pulse[data-wall] .clock {
+  font-size: var(--fs-title);
+  color: var(--text);
+}
+.pulse[data-wall] .heroValue {
+  font-size: calc(var(--fs-display) * 2);
+  line-height: calc(var(--lh-display) * 2);
+}
+.pulse[data-wall] .heroNums {
+  gap: var(--s-12);
+}
+.pulse[data-wall] .heroLine {
+  height: 168px;
+}
+.pulse[data-wall] .grid {
+  grid-auto-rows: minmax(150px, 1fr);
+  overflow: hidden;
+}
+.pulse[data-wall] .tile {
+  padding: var(--s-4) var(--s-4) var(--s-3);
+}
+.pulse[data-wall] .tileTitle,
+.pulse[data-wall] .label {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.pulse[data-wall] .value {
+  font-size: min(calc(var(--fs-display) * 1.6), 16cqi);
+  line-height: 1.15;
+}
+.pulse[data-wall] .valueS {
+  font-size: min(calc(var(--fs-display) * 1.3), 20cqi);
+  line-height: 1.15;
+}
+.pulse[data-wall] .note {
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+}
+.pulse[data-wall] .ticker {
+  height: var(--h-xl);
+  font-size: var(--fs-mono);
+}
+/* the cursor hides when still */
+.idle,
+.idle * {
+  cursor: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink,
+  .live,
+  .heroNow,
+  .tickerRun,
+  .fade,
+  .fadeCalm,
+  .pulse .tile,
+  .pulse .heroNum,
+  .pulse .draw,
+  .pulse .grow,
+  .pulse .widen,
+  .pulse .dotIn,
+  .pulse .fadeIn {
+    animation: none !important;
+  }
+}
+
+/* the hero scenes on the particle engine (12 §4, phase 6): a wide canvas under the hero numbers, the
+   scene switch and the event line under it, the terrain's boxed peak labels, the clock's caption */
+.heroScene {
+  position: relative;
+  margin: var(--s-4) 0 0;
+  border: 1px solid var(--line);
+}
+/* the hero band keeps to the top third of the window (12 §1); the tiles start on the first screen */
+.heroCanvas {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 26vh, 340px);
+}
+.heroPeaks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.heroPeak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px var(--s-1); /* grid-exception: boxed peak label */
+  border: 1px solid var(--text);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px; /* grid-exception: label per 12 §5 */
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0;
+  white-space: nowrap;
+}
+.heroClock {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 16px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 28px; /* grid-exception: the clock's time, 12 §5 big number */
+  line-height: 32px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  pointer-events: none;
+}
+.heroClock small {
+  font-size: 10px; /* grid-exception: caps caption under the time */
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+}
+.heroBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.heroScenes {
+  display: flex;
+  gap: var(--s-1);
+}
+.heroScenes button {
+  padding: 2px var(--s-2); /* grid-exception: compact switch */
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10px; /* grid-exception: 12 §5 tile titles 9–10 px mono caps */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.heroScenes button[aria-pressed='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.heroTicker {
+  font-family: var(--font-mono);
+  font-size: 10px; /* grid-exception: ticker line */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* phase 6: Range numbers and energy tiles below the grid */
+.alive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-3) var(--s-6);
+}
+
+/* the narrow 1×1 tiles: their line in the label size, up to four lines, never cut mid-word; an empty
+   tile's sentence is shown whole (the row grows) */
+.tile[data-size='1x1'] .empty {
+  -webkit-line-clamp: 8;
+}
+.tile[data-size='1x1'] .note {
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  -webkit-line-clamp: 4;
+}
+
+/* a tall tile's line fills its body instead of leaving four fifths of the tile empty (critic p5) */
+.tile[data-size='2x2'] .spark {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 64px;
+}

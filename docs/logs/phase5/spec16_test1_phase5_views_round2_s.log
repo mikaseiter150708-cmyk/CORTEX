@@ -1,0 +1,36 @@
+# Spec 16 test 1 for every phase-5 view, rerun by agent S (round 2) on merged main a49cd05 + p5/r2-shots
+# 2026-12-12, M2 Pro, headless Chrome (ANGLE Metal), film clock; invented 50,028-entry record (scripts/p5_record.sh +
+# seed_views + answers enrich), after the transfers fix. Command: CORTEX_UI_URL=http://localhost:5279/ node scripts/p5_turn_test.mjs
+# load average before / after the run:
+ 9:54  up 2 days, 16:07, 1 user, load averages: 8.41 7.02 7.87
+PASS stream {"depth":1.25,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS flow {"depth":0.549,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS chord {"depth":0.4,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS clock {"depth":0.44,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS calendar {"depth":0.349,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS returns {"depth":0.244,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS lifelines {"depth":0.109,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS balance {"depth":0.19,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS waves {"depth":1.32,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,640,-1],"keys":[15,-15]}
+PASS columns {"depth":0.194,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS bars {"depth":0.119,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS ranks {"depth":0.087,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS quiet {"depth":0.222,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS strata {"depth":0.56,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,640,-1],"keys":[15,-15]}
+PASS seals {"depth":0.033,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS origins {"depth":0.5,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,40493],"keys":[15,-15]}
+PASS directions {"depth":0.249,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS range {"depth":0.256,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[420,780,-1],"keys":[15,-15]}
+PASS bridges {"depth":0.503,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS fieldtime {"depth":0.4,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS transfers {"depth":0.08,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[1350,150,-1],"keys":[15,-15]}
+PASS lineage {"depth":0.54,"mouseDeg":-79.4,"swipeDeg":-85.3,"afterDouble":[-0.01,0,0],"spot":[420,150,-1],"keys":[15,-15]}
+PASS table builder: table {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+PASS table builder: columns {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+PASS table builder: bars {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+PASS table builder: heatmap {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+PASS table builder: waves {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+PASS table builder: dots {"mouseDeg":113.6,"swipeDeg":30.4,"keys":[15,-15]}
+{"views":28,"passed":28,"failed":[],"load":[6.43,6.66,7.62]}
+EXIT 0
+ 9:56  up 2 days, 16:09, 1 user, load averages: 6.43 6.66 7.62

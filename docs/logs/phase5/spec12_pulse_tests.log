@@ -1,0 +1,61 @@
+# spec 12 (Pulse) acceptance tests — Rust part, 2026-12-12 06:37, branch p5/r2-pulse f4a9f13, load: 9.96 16.57 17.45
+
+running 15 tests
+test a_million_entries_and_thirteen_months_open_fast ... ignored, fills a million entries; run on a release build
+test seed_demo_usage_into_a_development_record ... ignored, writes invented demo rows into the development record named by CORTEX_PULSE_SEED_HOME
+test the_minutely_job_keeps_thirteen_months_and_cleans_up_its_own_rows ... ok
+test the_page_has_the_eighteen_tiles_in_order_and_every_tile_names_its_source ... ok
+test spend_month_matches_ai_usage_to_the_cent_and_a_used_limit_fills_the_bar_and_says_why ... ok
+test mistakes_avoided_shows_the_newest_replay_run_with_its_date ... ok
+test recall_latency_and_context_saved_match_their_sql_and_the_estimate_is_marked ... ok
+test tokens_models_cache_and_agents_match_their_sql ... ok
+test the_minutely_job_counts_records_in_bounded_batches ... ok
+test the_cli_text_and_the_json_carry_the_same_numbers_and_voiceover_reads_title_and_value ... ok
+test range_bridges_and_transfers_count_when_their_tables_have_rows ... ok
+test the_minutely_job_matches_the_raw_tables_minute_by_minute ... ok
+test sessions_ledger_growth_health_and_tools_match_their_sql ... ok
+test the_heatmap_matches_the_sql_reference_of_hour_by_weekday ... ok
+test usage_summary_names_its_sources_and_has_no_number_without_a_sourced_factor ... ok
+
+test result: ok. 13 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 18.45s
+
+
+# spec 12 (Pulse) tests 4, 13, 14, 17, 20 and the hover — app part (vitest), 2026-12-12 06:40
+ ✓ src/shell/Sidebar.test.tsx > status line under memory pressure (20 §3.6) > says "Saving memory" while the level is not normal, and goes back by itself 39ms
+ ✓ src/shell/Sidebar.test.tsx > status line under memory pressure (20 §3.6) > keeps the running job on the second line and says when it waits 12ms
+ ✓ src/shell/Sidebar.test.tsx > the built-in AI in the status line (spec 22 §1) > says "Built-in AI · organising" while its helper works, and shows a download with size and speed 15ms
+ ✓ src/shell/Sidebar.test.tsx > Settings in the navigation > opens from "Settings…" of the app menu (the shell sends cortex:open-settings) 9ms
+ ✓ src/shell/Sidebar.test.tsx > Settings in the navigation > opens with ⌘, and names the window 15ms
+ ✓ src/shell/Sidebar.test.tsx > Pulse on ⌘5 (12 §1, phase 5 list; D-097) > ⌘5 opens Pulse, ⌘0 opens You, and the sidebar shows both keys 8ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > asks the service once and draws every tile it answered, in its order 119ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > reads every tile to VoiceOver as title, value and "estimate" where it applies (12 test 20) 42ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > tells each tile its source and calculation on hover 21ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > opens source and calculation for every tile under the pointer, and closes it again (12 §2) 40ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > sizes an empty tile to its sentence: one row, not two (critic p5) 19ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > stands every weekday letter on its own row of dots (critic p5) 23ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > says so when the AI numbers are a demo day 22ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > fills the limit bar and says why when the budget is used (12 test 13) 24ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > titles every tile in plain English, never with its key (D-062) 20ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > counts a number up on first sight, then flips a change in Full; Off only cross-fades (12 test 4) 53ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > opens the view of a tile on click 18ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > wall mode: the cursor goes after 3 s still, Esc leaves and lets the screen sleep again (12 test 14) 94ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > talks only to the local service while it is open (12 test 17) 67ms
+ ✓ src/pulse/PulsePage.test.tsx > Pulse > says what went wrong when the service cannot answer 4ms
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+
+# spec 12 test 1 — release, --ignored, 8011d3e (cargo test --release -p cortex-core --test pulse -- --ignored a_million)
+
+running 1 test
+test a_million_entries_and_thirteen_months_open_fast has been running for over 60 seconds
+filled in 498.708660125s
+minutely backfill of 13 months in 7.077443667s
+566669 minute rows
+snapshot in 132 ms, 18 tiles
+snapshot in 49 ms, 18 tiles
+snapshot in 47 ms, 18 tiles
+test a_million_entries_and_thirteen_months_open_fast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 506.72s
+
+uptime:  7:02  up 2 days, 13:15, 1 user, load averages: 18.74 19.07 17.15

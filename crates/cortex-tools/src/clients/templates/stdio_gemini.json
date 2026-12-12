@@ -1,0 +1,1 @@
+{ "command": "<BIN>", "args": ["mcp", "--client", "<SLUG>"], "timeout": 60000 }

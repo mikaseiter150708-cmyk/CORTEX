@@ -1,0 +1,26 @@
+# agent G, phase 8 round 3, branch p8/r3-gen: cargo test -p cortex-core --no-fail-fast (debug, CARGO_INCREMENTAL=0), 2026-12-11
+Running tests/learn.rs 
+
+running 20 tests
+test a_near_duplicate_becomes_a_merge_proposal ... ok
+test image_occlusion_hide_one_reveals_only_its_mask ... ok
+test csv_import_with_mapping ... ok
+test ankiconnect_answers_like_anki ... ok
+test quality_rules_drop_yes_no_and_long_answers ... ok
+test cloze_with_two_deletions_makes_two_cards_nested_correct ... ok
+test cards_from_a_note_are_inert_proposals_with_verbatim_quotes ... ok
+test filtered_deck_holds_exactly_the_due_bio_cards ... ok
+test cram_changes_nothing_and_leech_suggests_a_rewrite ... ok
+test lessons_need_the_switch_and_entities_give_definitions ... ok
+test anki21b_package_of_current_anki_imports_like_the_older_one ... ok
+test model_way_goes_through_the_same_checks ... ok
+test own_note_type_with_anki_template_syntax ... ok
+test rules_cards_from_talk_are_full_sentences_or_nothing ... ok
+test queue_limits_answer_undo_bury_and_day_change ... ok
+test the_very_same_card_is_not_offered_again ... ok
+test statistics_match_reference_queries_and_forgetting_map ... ok
+test apkg_round_trip_by_our_exporter ... ok
+test optimiser_from_1000_reviews_changes_params_and_reports_before_after ... ok
+test apkg_with_5000_cards_media_and_history_imports_exactly ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.34s

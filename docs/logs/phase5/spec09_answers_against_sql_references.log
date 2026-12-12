@@ -1,0 +1,103 @@
+# Phase 5 acceptance: every ANSWERS number against its SQL reference query
+# agent F, round 2, branch p5/r2-answers, 2026-12-12T05:31Z, load 17.90 21.85 18.42
+
+## Rust: cortex-core tests/answers_reference.rs (6.1–6.9, the SQL references themselves)
+     Running tests/answers_reference.rs (target/debug/build/cortex-core/351d16d76269e8f3/out/answers_reference-351d16d76269e8f3)
+
+running 3 tests
+test enrich_a_development_record ... ignored, development tool, needs a record folder
+test local_days_cover_every_visible_entry_and_returns_rank_by_returns ... ok
+test every_number_of_the_first_nine_answers_comes_from_sql ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.13s
+
+EXIT 0
+
+## Rust: cortex answers_b_api::fixture (6.10–6.17: snapshot, routes and refs.json from plain SQL on the fixture record)
+     Running unittests src/main.rs (target/debug/build/cortex/b0e6badf4e0456a3/out/cortex-b0e6badf4e0456a3)
+test answers_b_api::fixture::write_fixture_home ... ignored, writes a record folder for a development service
+test answers_b_api::fixture::the_routes_are_closed_while_locked ... ok
+test answers_b_api::fixture::seals_name_the_broken_day_of_the_last_check ... ok
+test answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 205 filtered out; finished in 2.19s
+     Running tests/audit_script.rs (target/debug/build/cortex/0aa78765ae971e10/out/audit_script-0aa78765ae971e10)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+     Running tests/hooks_cli.rs (target/debug/build/cortex/20b1f57943dfc113/out/hooks_cli-20b1f57943dfc113)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+     Running tests/mcp_bridges.rs (target/debug/build/cortex/67818edc4fd7954e/out/mcp_bridges-67818edc4fd7954e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+     Running tests/phase4_e2e.rs (target/debug/build/cortex/d40f5c274357b169/out/phase4_e2e-d40f5c274357b169)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+## vitest: the views laid out by the worker's code, every number checked against fixture/ref.json and refs.json
+ ✓ src/canvas/range/range.test.ts > Range: the treemap (19 test 2) > squarify fills the rectangle and keeps every area within 1 % of its share 3ms
+ ✓ src/canvas/range/range.test.ts > Range: the treemap (19 test 2) > field rectangles ∝ entries, project rectangles ∝ entries inside their field, every entry in its box 7ms
+ ✓ src/canvas/range/range.test.ts > Range: the treemap (19 test 2) > a click zooms into one field: its projects fill the picture 2ms
+ ✓ src/canvas/range/range.test.ts > Range: the treemap (19 test 2) > 3D gives the plane depth to turn; 2D lies flat 3ms
+ ✓ src/canvas/range/range.test.ts > the field column > joins records.bin to the particles by reference 8ms
+ ✓ src/canvas/range/range.test.ts > Fields × Time (19 test 6) > the matrix equals a reference count by calendar month, and every entry sits in its cell 6ms
+ ✓ src/canvas/range/range.test.ts > Fields × Time (19 test 6) > marks a bridge between its two rows in its month 10ms
+ ✓ src/canvas/range/range.test.ts > Bridges > fields left, bundled lines to the bridges right, evidence at its bridge, sentence from the data 52ms
+ ✓ src/canvas/range/range.test.ts > Transfers > an arc from the early field to the later one, labelled with the gap 4ms
+ ✓ src/canvas/range/range.test.ts > Lineage (19 test 7 on the page) > boxes right to left by steps back, a link per predecessor, the idea in the column 1ms
+ ✓ src/canvas/range/range.test.ts > plain words > answer each view 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Waves (09 §6.9) > finds a phase every 14 days and reports it 72ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Waves (09 §6.9) > calls a flat series steady and a short record too short 2ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Waves (09 §6.9) > autocorrelation of a constant series is zero 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Returns (09 §6.6) > counts pauses of 14 days or more 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > shared parts > bin by day up to 120 days, by ISO week up to two years, then by month 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > shared parts > smoothing keeps the sum of a pulse in the middle 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > shared parts > writes days as "4 Jun 2026" 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Flow paths (09 §6.2) > start at the space node and end at the kind node, inside their bands 1ms
+ ✓ src/canvas/answers/answers.unit.test.ts > Flow paths (09 §6.2) > stand still at the same place for the same entry (Off) 2ms
+ ✓ src/canvas/answers/answersB.test.ts > the fixture record > local days from the snapshot agree with records.local_day for every record 3ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.10 Columns > answers with the SQL total, month span and largest month 2ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.10 Columns > every column and every stack segment holds exactly its SQL count of particles 2ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.10 Columns > has depth in 3D and none in 2D (spec 16: columns become cuboids) 2ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.11 Bars > by space: every group and the answer match SQL 2ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.11 Bars > by project: every group and the answer match SQL 1ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.12 Ranks > ranks every group in every month as the SQL window function does 1ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.12 Ranks > names the same riser and faller 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.13 Quiet > X = 30: count, biggest quiet area and its last day match SQL 3ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.13 Quiet > X = 365: count, biggest quiet area and its last day match SQL 5ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.13 Quiet > dims what is not quiet to 30 %, still readable (D-096) 1ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.13 Quiet > no two groups cover each other, and the time axis spans only the decades it needs 2ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.14 Strata > one layer per year with the SQL counts; directions and dead ends embedded as SQL counts them 1ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.14 Strata > directions are the larger, brighter inclusions 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.15 Seals > days, sealed, stamped and the chain match SQL 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.15 Seals > every block glyph holds exactly the visible records SQL puts in that block 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.15 Seals > says where a chain is broken 1ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.16 Origins > own words, kept and rejected shares match SQL 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.16 Origins > draws reaction lines, at most 20,000 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.17 Directions > open, held and the oldest held idea match SQL 0ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.17 Directions > adds how many predictions are due this month (spec 24 §6) 3ms
+ ✓ src/canvas/answers/answersB.test.ts > 6.17 Directions > puts every visible attempt on its idea’s line 0ms
+ ✓ src/canvas/answers/answersB.test.ts > edge cases (09 §6.10–6.17) > says what an empty record shows 0ms
+ ✓ src/canvas/answers/answersB.test.ts > edge cases (09 §6.10–6.17) > formats shares as 09 §6.0 says 0ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.1 Stream: share of the last 30 days and the fastest riser 11ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.1 Stream: the legend counts every space 16ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.2 Flow: largest space, its largest project, how many, which kind 21ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.2 Flow: the space nodes carry the space counts 18ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.3 Chord: the strongest bridge and the speakers 4ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.4 Clock: busiest hour, and the busiest space at its hour 18ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.4 Clock around the weekday and the month 13ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.5 Calendar: days written, longest run and where it ends 4ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.6 Returns: the topic come back to most, how often, the longest pause 3ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.7 Lifelines: projects, the longest-lived, still active 3ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.8 Balance: the person’s share of words and the most talkative space 3ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the first nine answers against their SQL references > 6.9 Waves: phases or steady, by the autocorrelation of the daily counts 8ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the nine views > place every record exactly once and park the rest, in 2D and 3D 294ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the nine views > answer in plain words with the question 23ms
+ ✓ src/canvas/answers/answers.reference.test.ts > the nine views > fall back without the service’s data: UTC days and projects as topics 3ms
+ ✓ src/canvas/answers/labels.test.tsx > one colour per category (D-061) > hands out all twelve data colours, never two violets in a row 2ms
+ ✓ src/canvas/answers/labels.test.tsx > one colour per category (D-061) > "Not in a space", unsorted and "Other" are neutral and grey 0ms
+ ✓ src/canvas/answers/labels.test.tsx > one colour per category (D-061) > a space has the same swatch in every view that names it 55ms
+ ✓ src/canvas/answers/labels.test.tsx > the answer names a real group and marks it (D-061) > no view of 6.1–6.9 makes "Not in a space" its hero 28ms
+ ✓ src/canvas/answers/labels.test.tsx > the answer names a real group and marks it (D-061) > Bars answers with the largest real space; the unsorted bar is grey and last 2ms
+ ✓ src/canvas/answers/labels.test.tsx > the answer names a real group and marks it (D-061) > Quiet never names "Not in a space" as a forgotten area 2ms
+ ✓ src/canvas/answers/labels.test.tsx > the answer names a real group and marks it (D-061) > the subject the sentence names carries the highlight 2ms
+ ✓ src/canvas/answers/labels.test.tsx > no morph to black (D-061) > Directions and Seals give every record a place on their lines and rims 5ms
+ ✓ src/canvas/answers/labels.test.tsx > no morph to black (D-061) > every view of 6.10–6.17 keeps its axis labels unboxed kinds and its group labels swatched 13ms
+ ✓ src/canvas/answers/labels.test.tsx > the sentence scrambles only on a new question > swaps the text at once when the question stays (a 2D/3D toggle) 41ms
+ Test Files  5 passed (5)
+      Tests  69 passed (69)

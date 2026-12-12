@@ -1,0 +1,17 @@
+# node scripts/ext_test.mjs (2026-12-12T14:07:54.423Z)
+   0.00 s  static: Manifest V3, host_permissions ["http://127.0.0.1/*"], 5 scripts name no other host
+   0.64 s  service: pid 25427 on 127.0.0.1:7880, invented record
+   0.65 s  page: http://127.0.0.1:59923/field-notes
+   1.19 s  chrome: pid 25467, Chrome/158.0.8127.108, invented profile
+   1.23 s  extension loaded unpacked: aemloofphkkkoeblplaclocbgcmlbmem
+   1.37 s  service worker: chrome-extension://aemloofphkkkoeblplaclocbgcmlbmem/background.js
+   2.82 s  app: pairing code shown (6 digits, 2 minutes), port 7880
+   2.83 s  popup: a wrong code → "The code is wrong or too old"
+   2.83 s  popup: pair → "Paired with CORTEX"
+   2.85 s  popup: Save this page → "Saved in CORTEX", item ent_01M9N99T72MMYFTYZ1QFVZCSRA “Field notes on tide gauges”
+   2.86 s  record: Reader item “Field notes on tide gauges” from http://127.0.0.1:59923/field-notes, its paragraphs sealed
+   2.87 s  What can leave this Mac: “Chrome extension” ON → this Mac only (the service on 127.0.0.1)
+   3.17 s  extension network requests: 3 (127.0.0.1:<port>/api/ext/pair, 127.0.0.1:<port>/api/ext/pair, 127.0.0.1:<port>/api/ext/save)
+   3.17 s  no request to any other host
+   3.70 s  chrome and the service ended by PID; profile and record deleted
+   3.70 s  PASS

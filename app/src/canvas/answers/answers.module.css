@@ -1,0 +1,321 @@
+/* The answer views (09 §6): the lines and marks of 6.10–6.17 and the guide lines of 6.1–6.9 over the
+   particles, the watermark behind circle views (§9.18) and the searchlight (§9.17). Colours are
+   tokens only. */
+
+.lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  opacity: 0; /* faded on the engine clock by the AnswerLines component */
+  overflow: visible;
+}
+.mark {
+  fill: none;
+  stroke: none;
+  vector-effect: non-scaling-stroke;
+}
+/* axes and grid: 1 px --line (09 §6.0) */
+.mark[data-cls='axis'] {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+/* Columns: the cumulative line, 1 px --text, small nodes */
+.mark[data-cls='cum'] {
+  stroke: var(--text);
+  stroke-width: 1px;
+}
+.mark[data-cls='node'] {
+  fill: var(--text);
+}
+.mark[data-cls='swatch'] {
+  fill: var(--text-2);
+}
+/* Ranks: 1.5 px in the group colour (inline stroke) */
+.mark[data-cls='bump'] {
+  stroke: var(--text-2);
+  stroke-width: 1.5px;
+  opacity: 0.85;
+}
+/* Quiet: the threshold X */
+.mark[data-cls='vline'] {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+  stroke-dasharray: 3 4;
+}
+/* Strata: seams between the layers */
+.mark[data-cls='stratum'] {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+/* dead ends: a disc in --bg with a --line-strong rim (09 §6.14, 7 px) */
+.mark[data-cls='deadEnd'] {
+  fill: var(--bg);
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+.mark[data-cls='deadBranch'] {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+/* Seals: chain links, satellites, the pending dot, days without visible records */
+.mark[data-cls='link'] {
+  stroke: var(--line-strong);
+  stroke-width: 1px;
+}
+.mark[data-cls='linkBroken'] {
+  stroke: var(--danger);
+  stroke-width: 1.5px;
+}
+.mark[data-cls='sat'] {
+  fill: var(--text-2);
+}
+.mark[data-cls='g-sealed'],
+.mark[data-cls='g-pending'] {
+  stroke: var(--text-2);
+  stroke-width: 1px;
+}
+.mark[data-cls='g-stamped'] {
+  stroke: var(--text);
+  stroke-width: 1px;
+  fill: var(--text-3);
+}
+.mark[data-cls='g-broken'] {
+  stroke: var(--danger);
+  stroke-width: 1.5px;
+  fill: var(--danger);
+  fill-opacity: 0.35;
+}
+.mark[data-cls='g-open'] {
+  stroke: var(--text-2);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+.mark[data-cls='pending'] {
+  fill: var(--text);
+  animation: pending 1.6s var(--ease) infinite;
+}
+@keyframes pending {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+:root[data-motion='calm'] .mark[data-cls='pending'] {
+  animation-duration: 3.2s;
+}
+:root[data-motion='off'] .mark[data-cls='pending'] {
+  animation: none;
+}
+/* Origins: reactions (kept --text, revised lilac, followed green, rejected a short grey stroke) */
+.mark[data-cls='seg-kept'] {
+  stroke: var(--text);
+  stroke-width: 1px;
+  opacity: 0.18;
+}
+.mark[data-cls='seg-revised'] {
+  stroke: var(--lilac);
+  stroke-width: 1px;
+  opacity: 0.35;
+}
+.mark[data-cls='seg-followed'] {
+  stroke: var(--green);
+  stroke-width: 1px;
+  opacity: 0.35;
+}
+.mark[data-cls='seg-rejected'] {
+  stroke: var(--text-3);
+  stroke-width: 1px;
+}
+/* Directions: lifelines and outcome glyphs by status (open pale, tested periwinkle, held green,
+   failed pink, dropped --text-3) */
+.mark[data-cls='life-open'] {
+  stroke: var(--pale);
+  stroke-width: 1px;
+}
+.mark[data-cls='life-tested'] {
+  stroke: var(--periwinkle);
+  stroke-width: 1px;
+}
+.mark[data-cls='life-held'] {
+  stroke: var(--green);
+  stroke-width: 1px;
+}
+.mark[data-cls='life-failed'] {
+  stroke: var(--pink);
+  stroke-width: 1px;
+}
+.mark[data-cls='life-dropped'] {
+  stroke: var(--text-3);
+  stroke-width: 1px;
+  stroke-dasharray: 2 3;
+}
+.mark[data-cls='start'] {
+  fill: var(--text);
+}
+.mark[data-cls='outcome-held'] {
+  fill: var(--green);
+}
+.mark[data-cls='outcome-tested'] {
+  fill: none;
+  stroke: var(--periwinkle);
+  stroke-width: 1.5px;
+}
+.mark[data-cls='outcome-failed'] {
+  fill: var(--bg);
+  stroke: var(--pink);
+  stroke-width: 1.5px;
+}
+.mark[data-cls='outcome-dropped'] {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1px;
+}
+
+/* labels of the answer views (kinds of the Labels component): scale values and fingerprints unboxed, caps 9 px */
+[data-kind='axis'][data-on],
+[data-kind='axisR'][data-on],
+[data-kind='axisTop'][data-on],
+[data-kind='mono'][data-on] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 9px; /* grid-exception: axis caps 9–10 px per 09 §6.0 */
+}
+[data-kind='mono'][data-on] {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+[data-kind='bound'] {
+  display: none;
+}
+[data-kind='faint'][data-on] {
+  color: var(--text-3);
+  border-color: var(--line);
+}
+
+/* the watermark (09 §9.18): over the opaque canvas, lighten = behind the particles */
+.watermark {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: calc(var(--z-canvas) + 1);
+  mix-blend-mode: lighten;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 300ms var(--ease),
+    visibility 0s linear 300ms;
+}
+.watermark[data-on='1'] {
+  opacity: 1; /* the token's 6 % (09 §9.18) */
+  visibility: visible;
+  transition:
+    opacity 600ms var(--ease),
+    visibility 0s;
+}
+/* 09 §9.18: the wordmark 0.9 × the canvas height, cut off — moved left and down by 18 % of the
+   canvas width from the free part's lower left corner (D-095: the spec's large mark, not the small
+   centred one). The box is a size container, so cqh/cqw are the canvas's own height and width. */
+.watermark {
+  container-type: size;
+}
+.watermark span {
+  position: absolute;
+  left: var(--lens-w, 0px);
+  bottom: 0;
+  transform: translate(-18cqw, 18cqw);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  /* the lowercase word stands about 0.72 em tall (t and the x-height): 0.9 × height / 0.72 */
+  font-size: 125cqh; /* grid-exception: the wordmark is 0.9 × the canvas height (09 §9.18) */
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--watermark);
+  white-space: nowrap;
+}
+.watermark b {
+  font-weight: 700;
+}
+:root[data-motion='off'] .watermark {
+  transition: none;
+}
+
+/* the searchlight (09 §9.17): additive in --text */
+.searchlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: calc(var(--z-canvas) + 1);
+  mix-blend-mode: screen;
+  overflow: visible;
+}
+
+/* lens options of these views */
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+.option input {
+  flex: 1;
+  accent-color: var(--text);
+}
+.option em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+/* guide lines of the ANSWERS 6.1–6.9 (09 §6.0): axes, contours, ribbons, chords, arcs; colour,
+   width and fill come inline per guide */
+.guides {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-labels);
+  overflow: visible;
+  opacity: 0; /* faded on the engine clock by the AnswerLines component */
+}
+.guide {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dash {
+  stroke-dasharray: 3 3;
+}
+/* Seals: a day without a block (D-061: every day has its place) */
+.mark[data-cls='g-none'] {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+/* Ranks: the riser and the faller stand out, the other lines step back (D-061) */
+.mark[data-cls='bumpHi'] {
+  stroke: var(--text);
+  stroke-width: 2.5px;
+}
+.mark[data-cls='bump'] {
+  opacity: 0.3;
+}
+/* Strata: the halo of a direction inside the rock */
+.mark[data-cls='inclRing'] {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1px;
+  opacity: 0.7;
+}

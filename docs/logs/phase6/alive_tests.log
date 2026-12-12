@@ -1,0 +1,45 @@
+# the alive tests of phase 6 (items 1-11): consolidation, bridges, strength, brief, capture, write, looking back, energy, proof fixture. The lesson replay runs a SCRIPTED model (no real model, owner item b1). 2026-12-11 18:55 · 18:55  up 2 days,  1:08, 1 user, load averages: 45.24 35.94 24.15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running tests/alive.rs (target/debug/build/cortex-core/8bfc9fd7aaf13ede/out/alive-8bfc9fd7aaf13ede)
+
+running 10 tests
+test hub_scores_follow_links ... ok
+test weak_rules_are_archived_only_when_low_and_untouched_and_undo_restores_them ... ok
+test judged::a_low_verdict_shows_nothing ... ok
+test judged::the_judge_keeps_only_scores_of_four_and_more ... ok
+test not_useful_blocks_the_pair_for_good ... ok
+test the_brief_counts_match_reference_queries ... ok
+test bridges_find_the_distant_pair_and_word_it_without_a_model ... ok
+test settlement_applies_recalls_feedback_and_lesson_events_since_the_last_run ... ok
+test strength_events_apply_in_order_and_mirror_the_object ... ok
+test a_sleep_run_does_every_task_once_a_day_and_writes_the_brief ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.46s
+
+     Running tests/alive_b.rs (target/debug/build/cortex-core/00363181d055a505/out/alive_b-00363181d055a505)
+
+running 6 tests
+test energy_tiles_count_only_sourced_factors ... ok
+test looking_back_on_a_young_record_says_it_is_too_early ... ok
+test looking_back_finds_a_drift_a_break_and_a_comeback ... ok
+test a_voice_capture_seals_the_recording_first_and_the_words_point_to_it ... ok
+test the_editor_saves_versions_links_and_refuses_to_overwrite_a_changed_file ... ok
+test quick_capture_seals_entries_and_fills_the_daily_note_in_the_vault ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.64s
+
+     Running tests/alive_eval.rs (target/debug/build/cortex-core/8de548a905c6a627/out/alive_eval-8de548a905c6a627)
+
+running 2 tests
+test the_replay_measures_fewer_repeated_mistakes_with_memory ... ok
+test longmemeval_runs_each_question_in_a_throwaway_record ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.89s
+
+     Running tests/alive_proof_fixture.rs (target/debug/build/cortex-core/60f414112a786dc0/out/alive_proof_fixture-60f414112a786dc0)
+
+running 1 test
+test the_page_fixtures_are_valid_proofs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

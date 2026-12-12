@@ -1,0 +1,729 @@
+/* Files → Ledger (spec/08 §5.12) as a page of zone C (§4.6): head, tab bar, filter bar, data table
+   (§3.12) in mono, dropdowns (§3.4), the Verify dialog (§3.23). Colours and sizes from tokens only. */
+
+/* ---------- page frame ---------- */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-page);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --inner: calc(var(--page-max) + 2 * var(--page-pad));
+}
+.head,
+.tabs,
+.filters,
+.table {
+  width: 100%;
+  max-width: var(--inner);
+  padding: 0 var(--page-pad);
+}
+.head {
+  flex: none;
+  height: var(--s-12);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.headText {
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  letter-spacing: var(--ls-title);
+}
+.lastVerify {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.actions {
+  display: flex;
+  gap: var(--s-2);
+  flex: none;
+}
+.lastVerify + .actions {
+  margin-left: 0;
+}
+.head > .actions:nth-child(2) {
+  margin-left: auto;
+}
+.danger {
+  color: var(--danger);
+}
+
+/* buttons on pages: Secondary, H 28 (08 §3.1) */
+.button {
+  height: var(--h-l);
+  min-width: 56px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-control);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  white-space: nowrap;
+}
+.button:hover {
+  background: var(--hover-bg);
+  border-color: var(--line-strong);
+}
+.button:active {
+  background: var(--press-bg);
+}
+.button:disabled,
+.button:disabled:hover {
+  background: none;
+  border-color: var(--line);
+  color: var(--text-3);
+}
+/* what arrives in a later phase carries the LATER tag (D-021) */
+.later {
+  margin-left: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.ghost {
+  height: var(--h-s);
+  padding: 0 var(--s-1);
+  color: var(--text-2);
+}
+.ghost:hover {
+  color: var(--text);
+}
+
+/* ---------- tab bar: segment buttons, fit variant (08 §3.2) ---------- */
+.tabs {
+  flex: none;
+  height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  max-width: none;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--line-control);
+  min-width: 0;
+}
+.seg button {
+  height: 18px; /* grid-exception: 20 minus the 1 px border */
+  padding: 0 6px; /* grid-exception: segment padding of 08 §3.2 */
+  font-size: var(--fs-ctl);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-ctl);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+.seg button:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.seg button[aria-selected='true'] {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  font-weight: var(--fw-semi);
+}
+.seg button:disabled,
+.seg button:disabled:hover {
+  color: var(--text-3);
+  background: none;
+}
+
+/* ---------- filter bar ---------- */
+.filters {
+  flex: none;
+  height: var(--h-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.total {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.jump {
+  width: 96px;
+  height: var(--h-m);
+  padding: 0 6px; /* grid-exception: field padding of 08 §3.4 */
+  background: none;
+  border: 1px solid var(--line-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.jump::placeholder {
+  color: var(--text-label);
+}
+.jump:hover {
+  border-color: var(--text-2);
+}
+/* error: the same line flickers twice, then stays strong (08 §2.6) */
+.jumpMiss {
+  border-color: var(--line-strong);
+  animation: flicker 240ms steps(1) 1;
+}
+@keyframes flicker {
+  0%,
+  50% {
+    opacity: 0.2;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+}
+
+/* ---------- dropdown (08 §3.4) ---------- */
+.dd {
+  position: relative;
+  flex: none;
+}
+.ddTrigger {
+  position: relative;
+  height: var(--h-m);
+  max-width: 200px;
+  padding: 0 20px 0 6px; /* grid-exception: trigger padding of 08 §3.4 */
+  border: 1px solid var(--line-control);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ddTrigger > svg {
+  position: absolute;
+  right: 6px; /* grid-exception: chevron 6 px from the edge, 08 §3.4 */
+  top: 50%;
+  margin-top: -2px;
+  color: var(--text-2);
+}
+.ddTrigger:hover {
+  border-color: var(--line-strong);
+}
+.ddTrigger:disabled {
+  border-color: var(--line);
+  color: var(--text-3);
+}
+.ddTrigger:disabled > svg {
+  color: var(--text-3);
+}
+.ddList {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: max(100%, 140px);
+  max-width: 280px;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+  z-index: var(--z-popover);
+  animation: popIn var(--t-ui) var(--ease) both;
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ddOption {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--h-m);
+  padding: 0 var(--s-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.ddOption > i {
+  flex: none;
+  width: 4px;
+  height: 4px;
+}
+.ddMark {
+  background: var(--text);
+}
+.ddOption > em {
+  margin-left: auto;
+  padding-left: var(--s-3);
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label);
+}
+.ddAt {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+.ddEmpty {
+  height: var(--h-m);
+  padding: 0 var(--s-2);
+  line-height: var(--h-m);
+  color: var(--text-label);
+}
+
+/* ---------- table ---------- */
+.table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  padding-bottom: var(--s-3);
+  /* SEQ, SEALED, CLAIMED, AUTHOR, OP, SEAL, CONTENT, HASH */
+  --cols: 64px 120px 92px 148px 112px 100px minmax(0, 1fr) 76px;
+}
+.thead,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+}
+.thead {
+  position: relative;
+  flex: none;
+  height: var(--h-m);
+  /* the scroller below always keeps room for its 6 px scrollbar: head and rows share one width */
+  padding-right: 6px; /* grid-exception: scrollbar width of 08 §2.10 */
+  border-bottom: 1px solid var(--line);
+}
+.thead > span,
+.row > span {
+  padding: 0 var(--s-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.thead > span[title]:hover {
+  color: var(--text-2);
+}
+.sortMark {
+  margin-left: var(--s-1);
+  color: var(--text);
+}
+.thead > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  overflow: hidden;
+}
+.loadingLine {
+  position: relative;
+  overflow: hidden;
+}
+.loadingLine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: var(--search-gradient);
+  animation: cortex-loading 1.2s linear infinite;
+}
+.scroller {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+.scroller:focus-visible {
+  outline-offset: -1px;
+}
+.body {
+  position: relative;
+}
+
+.row,
+.dayRow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  height: 22px; /* grid-exception: ledger row height of 08 §5.12 */
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  color: var(--text-2);
+}
+.row:hover {
+  background: var(--hover-bg);
+}
+.row[aria-selected='true'] {
+  background: var(--selected-bg);
+}
+.row[aria-selected='true']::before,
+.rowBroken::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+/* a broken entry: red seal and a 2 px bar in the danger colour (08 §5.12) */
+.rowBroken::before,
+.rowBroken[aria-selected='true']::before {
+  background: var(--danger);
+}
+.rowPending,
+.rowPending:hover {
+  background: none;
+  color: var(--text-3);
+}
+/* Jump to #…: the row is marked for 1.2 s */
+.rowFlash {
+  animation: flash 1200ms var(--ease) both;
+}
+@keyframes flash {
+  0%,
+  70% {
+    background: var(--press-bg);
+  }
+}
+/* the first rows of a fresh page fade in staggered (08 §3.25) */
+.rowIn {
+  animation: rowIn var(--t-ui) var(--ease) both;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.rowFlash.rowIn {
+  animation: flash 1200ms var(--ease) both;
+}
+.seq {
+  text-align: right;
+  color: var(--text);
+}
+.thead > .seq {
+  color: inherit;
+}
+.rowPending > .seq {
+  color: var(--text-3);
+}
+.content {
+  color: var(--text);
+}
+.dim,
+.content.dim {
+  color: var(--text-3);
+}
+.sealCell {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.sealCell > svg {
+  flex: none;
+}
+.sealWord {
+  font-size: var(--fs-mono-s);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sealWord[data-state='unverified'] {
+  color: var(--text-2);
+}
+.sealWord[data-state='broken'] {
+  color: var(--danger);
+}
+.sealWord[data-state='forgotten'] {
+  color: var(--text-3);
+}
+.hash button,
+.ref {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-2);
+}
+.hash button:hover,
+.ref:hover {
+  color: var(--text);
+}
+.ref {
+  cursor: pointer;
+}
+.scroller:focus-visible .cellActive {
+  outline: 1px solid var(--line-focus);
+  outline-offset: -1px;
+}
+
+/* day separator: ── {date} · block {state} · fingerprint {short} · {seal} {STATE} ── */
+.dayRow {
+  height: var(--h-l);
+}
+.dayCell {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.dayCell > svg {
+  flex: none;
+}
+.dayCell > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dayDot {
+  color: var(--text-3);
+}
+.dayWord {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-left: calc(-1 * var(--s-1));
+}
+.dayWord[data-state='verified'] {
+  color: var(--text);
+}
+.dayWord[data-state='broken'] {
+  color: var(--danger);
+}
+.ruleShort,
+.ruleLong {
+  height: 1px;
+  background: var(--line);
+}
+.ruleShort {
+  flex: none;
+  width: var(--s-4);
+}
+.ruleLong {
+  flex: 1;
+  min-width: var(--s-4);
+}
+
+/* empty, loading, error (08 §3.25) */
+.emptyState {
+  padding: 96px var(--s-2) 0;
+}
+.emptyState p,
+.emptyBelow {
+  margin: 0;
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  color: var(--text-2);
+}
+.emptyState .button {
+  margin-top: var(--s-3);
+}
+.emptyBelow {
+  position: absolute;
+  left: var(--s-2);
+  right: var(--s-2);
+  padding-top: var(--s-6);
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-l);
+  padding: 0 var(--s-2);
+  font-size: var(--fs-ui-l);
+  color: var(--text-2);
+}
+.linkButton {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* "Loading…" only when it really takes a moment (400 ms), so nothing flickers */
+.loadingText {
+  padding: var(--s-2);
+  color: var(--text-label);
+  animation: lateIn 1ms linear 400ms both;
+}
+@keyframes lateIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* narrower tables drop what the inspector repeats: the hash first, then the claimed date (the seal
+   word still says UNVERIFIED), then the op */
+@container (max-width: 880px) {
+  .table {
+    --cols: 64px 120px 92px 132px 112px 100px minmax(0, 1fr);
+  }
+  .thead > span:nth-child(8),
+  .row > span:nth-child(8) {
+    display: none;
+  }
+}
+@container (max-width: 720px) {
+  .table {
+    --cols: 56px 116px 104px 104px 96px minmax(0, 1fr);
+  }
+  .thead > span:nth-child(3),
+  .row > span:nth-child(3) {
+    display: none;
+  }
+}
+@container (max-width: 560px) {
+  .table {
+    --cols: 52px 112px 76px 92px minmax(0, 1fr);
+  }
+  .thead > span:nth-child(5),
+  .row > span:nth-child(5) {
+    display: none;
+  }
+}
+
+/* 960–1099 px: the inspector lies over zone C; the page ends where it begins, so no row hides
+   behind it (as the phase 1 list does, D-021) */
+@media (max-width: 1099px) {
+  .withDetail {
+    right: var(--detail-w);
+  }
+  .lastVerify {
+    display: none;
+  }
+  .head > .actions {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Verify ledger dialog (08 §3.23, §5.12) ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--scrim);
+}
+.modal {
+  width: 440px;
+  max-width: calc(100vw - 2 * var(--s-6));
+  max-height: calc(100vh - 2 * var(--s-6));
+  overflow-y: auto;
+  padding: var(--s-5);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  animation: modalIn var(--t-ui) var(--ease) both;
+}
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.modalTitle {
+  margin: 0;
+  font-size: var(--fs-title-s);
+  line-height: var(--lh-title-s);
+  font-weight: var(--fw-semi);
+}
+.modalText {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+.modalLine {
+  display: block;
+  height: 1px;
+  margin: var(--s-4) 0;
+  background: var(--line);
+}
+.squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  max-height: 152px;
+  overflow-y: auto;
+}
+.squares > i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+}
+.squares > i[data-status='ok'],
+.squares > i[data-status='warning'] {
+  background: var(--ok);
+  border-color: var(--ok);
+  animation: lateIn var(--t-ui) var(--ease) both;
+}
+.squares > i[data-status='broken'] {
+  background: var(--danger);
+  border-color: var(--danger);
+  animation: lateIn var(--t-ui) var(--ease) both;
+}
+.squares > i[data-status='unsealed'] {
+  border-color: var(--text-2);
+}
+.modalResult {
+  min-height: var(--lh-mono);
+  margin: var(--s-4) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.modalResult.danger {
+  color: var(--danger);
+}
+.modal > .ghost {
+  margin-top: var(--s-2);
+  padding: 0;
+}
+.findings {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 140px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.findings > li[data-severity='red'] {
+  color: var(--danger);
+}
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}

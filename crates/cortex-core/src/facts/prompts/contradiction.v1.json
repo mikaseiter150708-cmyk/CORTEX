@@ -1,0 +1,14 @@
+{
+  "$id": "cortex/contradiction.v1",
+  "type": "object", "required": ["judgements"],
+  "properties": { "judgements": { "type": "array", "items": {
+    "type": "object", "additionalProperties": false,
+    "required": ["pair", "relation", "confidence", "valid_switch_date", "reason"],
+    "properties": {
+      "pair": { "type": "string", "pattern": "^p[0-9]+$" },
+      "relation": { "enum": ["newer_replaces_older", "both_true_different_times", "both_true_same_time",
+                             "older_still_true_newer_wrong", "conflict_unclear", "same_fact"] },
+      "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+      "valid_switch_date": { "type": ["string","null"] },
+      "reason": { "type": "string", "maxLength": 240 } } } } }
+}

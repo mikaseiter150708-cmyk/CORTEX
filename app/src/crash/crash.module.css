@@ -1,0 +1,27 @@
+/* The quiet notice after a crash (07 §8.10): one line at the bottom of the window, no colour alarm. */
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-4);
+  z-index: var(--z-banner);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: calc(100% - var(--s-8));
+  padding: var(--s-2) var(--s-3);
+  transform: translateX(-50%);
+  border: var(--hairline) solid var(--line);
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+}
+
+.text {
+  margin: 0;
+}
+
+.when {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}

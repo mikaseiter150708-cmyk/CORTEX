@@ -1,0 +1,17 @@
+# spec 12 tests 11, 15, 16 (hero scene rules: burst within 1 s of an event, Auto every 45 s with a morph and never an empty frame, terrain peaks labelled with the day's space) and the hero numbers against their reference queries (test 12's ledger tile). Agent A moves the hero band to the particle engine (b7) and owns test 2 (60 fps). 2026-12-11 18:56 · 18:56  up 2 days,  1:09, 1 user, load averages: 43.36 36.93 25.13
+
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  18:56:23
+   Duration  2.94s (environment 89%, import 8%, tests 2%, transform 1%)
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.30s
+     Running tests/p6b_council.rs (target/debug/build/cortex-core/3ee50a5e997b3704/out/p6b_council-3ee50a5e997b3704)
+
+running 1 test
+test hero_numbers_match_their_reference_queries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 11.04s
+

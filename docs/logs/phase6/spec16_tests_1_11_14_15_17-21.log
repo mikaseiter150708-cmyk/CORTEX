@@ -1,0 +1,26 @@
+# spec 16 tests 1, 11, 14, 15, 17-21 (phase 6 anatomy polish, agent A) — 2026-12-11T17:40Z, branch p6/rework-anat, load average { 12.53 12.53 13.07 }
+ RUN  v5.1.2 app
+ ✓ src/canvas/orbit/orbit.test.ts > turning a flat view (16 tests 1, 3, 4) > a drag turns it, arrow keys turn it by 15° (⇧ 90°), 0 brings back the front view 2ms
+ ✓ src/canvas/orbit/orbit.test.ts > turning a flat view (16 tests 1, 3, 4) > after letting go the swing comes to rest in 1.0–1.5 s; Calm half the swing; Off at once 1ms
+ ✓ src/canvas/orbit/orbit.test.ts > turning a flat view (16 tests 1, 3, 4) > the pitch never passes ±89° 2ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 21: the region card > names the region anatomically and its folder with the count; a nerve names its source 2ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 15: firing through nerve, cord and back > from a nerve it runs in along the nerve and up the cord to the brainstem 1ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 15: firing through nerve, cord and back > between a nerve and the cord it goes up one and down the other, along the paths 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 11: 31 spinal nerve pairs at their segments > the cord carries the 31 segments in order, top to bottom 4ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 11: 31 spinal nerve pairs at their segments > the arm branch leaves the cord in the brachial plexus (C5–T1) 1ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 14: streams follow the nerve paths > every stream particle stays within the radius of its path 11ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 14: streams follow the nerve paths > the particles move along the path as time runs (old end → new end) 1ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 15: recall firing runs along the brain’s paths > the route is a chain of points of the net, each step one spacing along a path or onto its parent 29ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 17: the cut plane > sagittal, coronal and axial cut across the brain where the slider says 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 18: explosion with a spring, and back, without overlap > springs out to 1 and back to 0 within about a second (Full a little overshoot, Off at once) 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 18: explosion with a spring, and back, without overlap > lobes, cerebellum, brainstem and cord move apart: parts that touch at rest no longer touch 245ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 18: explosion with a spring, and back, without overlap > the shader carries the same table 1ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 19: the level of detail changes without a jump > cross-fades over at least 150 ms on an S-curve, never in one frame 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 19: the level of detail changes without a jump > goes fine near, coarse far, with hysteresis so it does not flicker at the edge 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > spec 16 test 20: weak hardware falls back once > Q1 or lower for a few seconds in the anatomy switches it on, once, and it stays 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > 16 §2.4 light and tone > normals survive the two-byte encoding 0ms
+ ✓ src/canvas/layouts/anatomyFx.test.ts > 16 §2.4 light and tone > the AgX-like curve keeps colours below the knee, never clips and keeps the hue 2ms
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  18:40:33
+   Duration  3.72s (environment 67%, import 27%, tests 4%, transform 1%)

@@ -1,0 +1,14 @@
+# Updater (07 §8.7, D-102): local fake update server on 127.0.0.1, 2026-12-12T15:02Z, commit 48e51df
+# cargo test -p cortex-app updates -- --nocapture --test-threads 1
+
+running 4 tests
+test updates::tests::placeholders_and_missing_parts_mean_no_updater ... ok
+test updates::tests::ready_line_script_keeps_only_a_version ... ok
+test updates::tests::right_key_update_is_kept_but_not_installed_by_the_check ... outcome: Ready { version: "9.9.9" }
+ok
+test updates::tests::wrong_key_update_is_found_downloaded_refused_and_not_installed ... server saw: ["/latest.json", "/CORTEX.app.tar.gz"]
+outcome: Refused { version: "9.9.9", why: "The signature was created with a different key than the one provided" }
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 0.03s
+

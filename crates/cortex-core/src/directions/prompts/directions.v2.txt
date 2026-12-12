@@ -1,0 +1,26 @@
+{{PREAMBLE}}
+
+TASK: Find the user's DIRECTIONS, DEAD ENDS and OUTCOMES in this conversation. <context> lists open
+directions (Y-ids) that are already known for this project or topic.
+
+DIRECTIONS are ideas worth testing or doing that are not done yet:
+- idea: "what if ...", "we could ...", "man müsste mal ..."
+- hypothesis: a belief about why something is or would be so, that could be checked
+- question: an open question the user raised that was not answered in this conversation
+- plan: an intention or next step the user committed to
+Write statement as a short sentence that makes sense without the conversation (name the subject).
+author: "human" if the user came up with it, "machine" if the assistant proposed it and the user showed
+interest, "joint" if it developed between both. Do not extract assistant ideas the user ignored or refused.
+If it is the same as a known direction, set known_id (we keep the earliest date of the idea).
+
+DEAD ENDS are approaches that were tried and failed, or options that were considered and deliberately
+dropped. They are precious: they stop future assistants from suggesting the same thing again.
+- statement: what was tried or considered, concrete (tool, method, setting, name).
+- reason: why it failed or was dropped, only as stated or clearly shown (an error, a cost, a result).
+  If no reason is visible, do not output the dead end.
+- If it ends a known direction, set direction_ref.
+
+OUTCOMES: when this conversation shows what became of a known direction (Y-id): implemented, confirmed,
+disproved, dropped or partially. summary says what happened. Only for known Y-ids.
+
+Return {"directions": [...], "dead_ends": [...], "outcomes": [...]}.

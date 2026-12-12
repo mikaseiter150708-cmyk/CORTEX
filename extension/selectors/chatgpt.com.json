@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "site": "chatgpt.com",
+  "turns": "[data-message-author-role]",
+  "role": { "attr": "data-message-author-role" },
+  "streaming": ".result-streaming",
+  "id": "/c/([^/?#]+)"
+}

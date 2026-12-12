@@ -1,0 +1,8 @@
+# cargo test -p cortex-core --test p6b_swarm --no-fail-fast (spec 14 tests 1-3, 5-11, 19, 20), 2026-12-11, load { 123.50 154.92 120.87 }
+     Running tests/p6b_swarm.rs (target/debug/build/cortex-core/67da1f8e8a10b996/out/p6b_swarm-67da1f8e8a10b996)
+
+running 2 tests
+test swarm_files_edges_exclusion_scrub_and_marks ... ok
+test agent_ops_roles_rules_matrix_and_status ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.21s

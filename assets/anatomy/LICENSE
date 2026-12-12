@@ -1,0 +1,21 @@
+Anatomy models in this folder (tissue_lod1.bin, samples.bin, anatomy.json)
+=========================================================================
+
+These files are adapted material derived from the Z-Anatomy project:
+  source files  NervousSystem100.fbx (sha256 3ea1aad64956cad27348a27b8fb50494b7cc307c6bc77bee0810ec2a67dff2b1)
+                SkeletalSystem100.fbx (sha256 294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea)
+  obtained from https://github.com/LluisV/Z-Anatomy (branch PC-Version, Resources/Models/FBX)
+  licence       Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+                https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution: "Z-Anatomy" models, CC BY-SA 4.0. Further credits of the Z-Anatomy models:
+https://docs.google.com/document/d/1peWW_7IiVgTTAwcI_auv38YSJ6qGWRuTMxzzhkRpXIk
+
+Changes made (scripts/anatomy/build.py, reproducible, headless Blender): the brain, the spinal cord, the
+cranial nerves, the spinal nerve roots and the vertebral column were selected and grouped (all other
+parts removed), reduced in polygon
+count, re-oriented and scaled (y up, 1 unit = 1/18 m), a cavity term was computed per vertex, and
+area-weighted surface samples were taken. No other changes.
+
+Share-alike: these derived files are licensed under CC BY-SA 4.0 as well. This licence covers only the
+files in this folder; the CORTEX application code is licensed separately.

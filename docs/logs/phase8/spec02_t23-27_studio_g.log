@@ -1,0 +1,17 @@
+# agent G, phase 8 round 3, branch p8/r3-gen: cargo test -p cortex-core --no-fail-fast (debug, CARGO_INCREMENTAL=0), 2026-12-11
+Running tests/studio.rs 
+
+running 11 tests
+test the_system_voice_renders_offline ... ok
+test selections_resolve_for_the_person_only ... ok
+test outline_has_five_to_25_slides_with_short_bullets_and_sourced_notes ... ok
+test t26_a_wrong_option_that_the_record_holds_true_is_replaced ... ok
+test report_without_a_model_has_the_seven_sections_and_quotes_its_sources ... ok
+test t23_cards_go_to_learn_and_follow_their_source ... ok
+test t27_no_ai_mind_map_and_timeline_run_the_audio_briefing_needs_a_model ... ok
+test t25_an_external_voice_never_gets_medical_content ... ok
+test handover_to_notebooks_live_references_and_attach_proof ... ok
+test t20_a_model_statement_without_a_valid_source_is_dropped ... ok
+test t24_audio_briefing_of_8_minutes_with_a_local_voice ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.57s

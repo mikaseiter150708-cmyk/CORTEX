@@ -1,0 +1,128 @@
+/* Settings → Appearance (08 §5.31): theme cards with a preview in the theme's own tokens, palette rows
+   with their colour strips (08 §3.27). */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: 1px solid var(--line);
+  text-align: left;
+  color: var(--text-2);
+}
+.card:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.card[aria-checked='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.preview {
+  position: relative;
+  display: block;
+  height: 64px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.pvHead {
+  position: absolute;
+  left: var(--s-2);
+  right: var(--s-2);
+  top: var(--s-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pvLabel {
+  width: 28px;
+  height: 4px;
+  background: var(--text-label);
+}
+.pvActive {
+  width: 16px;
+  height: 8px;
+  background: var(--active-bg);
+}
+.pvDots {
+  position: absolute;
+  left: var(--s-2);
+  bottom: var(--s-2);
+  display: flex;
+  gap: var(--s-1);
+}
+.pvDots i {
+  width: 6px;
+  height: 6px;
+}
+.pvText {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semi);
+  color: var(--text);
+  text-shadow: var(--text-glow);
+}
+.cardName {
+  padding: 0 var(--s-1);
+  font-size: var(--fs-ui-l);
+  line-height: var(--lh-ui-l);
+  font-weight: var(--fw-medium);
+}
+.cardNote {
+  padding: 0 var(--s-1) var(--s-1);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  color: var(--text-label);
+}
+
+.palettes {
+  max-width: 400px;
+  margin-bottom: var(--s-2);
+}
+.paletteRow {
+  width: 100%;
+  height: var(--h-m);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s-1);
+  border: 1px solid transparent;
+  color: var(--text-2);
+}
+.paletteRow:hover {
+  color: var(--text);
+  background: var(--hover-bg);
+}
+.paletteRow[aria-checked='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.paletteRow:disabled {
+  color: var(--text-3);
+  background: none;
+}
+.strip {
+  display: inline-flex;
+  height: 8px;
+}
+.strip i {
+  width: 12px;
+  height: 8px;
+}
+
+@container settings (max-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

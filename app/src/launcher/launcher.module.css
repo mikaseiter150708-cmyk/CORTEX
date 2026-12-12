@@ -1,0 +1,148 @@
+/* The launcher window (02 §9): 640 wide, black, one 1-px line in --line-strong, the input line 56 high,
+   results below it up to 480 in all. Tokens only. */
+.window {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+.line {
+  height: 54px; /* grid-exception: 56 minus the frame */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4);
+}
+.prefix {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.input {
+  flex: 1;
+  height: var(--h-xl);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-title-s);
+}
+.input::placeholder {
+  color: var(--text-3);
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line-soft);
+  padding: var(--s-1) 0;
+}
+.row {
+  height: 44px; /* grid-exception: one result line */
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4);
+  cursor: default;
+}
+.row[aria-selected='true'] {
+  background: var(--selected-bg);
+}
+.kind {
+  width: 56px; /* grid-exception: the kind column */
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.texts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* grid-exception: title and second line */
+}
+.title {
+  font-size: var(--fs-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub {
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note {
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+}
+.done {
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+}
+.answer {
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-body);
+  line-height: 20px; /* grid-exception: body leading */
+  overflow-y: auto;
+}
+.made {
+  margin-top: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+}
+.source {
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  border-left: 1px solid var(--line-strong);
+  padding-left: var(--s-2);
+}
+.chip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text);
+  margin-right: var(--s-1);
+}
+.locked {
+  padding: 0 var(--s-4);
+  height: 54px; /* grid-exception: 56 minus the frame */
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-body);
+  color: var(--text-2);
+}
+.keys {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  color: var(--text-3);
+}

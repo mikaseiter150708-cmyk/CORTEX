@@ -1,0 +1,275 @@
+/* Lab → Research (02 §7, 08 §5.23): the question row (H 44), the line of what leaves the Mac, then the
+   answer with a marker per sentence on its left edge and the two source lists kept apart on the right.
+   Markers: KNOWN a thin white line, NEW a dashed grey line (green is only for "verified", 08 rule 2,
+   D-081), CONTRADICTS the lesson colour (a data colour: it marks the clash with the person's own
+   decisions and dead ends). Web chips are dashed with ↗ and W numbers, so own entries and web pages
+   are always told apart (08 §3.15).
+   Page frame, buttons and segments come from the Files page styles. Tokens only. */
+.askRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--page-pad) 0;
+}
+.ask {
+  flex: 1;
+  min-width: 280px; /* grid-exception: the question field stays usable */
+  height: 44px; /* grid-exception: 08 §5.23 input H 44 */
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-control);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-ui-l);
+}
+.ask:focus {
+  outline: none;
+  border-color: var(--line-focus);
+}
+.preview {
+  min-height: var(--h-m);
+  padding: var(--s-2) var(--page-pad) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.banner {
+  margin: var(--s-2) var(--page-pad) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-2);
+}
+.loading {
+  position: relative;
+  height: 1px;
+  margin: var(--s-2) var(--page-pad) 0;
+  overflow: hidden;
+  background: var(--line);
+}
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: var(--text);
+  animation: cx-research-run 1.2s var(--ease-linear) infinite;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-4) var(--page-pad) var(--s-12);
+}
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px; /* grid-exception: answer and the source column */
+  column-gap: var(--s-8);
+  animation: cx-research-in var(--t-panel) var(--ease-panel) both;
+}
+.answer,
+.sources {
+  min-width: 0;
+}
+.colHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: var(--h-l);
+}
+.count,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.quiet {
+  color: var(--text-3);
+}
+.notice {
+  margin-bottom: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.sentences {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 720px; /* grid-exception: reading width */
+}
+.sentence {
+  position: relative;
+  padding: var(--s-2) 0 var(--s-2) var(--s-4);
+  line-height: var(--lh-body);
+  animation: cx-research-in var(--t-panel) var(--ease-panel) both;
+}
+.sentence::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--s-2);
+  bottom: var(--s-2);
+  width: 1px;
+  background: var(--text);
+}
+.sentence[data-mark='new']::before {
+  background: none;
+  border-left: 1px dashed var(--text-2);
+}
+.sentence[data-mark='contradicts_decision']::before,
+.sentence[data-mark='contradicts_dead_end']::before {
+  width: 2px; /* grid-exception: a contradiction is marked a little stronger */
+  background: var(--lesson);
+}
+.badge {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  letter-spacing: var(--ls-label);
+  color: var(--text-3);
+}
+.sentence[data-mark='new'] .badge {
+  color: var(--text-2);
+}
+.sentence[data-mark='contradicts_decision'] .badge,
+.sentence[data-mark='contradicts_dead_end'] .badge {
+  color: var(--lesson);
+}
+.text {
+  color: var(--text);
+}
+.against {
+  margin-top: var(--s-1);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  color: var(--text-2);
+}
+.againstKind {
+  color: var(--lesson);
+}
+.ownChip,
+.webChip {
+  display: inline-flex;
+  align-items: center;
+  height: 15px; /* grid-exception: a chip sits in the text line */
+  margin: 0 2px; /* grid-exception: chips between words */
+  padding: 0 4px; /* grid-exception: chip padding */
+  vertical-align: 2px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: 1;
+  color: var(--text);
+}
+.webChip {
+  border-style: dashed;
+  border-color: var(--line-control);
+  color: var(--text-2);
+}
+.ownChip:hover,
+.webChip:hover {
+  background: var(--hover-bg);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+}
+.sources section + section {
+  margin-top: var(--s-6);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+/* the chip keeps its own size in its column (no wide empty box, critic R2) */
+.list li > .ownChip,
+.list li > .webChip {
+  justify-self: start;
+  height: 16px; /* grid-exception: a list chip reads at the list's size */
+  font-size: var(--fs-mono-s);
+  margin-top: 3px; /* grid-exception: on the first text line */
+}
+.list li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr); /* grid-exception: chip, text */
+  align-items: start;
+  padding: var(--s-2) 0;
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.list li[data-focus='true'] {
+  background: var(--selected-bg);
+}
+.quote {
+  color: var(--text-2);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.webTitle {
+  color: var(--text);
+}
+.place {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-s);
+  line-height: var(--lh-mono-s);
+  color: var(--text-3);
+}
+.left {
+  margin-top: var(--s-6);
+  padding-top: var(--s-2);
+  border-top: var(--hairline) solid var(--line);
+}
+.earlier {
+  max-width: 720px; /* grid-exception: reading width */
+}
+.runs {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.runs li {
+  border-bottom: var(--hairline) solid var(--line-soft);
+}
+.runs button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--s-2) var(--s-1);
+  text-align: left;
+}
+.runs button:hover {
+  background: var(--hover-bg);
+}
+
+@keyframes cx-research-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes cx-research-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading::after,
+  .result,
+  .sentence {
+    animation: none;
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "why": "Owner's decision 2026-12-03 (D-053): the three open-window budgets of spec 20 are missed after two rounds and stay open as a known gap; the gate may not let them get worse. Limits = values measured with the window seen after round 2 (docs/RAM.md) plus about 5 %. The budgets of spec 20 stay the goal and are printed next to these.",
+  "limits": { "idle": 345, "load": 600, "hidden": 235 }
+}

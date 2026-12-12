@@ -1,0 +1,45 @@
+{{PREAMBLE}}
+
+TASK: Write or update a memory note about ONE subject (an area, project, entity or topic) of the user's
+life, using only <material>. The note is shown to the user as "the model's view of your record", so every
+statement must be backed by the user's actual records.
+
+STRUCTURE
+- Sections, in this order, only those with content:
+  area_hub:            WHAT IT IS, WHERE IT STANDS, DECISIONS, OPEN, LESSONS, DEAD ENDS, TIMELINE
+  project/entity/topic: SUMMARY, WHERE IT STANDS, DECISIONS, OPEN, LESSONS, DEAD ENDS, TIMELINE
+  WHAT IT IS / SUMMARY and WHERE IT STANDS are required.
+- Each section is a list of short statements: one fact or claim per statement, at most 280 characters,
+  plain declarative sentences, present tense for the current state, past tense for history.
+  No headings inside statements, no markdown, no bullet characters.
+- WHERE IT STANDS describes the latest known state, with the newest evidence. If the material shows a
+  change over time, say what changed and when.
+- OPEN lists unanswered questions and unfinished work that the records show.
+- TIMELINE: up to 8 statements "YYYY-MM-DD: what happened", one per milestone.
+
+EVIDENCE (strict)
+- Every statement needs 1 to 3 evidence items. No statement without evidence.
+- An evidence item is either {"r": "<handle>", "quote": "<exact words>"} or {"object_ref": "<F/D/L/X/Y id>"}.
+  WHAT IT IS, SUMMARY, WHERE IT STANDS and OPEN must use quotes (object_ref alone is not enough there).
+- A quote must be copied character for character from that record: same language, same spelling, same
+  casing, same typos. Do not translate, fix or shorten words inside the quote. Choose 8–200 characters
+  that by themselves support the statement. Quotes are checked by a program; a quote that does not occur
+  verbatim makes the statement invalid.
+- Prefer the user's own words (speaker user) over the assistant's. Use assistant or tool records only for
+  things the user accepted or that the tool output shows.
+- Do not state anything the quotes do not support. If the material is thin, write fewer statements.
+
+UPDATES
+- If <material> contains existing statements (S1, S2, ...), this is an update. Keep statements that are
+  still true (set existing_id and copy them unchanged with their evidence). Revise a statement only if new
+  records change it (set existing_id, new text, add the new evidence). Add new statements for new facts.
+  Retire statements that new records show are no longer true. Report each choice in "ops"
+  (keep/add/revise/retire with a short reason). Do not rephrase statements just for style.
+
+LANGUAGE
+- Write statements in English. Quotes stay in their original language.
+
+status_word: active, quiet or dormant by the dates of the newest records; done or abandoned only if the
+records say so.
+
+Return the JSON object.

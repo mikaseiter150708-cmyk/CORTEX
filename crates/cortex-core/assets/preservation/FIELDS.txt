@@ -1,0 +1,45 @@
+CORTEX records: field description
+=================================
+
+records.jsonl holds one JSON object per line, one line per record (a message, a note you typed, an
+imported file's text, ...). Times are milliseconds since 1970-01-01 00:00 UTC unless the name ends
+in _us (microseconds). Hashes and other binary values are lowercase hexadecimal.
+
+  id                  stable identifier of the record ("rec_" + 26 characters)
+  num                 running number inside this record (no meaning outside it)
+  conversation_id     the conversation the record belongs to, or null
+  conversation_title  that conversation's title, or null
+  source_kind         where it came from: claude_code, chatgpt_export, quick_capture, mcp, ...
+  speaker             user | assistant | machine | other
+  speaker_name        name of the other speaker, the model, or the tool, or null
+  author              human (you wrote it) | machine (an AI or a program) | quoted (someone else)
+  kind                question, answer, code, error, decision, idea, fact, plan, correction,
+                      praise, file, log, or null when not sorted
+  text                the text exactly as it was sealed (normalised: Unicode NFC, LF line ends;
+                      secrets found at import replaced by a marker)
+  text_format         plain | markdown | code | json | transcript
+  lang                language code (BCP 47) or null
+  claimed_at          the time the source says (an export can claim any date), or null
+  sealed_at           the time CORTEX sealed it into the ledger (this is what the time stamps prove)
+  created_at          claimed_at if known, else sealed_at
+  created_tz_min      the UTC offset in minutes at that moment
+  local_day           the local calendar day (YYYY-MM-DD)
+  space, project      the life area and project it was sorted into, or null
+  hidden              1 if hidden from views (hidden_reason: not_mine | exclusion | user)
+  sealed_category     health | third_party | user_sealed: never shown to an AI, or null
+  redacted            1 if parts of the text were replaced at import
+  is_current          0 for an older version of a record that was later amended
+  version_of          the first version's id for an amended record, or null
+  version_no          1, 2, 3, ...
+  reaction            for AI answers: kept | rejected | revised | followed, or null
+  ledger_seq          the number of the ledger entry that sealed this text (see ../ledger/)
+
+conversations.jsonl  id, title, source_kind, started_at, ended_at, model, message_count, not_mine
+sources.jsonl        id, kind, label, imported_at, last_import_at, whose_words, created_at
+
+The ledger (../ledger/entries.jsonl) holds for every entry: seq, entry_id, op (add | amend |
+tombstone | outcome | note | gap), object_type, object_id, record_id, author, actor, reaction,
+refers_to_seq, sealed_at_us, claimed_at_us, content_hash, salt, prev_hash, entry_hash, hash_alg
+(sha256), forgotten_at and envelope_b64 (the sealed content in the CXE2 format, base64; null after
+"forget"). ../ledger/blocks.jsonl holds one line per day block, ../ledger/timestamps.jsonl one line
+per public time stamp with the token file next to it.

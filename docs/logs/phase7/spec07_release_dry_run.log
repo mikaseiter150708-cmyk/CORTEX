@@ -1,0 +1,58 @@
+# release.sh dry run (07 §8.7), 2026-12-12T14:42Z, commit 81b87c5
+
+## bash -n
+ok  scripts/release.sh
+ok  scripts/bundle.sh
+ok  scripts/build-sidecars.sh
+ok  scripts/notarize.sh
+
+## scripts/release.sh (no identity at all)
+STOP: the release needs the owner's identity. Missing:
+  - APPLE_SIGNING_IDENTITY is not set: the Developer ID Application certificate's name (developer.apple.com → Certificates → + → Developer ID Application)
+  - APPLE_TEAM_ID is not set: your team id (developer.apple.com → Membership)
+  - APPLE_API_ISSUER is not set: App Store Connect → Users and Access → Integrations → App Store Connect API → Issuer ID
+  - APPLE_API_KEY is not set: the key id of that API key (role Developer)
+  - APPLE_API_KEY_PATH is not set: path to the downloaded AuthKey_<id>.p8
+  - TAURI_SIGNING_PRIVATE_KEY is not set: updater key: npx tauri signer generate -w ~/.tauri/cortex-updater.key
+  - TAURI_SIGNING_PRIVATE_KEY_PASSWORD is not set: the password chosen for that updater key
+  - app/src-tauri/tauri.release.conf.json still has OWNER placeholders: signingIdentity, plugins.updater.pubkey (the .pub of the updater key) and plugins.updater.endpoints (where latest.json will live)
+
+Nothing was built, signed or sent. Until then: scripts/bundle.sh universal makes an ad-hoc
+signed app and .dmg (opened with System Settings → Privacy & Security → Open Anyway).
+exit 3
+
+## scripts/release.sh --check with an invented identity that is not in the keychain
+STOP: the release needs the owner's identity. Missing:
+  - APPLE_API_KEY_PATH points to no file
+  - the certificate "Developer ID Application: Invented Person (ABCDE12345)" is not in the keychain (double-click the downloaded .cer, the private key must be there too)
+  - app/src-tauri/tauri.release.conf.json still has OWNER placeholders: signingIdentity, plugins.updater.pubkey (the .pub of the updater key) and plugins.updater.endpoints (where latest.json will live)
+
+Nothing was built, signed or sent. Until then: scripts/bundle.sh universal makes an ad-hoc
+signed app and .dmg (opened with System Settings → Privacy & Security → Open Anyway).
+exit 3
+
+## the build the script signs matches the bundle
+externalBin: ['binaries/cortex', 'binaries/cortex-verify', 'binaries/cortex-llm']
+sidecars built: BINS="cortex cortex-verify cortex-llm"
+release.sh signs:
+67:codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex" "$M/cortex-verify"
+68:codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
+69:codesign --force --options runtime --timestamp --entitlements app/src-tauri/entitlements.plist --sign "$ID" "$APP"
+bundle.sh (ad hoc) signs:
+30:  codesign --force --options runtime --timestamp=none --sign - "$b"
+34:codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \
+36:codesign --force --options runtime --timestamp=none --entitlements app/src-tauri/entitlements.plist --sign - "$APP"
+48:codesign --force --timestamp=none --sign - "$DMG"
+notarize.sh signs:
+13:  codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$b"
+15:# the built-in AI's helper carries its own identifier: the service trusts only that one (spec 22 §7)
+16:codesign --force --options runtime --timestamp --identifier app.cortex.llm \
+18:codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$APPLE_SIGNING_IDENTITY" "$APP"
+
+## the ad-hoc universal bundle of this branch (scripts/bundle.sh universal)
+cortex-app: x86_64 arm64  codesign Identifier=app.cortex.desktop
+cortex: x86_64 arm64  codesign Identifier=cortex-555549449b7cf282d34f377289b4f51d958f2be6
+cortex-verify: x86_64 arm64  codesign Identifier=cortex-verify-55554944367e310e9818367b8ffbfb740d0c69de
+cortex-llm: x86_64 arm64  codesign Identifier=app.cortex.llm
+codesign --verify --deep --strict: ok
+dmg: 81951757 target/universal-apple-darwin/release/bundle/CORTEX_0.1.0_universal.dmg

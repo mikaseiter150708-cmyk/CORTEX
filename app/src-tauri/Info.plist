@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged by Tauri into CORTEX.app/Contents/Info.plist (07 §8.7: usage texts). -->
+<plist version="1.0">
+<dict>
+  <!-- cortex://approve?request=… starts the app in the background for an agent approval (07 §2.3) -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>app.cortex.desktop</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>cortex</string>
+      </array>
+    </dict>
+  </array>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>CORTEX records meetings and voice notes into your private record only when you start it. Nothing leaves this Mac.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>CORTEX can put your calendar's meetings next to what you wrote that day. It only reads, and only on this Mac.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>CORTEX asks macOS once for your administrator password to place the cortex command in /usr/local/bin.</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+</dict>
+</plist>

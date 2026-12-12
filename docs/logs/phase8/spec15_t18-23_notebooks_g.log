@@ -1,0 +1,26 @@
+# agent G, phase 8 round 3, branch p8/r3-gen: cargo test -p cortex-core --no-fail-fast (debug, CARGO_INCREMENTAL=0), 2026-12-11
+Running tests/notebooks.rs 
+
+running 20 tests
+test model_on_the_cloud_path_never_sees_a_secret_of_the_sources ... ok
+test chat_on_the_builtin_model_gets_the_asks_builtin_shape ... ok
+test rules_add_the_contradiction_a_model_missed ... ok
+test chat_answers_notes_lessons_and_german ... ok
+test chat_falls_back_without_a_model_answer ... ok
+test chat_with_a_scripted_model_sees_only_activated_sources ... ok
+test model_quiz_with_twin_options_gets_one_repair ... ok
+test model_quiz_mindmap_and_gaps_keep_only_items_with_a_true_quote ... ok
+test source_guide_and_text_outputs_quote_their_sources ... ok
+test card_suggestions_follow_the_quality_rules ... ok
+test sources_are_a_view_on_the_record ... ok
+test export_writes_a_self_contained_folder ... ok
+test t18_chat_answers_only_from_activated_sources ... ok
+test t22_mindmap_nodes_ask_a_question ... ok
+test t21_what_is_missing_offers_research_only_with_consent ... ok
+test t23_quiz_grading_names_the_source_of_every_answer ... ok
+test t20_compare_shows_contradictions_with_quotes_from_both ... ok
+test t19_audio_script_has_a_source_for_every_statement ... ok
+test without_a_model_the_outputs_say_they_were_laid_out_by_rules ... ok
+test the_audio_overview_is_read_by_a_local_voice_line_by_line ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.50s

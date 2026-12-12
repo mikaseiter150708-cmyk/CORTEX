@@ -1,0 +1,53 @@
+{
+  "$id": "cortex/extract.v3",
+  "type": "object",
+  "required": ["entities", "facts", "carry_summary"],
+  "additionalProperties": false,
+  "properties": {
+    "entities": {
+      "type": "array", "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["key", "name", "type", "known_id", "aliases", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^e[0-9]+$" },
+          "name": { "type": "string", "maxLength": 120 },
+          "type": { "enum": ["person","project","organization","tool","file","place","concept","product","event","user"] },
+          "known_id": { "type": ["string","null"], "description": "E-id from known_entities if it is the same thing" },
+          "aliases": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "maxItems": 8 },
+          "description": { "type": "string", "maxLength": 240 },
+          "evidence": { "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "required": ["r","quote"], "properties": {
+              "r": { "type": "string" }, "quote": { "type": "string", "maxLength": 200 } } } }
+        }
+      }
+    },
+    "facts": {
+      "type": "array", "maxItems": 80,
+      "items": {
+        "type": "object",
+        "required": ["subject", "predicate", "object", "valid_from", "valid_from_precision", "temporal_cue", "confidence", "asserted_by", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "subject": { "type": "string", "description": "entity key (e1..) or known E-id or 'user'" },
+          "predicate": { "type": "string", "pattern": "^([a-z_]+|x_[a-z0-9_]+)$" },
+          "object": {
+            "type": "object", "required": ["text"],
+            "properties": { "text": { "type": "string", "maxLength": 300 }, "entity": { "type": ["string","null"] } } },
+          "negated": { "type": "boolean", "default": false },
+          "valid_from": { "type": ["string","null"], "description": "ISO date or null if unknown" },
+          "valid_from_precision": { "enum": ["day","month","year","unknown"] },
+          "valid_to": { "type": ["string","null"] },
+          "temporal_cue": { "enum": ["none","now","since","until","switched","no_longer","planned"] },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "asserted_by": { "enum": ["user","assistant","tool","quoted"] },
+          "evidence": { "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "required": ["r","quote"], "properties": {
+              "r": { "type": "string" }, "quote": { "type": "string", "maxLength": 200 } } } }
+        }
+      }
+    },
+    "carry_summary": { "type": "string", "maxLength": 1200 }
+  }
+}

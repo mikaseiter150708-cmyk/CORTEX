@@ -1,0 +1,22 @@
+{
+ "mems": [
+  {
+   "id": "mem_0001",
+   "title": "Atlas pricing thoughts",
+   "markdown": "# Atlas pricing thoughts\n\nOne price for everyone, no launch discount. The free tier keeps the full record but no sync.",
+   "created_at": "2026-03-02T19:40:00Z",
+   "updated_at": "2026-03-02T19:45:00Z",
+   "collections": [
+    "Atlas"
+   ]
+  },
+  {
+   "id": "mem_0002",
+   "title": null,
+   "markdown": "Call the Tidepool group on Thursday about the private beta testers and their devices.",
+   "created_at": "2026-03-03T07:05:00Z",
+   "updated_at": "2026-03-03T07:05:00Z",
+   "collections": []
+  }
+ ]
+}

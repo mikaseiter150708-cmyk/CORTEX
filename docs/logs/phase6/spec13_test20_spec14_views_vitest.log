@@ -1,0 +1,21 @@
+# vitest of the Council and Code views (spec 13 test 20 Motion Off, test 10 router window; spec 14 views: legend, metric names, cards apart, folders, scrub)
+# 2026-12-11 19:34, load: { 142.61 80.77 59.63 }
+ ✓ src/agents/frames.test.ts > pipeline scramble (13 §2.2) > settles to the text and is the same at the same age (frame-exact films) 4ms
+ ✓ src/agents/model.test.ts > constellation > puts the agents on an ellipse, the first at the top 3ms
+ ✓ src/agents/model.test.ts > pipeline > writes a cell as one mono line with its mark 1ms
+ ✓ src/agents/model.test.ts > swarm > shows exactly the files touched until the scrub position (14 test 5) 1ms
+ ✓ src/agents/model.test.ts > swarm > makes a card larger with more accesses (14 test 1) and puts context files inside 4ms
+ ✓ src/agents/model.test.ts > swarm > places cards so that none touches another or the core (critic 6A #6) 20ms
+ ✓ src/agents/model.test.ts > swarm > names equal file names by their folders 1ms
+ ✓ src/agents/model.test.ts > swarm > draws every import and the steps made twice or more 1ms
+ ✓ src/agents/model.test.ts > swarm > formats names, durations and the status colour 0ms
+ ✓ src/agents/model.test.ts > router window > shows "too few" under 20 observations and the router pick per kind (13 test 10) 1ms
+ ✓ src/agents/LabPage.test.tsx > Lab → Council > shows every client, the open calls and the Pipeline with all eight columns 301ms
+ ✓ src/agents/LabPage.test.tsx > Lab → Council > writes the composed answer as text, without markdown marks 70ms
+ ✓ src/agents/LabPage.test.tsx > Lab → Council > draws no running light points with Motion Off (13 test 20) 58ms
+ ✓ src/agents/LabPage.test.tsx > Lab → Council > asks for nothing before sign-in 12ms
+ ✓ src/agents/LabPage.test.tsx > Lab → Code > shows the swarm with its lesson mark, a card opens its accesses, the ops poster follows 349ms
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  19:35:03
+   Duration  17.05s (environment 81%, import 12%, transform 5%, tests 2%)

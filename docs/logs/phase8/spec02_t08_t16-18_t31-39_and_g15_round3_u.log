@@ -1,0 +1,65 @@
+# Phase 8 round 3, agent U, branch p8/r3-ui — spec 02 tests 8, 16-18, 31-39 and the round-3 items (X2, X11, C3-C5, G15, G16)
+# cargo test -p cortex-core -p cortex -p cortex-llm --no-fail-fast, debug, 2026-12-11; load average 11-28 (shared Mac)
+# whole run: 81 test binaries, 1273 passed, 4 failed (load flakes, all 4 green when re-run alone, below), 16 ignored
+
+test builtin_tests::a_slow_model_call_leaves_the_writer_free_and_can_be_cancelled ... ok
+test builtin_tests::the_launchers_question_is_answered_by_the_model_with_its_source ... ok
+test connected_shows_own_entries_never_other_reader_text ... ok
+test db::tests::a_reader_handed_back_inside_a_transaction_is_closed ... ok
+test db::tests::a_reader_waits_briefly_for_a_free_connection_and_never_for_long ... ok
+test db::tests::pooled_readers_see_every_new_commit ... ok
+test db::tests::two_readers_are_kept_and_lent_in_turn ... ok
+test gate_5_budget_never_overrun_by_one_call_and_daily_pacing ... ok
+test hub::tests::tools_have_their_own_groups ... ok
+test ingest::export_common::tests::located_reading_hands_over_what_the_whole_array_reader_does ... ok
+test launcher::tests::cites_only_what_the_window_shows ... ok
+test launcher::tests::commands_match_by_word ... ok
+test launcher::tests::open_commands_name_the_page_in_capitals ... ok
+test launcher::tests::prefixes ... ok
+test launcher::tests::three_sentences_with_their_markers ... ok
+test launcher_tests::launcher_and_plugins_are_closed_while_locked ... ok
+test launcher_tests::plugin_grant_needs_touch_id ... ok
+test launcher_tests::t33_capture_seals_ask_cites_search_is_quick ... ok
+test launcher_tests::t33_capture_seals_ask_cites_search_is_quick has been running for over 60 seconds
+test logs::tests::rotates_daily_and_prunes_old_days ... ok
+test quick_capture_seals_entries_and_fills_the_daily_note_in_the_vault ... ok
+test reader::review::tests::the_draw_is_seeded_and_weighted ... ok
+test reader::review::tests::the_review_day_starts_at_four ... ok
+test reader::tests::lexical_similarity ... ok
+test reader::tests::paragraphs_split_on_blank_lines_and_headings ... ok
+test saving_as_a_note_the_reader_hand_over_and_the_30_day_cache ... ok
+test state::tests::warn_empties_the_caches_and_closes_idle_readers_but_jobs_go_on ... ok
+test t01_board_file_with_cortex_data_is_a_valid_json_canvas ... ok
+test t08_fill_from_question_lays_out_phases_and_undo_removes_all ... ok
+test t16_deleted_entry_is_v2_and_t17_swapped_is_v4 ... ok
+test t16_t17_t18_blocks_are_sealed_once_unchanged_never_and_references_follow ... ok
+test t31_paragraphs_are_quoted_records_and_a_highlight_is_the_persons_act ... ok
+test t32_the_daily_review_draws_the_same_five_for_the_same_day ... ok
+test t34_kindle_clippings ... ok
+test t34_without_the_right_the_call_is_refused ... ok
+test t35_no_direct_network_and_only_declared_domains ... ok
+test t35_readwise_after_kindle_is_an_alias ... ok
+test t36_docx_tracked_changes_comments_and_sections ... ok
+test t36_memory_limit_switches_the_plugin_off ... ok
+test t37_pdf_text_pages_header_and_location ... ok
+test t37_plugin_writes_are_machine_entries_with_the_plugin_name ... ok
+test t37_scanned_pdf_needs_ocr_and_is_not_guessed ... ok
+test t38_images_with_and_without_text ... ok
+test t38_weekly_digest ... ok
+test t39_csv_delimiter_encoding_time_column_and_longer_reexport ... ok
+test t39_update_with_a_new_right_needs_a_new_yes ... ok
+test text_and_files_go_into_the_reader_too ... ok
+
+# re-run alone (--test-threads=1):
+test builtin_tests::t22_01_fresh_apple_silicon_mac_without_subscription ... ok
+test hooks_api::tests::pre_tool_names_a_matching_lesson_and_asks_only_for_critical_ones ... ok
+test hooks_api::tests::session_start_gives_the_brief_and_prompts_do_not_repeat_it ... ok
+test hooks_api::tests::without_approval_no_memory_leaves_and_the_person_is_asked_once_a_day ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 202 filtered out; finished in 1.73s
+
+
+# app: npx vitest run — 86 files, 736 passed (a first run under load had 1 failed test in an unidentified file; the second run was all green)
+# app: tsc --noEmit, eslint . --max-warnings 0, prettier --check . — clean
+# scripts/forbidden.sh ok; scripts/check_no_test_unlock.sh: ok: target/release/cortex has no development unlock
+# scripts/check_doc_links.py: ok; scripts/check_docs_private.sh: ok

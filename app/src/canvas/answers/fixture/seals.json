@@ -1,0 +1,198 @@
+{
+  "blocks": [
+    {
+      "day": "2026-06-26",
+      "state": "sealed",
+      "entries": 1319,
+      "records": 1260,
+      "lo": 1,
+      "hi": 1318,
+      "fp": "ddf9d36d5d1b69acbd5ba149cbe7182fa5b10b5403a8c06795d2bc3da60903e0"
+    },
+    {
+      "day": "2026-06-27",
+      "state": "stamped",
+      "entries": 7,
+      "records": 7,
+      "lo": 1319,
+      "hi": 1325,
+      "fp": "b6908459c89f6620f1877afab78d68e305defb03059a3657db77e4e06a7102a5"
+    },
+    {
+      "day": "2026-06-28",
+      "state": "stamped",
+      "entries": 4,
+      "records": 4,
+      "lo": 1326,
+      "hi": 1329,
+      "fp": "9a2ee2cea136935ad6bbd92d20de0ca74c24fed3856205430924c08135146739"
+    },
+    {
+      "day": "2026-06-29",
+      "state": "stamped",
+      "entries": 3,
+      "records": 3,
+      "lo": 1330,
+      "hi": 1332,
+      "fp": "f01c9d2c45d9d02d33e06b08226ee31460e14c29a739ea0c450be2010e071ce7"
+    },
+    {
+      "day": "2026-06-30",
+      "state": "stamped",
+      "entries": 7,
+      "records": 7,
+      "lo": 1333,
+      "hi": 1339,
+      "fp": "3d8aa4ad2b613fd7480ed9315e29d0e7ed3f2ac5604f8607a5e905e85740e123"
+    },
+    {
+      "day": "2026-07-01",
+      "state": "pending",
+      "entries": 4,
+      "records": 4,
+      "lo": 1340,
+      "hi": 1343,
+      "fp": "2862d0612e0adcf093de8ff8e16934e5f6e97a7cb7522b45d462dbaff71fcaeb"
+    },
+    {
+      "day": "2026-07-02",
+      "state": "pending",
+      "entries": 3,
+      "records": 3,
+      "lo": 1344,
+      "hi": 1346,
+      "fp": "55ff2246edb7dc663d763aeab4fb3ae052e5525a0338ccc58da91a735d0f258b"
+    },
+    {
+      "day": "2026-07-03",
+      "state": "sealed",
+      "entries": 3,
+      "records": 3,
+      "lo": 1347,
+      "hi": 1349,
+      "fp": "8f17bd9aaad218c6ff6ac3cc54203c22d229743ca06318af8ec449b141aaa915"
+    },
+    {
+      "day": "2026-07-04",
+      "state": "sealed",
+      "entries": 3,
+      "records": 3,
+      "lo": 1350,
+      "hi": 1352,
+      "fp": "f93d0b49468203b474afec79b59151a282e94a72fe04c77a605f6fe0606730d6"
+    },
+    {
+      "day": "2026-07-05",
+      "state": "sealed",
+      "entries": 7,
+      "records": 7,
+      "lo": 1353,
+      "hi": 1359,
+      "fp": "823d2d7f18942bc5c9f717f617e0b6bedd5aceffd601834523fb8f242effe848"
+    },
+    {
+      "day": "2026-07-06",
+      "state": "sealed",
+      "entries": 2,
+      "records": 2,
+      "lo": 1360,
+      "hi": 1361,
+      "fp": "982504f1b76e0c87581a0fa1e04c8b9fe411bd5dbbd7208e29fbc2cf2ea69180"
+    },
+    {
+      "day": "2026-07-07",
+      "state": "sealed",
+      "entries": 5,
+      "records": 5,
+      "lo": 1362,
+      "hi": 1366,
+      "fp": "12ee33c216700cd6b3c42bfa656753a47230cd63ede32e253ece6efa2ab2d85a"
+    },
+    {
+      "day": "2026-07-08",
+      "state": "sealed",
+      "entries": 4,
+      "records": 4,
+      "lo": 1367,
+      "hi": 1370,
+      "fp": "8b7342277646ecf3dd066edc9287ac81e6a591644c332b06ae1e99c0c1072768"
+    },
+    {
+      "day": "2026-07-09",
+      "state": "sealed",
+      "entries": 2,
+      "records": 2,
+      "lo": 1371,
+      "hi": 1372,
+      "fp": "f700732aad2a6810f936aa937f0ea90e56350edb254d4773d10323df6cba9490"
+    },
+    {
+      "day": "2026-07-10",
+      "state": "sealed",
+      "entries": 4,
+      "records": 4,
+      "lo": 1373,
+      "hi": 1376,
+      "fp": "81b798a051a2a37abe8c3f3fff489928deb11da64c48d067591ed9b50e8ef4f4"
+    },
+    {
+      "day": "2026-07-11",
+      "state": "sealed",
+      "entries": 2,
+      "records": 2,
+      "lo": 1377,
+      "hi": 1378,
+      "fp": "878fb24e633df43bdb19c3f3ced344e1ae643bdd2a5c827ff6d7353dc53d83ff"
+    },
+    {
+      "day": "2026-07-12",
+      "state": "sealed",
+      "entries": 3,
+      "records": 3,
+      "lo": 1379,
+      "hi": 1381,
+      "fp": "a71a9f39ba465a4373aca82b06235e182b9a5b3b1ed8c28c08bc6a4b1f479139"
+    },
+    {
+      "day": "2026-07-13",
+      "state": "sealed",
+      "entries": 4,
+      "records": 4,
+      "lo": 1382,
+      "hi": 1385,
+      "fp": "be1139d70df64791986856922fff3cc977c3733e242e05491bdd9cf9b262a552"
+    },
+    {
+      "day": "2026-07-14",
+      "state": "sealed",
+      "entries": 5,
+      "records": 5,
+      "lo": 1386,
+      "hi": 1390,
+      "fp": "143afea5b2b6840a62f5e74d574a95401389e58754c822582e4dd5d166febeea"
+    },
+    {
+      "day": "2026-07-15",
+      "state": "sealed",
+      "entries": 3,
+      "records": 3,
+      "lo": 1391,
+      "hi": 1393,
+      "fp": "c3ff9309cf9a70c8e1726991a2e0f5ca574263e6dbc1239d82a870f692084a83"
+    },
+    {
+      "day": "2026-07-16",
+      "state": "open",
+      "entries": 3,
+      "records": 3,
+      "lo": 1394,
+      "hi": 1396,
+      "fp": null
+    }
+  ],
+  "verify": {
+    "result": "ok",
+    "at": 1784192408000,
+    "broken_day": null
+  }
+}

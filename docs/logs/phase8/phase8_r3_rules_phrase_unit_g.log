@@ -1,0 +1,12 @@
+# agent G, phase 8 round 3, branch p8/r3-gen: cargo test -p cortex-core --no-fail-fast (debug, CARGO_INCREMENTAL=0), 2026-12-11
+Running unittests src/lib.rs 
+test learn::phrase::tests::content_phrases_are_numbers_names_and_noun_phrases ... ok
+test learn::phrase::tests::distractors_are_of_the_same_kind ... ok
+test learn::phrase::tests::good_cards_read_as_full_sentences ... ok
+test learn::phrase::tests::the_critics_bad_cards_are_not_made ... ok
+test lessons::lexicon::tests::phrases_of_both_languages ... ok
+test prefs::signals::tests::weak_phrases_select_but_only_lasting_ones_are_candidates ... ok
+test range::fields::tests::phrases_words_and_shares ... ok
+test recall::query::tests::phrases_at_word_boundaries ... ok
+test recall::query::tests::time_phrases ... ok
+test result: ok. 501 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.70s

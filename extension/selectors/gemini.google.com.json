@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "site": "gemini.google.com",
+  "turns": "user-query, model-response",
+  "role": { "user": "user-query", "assistant": "model-response" },
+  "streaming": "model-response [aria-busy=\"true\"]",
+  "id": "/app/([^/?#]+)"
+}
