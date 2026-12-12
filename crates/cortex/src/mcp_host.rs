@@ -1290,6 +1290,8 @@ mod tests {
         assert_eq!(b.status, 404);
     }
 
+    // the app's Touch-ID proof of spec 23 (the macOS test machinery of `sec23_tests`)
+    #[cfg(target_os = "macos")]
     #[test]
     fn the_first_read_waits_for_touch_id_and_answers_in_the_same_call() {
         let s = start();

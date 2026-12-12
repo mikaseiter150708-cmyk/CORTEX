@@ -24,12 +24,14 @@ mod answers_b_api;
 mod api;
 mod audit;
 mod builtin_api;
-#[cfg(test)]
+// the built-in AI (Apple silicon) and the spec-23 seats it runs as (macOS process tree)
+#[cfg(all(test, target_os = "macos"))]
 mod builtin_tests;
 mod caller;
 mod carry_api;
 mod carry_cli;
-#[cfg(test)]
+// the pasteboard and the spec-23 seats (macOS)
+#[cfg(all(test, target_os = "macos"))]
 mod carry_tests;
 mod cli;
 mod client;
@@ -47,7 +49,8 @@ mod hooks_install;
 mod hub_api;
 mod la_proof;
 mod launcher_api;
-#[cfg(test)]
+// the launcher's seats of spec 23 (macOS process tree)
+#[cfg(all(test, target_os = "macos"))]
 mod launcher_tests;
 mod learn_api;
 mod local;

@@ -24,8 +24,11 @@ committed (CI artifact `cortex-windows-installer`).
 ## Tests marked for one system
 
 macOS only (they test a Mac thing): `crates/cortex/src/sec23_tests.rs`, `sec23b_tests.rs` and
-`ffi/test_procs.rs` (the macOS caller check: process tree, TTYs, `exec`, audit tokens),
-`crates/cortex-llm/tests/helper.rs` (`sandbox_init`, the socket pair), `keys::tests::keychain_round_trip`.
+`ffi/test_procs.rs` (the macOS caller check: process tree, TTYs, `exec`, audit tokens) and the
+modules that run as their seats — `builtin_tests.rs` (the built-in AI is Apple silicon only),
+`carry_tests.rs`, `launcher_tests.rs`, `mcp_host::tests::the_first_read_waits_for_touch_id_and_answers_in_the_same_call` —,
+`crates/cortex-llm/tests/helper.rs` (`sandbox_init`, the socket pair), `crates/cortex/tests/mcp_bridges.rs`
+(macOS `phys_footprint` of ten bridges), `keys::tests::keychain_round_trip`.
 Unix only (a plain Unix listener stands for the service; the pipe has its own tests):
 `hook::tests::a_service_that_does_not_answer_is_cut_off_at_the_deadline`,
 `hook::tests::a_locked_record_or_an_error_prints_nothing`,

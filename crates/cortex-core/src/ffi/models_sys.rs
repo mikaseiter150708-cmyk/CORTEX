@@ -80,6 +80,7 @@ pub fn free_memory() -> Option<u64> {
     None
 }
 
+#[cfg(target_os = "macos")]
 /// The binary property list of the string `com.apple.backupd`, the value `NSURLIsExcludedFromBackupKey`
 /// writes into the extended attribute below.
 const BACKUPD_PLIST: [u8; 61] = [
@@ -96,6 +97,7 @@ const BACKUPD_PLIST: [u8; 61] = [
 ];
 
 /// The extended attribute Time Machine reads for a sticky exclusion.
+#[cfg(target_os = "macos")]
 pub const BACKUP_XATTR: &str = "com.apple.metadata:com_apple_backup_excludeItem";
 
 /// Exclude `path` from Time Machine (what `NSURLIsExcludedFromBackupKey` does). `false`: it failed.

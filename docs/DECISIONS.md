@@ -2937,9 +2937,12 @@ Reversible: yes.
   proof package checked by the installed `cortex-verify.exe` in a stranger's folder, and every page
   and canvas view in headless Chrome against that service with console errors counted.
 - **Tests marked macOS only** (they test a Mac thing): the spec-23 caller tests (`sec23_tests`,
-  `sec23b_tests`, `ffi/test_procs.rs`: macOS process tree, TTYs, `exec`, audit tokens), the
+  `sec23b_tests`, `ffi/test_procs.rs`: macOS process tree, TTYs, `exec`, audit tokens) and the
+  test modules that run as their seats (`builtin_tests` — the built-in AI is Apple silicon only —,
+  `carry_tests`, `launcher_tests`, `mcp_host::tests::the_first_read_waits_for_touch_id…`), the
   built-in AI helper's process tests (`cortex-llm/tests/helper.rs`: `sandbox_init`, the socket
-  pair), and the macOS keychain round trip. Marked Unix only (a plain Unix listener stands for the
+  pair), the bridges' memory budget (`cortex/tests/mcp_bridges.rs`: macOS `phys_footprint`), and
+  the macOS keychain round trip. Marked Unix only (a plain Unix listener stands for the
   service; the pipe has its own tests in `cortex::local`): two hook tests, one approval-listener test
   of the app, the app's link test, the SQLite temp-file test (reads `/dev/fd`), the link-is-not-
   followed part of the hub test (links need a developer setting on Windows).

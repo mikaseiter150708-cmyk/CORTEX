@@ -29,8 +29,10 @@ pub struct Bsd {
 }
 
 /// `PROC_FLAG_CONTROLT` of `<sys/proc_info.h>` (the process has a controlling terminal).
+#[cfg(target_os = "macos")]
 const PROC_FLAG_CONTROLT: u32 = 0x80;
 /// `PROC_PIDFDVNODEPATHINFO` of `<sys/proc_info.h>`.
+#[cfg(target_os = "macos")]
 const PROC_PIDFDVNODEPATHINFO: i32 = 2;
 
 #[cfg(target_os = "macos")]

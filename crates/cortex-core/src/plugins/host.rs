@@ -8,9 +8,12 @@
 //! Protocol (JSON lines): the service sends `load`, `command`, `tool`, `probe`, `exit`; the host
 //! answers `ready` once, `call`/`log`/`notify` while an operation runs, and `done` at its end.
 
+#[cfg(target_os = "macos")]
 use super::jsc_sys as jsc;
 use serde_json::{json, Value};
-use std::io::{BufRead as _, Write as _};
+#[cfg(target_os = "macos")]
+use std::io::BufRead as _;
+use std::io::Write as _;
 
 /// The plugin-side half of `@cortex/plugin-api` v1: every method sends one call to the host and
 /// returns its answer (as a Promise where 02 §10.4 has one); errors are `CortexPluginError`.

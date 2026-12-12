@@ -9,8 +9,10 @@
 mod mac;
 
 /// The plain text type (`NSPasteboardTypeString`).
+#[cfg(target_os = "macos")]
 pub const TYPE_TEXT: &str = "public.utf8-plain-text";
 /// The marker of nspasteboard.org: content a clipboard manager must not store.
+#[cfg(target_os = "macos")]
 pub const TYPE_CONCEALED: &str = "org.nspasteboard.ConcealedType";
 
 /// `carry_copy`: put the block on the general pasteboard, concealed. `true` when it is there.

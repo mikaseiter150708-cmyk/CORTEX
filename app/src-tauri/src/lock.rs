@@ -34,12 +34,20 @@ pub const REASON: &str = "unlock your cortex";
 /// confirms is the ownership of this Mac, whatever a page would like it to say.
 pub const OWNER_REASON: &str = "confirm that you own this Mac, for CORTEX";
 /// The fallback button of the sheet: it jumps to our password field, not to the Mac password.
+#[cfg(target_os = "macos")]
 pub const FALLBACK_TITLE: &str = "Use password";
 /// Keychain service of the Touch-ID key.
 pub const KEYCHAIN_SERVICE: &str = "app.cortex.touch-id";
 
 /// What an evaluation of `LAContext` ended with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    windows,
+    allow(
+        dead_code,
+        reason = "Windows has no Touch ID: only `NotAvailable` is made there (D-104)"
+    )
+)]
 pub enum Verdict {
     /// The finger (or the owner) was accepted.
     Ok,
@@ -393,7 +401,9 @@ mod win {
 
     /// No biometric sensor CORTEX can use on Windows.
     #[derive(Default)]
-    pub struct LocalAuth;
+    pub struct LocalAuth {
+        _none: (),
+    }
 
     impl LocalAuth {
         /// Credential Manager.
@@ -445,6 +455,7 @@ mod win {
 }
 
 /// The reason text, never empty.
+#[cfg(target_os = "macos")]
 #[allow(
     non_snake_case,
     reason = "a tiny helper named like the constant it falls back to"

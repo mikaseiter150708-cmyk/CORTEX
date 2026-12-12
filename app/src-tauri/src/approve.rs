@@ -34,6 +34,10 @@ use std::sync::Mutex;
 
 /// What the person chose in the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(
+    windows,
+    allow(dead_code, reason = "Windows has no native panel yet (D-104)")
+)]
 pub enum Choice {
     /// "Allow with Touch ID".
     Allow,

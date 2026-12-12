@@ -12,8 +12,10 @@
 )]
 
 /// The plain text type (`NSPasteboardTypeString`).
+#[cfg_attr(windows, allow(dead_code, reason = "the macOS pasteboard's types"))]
 pub const TYPE_TEXT: &str = "public.utf8-plain-text";
 /// The marker of nspasteboard.org: content a clipboard manager must not store.
+#[cfg_attr(windows, allow(dead_code, reason = "the macOS pasteboard's types"))]
 pub const TYPE_CONCEALED: &str = "org.nspasteboard.ConcealedType";
 
 #[cfg(target_os = "macos")]

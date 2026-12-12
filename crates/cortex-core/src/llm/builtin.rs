@@ -432,12 +432,9 @@ impl Helper {
             (ours, reader)
         };
         #[cfg(windows)]
-        let (writer, reader) = match (child.stdin.take(), child.stdout.take()) {
-            (Some(w), Some(r)) => (w, r),
-            _ => {
-                let _ = child.kill();
-                return Err(StartError::Failed("no_pipes".into()));
-            }
+        let (Some(writer), Some(reader)) = (child.stdin.take(), child.stdout.take()) else {
+            let _ = child.kill();
+            return Err(StartError::Failed("no_pipes".into()));
         };
         let mut run = Running {
             child,
