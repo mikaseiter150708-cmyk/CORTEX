@@ -42,7 +42,9 @@ pub fn deny_network() -> bool {
 /// fence like `sandbox_init` it refuses to run (D-104: an `AppContainer` is the way, not built).
 #[cfg(not(target_os = "macos"))]
 pub fn deny_network() -> bool {
-    false
+    // not a constant for the optimiser: the Windows build still links the whole engine (llama.cpp,
+    // MSVC, AVX2), ready for the day the fence exists, and refuses at run time
+    std::hint::black_box(false)
 }
 
 /// The memory pressure level macOS reports: 1 normal, 2 warn, 4 critical.
