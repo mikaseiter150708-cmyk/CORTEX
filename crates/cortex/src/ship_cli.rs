@@ -230,18 +230,26 @@ fn c(id: &'static str, state: &'static str, text: impl Into<String>) -> Check {
 }
 
 fn free_bytes(p: &Path) -> Option<u64> {
-    let out = std::process::Command::new("/bin/df")
-        .arg("-k")
-        .arg(p)
-        .output()
-        .ok()?;
-    let s = String::from_utf8_lossy(&out.stdout);
-    let line = s.lines().nth(1)?;
-    line.split_whitespace()
-        .nth(3)?
-        .parse::<u64>()
-        .ok()
-        .map(|k| k * 1024)
+    // Windows has no `df` (D-104)
+    #[cfg(windows)]
+    {
+        cortex_sys::win::disk_free(p)
+    }
+    #[cfg(not(windows))]
+    {
+        let out = std::process::Command::new("/bin/df")
+            .arg("-k")
+            .arg(p)
+            .output()
+            .ok()?;
+        let s = String::from_utf8_lossy(&out.stdout);
+        let line = s.lines().nth(1)?;
+        line.split_whitespace()
+            .nth(3)?
+            .parse::<u64>()
+            .ok()
+            .map(|k| k * 1024)
+    }
 }
 
 #[cfg(target_os = "macos")]

@@ -3,6 +3,8 @@
 //! (`phys_footprint` of every process of the family, role `mcp`) must show at most 40 MB for all ten
 //! together (4 MB each). The bridges also answer `initialize` with JSON-RPC lines only.
 
+// the bridges' memory as macOS measures it (`phys_footprint`, 20 §3.1): a Mac measurement
+#![cfg(target_os = "macos")]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

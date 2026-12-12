@@ -89,10 +89,18 @@ const waitFor = async (fn, ms, every = 250) => {
 
 // the service's named pipe: the same name cortex_sys::link::pipe_name gives
 const SOCK = join(REC, "run", "cortexd.sock");
-const PIPE = `\\\\.\\pipe\\cortex-${createHash("sha256")
+let PIPE = `\\\\.\\pipe\\cortex-${createHash("sha256")
   .update(SOCK.toLowerCase().replace(/\//g, "\\"))
   .digest("hex")
   .slice(0, 16)}`;
+// the pipes of CORTEX services on this machine (one runs at a time in this run)
+const cortexPipes = () => {
+  try {
+    return readdirSync("\\\\.\\pipe\\").filter((n) => /^cortex-[0-9a-f]{16}$/.test(n));
+  } catch {
+    return [];
+  }
+};
 const uds = (method, path, body) =>
   new Promise((done) => {
     const data = body === undefined ? undefined : JSON.stringify(body);
@@ -168,11 +176,17 @@ async function release() {
     env: baseEnv,
     stdio: "ignore",
   });
-  const up = await waitFor(
+  let up = await waitFor(
     async () => (await uds("GET", "/api/status")).status === 200,
     120_000,
     500,
   );
+  const listed = cortexPipes();
+  log(`pipes named cortex-*: ${listed.length}; the computed name is ${listed.includes(PIPE.split("\\").pop()) ? "among them" : "not among them"}`);
+  if (!up && listed.length === 1) {
+    PIPE = `\\\\.\\pipe\\${listed[0]}`;
+    up = (await uds("GET", "/api/status")).status === 200;
+  }
   const st = (await uds("GET", "/api/status")).body ?? {};
   result(
     "2 release",

@@ -378,8 +378,11 @@ pub struct NativePanel;
 impl NativePanel {
     /// The panel of this app.
     #[must_use]
-    pub fn new(app: tauri::AppHandle) -> Self {
-        let _ = app;
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "the same call as on the Mac, where the panel keeps the handle"
+    )]
+    pub fn new(_app: tauri::AppHandle) -> Self {
         Self
     }
 }

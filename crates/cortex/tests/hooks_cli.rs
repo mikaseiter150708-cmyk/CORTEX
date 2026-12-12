@@ -478,10 +478,13 @@ fn installer_round_trip_on_an_invented_settings_file() {
     let ours = after["hooks"]["Stop"][1]["hooks"][0]["command"]
         .as_str()
         .unwrap();
-    assert_eq!(
-        ours,
-        format!("\"{}\" hook stop", home.join("rec/bin/cortex").display())
-    );
+    // the stable link on the Mac; on Windows the program itself (D-104)
+    let bin = if cfg!(windows) {
+        PathBuf::from(BIN)
+    } else {
+        home.join("rec/bin/cortex")
+    };
+    assert_eq!(ours, format!("\"{}\" hook stop", bin.display()));
     assert_eq!(
         after["hooks"]["PreToolUse"].as_array().unwrap().len(),
         1,

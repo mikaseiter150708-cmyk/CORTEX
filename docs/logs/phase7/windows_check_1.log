@@ -1,0 +1,1055 @@
+# Windows run 2 (ci/p7-win, cargo check --workspace --all-targets --keep-going, x86_64-pc-windows-msvc)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded aead v0.5.2
+  Downloaded adler2 v2.0.1
+  Downloaded option-ext v0.2.0
+  Downloaded ref-cast v1.0.27
+  Downloaded digest v0.10.7
+  Downloaded dirs-sys v0.5.0
+  Downloaded dtoa-short v0.3.5
+  Downloaded anstyle-parse v1.0.0
+  Downloaded anyhow v1.0.105
+  Downloaded cpufeatures v0.2.17
+  Downloaded phf_codegen v0.14.0
+  Downloaded precomputed-hash v0.1.1
+  Downloaded anstyle v1.0.14
+  Downloaded base64 v0.23.1
+  Downloaded blake2 v0.10.6
+  Downloaded camino v1.2.6
+  Downloaded const-oid v0.10.3
+  Downloaded crypto-bigint v0.5.5
+  Downloaded parking_lot v0.12.5
+  Downloaded aho-corasick v1.1.5
+  Downloaded anstream v1.0.0
+  Downloaded alloc-stdlib v0.3.0
+  Downloaded pkcs1 v0.7.5
+  Downloaded plist v1.10.5
+  Downloaded rand_core v0.10.1
+  Downloaded rustversion v1.0.23
+  Downloaded sec1 v0.7.3
+  Downloaded serde_path_to_error v0.1.20
+  Downloaded siphasher v1.0.4
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded alloc-no-stdlib v3.0.0
+  Downloaded schemars v1.2.3
+  Downloaded serde v1.0.229
+  Downloaded serde_with_macros v3.25.0
+  Downloaded sha2 v0.11.3
+  Downloaded spki v0.7.3
+  Downloaded zstd v0.13.6
+  Downloaded ident_case v1.0.1
+  Downloaded jsonptr v0.8.2
+  Downloaded string_cache_codegen v0.11.2
+  Downloaded lazy_static v1.5.1
+  Downloaded percent-encoding v2.3.2
+  Downloaded equivalent v1.0.3
+  Downloaded pin-project-lite v0.2.19
+  Downloaded pem-rfc7468 v0.7.0
+  Downloaded dunce v1.0.5
+  Downloaded phf_generator v0.14.0
+  Downloaded crmf v0.2.0
+  Downloaded syn v2.0.119
+  Downloaded cookie v0.18.3
+  Downloaded pkcs8 v0.10.2
+  Downloaded png v0.18.1
+  Downloaded chacha20 v0.9.1
+  Downloaded fallible-iterator v0.3.0
+  Downloaded elliptic-curve v0.13.8
+  Downloaded potential_utf v0.1.6
+  Downloaded proc-macro2 v1.0.107
+  Downloaded password-hash v0.5.0
+  Downloaded poly1305 v0.8.0
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded primeorder v0.13.6
+  Downloaded raw-window-handle v0.6.2
+  Downloaded bs58 v0.5.1
+  Downloaded parking_lot_core v0.9.12
+  Downloaded quick-xml v0.42.0
+  Downloaded crypto-common v0.1.7
+  Downloaded dpi v0.1.2
+  Downloaded powerfmt v0.2.1
+  Downloaded ref-cast-impl v1.0.27
+  Downloaded scopeguard v1.2.0
+  Downloaded rustc-hash v1.1.0
+  Downloaded sha1 v0.10.7
+  Downloaded darling_macro v0.24.1
+  Downloaded schemars_derive v0.8.22
+  Downloaded sha2 v0.10.9
+  Downloaded fancy-regex v0.13.0
+  Downloaded phf_macros v0.14.0
+  Downloaded rand_chacha v0.3.1
+  Downloaded serde_spanned v1.1.3
+  Downloaded serialize-to-javascript v0.1.2
+  Downloaded openssl-sys v0.9.118
+  Downloaded phf_shared v0.14.0
+  Downloaded rand_core v0.6.4
+  Downloaded slab v0.4.12
+  Downloaded pkg-config v0.3.34
+  Downloaded simd-adler32 v0.3.10
+  Downloaded rand v0.8.8
+  Downloaded serde_repr v0.1.21
+  Downloaded keccak v0.1.6
+  Downloaded phf v0.14.0
+  Downloaded rustls-platform-verifier v0.7.1
+  Downloaded serde_derive_internals v0.29.1
+  Downloaded smallvec v1.16.6
+  Downloaded servo_arc v0.5.0
+  Downloaded tracing-core v0.1.36
+  Downloaded bit-set v0.5.3
+  Downloaded cpufeatures v0.3.1
+  Downloaded matchers v0.2.0
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded serde_urlencoded v0.7.1
+  Downloaded serialize-to-javascript-impl v0.1.2
+  Downloaded subtle v2.6.1
+  Downloaded signature v2.2.0
+  Downloaded static_vcruntime v3.0.0
+  Downloaded rustc_version v0.4.1
+  Downloaded strsim v0.11.1
+  Downloaded litemap v0.8.3
+  Downloaded rfc6979 v0.4.0
+  Downloaded rustc-hash v2.1.3
+  Downloaded selectors v0.41.0
+  Downloaded string_cache v0.11.0
+  Downloaded ripemd v0.1.3
+  Downloaded serde-untagged v0.1.9
+  Downloaded colorchoice v1.0.5
+  Downloaded deranged v0.5.9
+  Downloaded erased-serde v0.4.11
+  Downloaded p256 v0.13.2
+  Downloaded same-file v1.0.6
+  Downloaded spin v0.9.9
+  Downloaded hashlink v0.12.2
+  Downloaded serde_derive v1.0.229
+  Downloaded sharded-slab v0.1.7
+  Downloaded toml_writer v1.2.0+spec-1.1.0
+  Downloaded block-buffer v0.12.1
+  Downloaded crypto-common v0.2.2
+  Downloaded universal-hash v0.5.1
+  Downloaded anstyle-wincon v3.0.11
+  Downloaded cargo-platform v0.3.3
+  Downloaded cfg-if v1.0.5
+  Downloaded fallible-streaming-iterator v0.1.9
+  Downloaded bit-vec v0.10.2
+  Downloaded cipher v0.4.4
+  Downloaded der v0.7.10
+  Downloaded yoke-derive v0.8.4
+  Downloaded anstyle-query v1.1.5
+  Downloaded dirs v7.0.0
+  Downloaded once_cell v1.21.4
+  Downloaded windows-strings v0.5.1
+  Downloaded zerotrie v0.2.5
+  Downloaded atomic-waker v1.1.2
+  Downloaded base64ct v1.8.3
+  Downloaded block-buffer v0.10.4
+  Downloaded byteorder v1.5.1
+  Downloaded chacha20 v0.10.2
+  Downloaded crc32fast v1.5.6
+  Downloaded cssparser-macros v0.7.1
+  Downloaded dyn-clone v1.0.20
+  Downloaded embed-resource v3.0.12
+  Downloaded fastrand v2.5.0
+  Downloaded jiff-tzdb-platform v1.0.0
+  Downloaded quote v1.0.47
+  Downloaded rand v0.10.4
+  Downloaded semver v1.0.28
+  Downloaded tauri-macros v2.8.0
+  Downloaded vswhom-sys v0.1.3
+  Downloaded windows-numerics v0.3.1
+  Downloaded argon2 v0.5.3
+  Downloaded base16ct v0.2.0
+  Downloaded cargo_metadata v0.23.1
+  Downloaded cargo_toml v1.0.1
+  Downloaded clap_lex v1.1.2
+  Downloaded cmpv2 v0.2.0
+  Downloaded constant_time_eq v0.6.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded der_derive v0.7.3
+  Downloaded digest v0.11.3
+  Downloaded displaydoc v0.2.7
+  Downloaded dtoa v1.0.11
+  Downloaded ecdsa v0.16.9
+  Downloaded fdeflate v0.3.7
+  Downloaded getrandom v0.2.17
+  Downloaded glob v0.3.4
+  Downloaded group v0.13.0
+  Downloaded httpdate v1.0.3
+  Downloaded json-patch v5.0.0
+  Downloaded log v0.4.35
+  Downloaded schemars v0.8.22
+  Downloaded shlex v2.0.1
+  Downloaded time-macros v0.2.32
+  Downloaded tracing-attributes v0.1.31
+  Downloaded urlpattern v0.6.0
+  Downloaded utf8_iter v1.1.0
+  Downloaded webpki-roots v0.26.11
+  Downloaded windows-collections v0.3.2
+  Downloaded zeroize_derive v1.5.0
+  Downloaded zopfli v0.8.4
+  Downloaded zstd-safe v7.4.2
+  Downloaded arrayvec v0.7.9
+  Downloaded autocfg v1.5.1
+  Downloaded axum-core v0.5.6
+  Downloaded axum-macros v0.5.1
+  Downloaded base64 v0.22.1
+  Downloaded bit-set v0.11.1
+  Downloaded bit-vec v0.6.3
+  Downloaded bitcoin_hashes v0.14.101
+  Downloaded bitflags v2.13.2
+  Downloaded cfb v0.14.0
+  Downloaded chacha20poly1305 v0.10.1
+  Downloaded clap v4.6.10
+  Downloaded clap_derive v4.6.9
+  Downloaded const-oid v0.9.6
+  Downloaded cssparser v0.38.0
+  Downloaded ctor v1.0.14
+  Downloaded darling v0.24.1
+  Downloaded darling_core v0.24.1
+  Downloaded derive_more v2.1.1
+  Downloaded ff v0.13.1
+  Downloaded find-msvc-tools v0.1.16
+  Downloaded getrandom v0.3.4
+  Downloaded getrandom v0.4.3
+  Downloaded httparse v1.10.1
+  Downloaded icu_provider v2.4.0
+  Downloaded jiff-tzdb v1.0.0
+  Downloaded num-conv v0.2.2
+  Downloaded schemars v0.9.0
+  Downloaded socket2 v0.6.5
+  Downloaded tls_codec_derive v0.4.2
+  Downloaded typeid v1.0.3
+  Downloaded winapi-util v0.1.11
+  Downloaded windows-implement v0.60.2
+  Downloaded windows-interface v0.59.3
+  Downloaded x509-cert v0.2.5
+  Downloaded bip39 v2.2.2
+  Downloaded bumpalo v3.20.4
+  Downloaded bytes v1.12.2
+  Downloaded cc v1.12.0
+  Downloaded clap_builder v4.6.10
+  Downloaded crossbeam-channel v0.5.17
+  Downloaded derive_more-impl v2.1.1
+  Downloaded form_urlencoded v1.2.3
+  Downloaded hashbrown v0.12.3
+  Downloaded jobserver v0.1.35
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded unicode-normalization v0.1.26
+  Downloaded regex v1.13.2
+  Downloaded rsa v0.9.10
+  Downloaded serde_core v1.0.229
+  Downloaded zerofrom v0.1.8
+  Downloaded zeroize v1.9.2
+  Downloaded generic-array v0.14.7
+  Downloaded ipnet v2.12.3
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded tauri-utils v2.11.0
+  Downloaded itoa v1.0.19
+  Downloaded new_debug_unreachable v1.0.6
+  Downloaded windows-registry v0.6.1
+  Downloaded jiff-static v1.1.0
+  Downloaded jiff-tzdb-platform v0.1.3
+  Downloaded num-iter v0.1.46
+  Downloaded fnv v1.0.7
+  Downloaded windows-version v0.1.7
+  Downloaded axum v0.8.9
+  Downloaded hex-conservative v0.2.3
+  Downloaded hmac v0.12.1
+  Downloaded cms v0.2.3
+  Downloaded dom_query v0.30.0
+  Downloaded icu_properties_data v2.4.0
+  Downloaded inout v0.1.4
+  Downloaded tower-service v0.3.3
+  Downloaded flagset v0.4.7
+  Downloaded icu_collections v2.4.0
+  Downloaded ryu v1.0.23
+  Downloaded thiserror-impl v2.0.21
+  Downloaded want v0.3.2
+  Downloaded sync_wrapper v1.0.2
+  Downloaded windows-link v0.2.1
+  Downloaded futures-task v0.3.34
+  Downloaded indexmap v2.14.2
+  Downloaded miniz_oxide v0.8.9
+  Downloaded tauri-plugin v2.8.0
+  Downloaded tauri-winres v0.3.7
+  Downloaded tls_codec v0.4.2
+  Downloaded tokio-macros v2.7.2
+  Downloaded tokio-rustls v0.26.6
+  Downloaded tokio-stream v0.1.19
+  Downloaded ulid v3.0.0
+  Downloaded url v2.5.9
+  Downloaded version_check v0.9.5
+  Downloaded webview2-com-macros v0.8.1
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded brotli-decompressor v6.4.1
+  Downloaded chrono v0.4.45
+  Downloaded futures-sink v0.3.34
+  Downloaded hex v0.4.3
+  Downloaded hkdf v0.12.4
+  Downloaded http-body v1.1.0
+  Downloaded hyper v1.13.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded indexmap v1.9.3
+  Downloaded jiff-core v0.1.8
+  Downloaded jiff-tzdb v0.1.10
+  Downloaded lock_api v0.4.14
+  Downloaded num-bigint-dig v0.8.6
+  Downloaded tauri-codegen v2.8.0
+  Downloaded tauri-runtime v2.13.0
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded unicode-ident v1.0.27
+  Downloaded ureq v2.12.1
+  Downloaded utf_types v1.0.0
+  Downloaded web_atoms v0.3.0
+  Downloaded webview2-com v0.39.1
+  Downloaded windows-threading v0.2.1
+  Downloaded winreg v0.56.0
+  Downloaded writeable v0.6.4
+  Downloaded zerovec-derive v0.11.7
+  Downloaded zmij v1.0.23
+  Downloaded bstr v1.14.0
+  Downloaded flate2 v1.1.11
+  Downloaded heck v0.5.0
+  Downloaded markup5ever v0.40.0
+  Downloaded matchit v0.8.4
+  Downloaded mime v0.3.18
+  Downloaded p384 v0.13.1
+  Downloaded rustls-webpki v0.103.17
+  Downloaded softbuffer v0.4.8
+  Downloaded synstructure v0.14.0
+  Downloaded tauri-build v2.8.0
+  Downloaded tempfile v3.27.0
+  Downloaded tendril v0.5.1
+  Downloaded time v0.3.55
+  Downloaded tinystr v0.8.5
+  Downloaded tinyvec v1.13.3
+  Downloaded toml_edit v0.25.21+spec-1.1.0
+  Downloaded walkdir v2.5.1
+  Downloaded xxhash-rust v0.8.21
+  Downloaded foldhash v0.2.0
+  Downloaded ico v0.6.0
+  Downloaded keyboard-types v0.8.3
+  Downloaded libm v0.2.16
+  Downloaded memmap2 v0.9.12
+  Downloaded tauri-plugin-updater v2.14.1
+  Downloaded tauri-runtime-wry v2.13.0
+  Downloaded unicode-segmentation v1.13.3
+  Downloaded brotli v9.1.3
+  Downloaded html5ever v0.40.1
+  Downloaded icu_locale_core v2.4.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded jiff v1.1.0
+  Downloaded memchr v2.8.3
+  Downloaded opaque-debug v0.3.1
+  Downloaded serde_json v1.0.154
+  Downloaded webpki-roots v1.0.12
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded tower v0.5.3
+  Downloaded utf8parse v0.2.2
+  Downloaded futures-channel v0.3.34
+  Downloaded http v1.6.0
+  Downloaded reqwest v0.13.5
+  Downloaded rusqlite v0.43.0
+  Downloaded tracing-serde v0.2.0
+  Downloaded typenum v1.20.1
+  Downloaded vcpkg v0.2.15
+  Downloaded x509-tsp v0.1.0
+  Downloaded yoke v0.8.4
+  Downloaded zerovec v0.11.9
+  Downloaded hashbrown v0.17.2
+  Downloaded hyper-rustls v0.27.10
+  Downloaded mio v1.2.5
+  Downloaded num-traits v0.2.19
+  Downloaded windows-future v0.3.2
+  Downloaded http-body-util v0.1.5
+  Downloaded hybrid-array v0.4.15
+  Downloaded hyper-util v0.1.21
+  Downloaded icu_properties v2.4.0
+  Downloaded idna v1.1.0
+  Downloaded minisign-verify v0.3.2
+  Downloaded tokio-util v0.7.20
+  Downloaded tower-http v0.6.11
+  Downloaded zerocopy v0.8.66
+  Downloaded once_cell_polyfill v1.70.2
+  Downloaded serde_with v3.25.0
+  Downloaded tracing v0.1.44
+  Downloaded try-lock v0.2.5
+  Downloaded winnow v1.0.5
+  Downloaded notify v9.0.0
+  Downloaded thread_local v1.1.10
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded icu_normalizer v2.4.0
+  Downloaded jiff-core v1.1.0
+  Downloaded window-vibrancy v0.8.1
+  Downloaded zlib-rs v0.6.9
+  Downloaded regex-syntax v0.8.12
+  Downloaded wry v0.58.2
+  Downloaded zip v9.9.0
+  Downloaded time-core v0.1.9
+  Downloaded windows-result v0.4.1
+  Downloaded infer v0.22.0
+  Downloaded typed-path v0.13.0
+  Downloaded untrusted v0.9.0
+  Downloaded uuid v1.29.3
+  Downloaded tao v0.38.0
+  Downloaded rustls v0.23.47
+  Downloaded syn v3.0.10
+  Downloaded futures-core v0.3.34
+  Downloaded futures-macro v0.3.34
+  Downloaded tauri v2.13.0
+  Downloaded thiserror v2.0.21
+  Downloaded windows-core v0.62.2
+  Downloaded notify-types v2.3.1
+  Downloaded tower-layer v0.3.3
+  Downloaded tracing-log v0.2.0
+  Downloaded futures-io v0.3.34
+  Downloaded web-time v1.1.0
+  Downloaded toml v1.2.3+spec-1.1.0
+  Downloaded futures-util v0.3.34
+  Downloaded num-integer v0.1.47
+  Downloaded miniz_oxide v0.9.1
+  Downloaded muda v0.22.0
+  Downloaded tray-icon v0.27.0
+  Downloaded vswhom v0.1.0
+  Downloaded regex-automata v0.4.19
+  Downloaded jiff v0.2.46
+  Downloaded zstd-sys v2.2.0+zstd.1.6.0
+  Downloaded sha3 v0.10.9
+  Downloaded libc v0.2.191
+  Downloaded tokio v1.54.1
+  Downloaded ring v0.17.14
+  Downloaded libsqlite3-sys v0.40.0
+  Downloaded windows-sys v0.61.2
+  Downloaded webview2-com-sys v0.39.1
+  Downloaded tiktoken-rs v0.7.0
+  Downloaded sqlcipher-src v420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2
+  Downloaded windows v0.62.2
+  Downloaded openssl-src v300.6.1+3.6.3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+    Checking windows-link v0.2.1
+   Compiling getrandom v0.4.3
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling synstructure v0.14.0
+   Compiling zeroize_derive v1.5.0
+    Checking zeroize v1.9.2
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+    Checking windows-sys v0.61.2
+   Compiling version_check v0.9.5
+   Compiling displaydoc v0.2.7
+   Compiling jobserver v0.1.35
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling zmij v1.0.23
+   Compiling cc v1.12.0
+    Checking subtle v2.6.1
+   Compiling generic-array v0.14.7
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+    Checking typenum v1.20.1
+    Checking itoa v1.0.19
+    Checking memchr v2.8.3
+    Checking const-oid v0.9.6
+   Compiling serde v1.0.229
+    Checking foldhash v0.2.0
+   Compiling thiserror v2.0.21
+    Checking hashbrown v0.17.2
+    Checking crypto-common v0.1.7
+    Checking getrandom v0.2.17
+    Checking smallvec v1.16.6
+   Compiling thiserror-impl v2.0.21
+    Checking log v0.4.35
+    Checking equivalent v1.0.3
+    Checking indexmap v2.14.2
+   Compiling autocfg v1.5.1
+   Compiling serde_json v1.0.154
+    Checking once_cell v1.21.4
+    Checking block-buffer v0.10.4
+    Checking zerofrom v0.1.8
+    Checking stable_deref_trait v1.2.1
+    Checking yoke v0.8.4
+    Checking digest v0.10.7
+   Compiling libc v0.2.191
+    Checking zerovec v0.11.9
+    Checking tinystr v0.8.5
+    Checking rand_core v0.6.4
+    Checking base64ct v1.8.3
+    Checking writeable v0.6.4
+    Checking utf_types v1.0.0
+   Compiling crc32fast v1.5.6
+    Checking litemap v0.8.3
+    Checking icu_locale_core v2.4.0
+    Checking utf8_iter v1.1.0
+    Checking potential_utf v0.1.6
+    Checking zerotrie v0.2.5
+    Checking percent-encoding v2.3.2
+    Checking icu_provider v2.4.0
+    Checking icu_collections v2.4.0
+    Checking cpufeatures v0.2.17
+    Checking pem-rfc7468 v0.7.0
+   Compiling der_derive v0.7.3
+   Compiling anyhow v1.0.105
+    Checking flagset v0.4.7
+    Checking rand_core v0.10.1
+    Checking icu_normalizer v2.4.0
+    Checking icu_properties v2.4.0
+    Checking form_urlencoded v1.2.3
+    Checking pin-project-lite v0.2.19
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+   Compiling ring v0.17.14
+   Compiling rustversion v1.0.23
+    Checking der v0.7.10
+    Checking spki v0.7.3
+    Checking url v2.5.9
+    Checking rustls-pki-types v1.16.0
+    Checking sha2 v0.10.9
+   Compiling zerocopy v0.8.66
+    Checking untrusted v0.9.0
+   Compiling constant_time_eq v0.6.2
+    Checking tracing-core v0.1.36
+   Compiling rustls v0.23.47
+    Checking rustls-webpki v0.103.17
+    Checking simd-adler32 v0.3.10
+    Checking zlib-rs v0.6.9
+    Checking bumpalo v3.20.4
+    Checking zopfli v0.8.4
+    Checking flate2 v1.1.11
+    Checking ppv-lite86 v0.2.21
+    Checking pkcs8 v0.10.2
+    Checking aho-corasick v1.1.5
+   Compiling tracing-attributes v0.1.31
+    Checking regex-syntax v0.8.12
+    Checking typed-path v0.13.0
+    Checking zip v9.9.0
+    Checking regex-automata v0.4.19
+    Checking rand_chacha v0.3.1
+    Checking hmac v0.12.1
+    Checking bitflags v2.13.2
+   Compiling libm v0.2.16
+    Checking rand v0.8.8
+    Checking ff v0.13.1
+   Compiling num-traits v0.2.19
+    Checking spin v0.9.9
+   Compiling pkg-config v0.3.34
+    Checking base16ct v0.2.0
+    Checking jiff-tzdb v1.0.0
+    Checking hex v0.4.3
+    Checking jiff-tzdb-platform v1.0.0
+    Checking sec1 v0.7.3
+    Checking lazy_static v1.5.1
+    Checking group v0.13.0
+    Checking hkdf v0.12.4
+    Checking crypto-bigint v0.5.5
+    Checking jiff-core v1.1.0
+    Checking jiff v1.1.0
+    Checking elliptic-curve v0.13.8
+    Checking x509-cert v0.2.5
+    Checking signature v2.2.0
+    Checking cms v0.2.3
+    Checking num-integer v0.1.47
+    Checking rfc6979 v0.4.0
+   Compiling num-bigint-dig v0.8.6
+    Checking ecdsa v0.16.9
+    Checking num-iter v0.1.46
+    Checking crmf v0.2.0
+    Checking primeorder v0.13.6
+    Checking regex v1.13.2
+    Checking tracing v0.1.44
+    Checking webpki-roots v1.0.12
+    Checking tinyvec v1.13.3
+    Checking base64 v0.22.1
+    Checking unicode-normalization v0.1.26
+    Checking webpki-roots v0.26.11
+    Checking cmpv2 v0.2.0
+    Checking pkcs1 v0.7.5
+    Checking keccak v0.1.6
+    Checking sha3 v0.10.9
+    Checking x509-tsp v0.1.0
+    Checking ureq v2.12.1
+    Checking rsa v0.9.10
+    Checking p384 v0.13.1
+    Checking p256 v0.13.2
+    Checking sha1 v0.10.7
+    Checking ripemd v0.1.3
+   Compiling vcpkg v0.2.15
+   Compiling cortex-llm v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-llm)
+   Compiling openssl-src v300.6.1+3.6.3
+    Checking unicode-segmentation v1.13.3
+    Checking cortex-verify v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-verify)
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling openssl-sys v0.9.118
+warning: openssl-sys@0.9.118: configuring OpenSSL build: 'perl' reported failure with exit code: 2
+warning: openssl-sys@0.9.118: openssl-src: failed to build OpenSSL from source
+error: failed to run custom build command for `openssl-sys v0.9.118`
+
+Caused by:
+  process didn't exit successfully: `D:\a\CORTEX\CORTEX\target\debug\build\openssl-sys/635663320ad89549\out\build_script_main` (exit code: 1)
+  --- stdout
+  cargo:rustc-check-cfg=cfg(osslconf, values("OPENSSL_NO_OCB", "OPENSSL_NO_SM4", "OPENSSL_NO_SEED", "OPENSSL_NO_CHACHA", "OPENSSL_NO_CAST", "OPENSSL_NO_IDEA", "OPENSSL_NO_CAMELLIA", "OPENSSL_NO_RC4", "OPENSSL_NO_BF", "OPENSSL_NO_PSK", "OPENSSL_NO_DEPRECATED_3_0", "OPENSSL_NO_SCRYPT", "OPENSSL_NO_SM3", "OPENSSL_NO_RMD160", "OPENSSL_NO_EC2M", "OPENSSL_NO_OCSP", "OPENSSL_NO_CMS", "OPENSSL_NO_COMP", "OPENSSL_NO_SOCK", "OPENSSL_NO_STDIO", "OPENSSL_NO_EC", "OPENSSL_NO_SSL3_METHOD", "OPENSSL_NO_KRB5", "OPENSSL_NO_TLSEXT", "OPENSSL_NO_SRP", "OPENSSL_NO_SRTP", "OPENSSL_NO_RFC3779", "OPENSSL_NO_SHA", "OPENSSL_NO_NEXTPROTONEG", "OPENSSL_NO_ENGINE", "OPENSSL_NO_BUF_FREELISTS", "OPENSSL_NO_RC2"))
+  cargo:rustc-check-cfg=cfg(openssl)
+  cargo:rustc-check-cfg=cfg(libressl)
+  cargo:rustc-check-cfg=cfg(boringssl)
+  cargo:rustc-check-cfg=cfg(awslc)
+  cargo:rustc-check-cfg=cfg(awslc_pregenerated)
+  cargo:rustc-check-cfg=cfg(libressl250)
+  cargo:rustc-check-cfg=cfg(libressl251)
+  cargo:rustc-check-cfg=cfg(libressl252)
+  cargo:rustc-check-cfg=cfg(libressl261)
+  cargo:rustc-check-cfg=cfg(libressl270)
+  cargo:rustc-check-cfg=cfg(libressl271)
+  cargo:rustc-check-cfg=cfg(libressl273)
+  cargo:rustc-check-cfg=cfg(libressl280)
+  cargo:rustc-check-cfg=cfg(libressl281)
+  cargo:rustc-check-cfg=cfg(libressl291)
+  cargo:rustc-check-cfg=cfg(libressl310)
+  cargo:rustc-check-cfg=cfg(libressl321)
+  cargo:rustc-check-cfg=cfg(libressl332)
+  cargo:rustc-check-cfg=cfg(libressl340)
+  cargo:rustc-check-cfg=cfg(libressl350)
+  cargo:rustc-check-cfg=cfg(libressl360)
+  cargo:rustc-check-cfg=cfg(libressl361)
+  cargo:rustc-check-cfg=cfg(libressl370)
+  cargo:rustc-check-cfg=cfg(libressl380)
+  cargo:rustc-check-cfg=cfg(libressl381)
+  cargo:rustc-check-cfg=cfg(libressl382)
+  cargo:rustc-check-cfg=cfg(libressl390)
+  cargo:rustc-check-cfg=cfg(libressl400)
+  cargo:rustc-check-cfg=cfg(libressl410)
+  cargo:rustc-check-cfg=cfg(libressl420)
+  cargo:rustc-check-cfg=cfg(libressl430)
+  cargo:rustc-check-cfg=cfg(libressl440)
+  cargo:rustc-check-cfg=cfg(ossl101)
+  cargo:rustc-check-cfg=cfg(ossl102)
+  cargo:rustc-check-cfg=cfg(ossl102f)
+  cargo:rustc-check-cfg=cfg(ossl102h)
+  cargo:rustc-check-cfg=cfg(ossl110)
+  cargo:rustc-check-cfg=cfg(ossl110f)
+  cargo:rustc-check-cfg=cfg(ossl110g)
+  cargo:rustc-check-cfg=cfg(ossl110h)
+  cargo:rustc-check-cfg=cfg(ossl111)
+  cargo:rustc-check-cfg=cfg(ossl111b)
+  cargo:rustc-check-cfg=cfg(ossl111c)
+  cargo:rustc-check-cfg=cfg(ossl111d)
+  cargo:rustc-check-cfg=cfg(ossl300)
+  cargo:rustc-check-cfg=cfg(ossl310)
+  cargo:rustc-check-cfg=cfg(ossl320)
+  cargo:rustc-check-cfg=cfg(ossl330)
+  cargo:rustc-check-cfg=cfg(ossl340)
+  cargo:rustc-check-cfg=cfg(ossl400)
+  cargo:rustc-check-cfg=cfg(ossl410)
+  cargo:rerun-if-env-changed=X86_64_PC_WINDOWS_MSVC_OPENSSL_NO_VENDOR
+  X86_64_PC_WINDOWS_MSVC_OPENSSL_NO_VENDOR unset
+  cargo:rerun-if-env-changed=OPENSSL_NO_VENDOR
+  OPENSSL_NO_VENDOR unset
+  cargo:rerun-if-env-changed=X86_64_PC_WINDOWS_MSVC_OPENSSL_CONFIG_DIR
+  X86_64_PC_WINDOWS_MSVC_OPENSSL_CONFIG_DIR unset
+  cargo:rerun-if-env-changed=OPENSSL_CONFIG_DIR
+  OPENSSL_CONFIG_DIR unset
+  openssl-src: Enable the assembly language routines in building OpenSSL.
+  running "perl" "./Configure" "--prefix=D:/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/install" "--openssldir=SYS$MANAGER:[OPENSSL]" "no-shared" "no-module" "no-tests" "no-comp" "no-zlib" "no-zlib-dynamic" "--libdir=lib" "no-ssl3" "no-md2" "no-rc5" "no-weak-ssl-ciphers" "no-camellia" "no-idea" "no-seed" "no-capieng" "VC-WIN64A"
+  cargo:warning=configuring OpenSSL build: 'perl' reported failure with exit code: 2
+  cargo:warning=openssl-src: failed to build OpenSSL from source
+
+  --- stderr
+  Can't locate Locale/Maketext/Simple.pm in @INC (you may need to install the Locale::Maketext::Simple module) (@INC entries checked: /d/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/build/src/util/perl /usr/lib/perl5/site_perl /usr/share/perl5/site_perl /usr/lib/perl5/vendor_perl /usr/share/perl5/vendor_perl /usr/lib/perl5/core_perl /usr/share/perl5/core_perl /d/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/build/src/external/perl/Text-Template-1.56/lib) at /usr/share/perl5/core_perl/Params/Check.pm line 6.
+  BEGIN failed--compilation aborted at /usr/share/perl5/core_perl/Params/Check.pm line 6.
+  Compilation failed in require at /usr/share/perl5/core_perl/IPC/Cmd.pm line 59.
+  BEGIN failed--compilation aborted at /usr/share/perl5/core_perl/IPC/Cmd.pm line 59.
+  Compilation failed in require at /d/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/build/src/util/perl/OpenSSL/config.pm line 19.
+  BEGIN failed--compilation aborted at /d/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/build/src/util/perl/OpenSSL/config.pm line 19.
+  Compilation failed in require at ./Configure line 23.
+  BEGIN failed--compilation aborted at ./Configure line 23.
+
+
+
+  Error configuring OpenSSL build:
+      'perl' reported failure with exit code: 2
+      Command failed: "perl" "./Configure" "--prefix=D:/a/CORTEX/CORTEX/target/x86_64-pc-windows-msvc/debug/build/openssl-sys/99eaf28f111820f3/out/openssl-build/install" "--openssldir=SYS$MANAGER:[OPENSSL]" "no-shared" "no-module" "no-tests" "no-comp" "no-zlib" "no-zlib-dynamic" "--libdir=lib" "no-ssl3" "no-md2" "no-rc5" "no-weak-ssl-ciphers" "no-camellia" "no-idea" "no-seed" "no-capieng" "VC-WIN64A"
+
+
+
+warning: build failed, waiting for other jobs to finish...
+   Compiling sqlcipher-src v420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2
+   Compiling libsqlite3-sys v0.40.0
+    Checking inout v0.1.4
+    Checking cpufeatures v0.3.1
+    Checking arrayvec v0.7.9
+    Checking bit-vec v0.6.3
+   Compiling zstd-safe v7.4.2
+    Checking bit-set v0.5.3
+    Checking hex-conservative v0.2.3
+    Checking chacha20 v0.10.2
+    Checking cipher v0.4.4
+    Checking universal-hash v0.5.1
+    Checking opaque-debug v0.3.1
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+    Checking poly1305 v0.8.0
+    Checking chacha20 v0.9.1
+    Checking rand v0.10.4
+    Checking bitcoin_hashes v0.14.101
+    Checking fancy-regex v0.13.0
+    Checking bstr v1.14.0
+    Checking password-hash v0.5.0
+    Checking blake2 v0.10.6
+    Checking aead v0.5.2
+    Checking hashlink v0.12.2
+    Checking rustc-hash v1.1.0
+    Checking fallible-iterator v0.3.0
+    Checking fallible-streaming-iterator v0.1.9
+    Checking tiktoken-rs v0.7.0
+    Checking chacha20poly1305 v0.10.1
+    Checking argon2 v0.5.3
+    Checking bip39 v2.2.2
+    Checking ulid v3.0.0
+    Checking cortex-demo v0.1.0 (D:\a\CORTEX\CORTEX\demo)
+    Checking sharded-slab v0.1.7
+    Checking matchers v0.2.0
+    Checking tracing-serde v0.2.0
+    Checking tracing-log v0.2.0
+    Checking nu-ansi-term v0.50.3
+    Checking thread_local v1.1.10
+    Checking tracing-subscriber v0.3.23
+   Compiling parking_lot_core v0.9.12
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.14.0
+   Compiling phf_generator v0.14.0
+    Checking bytes v1.12.2
+    Checking windows-strings v0.5.1
+    Checking windows-result v0.4.1
+    Checking zstd v0.13.6
+    Checking scopeguard v1.2.0
+    Checking lock_api v0.4.14
+   Compiling phf_macros v0.14.0
+   Compiling typeid v1.0.3
+    Checking parking_lot v0.12.5
+    Checking http v1.6.0
+    Checking futures-core v0.3.34
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling strsim v0.11.1
+   Compiling erased-serde v0.4.11
+   Compiling ident_case v1.0.1
+   Compiling darling_core v0.24.1
+    Checking mio v1.2.5
+    Checking socket2 v0.6.5
+   Compiling tokio-macros v2.7.2
+    Checking tokio v1.54.1
+   Compiling new_debug_unreachable v1.0.6
+    Checking winnow v1.0.5
+    Checking toml_parser v1.1.7+spec-1.1.0
+   Compiling phf v0.14.0
+   Compiling string_cache_codegen v0.11.2
+   Compiling phf_codegen v0.14.0
+    Checking toml_datetime v1.1.3+spec-1.1.0
+   Compiling precomputed-hash v0.1.1
+    Checking toml_writer v1.2.0+spec-1.1.0
+   Compiling web_atoms v0.3.0
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling semver v1.0.28
+    Checking base64 v0.23.1
+   Compiling string_cache v0.11.0
+    Checking http-body v1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling dtoa v1.0.11
+   Compiling dtoa-short v0.3.5
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling tendril v0.5.1
+   Compiling uuid v1.29.3
+   Compiling indexmap v1.9.3
+   Compiling derive_more-impl v2.1.1
+   Compiling cssparser-macros v0.7.1
+   Compiling futures-macro v0.3.34
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling camino v1.2.6
+    Checking slab v0.4.12
+   Compiling httparse v1.10.1
+    Checking futures-task v0.3.34
+    Checking tower-service v0.3.3
+    Checking futures-util v0.3.34
+   Compiling alloc-stdlib v0.3.0
+   Compiling derive_more v2.1.1
+   Compiling cssparser v0.38.0
+   Compiling markup5ever v0.40.0
+   Compiling winapi-util v0.1.11
+   Compiling servo_arc v0.5.0
+   Compiling serde_derive_internals v0.29.1
+   Compiling powerfmt v0.2.1
+   Compiling heck v0.5.0
+    Checking try-lock v0.2.5
+   Compiling hashbrown v0.12.3
+   Compiling schemars v0.8.22
+   Compiling fnv v1.0.7
+   Compiling rustc-hash v2.1.3
+   Compiling bit-vec v0.10.2
+   Compiling web-time v1.1.0
+   Compiling deranged v0.5.9
+   Compiling cfb v0.14.0
+   Compiling time v0.3.55
+   Compiling bit-set v0.11.1
+   Compiling selectors v0.41.0
+   Compiling schemars_derive v0.8.22
+    Checking want v0.3.2
+   Compiling same-file v1.0.6
+   Compiling html5ever v0.40.1
+   Compiling brotli-decompressor v6.4.1
+   Compiling jsonptr v0.8.2
+    Checking sync_wrapper v1.0.2
+   Compiling quick-xml v0.42.0
+   Compiling cargo-platform v0.3.3
+   Compiling dyn-clone v1.0.20
+    Checking atomic-waker v1.1.2
+   Compiling dunce v1.0.5
+    Checking httpdate v1.0.3
+   Compiling tauri-utils v2.11.0
+    Checking tower-layer v0.3.3
+    Checking hyper v1.13.0
+   Compiling dom_query v0.30.0
+   Compiling plist v1.10.5
+   Compiling cargo_metadata v0.23.1
+   Compiling json-patch v5.0.0
+   Compiling brotli v9.1.3
+   Compiling urlpattern v0.6.0
+   Compiling walkdir v2.5.1
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.22.0
+   Compiling serde_with v3.25.0
+    Checking futures-channel v0.3.34
+    Checking windows-registry v0.6.1
+   Compiling windows-interface v0.59.3
+   Compiling windows-implement v0.60.2
+    Checking ipnet v2.12.3
+   Compiling ctor v1.0.14
+   Compiling glob v0.3.4
+    Checking windows-core v0.62.2
+    Checking hyper-util v0.1.21
+    Checking tower v0.5.3
+    Checking http-body-util v0.1.5
+    Checking futures-sink v0.3.34
+    Checking mime v0.3.18
+    Checking tokio-util v0.7.20
+    Checking toml_edit v0.25.21+spec-1.1.0
+    Checking windows-threading v0.2.1
+    Checking windows-future v0.3.2
+    Checking windows-collections v0.3.2
+    Checking windows-numerics v0.3.1
+   Compiling time-macros v0.2.32
+   Compiling crossbeam-utils v0.8.23
+   Compiling adler2 v2.0.1
+   Compiling hybrid-array v0.4.15
+    Checking windows v0.62.2
+    Checking tower-http v0.6.11
+   Compiling webview2-com-sys v0.39.1
+   Compiling vswhom-sys v0.1.3
+    Checking dpi v0.1.2
+    Checking ryu v1.0.23
+    Checking raw-window-handle v0.6.2
+    Checking anstyle v1.0.14
+    Checking utf8parse v0.2.2
+    Checking once_cell_polyfill v1.70.2
+    Checking anstyle-wincon v3.0.11
+    Checking anstyle-parse v1.0.0
+    Checking serde_urlencoded v0.7.1
+   Compiling miniz_oxide v0.9.1
+    Checking axum-core v0.5.6
+    Checking serde_path_to_error v0.1.20
+   Compiling cookie v0.18.3
+    Checking anstyle-query v1.1.5
+   Compiling axum-macros v0.5.1
+    Checking matchit v0.8.4
+    Checking is_terminal_polyfill v1.70.2
+    Checking colorchoice v1.0.5
+    Checking anstream v1.0.0
+    Checking axum v0.8.9
+    Checking crossbeam-channel v0.5.17
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+    Checking tokio-stream v0.1.19
+   Compiling webview2-com-macros v0.8.1
+    Checking windows-version v0.1.7
+    Checking clap_lex v1.1.2
+   Compiling const-oid v0.10.3
+   Compiling notify v9.0.0
+   Compiling digest v0.11.3
+    Checking clap_builder v4.6.10
+    Checking webview2-com v0.39.1
+   Compiling tauri v2.13.0
+   Compiling png v0.18.1
+   Compiling vswhom v0.1.0
+   Compiling clap_derive v4.6.9
+   Compiling rustc_version v0.4.1
+   Compiling winreg v0.56.0
+    Checking notify-types v2.3.1
+   Compiling tauri-runtime v2.13.0
+   Compiling byteorder v1.5.1
+   Compiling option-ext v0.2.0
+   Compiling wry v0.58.2
+   Compiling muda v0.22.0
+    Checking xxhash-rust v0.8.21
+   Compiling sha2 v0.11.3
+   Compiling dirs-sys v0.5.0
+   Compiling ico v0.6.0
+   Compiling embed-resource v3.0.12
+   Compiling tauri-plugin v2.8.0
+    Checking cortex-proxy v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-proxy)
+    Checking keyboard-types v0.8.3
+   Compiling tauri-runtime-wry v2.13.0
+    Checking memmap2 v0.9.12
+   Compiling tray-icon v0.27.0
+   Compiling getrandom v0.3.4
+   Compiling tauri-plugin-updater v2.14.1
+    Checking clap v4.6.10
+   Compiling tauri-winres v0.3.7
+   Compiling tauri-codegen v2.8.0
+   Compiling dirs v7.0.0
+    Checking tao v0.38.0
+    Checking softbuffer v0.4.8
+   Compiling cargo_toml v1.0.1
+    Checking tokio-rustls v0.26.6
+   Compiling serialize-to-javascript-impl v0.1.2
+   Compiling static_vcruntime v3.0.0
+   Compiling tauri-build v2.8.0
+   Compiling tauri-macros v2.8.0
+    Checking serialize-to-javascript v0.1.2
+    Checking hyper-rustls v0.27.10
+    Checking window-vibrancy v0.8.1
+    Checking rustls-platform-verifier v0.7.1
+   Compiling serde_repr v0.1.21
+    Checking reqwest v0.13.5
+   Compiling cortex-app v0.1.0 (D:\a\CORTEX\CORTEX\app\src-tauri)
+    Checking minisign-verify v0.3.2
+error: failed to run custom build command for `cortex-app v0.1.0 (D:\a\CORTEX\CORTEX\app\src-tauri)`
+
+Caused by:
+  process didn't exit successfully: `D:\a\CORTEX\CORTEX\target\debug\build\cortex-app/3bbcc9a2e8184fa1\out\build_script_build` (exit code: 1)
+  --- stdout
+  cargo:rerun-if-env-changed=TAURI_CONFIG
+  cargo:rustc-check-cfg=cfg(desktop)
+  cargo:rustc-cfg=desktop
+  cargo:rustc-check-cfg=cfg(mobile)
+  cargo:rerun-if-changed=D:\a\CORTEX\CORTEX\app\src-tauri\tauri.conf.json
+  cargo:rustc-env=TAURI_ANDROID_PACKAGE_NAME_APP_NAME=desktop
+  cargo:rustc-env=TAURI_ANDROID_PACKAGE_NAME_PREFIX=app_cortex
+  cargo:rustc-check-cfg=cfg(dev)
+  cargo:rustc-cfg=dev
+  cargo:PERMISSION_FILES_PATH=D:\a\CORTEX\CORTEX\target\x86_64-pc-windows-msvc\debug\build\cortex-app/c42563f334ba55a3\out\app-manifest\__app__-permission-files
+  cargo:rerun-if-changed=D:\a\CORTEX\CORTEX\app\src-tauri\capabilities
+  cargo:rerun-if-env-changed=REMOVE_UNUSED_COMMANDS
+  cargo:rustc-env=TAURI_ENV_TARGET_TRIPLE=x86_64-pc-windows-msvc
+  package.metadata does not exist
+  `D:\a\CORTEX\CORTEX\app\src-tauri\icons/icon.ico` not found; required for generating a Windows Resource file during tauri-build
+error[E0433]: cannot find `unix` in `os`
+  --> crates\cortex-llm\tests\helper.rs:15:14
+   |
+15 | use std::os::unix::net::UnixStream;
+   |              ^^^^ could not find `unix` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:49:4
+   |
+   = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `fd` in `os`
+  --> crates\cortex-llm\tests\helper.rs:40:37
+   |
+40 |         .stdin(Stdio::from(std::os::fd::OwnedFd::from(theirs)))
+   |                                     ^^ could not find `fd` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:70:9
+  ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:77:1
+   |
+   = note: the item is gated here
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `cortex-llm` (test "helper") due to 2 previous errors
+error[E0433]: cannot find `unix` in `os`
+ --> crates\cortex-llm\src\ffi\sandbox.rs:9:14
+  |
+9 | use std::os::unix::net::UnixStream;
+  |              ^^^^ could not find `unix` in `os`
+  |
+note: found an item that was configured out
+ --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:49:4
+  |
+  = note: the item is gated behind the `unix` feature
+
+error[E0433]: cannot find `unix` in `os`
+  --> crates\cortex-llm\src\main.rs:26:14
+   |
+26 | use std::os::unix::net::UnixStream;
+   |              ^^^^ could not find `unix` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:49:4
+   |
+   = note: the item is gated behind the `unix` feature
+
+error[E0432]: unresolved import `std::os::fd`
+   --> crates\cortex-llm\src\ffi\sandbox.rs:101:18
+    |
+101 |     use std::os::fd::FromRawFd as _;
+    |                  ^^ could not find `fd` in `os`
+    |
+note: found an item that was configured out
+   --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:70:9
+   ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\os\mod.rs:77:1
+    |
+    = note: the item is gated here
+
+error[E0425]: cannot find value `S_IFSOCK` in crate `libc`
+   --> crates\cortex-llm\src\ffi\sandbox.rs:105:49
+    |
+105 |         || (st.st_mode & libc::S_IFMT) != libc::S_IFSOCK
+    |                                                 ^^^^^^^^ not found in `libc`
+
+error[E0308]: mismatched types
+   --> crates\cortex-llm\src\ffi\sandbox.rs:105:26
+    |
+105 |         || (st.st_mode & libc::S_IFMT) != libc::S_IFSOCK
+    |                          ^^^^^^^^^^^^ expected `u16`, found `i32`
+
+error[E0277]: no implementation for `u16 & i32`
+   --> crates\cortex-llm\src\ffi\sandbox.rs:105:24
+    |
+105 |         || (st.st_mode & libc::S_IFMT) != libc::S_IFSOCK
+    |                        ^ no implementation for `u16 & i32`
+    |
+    = help: the trait `BitAnd<i32>` is not implemented for `u16`
+help: the following other types implement trait `BitAnd<Rhs>`
+   --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\internal_macros.rs:22:8
+    |
+    = note: `&u16` implements `BitAnd<u16>`
+   ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\internal_macros.rs:33:8
+    |
+    = note: `u16` implements `BitAnd<&u16>`
+   ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\internal_macros.rs:44:8
+    |
+    = note: `&u16` implements `BitAnd`
+   --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\bit.rs:174:8
+    |
+    = note: `u16` implements `BitAnd`
+   ::: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\bit.rs:187:0
+    |
+    = note: in this macro invocation
+    = note: this error originates in the macro `forward_ref_binop` which comes from the expansion of the macro `bitand_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0308, E0425, E0432, E0433.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `cortex-llm` (bin "cortex-llm" test) due to 6 previous errors
+error: could not compile `cortex-llm` (bin "cortex-llm") due to 6 previous errors
+    Checking cortex-ai v0.1.0 (D:\a\CORTEX\CORTEX\crates\cortex-ai)
+exit=101
+errors: 13

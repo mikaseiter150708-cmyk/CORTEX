@@ -398,6 +398,7 @@ mod win {
     impl LocalAuth {
         /// Credential Manager.
         #[must_use]
+        #[allow(clippy::unused_self, reason = "the same call as on the Mac")]
         pub fn keychain(&self) -> Keychain {
             Keychain
         }
@@ -436,9 +437,11 @@ mod win {
 
     /// Not watched on Windows yet (the session's lock and sleep notifications need a window
     /// message loop of their own); the record locks after its idle time as everywhere.
-    pub fn watch_system(on_lock: impl Fn() + Send + Sync + 'static) {
-        let _ = on_lock;
-    }
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "the same call as on the Mac, where the observers keep it"
+    )]
+    pub fn watch_system(_on_lock: impl Fn() + Send + Sync + 'static) {}
 }
 
 /// The reason text, never empty.

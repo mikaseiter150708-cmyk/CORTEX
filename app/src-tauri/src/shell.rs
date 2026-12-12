@@ -55,10 +55,12 @@ fn home() -> Option<PathBuf> {
         return Some(PathBuf::from(h));
     }
     // Windows: %APPDATA%\CORTEX (D-104)
-    #[cfg(windows)]
-    return std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX"));
-    #[cfg(not(windows))]
-    std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/CORTEX"))
+    let (var, below) = if cfg!(windows) {
+        ("APPDATA", "CORTEX")
+    } else {
+        ("HOME", "Library/Application Support/CORTEX")
+    };
+    std::env::var_os(var).map(|h| PathBuf::from(h).join(below))
 }
 
 /// Where the service listens and the token of this window: asked from the service over its socket

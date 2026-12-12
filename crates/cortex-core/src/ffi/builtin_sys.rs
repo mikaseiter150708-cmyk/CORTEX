@@ -34,7 +34,7 @@ pub fn pressure_level() -> i32 {
 pub fn pressure_level() -> i32 {
     match cortex_sys::win::memory() {
         Some((total, avail)) if total > 0 => {
-            let used = 100 - avail.saturating_mul(100) / total;
+            let used = 100u64.saturating_sub(avail.saturating_mul(100) / total);
             if used >= 90 {
                 4
             } else if used >= 80 {

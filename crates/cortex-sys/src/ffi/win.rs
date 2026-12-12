@@ -211,10 +211,18 @@ pub fn start_time(pid: u32) -> Option<u64> {
         dwLowDateTime: 0,
         dwHighDateTime: 0,
     };
-    let (mut c, mut e, mut k, mut u) = (z, z, z, z);
+    let (mut created, mut exited, mut kernel, mut user) = (z, z, z, z);
     // SAFETY: four FILETIME outputs.
-    let rc = unsafe { GetProcessTimes(p.0, &raw mut c, &raw mut e, &raw mut k, &raw mut u) };
-    (rc != 0).then(|| (u64::from(c.dwHighDateTime) << 32) | u64::from(c.dwLowDateTime))
+    let rc = unsafe {
+        GetProcessTimes(
+            p.0,
+            &raw mut created,
+            &raw mut exited,
+            &raw mut kernel,
+            &raw mut user,
+        )
+    };
+    (rc != 0).then(|| (u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
 }
 
 /// Every process: (pid, parent pid, program file name).
@@ -393,7 +401,7 @@ pub fn cred_write(target: &str, user: &str, blob: &[u8]) -> io::Result<()> {
     c.Persist = CRED_PERSIST_LOCAL_MACHINE;
     // SAFETY: `c` is filled in as the API asks.
     let r = ok(unsafe { CredWriteW(&raw const c, 0) });
-    data.iter_mut().for_each(|b| *b = 0);
+    data.fill(0);
     r
 }
 
@@ -411,12 +419,13 @@ pub fn cred_delete(target: &str) -> io::Result<()> {
     Ok(())
 }
 
-/// The pid of the client at the other end of a pipe handle the server holds.
+/// The pid of the client at the other end of the server end of a pipe.
 #[must_use]
-pub fn pipe_client_pid(h: HANDLE) -> Option<u32> {
+pub fn pipe_client_pid(pipe: &impl std::os::windows::io::AsRawHandle) -> Option<u32> {
     let mut pid = 0u32;
-    // SAFETY: `h` is a pipe handle of this process.
-    (unsafe { GetNamedPipeClientProcessId(h, &raw mut pid) } != 0 && pid != 0).then_some(pid)
+    // SAFETY: the handle is a live pipe handle owned by `pipe`.
+    (unsafe { GetNamedPipeClientProcessId(pipe.as_raw_handle(), &raw mut pid) } != 0 && pid != 0)
+        .then_some(pid)
 }
 
 /// A security descriptor for the server end of the local link: only the current user may open it.
@@ -521,9 +530,20 @@ impl Pipe {
         }
     }
 
-    /// One read (`write == false`) or write, ended after `timeout` (`None`: no limit). A closed
-    /// other end reads as 0 bytes.
-    pub fn io(
+    /// One read, ended after `timeout` (`None`: no limit). A closed other end reads as 0 bytes.
+    pub fn read(&self, buf: &mut [u8], timeout: Option<Duration>) -> io::Result<usize> {
+        self.io(buf.as_mut_ptr(), buf.len(), false, timeout)
+    }
+
+    /// One write, ended after `timeout` (`None`: no limit).
+    pub fn write(&self, buf: &[u8], timeout: Option<Duration>) -> io::Result<usize> {
+        // the write only reads from the buffer; the pointer is mutable for the shared path
+        self.io(buf.as_ptr().cast_mut(), buf.len(), true, timeout)
+    }
+
+    /// One read (`write == false`) or write of `len` bytes at `buf`, which the caller's slice
+    /// owns for the whole call.
+    fn io(
         &self,
         buf: *mut u8,
         len: usize,
@@ -639,6 +659,7 @@ pub fn memory() -> Option<(u64, u64)> {
 }
 
 /// End process `pid` at once (the counterpart of `SIGKILL`).
+#[must_use]
 pub fn kill(pid: u32) -> bool {
     use windows_sys::Win32::System::Threading::{TerminateProcess, PROCESS_TERMINATE};
     // SAFETY: only the terminate right is asked for; the handle is closed by `Owned`.

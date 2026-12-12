@@ -8,6 +8,7 @@
 /// The sandbox profile: everything a model runtime needs (reading the model file, Metal), and no
 /// network at all — no TCP, no UDP, no new Unix-socket connection (DNS goes through one). I/O on
 /// the socket pair the service handed over is not a network operation and keeps working.
+#[cfg(target_os = "macos")]
 const PROFILE: &str = "(version 1)\n(allow default)\n(deny network*)\n";
 
 #[cfg(target_os = "macos")]
@@ -38,7 +39,7 @@ pub fn deny_network() -> bool {
 
 /// Elsewhere there is no sandbox to enter; the helper is not offered there (spec 22 §1: Apple
 /// silicon only). On Windows the helper is built and shipped (CPU, AVX2), but without a network
-/// fence like `sandbox_init` it refuses to run (D-104: an AppContainer is the way, not built).
+/// fence like `sandbox_init` it refuses to run (D-104: an `AppContainer` is the way, not built).
 #[cfg(not(target_os = "macos"))]
 pub fn deny_network() -> bool {
     false

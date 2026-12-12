@@ -319,14 +319,19 @@ fn main() {
             _ => 1,
         }),
     };
-    #[cfg_attr(
-        not(target_os = "macos"),
-        allow(
-            unused_variables,
-            reason = "the app handle serves the Dock's reopen only"
-        )
-    )]
-    app.run(|app, event| match event {
+    app.run(on_run_event);
+}
+
+/// The app's own events.
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(
+        unused_variables,
+        reason = "the app handle serves the Dock's reopen only"
+    )
+)]
+fn on_run_event(app: &tauri::AppHandle, event: RunEvent) {
+    match event {
         // the last window closing is not the end: the menu-bar item stays (spec 20 §3.1). "Quit
         // CORTEX" of the menu-bar item carries a code and ends the app; ⌘Q never comes by here.
         RunEvent::ExitRequested {
@@ -336,5 +341,5 @@ fn main() {
         #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => shell::open_or_show(app, true),
         _ => {}
-    });
+    }
 }

@@ -76,7 +76,7 @@ What is ready without the owner:
 
 | Piece | Where | State |
 |---|---|---|
-| NSIS installer `CORTEX_<version>_x64-setup.exe` (per user, WebView2 bootstrapper inside, sidecars `cortex.exe`, `cortex-verify.exe`, `cortex-llm.exe`) | `app/src-tauri/tauri.windows.conf.json`, `scripts/build-sidecars-windows.sh` | built on the Windows runner, unsigned, kept as the artifact `cortex-windows-installer` |
+| NSIS installer `CORTEX_<version>_x64-setup.exe` (per user, WebView2 bootstrapper inside, sidecars `cortex.exe`, `cortex-verify.exe`, `cortex-llm.exe`) | `app/src-tauri/tauri.win-bundle.conf.json`, `scripts/build-sidecars-windows.sh` | built on the Windows runner, unsigned, kept as the artifact `cortex-windows-installer` |
 | Windows CI: clippy `-D warnings`, `cargo test --workspace`, installer, smoke run | `.github/workflows/windows.yml`, `scripts/win_smoke.mjs` | runs on every push of `scripts/ci_push.sh`; logs in `docs/logs/phase7/windows_*.log` |
 
 What the owner must do for a signed Windows release:
@@ -86,7 +86,7 @@ What the owner must do for a signed Windows release:
    code-signing certificate from a certificate authority (OV or EV; today's certificates come on a
    hardware token or in a cloud HSM). SmartScreen trusts a new publisher only after downloads build
    a reputation; EV and Trusted Signing get there faster.
-2. **Tell the bundle how to sign.** In `app/src-tauri/tauri.windows.conf.json` under
+2. **Tell the bundle how to sign.** In `app/src-tauri/tauri.win-bundle.conf.json` under
    `bundle.windows`: either `"certificateThumbprint"` (the certificate in the Windows store of the
    build machine) with `"digestAlgorithm": "sha256"` and `"timestampUrl"` (the CA's time-stamp
    server), or `"signCommand"` (the Trusted Signing command line). Tauri then signs the app, the

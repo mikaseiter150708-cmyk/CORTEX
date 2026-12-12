@@ -442,10 +442,10 @@ mod win {
     use cortex_sys::win;
 
     /// The stand-in for an audit token: marker 1, pid, start time.
+    #[allow(clippy::cast_possible_truncation, reason = "the two halves of a u64")]
     pub fn peer_token_of(pid: i32) -> Option<[u32; 8]> {
         let p = u32::try_from(pid).ok()?;
         let start = win::start_time(p)?;
-        #[allow(clippy::cast_possible_truncation, reason = "the two halves of a u64")]
         Some([1, p, start as u32, (start >> 32) as u32, 0, 0, 0, 0])
     }
     /// Parent, user, start time of a process (no terminal).

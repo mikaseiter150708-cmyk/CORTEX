@@ -2907,3 +2907,41 @@ Mac path is unchanged.
 Principles: one code base; fail closed where Windows cannot prove what the Mac proves; say what
 differs.
 Reversible: yes.
+
+## D-105 · 2026-12-12 · Phase 7, agent W: the Windows build, installer and smoke run live on the runner
+
+- **Where Windows is built.** There is no Windows machine here, so `windows-latest` of the private
+  repository builds and tests every snapshot `scripts/ci_push.sh` pushes (a slim copy without films,
+  stills and the owner's files; never local history). `.github/workflows/windows.yml` has two jobs:
+  `lint-test` (clippy `-D warnings` for `x86_64-pc-windows-msvc` with `--keep-going`, then
+  `cargo test --workspace`) and `bundle` (sidecars, front end, NSIS installer, smoke run). A newer
+  snapshot cancels the run it replaces; a commit subject starting with `[test]` or `[bundle]` runs
+  only that job (Windows minutes count double on the free plan). `ci.yml` stays manual.
+- **The vendored OpenSSL of SQLCipher** is configured with Strawberry Perl on the runner (Git Bash's
+  Perl lacks `Locale::Maketext::Simple`); without NASM it builds without assembly (`no-asm`), as
+  `openssl-src` does by itself.
+- **Installer.** Tauri's NSIS bundle (`app/src-tauri/tauri.win-bundle.conf.json`; not
+  `tauri.windows.conf.json`, which Tauri would merge into every Windows build, tests included): per-user install
+  (no administrator), the WebView2 bootstrapper embedded (it fetches the runtime only where Windows
+  10 lacks it), the sidecars `cortex.exe`, `cortex-verify.exe`, `cortex-llm.exe` beside the app
+  (`scripts/build-sidecars-windows.sh`, which also refuses a `cortex.exe` that carries the test
+  unlock or the development identity). Unsigned: signing is the owner's step with his own
+  certificate (docs/RELEASE.md). The Mac's `.icns` gets a `.ico` sibling made from the same
+  `icon.png`.
+- **Smoke run** (`scripts/win_smoke.mjs`), as the Mac's Definition-of-Done run but on the runner:
+  the installer runs silently into an invented folder; the installed release service serves an
+  invented record over its pipe (status, doctor, a script's write not taken, the folder's access
+  list); then the person's steps on the debug build of the same commit with `dev-identity` (the
+  release service accepts the person only through the signed app's window, which a script cannot
+  be): profile through `POST /api/lock/create`, the demo corpus, one question in No-AI mode, a
+  proof package checked by the installed `cortex-verify.exe` in a stranger's folder, and every page
+  and canvas view in headless Chrome against that service with console errors counted.
+- **Tests marked macOS only** (they test a Mac thing): the spec-23 caller tests (`sec23_tests`,
+  `sec23b_tests`, `ffi/test_procs.rs`: macOS process tree, TTYs, `exec`, audit tokens), the
+  built-in AI helper's process tests (`cortex-llm/tests/helper.rs`: `sandbox_init`, the socket
+  pair), and the macOS keychain round trip. Marked Unix only (a plain Unix listener stands for the
+  service; the pipe has its own tests in `cortex::local`): two hook tests, one approval-listener test
+  of the app, the app's link test, the SQLite temp-file test (reads `/dev/fd`), the link-is-not-
+  followed part of the hub test (links need a developer setting on Windows).
+Principles: the Mac stays as it is; Windows is proven where it runs; minutes are counted.
+Reversible: yes.

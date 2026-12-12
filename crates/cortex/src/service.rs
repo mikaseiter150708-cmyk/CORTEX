@@ -35,12 +35,14 @@ fn plist_path() -> Option<PathBuf> {
     })
 }
 
+#[cfg(unix)]
 fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
 }
 
+#[cfg(unix)]
 /// The plist text.
 #[must_use]
 pub fn plist(program: &Path, env: &[(String, String)]) -> String {

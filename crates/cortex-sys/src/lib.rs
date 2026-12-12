@@ -340,8 +340,7 @@ pub mod link {
             }
             #[cfg(windows)]
             {
-                self.s
-                    .io(buf.as_mut_ptr(), buf.len(), false, self.read_to.get())
+                self.s.read(buf, self.read_to.get())
             }
         }
     }
@@ -354,13 +353,7 @@ pub mod link {
             }
             #[cfg(windows)]
             {
-                // the write only reads `buf`; the pointer is mutable for the shared I/O path
-                self.s.io(
-                    buf.as_ptr().cast_mut(),
-                    buf.len(),
-                    true,
-                    self.write_to.get(),
-                )
+                self.s.write(buf, self.write_to.get())
             }
         }
         fn flush(&mut self) -> io::Result<()> {

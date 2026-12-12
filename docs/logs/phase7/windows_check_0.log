@@ -1,0 +1,10 @@
+# Windows run 1 (ci/main, b833dfc, 2026-12-12 16:08 UTC): failed before cargo ran
+check	Run scripts/fetch_llama_cpp.sh	﻿2026-12-12T16:08:54.1701717Z ##[group]Run scripts/fetch_llama_cpp.sh
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1702053Z scripts/fetch_llama_cpp.sh
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1711506Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1711813Z env:
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1711968Z   CACHE_ON_FAILURE: false
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1712312Z   CARGO_INCREMENTAL: 0
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:08:54.1712467Z ##[endgroup]
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:09:00.0469900Z scripts/fetch_llama_cpp.sh: line 22: shasum: command not found
+check	Run scripts/fetch_llama_cpp.sh	2026-12-12T16:09:00.1529388Z ##[error]Process completed with exit code 127.

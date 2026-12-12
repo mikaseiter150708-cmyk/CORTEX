@@ -56,11 +56,19 @@ impl Inspector for SystemInspector {
         crate::mem::sys::path(pid)
     }
     fn parent(&self, pid: i32) -> Option<i32> {
-        let out = std::process::Command::new("/bin/ps")
-            .args(["-o", "ppid=", "-p", &pid.to_string()])
-            .output()
-            .ok()?;
-        String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+        // Windows: the process list (D-104)
+        #[cfg(windows)]
+        {
+            crate::caller::sys::bsd(pid).map(|b| b.ppid)
+        }
+        #[cfg(not(windows))]
+        {
+            let out = std::process::Command::new("/bin/ps")
+                .args(["-o", "ppid=", "-p", &pid.to_string()])
+                .output()
+                .ok()?;
+            String::from_utf8_lossy(&out.stdout).trim().parse().ok()
+        }
     }
     fn signature(&self, path: &str) -> Option<(String, String)> {
         let mut m = self.sigs.lock().unwrap_or_else(PoisonError::into_inner);

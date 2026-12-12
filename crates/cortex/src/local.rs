@@ -74,7 +74,6 @@ impl axum::serve::Listener for Listener {
     type Addr = PipePeer;
 
     async fn accept(&mut self) -> (Self::Io, Self::Addr) {
-        use std::os::windows::io::AsRawHandle as _;
         loop {
             if let Err(e) = self.next.connect().await {
                 tracing::warn!(event = "daemon.pipe_accept", error = %e);
@@ -83,7 +82,7 @@ impl axum::serve::Listener for Listener {
             }
             let fresh = self.fresh().await;
             let conn = std::mem::replace(&mut self.next, fresh);
-            let pid = cortex_sys::win::pipe_client_pid(conn.as_raw_handle());
+            let pid = cortex_sys::win::pipe_client_pid(&conn);
             let me = cortex_sys::win::current_user();
             let same_user = me.is_some() && pid.and_then(cortex_sys::win::process_user) == me;
             return (conn, PipePeer { pid, same_user });

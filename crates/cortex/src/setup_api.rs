@@ -130,16 +130,30 @@ fn app_marker(slug: &str) -> Option<&'static str> {
 
 /// Program names running now (`ps`), only for the person's own service.
 fn running_programs() -> Vec<String> {
-    std::process::Command::new("/bin/ps")
-        .args(["-Axo", "comm="])
-        .output()
-        .map(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .filter_map(|l| l.trim().rsplit('/').next().map(str::to_string))
-                .collect()
-        })
-        .unwrap_or_default()
+    // Windows: the process list, program names without `.exe` (D-104)
+    #[cfg(windows)]
+    {
+        cortex_sys::win::processes()
+            .into_iter()
+            .map(|(_, _, name)| {
+                name.strip_suffix(".exe")
+                    .map_or_else(|| name.clone(), str::to_string)
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        std::process::Command::new("/bin/ps")
+            .args(["-Axo", "comm="])
+            .output()
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .filter_map(|l| l.trim().rsplit('/').next().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
 }
 
 fn display_name(slug: &str) -> String {
