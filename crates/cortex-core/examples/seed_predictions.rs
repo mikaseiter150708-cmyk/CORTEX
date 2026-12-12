@@ -191,7 +191,6 @@ fn commitments(rec: &Record, clock: &TestClock, now: i64) -> Result<()> {
 /// sign-in at start off, so the page opens without the sign-in window.
 fn test_profile(rec: &Record) -> Result<()> {
     use rand::RngCore as _;
-    use std::os::unix::fs::OpenOptionsExt as _;
     let mut b = [0u8; 16];
     rand::rngs::OsRng.fill_bytes(&mut b);
     let password = format!("demo-{}", hex::encode(b));
@@ -211,11 +210,16 @@ fn test_profile(rec: &Record) -> Result<()> {
             ..cortex_core::lock::Change::default()
         },
     )?;
-    let mut f = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(rec.home.root().join("demo-password.txt"))?;
+    let pw = rec.home.root().join("demo-password.txt");
+    let mut o = std::fs::OpenOptions::new();
+    o.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        o.mode(0o600);
+    }
+    let mut f = o.open(&pw)?;
+    cortex_sys::rights::private_file(&pw)?;
     f.write_all(password.as_bytes())?;
     Ok(())
 }

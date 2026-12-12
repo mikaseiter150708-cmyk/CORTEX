@@ -713,7 +713,10 @@ mod tests {
         assert_eq!(c.profile.username, "Lena");
         assert_eq!(c.profile.display_name, "Lena");
         assert!(c.profile.touch_id);
-        assert_eq!(mode_of(&dir.path().join(PROFILE_FILE)), 0o600);
+        // only this user (mode 600; on Windows a protected access list, D-104)
+        assert_eq!(mode_of(&dir.path().join(PROFILE_FILE)) & 0o077, 0);
+        assert_eq!(mode_of(&dir.path().join(LOCK_FILE)) & 0o077, 0);
+        #[cfg(unix)]
         assert_eq!(mode_of(&dir.path().join(LOCK_FILE)), 0o600);
         let text = std::fs::read_to_string(dir.path().join(PROFILE_FILE)).unwrap();
         let v: serde_json::Value = serde_json::from_str(&text).unwrap();

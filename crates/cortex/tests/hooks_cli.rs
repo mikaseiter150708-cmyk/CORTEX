@@ -176,7 +176,7 @@ fn load_per_core() -> f64 {
 /// the token lives only in the service's memory, so the test asks like the CLI does).
 fn service_p95_ms(home: &Path, ev: &str) -> u64 {
     use std::io::Read;
-    let mut s = std::os::unix::net::UnixStream::connect(home.join("rec/run/cortexd.sock")).unwrap();
+    let mut s = cortex_sys::link::connect(&home.join("rec/run/cortexd.sock")).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
     write!(
         s,

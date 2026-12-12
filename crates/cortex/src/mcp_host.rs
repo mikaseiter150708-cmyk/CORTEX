@@ -913,7 +913,6 @@ mod tests {
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
     use std::io::{BufRead as _, Read as _, Write as _};
-    use std::os::unix::fs::MetadataExt;
     use std::path::PathBuf;
     use std::time::Duration;
 
@@ -940,7 +939,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let token = "t".repeat(64);
         let state = Arc::new(State::new(record, token.clone(), uid, Roots::none()));
         let rt = tokio::runtime::Builder::new_multi_thread()
@@ -960,7 +959,7 @@ mod tests {
         ));
         let port = {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             let std_tcp = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
             std_tcp.set_nonblocking(true).unwrap();
             let port = std_tcp.local_addr().unwrap().port();

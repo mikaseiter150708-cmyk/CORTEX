@@ -14,7 +14,6 @@
 )]
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -22,15 +21,19 @@ use std::time::{Duration, Instant};
 struct Kill(Child);
 impl Drop for Kill {
     fn drop(&mut self) {
+        // a graceful stop on Unix; Windows has no SIGTERM for a console-less child
+        #[cfg(unix)]
         let _ = Command::new("/bin/kill")
             .arg(self.0.id().to_string())
             .status();
+        #[cfg(windows)]
+        let _ = self.0.kill();
         let _ = self.0.wait();
     }
 }
 
 fn uds_get(sock: &Path, path: &str) -> String {
-    let mut s = UnixStream::connect(sock).unwrap();
+    let mut s = cortex_sys::link::connect(sock).unwrap();
     write!(
         s,
         "GET {path} HTTP/1.1\r\nHost: cortex\r\nConnection: close\r\n\r\n"

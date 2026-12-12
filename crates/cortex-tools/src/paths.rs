@@ -6,7 +6,8 @@ use crate::error::{ToolError, ToolResult};
 use std::path::{Component, Path, PathBuf};
 
 fn home() -> Option<PathBuf> {
-    std::env::var_os("HOME").map(PathBuf::from)
+    // Windows: USERPROFILE (D-104)
+    cortex_sys::user_home()
 }
 
 fn real(p: &Path) -> PathBuf {

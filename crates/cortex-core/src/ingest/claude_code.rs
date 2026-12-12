@@ -25,7 +25,8 @@ pub fn default_root() -> Option<PathBuf> {
     if let Some(d) = std::env::var_os("CLAUDE_CONFIG_DIR") {
         return Some(PathBuf::from(d).join("projects"));
     }
-    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".claude/projects"))
+    // Windows: %USERPROFILE%\.claude\projects (D-104)
+    cortex_sys::user_home().map(|h| h.join(".claude").join("projects"))
 }
 
 /// Every importable file under `root`, oldest first (04 §0 rule 7): session JSONL files,

@@ -369,6 +369,28 @@ pub fn follow(
 #[cfg(target_os = "macos")]
 pub use mac::NativePanel;
 
+/// Windows (D-104): no native panel in this version; a request waits for the person in the
+/// window's own approval list ("could not be shown" here).
+#[cfg(windows)]
+pub struct NativePanel;
+
+#[cfg(windows)]
+impl NativePanel {
+    /// The panel of this app.
+    #[must_use]
+    pub fn new(app: tauri::AppHandle) -> Self {
+        let _ = app;
+        Self
+    }
+}
+
+#[cfg(windows)]
+impl Panel for NativePanel {
+    fn ask(&self, _panel: &Value, _touch_id: bool) -> Option<Choice> {
+        None
+    }
+}
+
 #[cfg(target_os = "macos")]
 mod mac {
     use super::{Choice, Panel};

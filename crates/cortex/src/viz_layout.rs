@@ -153,10 +153,7 @@ mod tests {
         let n = store(&path, Body::from(data.clone())).await.unwrap();
         assert_eq!(n, data.len());
         assert!(!path.with_extension("bin.tmp").exists());
-        let mode = std::os::unix::fs::PermissionsExt::mode(
-            &std::fs::metadata(&path).unwrap().permissions(),
-        );
-        assert_eq!(mode & 0o777, 0o600);
+        assert_eq!(cortex_sys::rights::is_private(&path).ok(), Some(true));
         let m = map(&path).unwrap().unwrap();
         assert_eq!(&m[..], &data[..]);
     }

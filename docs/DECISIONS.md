@@ -2846,3 +2846,64 @@ Reversible: yes.
 - **Looking back** quotes a text once on the page; a line written on two days no longer stands with two
   dates.
 Reversible: yes.
+
+## D-104 · 2026-12-12 · Phase 7, agent W: CORTEX on Windows — what stands where the Mac's parts stood
+
+One code base; the differences live in the new crate `cortex-sys` (safe surface, the Windows calls
+under `src/ffi/`) and in `#[cfg(windows)]` / `#[cfg(unix)]` parts of the files that need them. Every
+Mac path is unchanged.
+
+- **The local link (spec 23).** The Unix socket becomes a named pipe `\\.\pipe\cortex-<16 hex>` (the
+  hex from the record's socket path, so every record has its own). The service creates it with an
+  access list that names only the current user's SID (`D:P(A;;GA;;;<SID>)`), refuses remote clients
+  and claims the first instance (no process of any user can have put a pipe of that name first;
+  a second service for the same record fails to start). Per connection the pipe gives the client's
+  process id (`GetNamedPipeClientProcessId`) and the service checks that this process runs as the same
+  user (its token's SID) — what the socket's peer uid was. Clients check the other way: the server
+  end must belong to their own user, else they refuse (`PermissionDenied`). Reads and writes have
+  time limits (overlapped I/O), as the socket's timeouts.
+- **What differs in the caller check.** Windows has no audit token: the client's pid with its start
+  time stands for it (Windows has no `exec`, so they name one program). The process list gives parent
+  and program; the arguments and environment of another process are not read, and there is no TTY
+  and no session leader. So on Windows known agents are found by their program, every other caller
+  is a script (`Unknown`), and a terminal can never become the person: the person works in the app.
+  The app itself is recognised only through a code-signing check, which on Windows (Authenticode,
+  `WinVerifyTrust`) is not built — like the Mac's, which waits for the team id (open item 10): fail
+  closed. TCP callers of `/mcp` are not traced to a process on Windows (unknown).
+- **Rights.** "Only this user" is mode 700/600 on the Mac and, on Windows, a protected access list
+  with one allow entry for the user's SID (inherited inside folders). The record folder check reads
+  the owner (the user, or the token's default owner such as Administrators for an elevated admin)
+  and the access list; a folder others can read is set private, as mode 755 was set to 700.
+- **Where things live.** The record: `%APPDATA%\CORTEX`. Logs: `<record>\logs`. Claude Code's
+  settings and projects: `%USERPROFILE%\.claude`. Cursor: `%APPDATA%\Cursor\User`. The person's
+  home folder is `USERPROFILE`.
+- **Keys.** The master key, the IMAP password and the Touch-ID key's item are generic credentials of
+  Windows Credential Manager (`app.cortex.master-key:<record folder>`, …), kept by Windows for the
+  signed-in user (DPAPI). Unlike a keychain item of a signed Mac app they carry no per-app access
+  list: any program of the same user can read them. Said in docs/SECURITY.md terms: on Windows the
+  record is protected against other users and other computers, not against programs of the same
+  user.
+- **Sign-in.** The password, always. No Touch ID. Windows Hello could be done with crates already in
+  the lock file (`windows`: `KeyCredentialManager`, a TPM key that needs the Hello gesture to sign —
+  the true counterpart of the Secure Enclave key), but it means something only in a signed app, it
+  signs with RSA where the service checks P-256, and the CI runner has no Hello to test it: not built.
+- **Service at login.** A value under the user's Run key
+  (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, `"<cortex.exe>" --home "<record>" daemon`),
+  written and removed with `reg.exe` by `cortex service install|uninstall`. No restart after a crash
+  (the Run key has no KeepAlive); the app and the hooks start the service again when they find it
+  gone. No stable link `<record>/bin/cortex`: the hooks run the installed `cortex.exe` where the
+  installer put it.
+- **Built-in AI.** The helper `cortex-llm.exe` is built for MSVC x64, CPU only, the way llama.cpp's
+  CMake does with `GGML_AVX2` and `GGML_BMI2` and `GGML_NATIVE` off (`/arch:AVX2`, `GGML_AVX2 GGML_FMA
+  GGML_F16C __BMI2__ GGML_BMI2`, `/utf-8`, `/bigobj`, `_CRT_SECURE_NO_WARNINGS`; no Metal, no
+  Accelerate), and talks over its standard input and output (two anonymous pipes of the service). It
+  refuses to run: Windows has no call like `sandbox_init` that takes the network away from a process
+  (an AppContainer would; not built), and spec 22 §1 offers the built-in AI on Apple silicon only.
+- **Smaller parts.** Memory pressure: the share of physical memory in use (≥ 80 % warn, ≥ 90 %
+  critical). No load average. The tray icon is the menu bar's counterpart (Tauri's tray works on
+  both). Locking when the screen locks or the PC sleeps is not watched on Windows yet (the record
+  still locks after its idle time). The native approval panel is not built on Windows (requests wait
+  in the window). Rotated log files are told apart by their creation time instead of the inode.
+Principles: one code base; fail closed where Windows cannot prove what the Mac proves; say what
+differs.
+Reversible: yes.

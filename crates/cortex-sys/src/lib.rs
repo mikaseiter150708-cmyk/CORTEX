@@ -69,6 +69,10 @@ pub mod rights {
 
     /// Whether only the current user can reach `p` (mode without group and other bits; on Windows
     /// a protected access list whose entries all name the current user).
+    #[allow(
+        clippy::verbose_bit_mask,
+        reason = "the group and other bits of a mode read as a mask"
+    )]
     pub fn is_private(p: &Path) -> io::Result<bool> {
         #[cfg(unix)]
         {

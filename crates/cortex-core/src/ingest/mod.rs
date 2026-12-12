@@ -303,8 +303,8 @@ pub fn project_name(cwd: &str) -> String {
     if cwd.starts_with("/tmp") || cwd.starts_with("/private/tmp") {
         return "Scratch".into();
     }
-    if let Some(home) = std::env::var_os("HOME") {
-        if p == std::path::Path::new(&home) {
+    if let Some(home) = cortex_sys::user_home() {
+        if p == home {
             return "Home".into();
         }
     }

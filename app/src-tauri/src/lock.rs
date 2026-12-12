@@ -381,6 +381,66 @@ pub use mac::{watch_system, EnclaveKey, LocalAuth};
 #[path = "ffi/lock_mac.rs"]
 mod mac;
 
+#[cfg(windows)]
+pub use win::{watch_system, LocalAuth};
+
+/// Windows (D-104): no Touch ID. Windows Hello is not built in this version (its key, like the
+/// Secure Enclave's, only means something in a signed app); sign-in is the password. The Touch-ID
+/// key's item would live in Credential Manager. Locking when the screen locks is not watched yet.
+#[cfg(windows)]
+mod win {
+    use super::{Biometrics, Secrets, Verdict, KEYCHAIN_SERVICE};
+
+    /// No biometric sensor CORTEX can use on Windows.
+    #[derive(Default)]
+    pub struct LocalAuth;
+
+    impl LocalAuth {
+        /// Credential Manager.
+        #[must_use]
+        pub fn keychain(&self) -> Keychain {
+            Keychain
+        }
+    }
+
+    impl Biometrics for LocalAuth {
+        fn available(&self) -> bool {
+            false
+        }
+        fn domain(&self) -> Option<Vec<u8>> {
+            None
+        }
+        fn evaluate(&self, _owner: bool, _reason: &str) -> Verdict {
+            Verdict::NotAvailable
+        }
+    }
+
+    /// Generic credentials of Windows Credential Manager (`app.cortex.touch-id:<account>`).
+    pub struct Keychain;
+
+    fn target(account: &str) -> String {
+        format!("{KEYCHAIN_SERVICE}:{account}")
+    }
+
+    impl Secrets for Keychain {
+        fn get(&self, account: &str) -> Option<Vec<u8>> {
+            cortex_sys::win::cred_read(&target(account)).ok().flatten()
+        }
+        fn set(&self, account: &str, value: &[u8], _strict: bool) -> bool {
+            cortex_sys::win::cred_write(&target(account), cortex_sys::win::CRED_USER, value).is_ok()
+        }
+        fn delete(&self, account: &str) {
+            let _ = cortex_sys::win::cred_delete(&target(account));
+        }
+    }
+
+    /// Not watched on Windows yet (the session's lock and sleep notifications need a window
+    /// message loop of their own); the record locks after its idle time as everywhere.
+    pub fn watch_system(on_lock: impl Fn() + Send + Sync + 'static) {
+        let _ = on_lock;
+    }
+}
+
 /// The reason text, never empty.
 #[allow(
     non_snake_case,

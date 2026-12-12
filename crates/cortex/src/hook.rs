@@ -223,7 +223,8 @@ fn dechunk(mut b: &[u8]) -> Vec<u8> {
 /// for a record named by `--home` / `CORTEX_HOME`).
 #[must_use]
 pub fn log_dir(home: &cortex_core::paths::Home, explicit_home: bool) -> PathBuf {
-    if explicit_home || std::env::var_os("CORTEX_HOME").is_some() {
+    if explicit_home || std::env::var_os("CORTEX_HOME").is_some() || cfg!(windows) {
+        // Windows: <record>\logs, the service's log folder there (D-104)
         return home.root().join("logs");
     }
     std::env::var_os("HOME").map_or_else(

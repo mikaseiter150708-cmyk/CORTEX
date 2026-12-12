@@ -209,23 +209,27 @@ fn nothing_outside_the_invented_home() {
     assert!(roots.paths().iter().all(|p| !p.starts_with(&outside)));
     assert!(!roots.allows(&outside.join(".codex")));
 
-    // a link from inside the invented home to the outside is not followed
-    let before = discover::count_files("codex_cli", roots.agent("codex_cli").unwrap());
-    std::os::unix::fs::symlink(
-        outside.join(".codex/sessions"),
-        env.home.join(".codex/sessions/elsewhere"),
-    )
-    .unwrap();
-    std::os::unix::fs::symlink(
-        outside.join(".codex/sessions/rollout-2026-01-01T00-00-00-x.jsonl"),
-        env.home
-            .join(".codex/sessions/rollout-2026-01-01T00-00-00-link.jsonl"),
-    )
-    .unwrap();
-    assert_eq!(
-        discover::count_files("codex_cli", roots.agent("codex_cli").unwrap()),
-        before
-    );
+    // a link from inside the invented home to the outside is not followed (Unix: Windows needs a
+    // developer setting for links)
+    #[cfg(unix)]
+    {
+        let before = discover::count_files("codex_cli", roots.agent("codex_cli").unwrap());
+        std::os::unix::fs::symlink(
+            outside.join(".codex/sessions"),
+            env.home.join(".codex/sessions/elsewhere"),
+        )
+        .unwrap();
+        std::os::unix::fs::symlink(
+            outside.join(".codex/sessions/rollout-2026-01-01T00-00-00-x.jsonl"),
+            env.home
+                .join(".codex/sessions/rollout-2026-01-01T00-00-00-link.jsonl"),
+        )
+        .unwrap();
+        assert_eq!(
+            discover::count_files("codex_cli", roots.agent("codex_cli").unwrap()),
+            before
+        );
+    }
 
     write(&env, |c, _| discover::scan(c, &roots, T0).unwrap());
     let r = env.db.reader().unwrap();

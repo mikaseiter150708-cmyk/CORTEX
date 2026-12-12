@@ -36,7 +36,8 @@ mod client;
 mod confirm;
 mod daemon;
 mod error;
-#[cfg(test)]
+// the process tree, terminals and exec of macOS (spec 23; Windows has its own check, D-104)
+#[cfg(all(test, target_os = "macos"))]
 #[path = "ffi/test_procs.rs"]
 mod ffi_test_procs;
 mod forget_api;
@@ -73,9 +74,9 @@ mod range_api;
 mod reader_api;
 mod recall_api;
 mod research_api;
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod sec23_tests;
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod sec23b_tests;
 mod service;
 mod setup_api;

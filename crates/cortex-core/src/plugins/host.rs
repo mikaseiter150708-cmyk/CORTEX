@@ -14,6 +14,8 @@ use std::io::{BufRead as _, Write as _};
 
 /// The plugin-side half of `@cortex/plugin-api` v1: every method sends one call to the host and
 /// returns its answer (as a Promise where 02 §10.4 has one); errors are `CortexPluginError`.
+/// (`JavaScriptCore`: macOS only, D-079.)
+#[cfg(target_os = "macos")]
 const PRELUDE: &str = r#"(() => {
   class CortexPluginError extends Error {
     constructor(code, message) { super(message); this.code = code; this.name = "CortexPluginError"; }
@@ -76,6 +78,7 @@ fn send(v: &Value) {
     let _ = out.flush();
 }
 
+#[cfg(target_os = "macos")]
 fn read_line() -> Option<Value> {
     let mut line = String::new();
     match std::io::stdin().lock().read_line(&mut line) {
@@ -84,6 +87,7 @@ fn read_line() -> Option<Value> {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn finish(ctx: &jsc::Context, started: Result<String, String>) {
     let v = match started {
         Err(e) => json!({"t": "done", "ok": false, "error": e}),
@@ -107,6 +111,7 @@ fn finish(ctx: &jsc::Context, started: Result<String, String>) {
 }
 
 /// What an attempt to reach outside the sandbox gave (`probe`, for the tests of the sandbox).
+#[cfg(target_os = "macos")]
 fn probe(op: &Value) -> Value {
     let mut out = json!({});
     if let Some(addr) = op.get("tcp").and_then(Value::as_str) {

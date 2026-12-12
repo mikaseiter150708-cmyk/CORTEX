@@ -194,7 +194,14 @@ fn lock_shell() -> std::sync::Arc<lock::LockShell> {
 fn install_crash_report() {
     let dir = std::env::var_os("CORTEX_HOME")
         .map(|h| PathBuf::from(h).join("logs"))
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Logs/CORTEX")));
+        .or_else(|| {
+            // Windows: %APPDATA%\CORTEX\logs (D-104)
+            if cfg!(windows) {
+                std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX").join("logs"))
+            } else {
+                std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Logs/CORTEX"))
+            }
+        });
     let Some(dir) = dir else { return };
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -312,13 +319,21 @@ fn main() {
             _ => 1,
         }),
     };
+    #[cfg_attr(
+        not(target_os = "macos"),
+        allow(
+            unused_variables,
+            reason = "the app handle serves the Dock's reopen only"
+        )
+    )]
     app.run(|app, event| match event {
         // the last window closing is not the end: the menu-bar item stays (spec 20 §3.1). "Quit
         // CORTEX" of the menu-bar item carries a code and ends the app; ⌘Q never comes by here.
         RunEvent::ExitRequested {
             code: None, api, ..
         } => api.prevent_exit(),
-        // a click on the Dock icon
+        // a click on the Dock icon (macOS only)
+        #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => shell::open_or_show(app, true),
         _ => {}
     });

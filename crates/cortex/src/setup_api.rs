@@ -566,7 +566,6 @@ mod tests {
     use cortex_core::clock::SystemClock;
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
-    use std::os::unix::fs::MetadataExt;
     use std::time::Duration;
 
     struct Svc {
@@ -586,7 +585,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let state = Arc::new(State::new(record, "t".repeat(64), uid, roots(dir.path())));
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(1)
@@ -600,7 +599,7 @@ mod tests {
         ));
         {
             let _g = rt.enter();
-            let l = tokio::net::UnixListener::bind(&sock).unwrap();
+            let l = crate::local::bind(&sock).unwrap();
             rt.spawn(async move {
                 let _ =
                     axum::serve(l, app.into_make_service_with_connect_info::<api::Peer>()).await;

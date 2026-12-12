@@ -15,8 +15,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{
-    AppHandle, Manager as _, State, TitleBarStyle, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
-    WindowEvent,
+    AppHandle, Manager as _, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 /// Label of the one window.
@@ -55,6 +54,10 @@ fn home() -> Option<PathBuf> {
     if let Some(h) = std::env::var_os("CORTEX_HOME") {
         return Some(PathBuf::from(h));
     }
+    // Windows: %APPDATA%\CORTEX (D-104)
+    #[cfg(windows)]
+    return std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX"));
+    #[cfg(not(windows))]
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/CORTEX"))
 }
 
@@ -217,8 +220,6 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         .title("cortex")
         .inner_size(w, h)
         .min_inner_size(880.0, 560.0)
-        .title_bar_style(TitleBarStyle::Overlay)
-        .hidden_title(true)
         .theme(Some(tauri::Theme::Dark))
         // the frame before the page loads is --bg, never the system grey (08 §2.1)
         .background_color(tauri::window::Color(0, 0, 0, 255))
@@ -228,6 +229,13 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         // its Networking process once the last store is gone instead of keeping it for the app's life
         .incognito(true)
         .focused(!shell.test.unfocused);
+    // the Mac's title bar lies over the page; Windows keeps its own title bar (D-104)
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder
+            .title_bar_style(tauri::TitleBarStyle::Overlay)
+            .hidden_title(true);
+    }
     if let Some(f) = shell.frame() {
         builder = builder.inner_size(f.width, f.height).position(f.x, f.y);
     }
@@ -259,7 +267,7 @@ pub fn open_window(app: &AppHandle) -> tauri::Result<()> {
         // a file or folder dropped on the window goes to the Bring-in hub (08 §5.33, D-100)
         WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
             if let Some(w) = handle.get_webview_window(MAIN) {
-                let _ = w.eval(drop_script(paths));
+                let _ = w.eval(drop_script(&paths[..]));
             }
         }
         _ => {}
@@ -436,6 +444,9 @@ pub fn request_export(service_id: &str, page: &str) {
             Some(&json!({"service": service_id})),
         );
     }
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(page).spawn();
+    #[cfg(not(windows))]
     let _ = std::process::Command::new("/usr/bin/open")
         .arg(page)
         .spawn();

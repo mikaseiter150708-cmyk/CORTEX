@@ -60,7 +60,19 @@ at all. An update is installed only when its signature matches the key built int
 
 ### Windows
 
-Coming.
+1. Download `CORTEX_<version>_x64-setup.exe` and double-click it.
+2. The installer is not signed yet, so Windows SmartScreen shows "Windows protected your PC". Click
+   **More info**, check that the app is `CORTEX_<version>_x64-setup.exe`, then click **Run anyway**.
+   Windows asks this once for this file.
+3. The installer puts CORTEX into `%LOCALAPPDATA%\CORTEX` for your Windows user (no administrator
+   rights) with a Start menu entry. If WebView2 is missing (older Windows 10), it is fetched from
+   Microsoft during the install.
+4. The first start makes your record in `%APPDATA%\CORTEX`. Only your Windows user can open the
+   folder; the record's key is kept by Windows Credential Manager. The service starts with Windows
+   (an entry under your user's "Run" key; turn it off in Task Manager → Startup apps).
+5. Check: open a terminal in the CORTEX folder and run `cortex.exe doctor`.
+6. Remove: Settings → Apps → Installed apps → CORTEX → Uninstall. Your record stays in
+   `%APPDATA%\CORTEX` until you delete the folder.
 
 ## Deutsch
 
@@ -121,4 +133,18 @@ Updater. Ein Update wird nur installiert, wenn seine Signatur zum eingebauten Sc
 
 ### Windows
 
-Kommt.
+1. `CORTEX_<version>_x64-setup.exe` laden und doppelklicken.
+2. Das Installationsprogramm ist noch nicht signiert, darum zeigt Windows SmartScreen „Der Computer
+   wurde durch Windows geschützt“. Auf **Weitere Informationen** klicken, prüfen, dass die App
+   `CORTEX_<version>_x64-setup.exe` heisst, dann **Trotzdem ausführen** klicken. Windows fragt für
+   diese Datei nur einmal.
+3. Das Programm installiert CORTEX nach `%LOCALAPPDATA%\CORTEX` für deinen Windows-Benutzer (ohne
+   Administratorrechte) mit einem Eintrag im Startmenü. Fehlt WebView2 (älteres Windows 10), wird es
+   während der Installation von Microsoft geladen.
+4. Der erste Start legt deine Akte in `%APPDATA%\CORTEX` an. Nur dein Windows-Benutzer kann den
+   Ordner öffnen; den Schlüssel der Akte verwahrt die Windows-Anmeldeinformationsverwaltung. Der
+   Dienst startet mit Windows (ein Eintrag unter dem „Run“-Schlüssel deines Benutzers; abschalten im
+   Task-Manager → Autostart-Apps).
+5. Prüfen: im CORTEX-Ordner ein Terminal öffnen und `cortex.exe doctor` ausführen.
+6. Entfernen: Einstellungen → Apps → Installierte Apps → CORTEX → Deinstallieren. Die Akte bleibt in
+   `%APPDATA%\CORTEX`, bis du den Ordner löschst.

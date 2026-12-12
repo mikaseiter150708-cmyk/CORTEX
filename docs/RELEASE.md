@@ -14,7 +14,7 @@ What is built and what only the owner can do.
 | Release script that checks the identity first and stops with a list of what is missing | `scripts/release.sh [--check]` | stops at the identity |
 | Manual fallback for signing/notarising | `scripts/notarize.sh` | stops at the identity |
 | Updater manifest `latest.json` | `scripts/make-latest-json.mjs` | needs the update host |
-| CI: rust, rust-x86, web, demo, verify-standalone (Linux/Windows/macOS), bundle smoke | `.github/workflows/ci.yml` | written, not run here |
+| CI: rust, rust-x86, web, demo, verify-standalone (Linux/Windows/macOS), bundle smoke | `.github/workflows/ci.yml` | written, not run here (manual: macOS minutes cost ten times) |
 | Release workflow on tag `v*` (temporary keychain, notarisation, draft release) | `.github/workflows/release.yml` | written, needs the secrets |
 | Install guide with "Open Anyway" (EN + DE) | `docs/INSTALL.md` | done |
 
@@ -69,6 +69,40 @@ workflow does the same and leaves a **draft** release; publishing it is a click 
 Checks (07 tests 49–51): `lipo -archs` shows `arm64 x86_64` for app and sidecars; `spctl --assess`
 says *Notarized Developer ID*; `stapler validate` ok; an update n → n+1 with the test key installs,
 a changed archive is refused, the `pre-update` database copy exists and `cortex verify` is green.
+
+## Windows (D-104, D-105)
+
+What is ready without the owner:
+
+| Piece | Where | State |
+|---|---|---|
+| NSIS installer `CORTEX_<version>_x64-setup.exe` (per user, WebView2 bootstrapper inside, sidecars `cortex.exe`, `cortex-verify.exe`, `cortex-llm.exe`) | `app/src-tauri/tauri.windows.conf.json`, `scripts/build-sidecars-windows.sh` | built on the Windows runner, unsigned, kept as the artifact `cortex-windows-installer` |
+| Windows CI: clippy `-D warnings`, `cargo test --workspace`, installer, smoke run | `.github/workflows/windows.yml`, `scripts/win_smoke.mjs` | runs on every push of `scripts/ci_push.sh`; logs in `docs/logs/phase7/windows_*.log` |
+
+What the owner must do for a signed Windows release:
+
+1. **A code-signing identity.** Either Microsoft's *Trusted Signing* (an Azure account; the
+   certificate lives in Azure and is used through `signtool` with the Trusted Signing plug-in) or a
+   code-signing certificate from a certificate authority (OV or EV; today's certificates come on a
+   hardware token or in a cloud HSM). SmartScreen trusts a new publisher only after downloads build
+   a reputation; EV and Trusted Signing get there faster.
+2. **Tell the bundle how to sign.** In `app/src-tauri/tauri.windows.conf.json` under
+   `bundle.windows`: either `"certificateThumbprint"` (the certificate in the Windows store of the
+   build machine) with `"digestAlgorithm": "sha256"` and `"timestampUrl"` (the CA's time-stamp
+   server), or `"signCommand"` (the Trusted Signing command line). Tauri then signs the app, the
+   sidecars and the installer.
+3. **The updater for Windows.** Set `"createUpdaterArtifacts": true` in the same file and give the
+   build the updater's private key (`TAURI_SIGNING_PRIVATE_KEY`, the same key as for the Mac). The
+   installer's `.sig` goes into `latest.json` under `windows-x86_64` (`scripts/make-latest-json.mjs`
+   names the Mac only today).
+4. **Recognising the signed app (code, not the owner).** On the Mac the service recognises the app
+   by its Developer ID; on Windows the counterpart — the Authenticode publisher of the process at
+   the other end of the pipe, checked with `WinVerifyTrust` — is not built yet (open item, D-104).
+   Until it is, the release app is not the person on Windows either, exactly as the Mac build waits
+   for its team id (docs/SECURITY.md, open item 10).
+5. **Build:** Actions → *windows* → *Run workflow* on the release commit (or push it with
+   `scripts/ci_push.sh`), download the artifact `cortex-windows-installer`, and check it with
+   `signtool verify /pa /v CORTEX_<version>_x64-setup.exe` on a Windows machine.
 
 ## Until then
 

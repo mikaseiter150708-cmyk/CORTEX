@@ -284,6 +284,13 @@ pub fn signer_for(auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
     Box::new(auth.enclave_key())
 }
 
+/// Windows: no Secure Enclave and no owner check to share (D-104); the key of this build.
+#[cfg(windows)]
+#[must_use]
+pub fn signer_for(_auth: &crate::lock::LocalAuth) -> Box<dyn Signer> {
+    signer()
+}
+
 /// No key on this system.
 #[cfg(not(target_os = "macos"))]
 struct NoKey;

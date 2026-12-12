@@ -683,7 +683,6 @@ mod tests {
     use cortex_core::discover::Roots;
     use cortex_core::keys::KeySource;
     use serde_json::{json, Value};
-    use std::os::unix::fs::MetadataExt;
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::time::Duration;
@@ -725,7 +724,7 @@ mod tests {
         let folder = dir.path().join("rec");
         let record =
             cortex_core::Record::open(Some(&folder), &KeySource::File, &SystemClock).unwrap();
-        let uid = std::fs::metadata(&folder).unwrap().uid();
+        let uid = cortex_sys::uid();
         let roots = if with_places {
             Roots::under(&home)
         } else {
@@ -743,7 +742,7 @@ mod tests {
             .layer(axum::middleware::from_fn_with_state(state, api::uds_guard));
         {
             let _g = rt.enter();
-            let uds = tokio::net::UnixListener::bind(&sock).unwrap();
+            let uds = crate::local::bind(&sock).unwrap();
             rt.spawn(async move {
                 let _ =
                     axum::serve(uds, app.into_make_service_with_connect_info::<api::Peer>()).await;

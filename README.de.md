@@ -28,7 +28,17 @@ Voraussetzungen: macOS 13 Ventura oder neuer, Apple Silicon oder Intel (eine uni
 
 ### Windows
 
-Kommt.
+`CORTEX_<version>_x64-setup.exe` laden und starten. Es installiert nur für deinen Windows-Benutzer
+(ohne Administrator) und bringt die WebView2-Laufzeit mit, falls Windows sie noch nicht hat. Solange
+das Installationsprogramm nicht signiert ist, fragt Windows SmartScreen einmal nach: siehe
+**[docs/INSTALL.md](docs/INSTALL.md)** („Weitere Informationen → Trotzdem ausführen“).
+
+Voraussetzungen: Windows 10 oder 11, 64 Bit (x64). Unter Windows liegt die Akte in
+`%APPDATA%\CORTEX`, nur dein Windows-Benutzer kann sie öffnen, und ihren Schlüssel verwahrt die
+Windows-Anmeldeinformationsverwaltung. Angemeldet wird mit deinem CORTEX-Passwort (kein Touch ID;
+Windows Hello ist in dieser Version nicht dabei). Das Symbol im Infobereich ersetzt das Symbol in der
+Menüleiste. Die eingebaute KI wird unter Windows noch nicht angeboten. Was anders ist als auf dem Mac
+und was fehlt, steht in [docs/reviews/phase7_w.md](docs/reviews/phase7_w.md).
 
 ## Kommandozeile
 
