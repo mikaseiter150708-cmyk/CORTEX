@@ -745,6 +745,7 @@ fn a_restart_before_an_update_copies_the_database_and_keeps_three() {
 /// person's approval says that it waits for approval, not "the CORTEX service is not running";
 /// a call the service is merely slow with says it did not answer in time. A missing socket is
 /// still "nobody listens".
+#[cfg(unix)]
 #[test]
 fn a_call_held_for_approval_says_so_and_not_that_the_service_is_down() {
     use std::io::{BufRead as _, Write as _};

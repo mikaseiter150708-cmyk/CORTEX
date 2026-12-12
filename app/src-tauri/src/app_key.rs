@@ -32,6 +32,7 @@ pub const DOMAIN: &str = "cortex-app-proof-v1";
 /// The request header with the proof.
 pub const HEADER: &str = "x-cortex-app-proof";
 /// The keychain item's service name.
+#[cfg(target_os = "macos")]
 pub const SERVICE: &str = "CORTEX app key";
 /// The team id this app was built with (`None`: an unsigned build).
 pub const TEAM: Option<&str> = option_env!("CORTEX_TEAM_ID");

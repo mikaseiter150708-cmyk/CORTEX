@@ -23,7 +23,7 @@ mod answers_api;
 mod answers_b_api;
 mod api;
 mod app_trust;
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod app_trust_tests;
 mod audit;
 mod builtin_api;
