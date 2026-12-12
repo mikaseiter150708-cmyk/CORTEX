@@ -1,0 +1,13 @@
+check code-swarm_16x9.mp4: PASS
+  ok   video stream: h264 1920x1080 @ 60.00 fps
+  ok   frame rate 60: 60.000 fps
+  ok   length: 14.27 s (allowed 12–15 s)
+  ok   no black frames: none
+  ok   no duplicate frames: 856 frames, each differs from the one before (smallest mean difference 0.134)
+  ok   loudness −14 LUFS ±1: -13.9 LUFS integrated, true peak -2.4 dBTP, LRA 3.1 LU
+  ok   true peak ≤ −1 dBTP: -2.4 dBTP
+  ok   text in safe zones (youtube): 6 cards inside top 8 %, bottom 14.000000000000002 %, sides 5 %
+  ok   type 7–11 % of height: 9.2 %, 9.2 %, 9.2 %, 9.2 %, 9.2 %
+  ok   cuts and cards on the beat ±1 frame: 25 cut/card frames on the 128.57142857142858 BPM grid
+  ok   detected cuts on the beat ±1 frame: 8 hard cuts detected, all on a beat
+  ok   glitch ≤ 4 frames: 3 at 112, 4 at 224, 2 at 616

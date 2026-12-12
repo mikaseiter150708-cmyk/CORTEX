@@ -1,0 +1,3 @@
+work/
+# the finished videos are ~0.9 GB: kept on disk in promo/out, not versioned (see promo/REPORT.md)
+out/*.mp4

@@ -1,0 +1,71 @@
+{
+ "script": "promo/scripts/code-swarm.yaml",
+ "seed": 515151,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "demo crt-boot",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"crt-boot\", window.__cortexEngine))"
+  },
+  {
+   "frame": 870,
+   "at": 14.5,
+   "cmd": "demo swarm",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"swarm\", window.__cortexEngine))"
+  },
+  {
+   "frame": 1800,
+   "at": 30,
+   "cmd": "view {\"theme\":\"blueprint\"}",
+   "js": "window.__cortexViz.getState().setView({\"theme\":\"blueprint\"})"
+  },
+  {
+   "frame": 1800,
+   "at": 30,
+   "cmd": "demo ops",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"ops\", window.__cortexEngine))"
+  },
+  {
+   "frame": 2640,
+   "at": 44,
+   "cmd": "view {\"theme\":\"original\"}",
+   "js": "window.__cortexViz.getState().setView({\"theme\":\"original\"})"
+  },
+  {
+   "frame": 2640,
+   "at": 44,
+   "cmd": "page brain",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"brain\"))"
+  },
+  {
+   "frame": 2643,
+   "at": 44.05,
+   "cmd": "demo spectrum",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"spectrum\", window.__cortexEngine))"
+  }
+ ],
+ "frames": 3360,
+ "written": 828,
+ "stepMs": {
+  "median": 1.1,
+  "p95": 4.1
+ },
+ "load1": 5.52
+}

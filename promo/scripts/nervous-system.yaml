@@ -1,0 +1,51 @@
+# Style B "Nervous System Reveal" (spec 18 §3): a slow camera flight — the whole nervous system of
+# nodes, up to the brain, light pulses running along the spinal cord, then the brain falls apart into
+# its clusters. Little text, one line at the end. The real app on the invented demo record.
+name: nervous-system
+title: Nervous System Reveal
+style: B
+lengthRange: [10, 15]
+formats: [9x16, 16x9]
+seed: 120120
+music:
+  seed: 23
+  bpm: 120 # 30 frames per beat
+  arrangement: 'intro:2 build:1 drop:2 outro:1'
+  tail: 1.2
+take:
+  clock: '2026-12-01T15:00:00Z'
+  settle: 3
+  seconds: 18
+  before:
+    - { cmd: 'view {"labels":"none"}' }
+    - { cmd: 'lens {"closed":true}' }
+    - { cmd: 'spec {"groupBy":"project"}' }
+  events:
+    - { at: 0, cmd: 'camera-set {"target":[0.25,-1.75,0],"distance":2.4,"yaw":-1.0,"pitch":0.28}' }
+    - { at: 0.05, cmd: 'fly 3.9 {"target":[0.2,-0.85,0],"distance":7.0,"yaw":-0.12,"pitch":0.03}' }
+    - { at: 4.0, cmd: 'fly 3.0 {"target":[0.15,0.75,0],"distance":3.9,"yaw":0.35,"pitch":0.08}' }
+    - { at: 7.0, cmd: 'fly 1.6 {"target":[0.2,-0.7,0],"distance":5.0,"yaw":0.15,"pitch":0.04}' }
+    - { at: 7.2, cmd: 'fire render' }
+    - { at: 7.7, cmd: 'fire replication test' }
+    - { at: 8.2, cmd: 'fire merge queue' }
+    - { at: 8.7, cmd: 'fire invoice' }
+    - { at: 10.0, cmd: 'form clusters' }
+    - { at: 11.0, cmd: 'turning 0.22' }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { focus: [0.54, 0.52], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 4, src: 0.1 }
+  - { beat: 4, beats: 4, src: 4.1 }
+  - { beat: 8, beats: 2, src: 7.25, kick: true }
+  - { beat: 10, beats: 2, src: 8.15 }
+  - { beat: 12, beats: 4, src: 9.95, kick: true }
+  - { beat: 16, beats: 4, src: 12.0 }
+  - { beat: 20, src: 14.0 }
+cards: []
+end: { beat: 20, line: 'every thought you share with AI, connected.' }
+glitch:
+  - { beat: 12, frames: 3 }
+poster: 13
+caption: 'Your conversations with AI, as a living nervous system. Real app, demo record.'
+hashtags: [cortex, ai, dataviz, memory, mac]

@@ -81,3 +81,33 @@
   OWNER 8 lesson: real Claude Code following the lesson on camera (spec 10 phase 4/7): the owner
   WAITS 9 proof: today's day block seals at 00:00; run `node scripts/dod_run.mjs proof` after midnight (the folder is kept)
   PASS  10 views: 40 pages and views opened, 0 console errors or page exceptions
+
+== proof step, 2026-12-12T23:12:06.501Z
+[00:02.1] person stand-in service (debug build of this commit, dev-identity) answers on the same record
+[00:02.2] seal: Nothing to seal: today's block seals at midnight.
+[00:02.2] PASS  9 proof: proof package exported for entry 9
+[00:02.2]   cortex-verify: OK      P1  package intact, 5 files
+[00:02.2]   cortex-verify: OK      P2  cortex-proof version 2
+[00:02.2]   cortex-verify: OK      P3  content matches the sealed hash (152 characters)
+[00:02.2]   cortex-verify: OK      P4  entry #9 recomputes
+[00:02.2]   cortex-verify: OK      P5  entry 9 of 10 on 2026-12-12
+[00:02.2]   cortex-verify: OK      P6  fingerprint df60a6fd8695988e8680d0df5f7334c15f7ee1939a23fc6a13ce8dc9b483b038
+[00:02.2]   cortex-verify: OK      P7  stamped value fb3e55c349d82d3c4bea579b2da2529578c8059606278bc0bdebfdc57c724ed8
+[00:02.2]   cortex-verify: SKIP    P8  no public time stamp: sealed on the owner's Mac only
+[00:02.2]   cortex-verify: 
+[00:02.2]   cortex-verify: INCOMPLETE  The package is intact, but no public time stamp could be confirmed.
+[00:02.2] PASS  9 proof: standalone cortex-verify of the installed app: exit 2 (0 valid with a public stamp, 2 holds but no public stamp: stamps are off in this run)
+[00:02.4]   verify.py: OK      P2  cortex-proof version 2
+[00:02.4]   verify.py: OK      P1  block/fingerprint.bin
+[00:02.4]   verify.py: OK      P1  certificate.pdf
+[00:02.4]   verify.py: OK      P1  verify.py
+[00:02.4]   verify.py: OK      P1  README.txt
+[00:02.4]   verify.py: OK      P3  content matches the sealed hash
+[00:02.4]   verify.py: OK      P4  entry hash recomputes
+[00:02.4]   verify.py: OK      P5  entry is in the day block
+[00:02.4]   verify.py: OK      P6  fingerprint recomputes
+[00:02.4]   verify.py: OK      P7  stamped value = SHA-256(fingerprint)
+[00:02.4]   verify.py: 
+[00:02.4]   verify.py: CONSISTENT  hashes, Merkle path and fingerprint hold.
+[00:02.4] PASS  9 proof: the package's own verify.py in a stranger's folder (no CORTEX)
+[00:02.4] OWNER  9 proof: the same check on a foreign computer: the owner

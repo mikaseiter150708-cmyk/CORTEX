@@ -1,0 +1,60 @@
+# Variant of style F: Pine theme with the Ocean palette, the lesson of the corpus correction "invoices in CHF" (L05 of the demo corpus).
+name: lesson-ocean
+title: Never Again · Ocean
+style: F
+lengthRange: [12, 18]
+formats: [9x16]
+seed: 919193
+music:
+  seed: 79
+  bpm: 138.46153846153845
+  arrangement: 'intro:1 build:1 drop:2 break:1 drop:2 outro:1'
+  tail: 1.2
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 19
+  before:
+    - { cmd: 'view {"labels":"none","palette":"ocean","theme":"pine"}' }
+    - { cmd: 'lens {"closed":true}' }
+  events:
+    - { at: 0, cmd: 'camera-set {"target":[0.15,0.35,0],"distance":5.0,"yaw":0.6,"pitch":0.05}' }
+    - { at: 0, cmd: 'turning -0.2' }
+    - { at: 3.0, cmd: "lesson 0.5 0.36 Invoices are always in CHF." }
+    - { at: 4.0, cmd: 'fly 1.3 {"target":[0.15,0.75,0],"distance":3.6,"yaw":1.1,"pitch":0.06}' }
+    - { at: 5.5, cmd: "lesson 0.52 0.42 Invoices are always in CHF." }
+    - { at: 7.0, cmd: "think your-agent write the invoice for March" }
+    - { at: 10.5, cmd: 'page you' }
+    - { at: 10.52, cmd: "lessons CHF" }
+    - { at: 12.5, cmd: 'page brain' }
+    - { at: 12.5, cmd: 'camera-set {"target":[0.2,-0.85,0],"distance":6.8,"yaw":0.4,"pitch":0.03}' }
+    - { at: 12.5, cmd: 'turning -0.25' }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { focus: [0.54, 0.52], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 4, src: 0.0 }
+  - { beat: 4, beats: 4, src: 2.98, split: [{ src: 10.9, focus: [0.255, 0.28], zoom: 2.6 }, { src: 2.98, focus: [0.54, 0.47], zoom: 1.35 }] }
+  - { beat: 8, beats: 2, src: 5.48, kick: true }
+  - { beat: 10, beats: 2, src: 11.4, split: [{ src: 11.4, focus: [0.255, 0.28], zoom: 2.6 }, { src: 4.6, focus: [0.54, 0.5], zoom: 1.35 }] }
+  - { beat: 12, beats: 4, src: 5.95, frame: window }
+  - { beat: 16, beats: 4, src: 13.3 }
+  - { beat: 20, beats: 4, src: 6.98, frame: window, kick: true }
+  - { beat: 24, beats: 2, src: 8.8, split: [{ src: 12.0, focus: [0.255, 0.28], zoom: 2.6 }, { src: 8.8, focus: [0.54, 0.6], zoom: 1.05 }] }
+  - { beat: 26, beats: 2, src: 14.5, kick: true }
+  - { beat: 28, src: 15.4 }
+cards:
+  - { beat: 0, beats: 4, text: "CHF, not EUR. every invoice.", style: quote, dim: 0.45 }
+  - { beat: 4, beats: 2, text: 'correct it once.' }
+  - { beat: 6, beats: 2, text: 'cortex writes it down.' }
+  - { beat: 12, beats: 2, text: 'a lesson for every agent.' }
+  - { beat: 16, beats: 3, text: 'next time.', style: line }
+  - { beat: 24, beats: 2, text: "it uses CHF." }
+  - { beat: 26, beats: 2, text: 'never again.', style: accent }
+end: { beat: 28, line: "tell it once." }
+glitch:
+  - { beat: 8, frames: 3 }
+  - { beat: 20, frames: 3 }
+poster: 9
+caption: "CHF, not EUR, every invoice. Tell your AI once and cortex keeps it as a lesson. Real app (Pine theme), demo record."
+hashtags: ["cortex", "ai", "aiagents", "mac"]

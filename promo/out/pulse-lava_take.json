@@ -1,0 +1,70 @@
+{
+ "script": "promo/scripts/pulse-lava.yaml",
+ "seed": 313132,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"palette\":\"lava\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"palette\":\"lava\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": -1,
+   "cmd": "page pulse",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"pulse\"))"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "click Burst",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Burst\"); if (!b) throw new Error('no button ' + \"Burst\"); b.click() })()"
+  },
+  {
+   "frame": 150,
+   "at": 2.5,
+   "cmd": "click Terrain",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Terrain\"); if (!b) throw new Error('no button ' + \"Terrain\"); b.click() })()"
+  },
+  {
+   "frame": 300,
+   "at": 5,
+   "cmd": "click Clock",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Clock\"); if (!b) throw new Error('no button ' + \"Clock\"); b.click() })()"
+  },
+  {
+   "frame": 450,
+   "at": 7.5,
+   "cmd": "click Core",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Core\"); if (!b) throw new Error('no button ' + \"Core\"); b.click() })()"
+  },
+  {
+   "frame": 600,
+   "at": 10,
+   "cmd": "click Beams",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Beams\"); if (!b) throw new Error('no button ' + \"Beams\"); b.click() })()"
+  },
+  {
+   "frame": 750,
+   "at": 12.5,
+   "cmd": "click Flow",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Flow\"); if (!b) throw new Error('no button ' + \"Flow\"); b.click() })()"
+  }
+ ],
+ "frames": 1020,
+ "written": 586,
+ "stepMs": {
+  "median": 4.3,
+  "p95": 7
+ },
+ "load1": 49.8
+}

@@ -1,0 +1,59 @@
+# Style D "Council / Agents" (spec 18 §3): the Council's constellation with light dots running, the
+# Council's list of runs, the Session Spectrum, the Scoreboard with its serif headline at the end.
+# Real app; the Council runs are invented runs of a development record (the Scoreboard says so on
+# screen). The member names are kept small or out of the crop: no foreign brand is meant to be read.
+name: council
+title: Council
+style: D
+lengthRange: [15, 18]
+formats: [9x16, 16x9]
+seed: 414141
+music:
+  seed: 97
+  bpm: 140
+  arrangement: 'intro:1 build:1 drop:2 break:1 drop:2 outro:1'
+  tail: 1.6
+drift: 0.03
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 42
+  before:
+    - { cmd: 'view {"labels":"none"}' }
+    - { cmd: 'lens {"closed":true}' }
+  events:
+    - { at: 0, cmd: 'demo constellation' }
+    - { at: 6, cmd: 'demo pipeline' }
+    - { at: 18, cmd: 'page brain' }
+    - { at: 18.05, cmd: 'demo spectrum' }
+    - { at: 33, cmd: 'demo scoreboard' }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.52, 0.55] }
+  f16x9: { focus: [0.52, 0.53], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 4, src: 1.0, frame: window }
+  - { beat: 4, beats: 2, src: 4.0, frame: window, kick: true }
+  - { beat: 6, beats: 2, src: 9.0, frame: window }
+  - { beat: 8, beats: 2, src: 13.0, frame: window, kick: true }
+  - { beat: 10, beats: 2, src: 20.0, kick: true }
+  - { beat: 12, beats: 2, src: 21.5 }
+  - { beat: 14, beats: 2, src: 24.0, kick: true }
+  - { beat: 16, beats: 4, src: 26.0, f9x16: { zoom: 1.12, focus: [0.4, 0.55] } }
+  - { beat: 20, beats: 2, src: 28.5, kick: true, f9x16: { zoom: 1.12, focus: [0.62, 0.55] } }
+  - { beat: 22, beats: 2, src: 3.0, frame: window }
+  - { beat: 24, beats: 4, src: 36.0, frame: window, kick: true, f16x9: { frame: punch, zoom: 1.45, focus: [0.42, 0.42] } }
+  - { beat: 28, src: 37.8, frame: window, f16x9: { frame: punch, zoom: 1.45, focus: [0.42, 0.42] } }
+cards:
+  - { beat: 0, beats: 4, text: 'which AI is right?', style: quote, dim: 0.5 }
+  - { beat: 4, beats: 2, text: 'ask them all.' }
+  - { beat: 8, beats: 2, text: 'they answer.' }
+  - { beat: 10, beats: 2, text: 'they check each other.' }
+  - { beat: 16, beats: 4, text: 'every agent session, in one place.' }
+  - { beat: 24, beats: 4, text: 'checked, not guessed.', style: accent }
+end: { beat: 28, line: 'a council for your hard questions.' }
+glitch:
+  - { beat: 8, frames: 3 }
+  - { beat: 24, frames: 2 }
+poster: 13
+caption: 'Which AI is right? Ask a council, let the answers check each other, keep the score. Real app, invented demo runs.'
+hashtags: [cortex, aiagents, llm, productivity, mac]

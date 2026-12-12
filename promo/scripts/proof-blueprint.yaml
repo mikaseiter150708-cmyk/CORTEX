@@ -1,0 +1,55 @@
+# Variant of style G (Blueprint theme, other camera, words and track). Style G "Proof" (spec 18 §3): an entry is sealed — the seal crystallises in the brain — the day's
+# time stamp runs as a beam of light, and the proof folds out of the record. The real app on the
+# invented demo record (the signatures `seal`, `stamp`, `proof` of 09 §9.11–9.13).
+name: proof-blueprint
+title: Proof · Blueprint
+style: G
+lengthRange: [10, 12]
+formats: [9x16]
+cardDim: 0.55
+seed: 707071
+music:
+  seed: 59
+  bpm: 128.57142857142858
+  arrangement: 'intro:1 build:1 drop:3 outro:1'
+  tail: 0.7
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 16
+  before:
+    - { cmd: 'view {"labels":"none","theme":"blueprint"}' }
+    - { cmd: 'lens {"closed":true}' }
+  events:
+    - { at: 0, cmd: 'camera-set {"target":[0.2,-0.25,0],"distance":4.6,"yaw":0.9,"pitch":0.12}' }
+    - { at: 0, cmd: 'turning 0.12' }
+    - { at: 0.6, cmd: 'demo seal' }
+    - { at: 6.0, cmd: 'demo stamp' }
+    - { at: 8.5, cmd: 'demo proof' }
+    - { at: 11.5, cmd: 'fly 2.5 {"target":[0.2,-0.85,0],"distance":6.8,"yaw":0.2,"pitch":0.03}' }
+    - { at: 11.5, cmd: 'turning 0.25' }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { focus: [0.54, 0.52], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 4, src: 0.0 }
+  - { beat: 4, beats: 4, src: 1.6 }
+  - { beat: 8, beats: 2, src: 3.2, kick: true }
+  - { beat: 10, beats: 2, src: 6.0, kick: true }
+  - { beat: 12, beats: 2, src: 6.8, frame: window }
+  - { beat: 14, beats: 2, src: 8.5, kick: true }
+  - { beat: 16, beats: 4, src: 9.3 }
+  - { beat: 20, src: 12.2 }
+cards:
+  - { beat: 0, beats: 4, text: 'can you prove you wrote it first?', style: quote, dim: 0.45 }
+  - { beat: 4, beats: 4, text: 'every entry, sealed.' }
+  - { beat: 8, beats: 2, text: 'locked.', cy: 0.72 }
+  - { beat: 10, beats: 2, text: 'dated.', cy: 0.72 }
+  - { beat: 14, beats: 2, text: 'proven.', style: accent, cy: 0.72 }
+  - { beat: 16, beats: 4, text: 'a small file anyone can check.', cy: 0.65 }
+end: { beat: 20, line: 'proof that it was you, and when.' }
+glitch:
+  - { beat: 8, frames: 3 }
+poster: 9
+caption: 'Can you prove you wrote it first? Every entry sealed the moment it is written, stamped every day, provable to anyone with a small proof file. Real app, demo record.'
+hashtags: [cortex, ai, privacy, proof, mac]

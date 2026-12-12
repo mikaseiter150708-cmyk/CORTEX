@@ -1,0 +1,252 @@
+{
+ "name": "never-again",
+ "style": "F",
+ "format": "9x16",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 60,
+ "frames": 936,
+ "lengthRange": [
+  12,
+  18
+ ],
+ "bpm": 133.33333333333334,
+ "beatFrames": [
+  0,
+  27,
+  54,
+  81,
+  108,
+  135,
+  162,
+  189,
+  216,
+  243,
+  270,
+  297,
+  324,
+  351,
+  378,
+  405,
+  432,
+  459,
+  486,
+  513,
+  540,
+  567,
+  594,
+  621,
+  648,
+  675,
+  702,
+  729,
+  756,
+  783,
+  810,
+  837,
+  864
+ ],
+ "cuts": [
+  108,
+  216,
+  270,
+  324,
+  432,
+  540,
+  648,
+  702,
+  756
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 108,
+   "src": 0,
+   "frame": "punch"
+  },
+  {
+   "from": 108,
+   "to": 216,
+   "src": 179,
+   "frame": "punch"
+  },
+  {
+   "from": 216,
+   "to": 270,
+   "src": 329,
+   "frame": "punch"
+  },
+  {
+   "from": 270,
+   "to": 324,
+   "src": 357,
+   "frame": "window"
+  },
+  {
+   "from": 324,
+   "to": 432,
+   "src": 708,
+   "frame": "punch"
+  },
+  {
+   "from": 432,
+   "to": 540,
+   "src": 798,
+   "frame": "punch"
+  },
+  {
+   "from": 540,
+   "to": 648,
+   "src": 419,
+   "frame": "window"
+  },
+  {
+   "from": 648,
+   "to": 702,
+   "src": 528,
+   "frame": "punch"
+  },
+  {
+   "from": 702,
+   "to": 756,
+   "src": 870,
+   "frame": "punch"
+  },
+  {
+   "from": 756,
+   "to": 936,
+   "src": 924,
+   "frame": "punch"
+  }
+ ],
+ "cards": [
+  {
+   "text": "before long renders, ask me first.",
+   "style": "quote",
+   "from": 0,
+   "to": 108,
+   "px": 138,
+   "box": {
+    "x0": 147.390625,
+    "y0": 677.140625,
+    "x1": 932.59375,
+    "y1": 1125.640625
+   }
+  },
+  {
+   "text": "correct it once.",
+   "style": "word",
+   "from": 108,
+   "to": 162,
+   "px": 138,
+   "box": {
+    "x0": 304.9375,
+    "y0": 747.5625,
+    "x1": 775.046875,
+    "y1": 1055.3125
+   }
+  },
+  {
+   "text": "it becomes a lesson.",
+   "style": "word",
+   "from": 162,
+   "to": 216,
+   "px": 138,
+   "box": {
+    "x0": 188.953125,
+    "y0": 747.5625,
+    "x1": 891.03125,
+    "y1": 1055.3125
+   }
+  },
+  {
+   "text": "it remembers.",
+   "style": "word",
+   "from": 324,
+   "to": 378,
+   "px": 138,
+   "box": {
+    "x0": 94.21875,
+    "y0": 817.96875,
+    "x1": 985.78125,
+    "y1": 984.96875
+   }
+  },
+  {
+   "text": "one week later.",
+   "style": "line",
+   "from": 432,
+   "to": 513,
+   "px": 138,
+   "box": {
+    "x0": 239.140625,
+    "y0": 747.5625,
+    "x1": 840.84375,
+    "y1": 1055.3125
+   }
+  },
+  {
+   "text": "it asks first.",
+   "style": "word",
+   "from": 648,
+   "to": 702,
+   "px": 138,
+   "box": {
+    "x0": 169.296875,
+    "y0": 817.96875,
+    "x1": 910.6875,
+    "y1": 984.96875
+   }
+  },
+  {
+   "text": "never again.",
+   "style": "accent",
+   "from": 702,
+   "to": 756,
+   "px": 138,
+   "box": {
+    "x0": 137.515625,
+    "y0": 817.96875,
+    "x1": 942.46875,
+    "y1": 984.96875
+   }
+  },
+  {
+   "text": "cortex",
+   "style": "end",
+   "from": 756,
+   "to": 936,
+   "px": 138,
+   "box": {
+    "x0": 103.5625,
+    "y0": 743.5,
+    "x1": 976.421875,
+    "y1": 1048.953125
+   }
+  }
+ ],
+ "glitches": [
+  {
+   "from": 216,
+   "frames": 3
+  },
+  {
+   "from": 540,
+   "frames": 3
+  }
+ ],
+ "music": {
+  "seed": 41,
+  "bpm": 133.33333333333334,
+  "arrangement": "intro:1 build:1 drop:2 break:1 drop:2 outro:1",
+  "tail": 1.2,
+  "loudness": {
+   "integrated": -13.9,
+   "range": 3.3,
+   "truePeak": -2.5
+  }
+ },
+ "take": "promo/out/never-again_take.json"
+}

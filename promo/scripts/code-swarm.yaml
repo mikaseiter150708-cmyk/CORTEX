@@ -1,0 +1,63 @@
+# Style E "Code Swarm" (spec 18 §3): the CRT start with its letter, the Code Swarm building itself,
+# Agent Ops "BUILD AT THE SPEED OF THOUGHT." in the Blueprint theme, the Session Spectrum. The real app
+# on the invented demo record (a demo agent session of the development record). The terminal part of
+# the spec is left out: a foreign app's window is not shown. The swarm runs in the CRT theme the start left on.
+name: code-swarm
+title: Code Swarm
+style: E
+lengthRange: [12, 15]
+formats: [9x16, 16x9]
+seed: 515151
+music:
+  seed: 71
+  bpm: 128.57142857142858 # 28 frames per beat
+  arrangement: 'intro:1 build:1 drop:2 break:1 drop:1 outro:1'
+  tail: 1.2
+drift: 0.03
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 56
+  before:
+    - { cmd: 'view {"labels":"none"}' }
+    - { cmd: 'lens {"closed":true}' }
+  events:
+    - { at: 0, cmd: 'demo crt-boot' }
+    - { at: 14.5, cmd: 'demo swarm' }
+    - { at: 30.0, cmd: 'view {"theme":"blueprint"}' }
+    - { at: 30.0, cmd: 'demo ops' }
+    - { at: 44.0, cmd: 'view {"theme":"original"}' }
+    - { at: 44.0, cmd: 'page brain' }
+    - { at: 44.05, cmd: 'demo spectrum' }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { focus: [0.54, 0.52], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 2, src: 3.4, frame: window }
+  - { beat: 2, beats: 2, src: 12.3, kick: true }
+  - { beat: 4, beats: 2, src: 16.0, f9x16: { zoom: 1.3, focus: [0.6, 0.62] }, f16x9: { zoom: 1.3, focus: [0.58, 0.6] } }
+  - { beat: 6, beats: 2, src: 18.5, f9x16: { zoom: 1.3, focus: [0.5, 0.62] }, f16x9: { zoom: 1.3, focus: [0.58, 0.6] } }
+  - { beat: 8, beats: 2, src: 32.5, kick: true, f9x16: { zoom: 1.5, focus: [0.8, 0.5] }, f16x9: { zoom: 1.3, focus: [0.54, 0.625] } }
+  - { beat: 10, beats: 2, src: 34.0, frame: window }
+  - { beat: 12, beats: 2, src: 22.0, kick: true, f9x16: { zoom: 1.3, focus: [0.62, 0.6] }, f16x9: { zoom: 1.3, focus: [0.58, 0.6] } }
+  - { beat: 14, beats: 2, src: 47.0, f9x16: { zoom: 1.12, focus: [0.52, 0.55] }, f16x9: { zoom: 1.3, focus: [0.52, 0.53] } }
+  - { beat: 16, beats: 4, src: 49.0, f9x16: { zoom: 1.12, focus: [0.42, 0.55] }, f16x9: { zoom: 1.3, focus: [0.52, 0.53] } }
+  - { beat: 20, beats: 1, src: 36.5, kick: true, f9x16: { zoom: 1.5, focus: [0.8, 0.5] }, f16x9: { zoom: 1.3, focus: [0.54, 0.625] } }
+  - { beat: 21, beats: 1, src: 24.0, f9x16: { zoom: 1.3, focus: [0.45, 0.6] }, f16x9: { zoom: 1.3, focus: [0.58, 0.6] } }
+  - { beat: 22, beats: 1, src: 12.5, kick: true }
+  - { beat: 23, beats: 1, src: 51.0, f9x16: { zoom: 1.12, focus: [0.62, 0.55] }, f16x9: { zoom: 1.3, focus: [0.52, 0.53] } }
+  - { beat: 24, src: 52.0, f9x16: { zoom: 1.12, focus: [0.52, 0.55] }, f16x9: { zoom: 1.3, focus: [0.52, 0.53] } }
+cards:
+  - { beat: 4, beats: 2, text: 'every file it touched.' }
+  - { beat: 6, beats: 2, text: 'every step it took.' }
+  - { beat: 8, beats: 2, text: 'live.', style: accent }
+  - { beat: 16, beats: 4, text: 'every session, side by side.' }
+  - { beat: 20, beats: 4, text: 'nothing gets lost.' }
+end: { beat: 24, line: 'see what your agents did. all of it.' }
+glitch:
+  - { beat: 4, frames: 3 }
+  - { beat: 8, frames: 4 }
+  - { beat: 22, frames: 2 }
+poster: 9
+caption: 'What did your agents do today? Every file, every step, every session - in one record on your Mac. Real app, demo session.'
+hashtags: [cortex, aiagents, coding, devtools, mac]

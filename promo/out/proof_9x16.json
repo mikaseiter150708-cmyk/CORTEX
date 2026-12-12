@@ -1,0 +1,213 @@
+{
+ "name": "proof",
+ "style": "G",
+ "format": "9x16",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 60,
+ "frames": 648,
+ "lengthRange": [
+  10,
+  12
+ ],
+ "bpm": 150,
+ "beatFrames": [
+  0,
+  24,
+  48,
+  72,
+  96,
+  120,
+  144,
+  168,
+  192,
+  216,
+  240,
+  264,
+  288,
+  312,
+  336,
+  360,
+  384,
+  408,
+  432,
+  456,
+  480,
+  504,
+  528,
+  552,
+  576
+ ],
+ "cuts": [
+  96,
+  192,
+  240,
+  288,
+  336,
+  384,
+  480
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 96,
+   "src": 0,
+   "frame": "punch"
+  },
+  {
+   "from": 96,
+   "to": 192,
+   "src": 96,
+   "frame": "punch"
+  },
+  {
+   "from": 192,
+   "to": 240,
+   "src": 192,
+   "frame": "punch"
+  },
+  {
+   "from": 240,
+   "to": 288,
+   "src": 360,
+   "frame": "punch"
+  },
+  {
+   "from": 288,
+   "to": 336,
+   "src": 408,
+   "frame": "window"
+  },
+  {
+   "from": 336,
+   "to": 384,
+   "src": 510,
+   "frame": "punch"
+  },
+  {
+   "from": 384,
+   "to": 480,
+   "src": 558,
+   "frame": "punch"
+  },
+  {
+   "from": 480,
+   "to": 648,
+   "src": 732,
+   "frame": "punch"
+  }
+ ],
+ "cards": [
+  {
+   "text": "who wrote this, and when?",
+   "style": "quote",
+   "from": 0,
+   "to": 96,
+   "px": 138,
+   "box": {
+    "x0": 173.53125,
+    "y0": 677.140625,
+    "x1": 906.46875,
+    "y1": 1125.640625
+   }
+  },
+  {
+   "text": "sealed as you write.",
+   "style": "word",
+   "from": 96,
+   "to": 192,
+   "px": 138,
+   "box": {
+    "x0": 221.359375,
+    "y0": 747.5625,
+    "x1": 858.625,
+    "y1": 1055.3125
+   }
+  },
+  {
+   "text": "sealed.",
+   "style": "word",
+   "from": 192,
+   "to": 240,
+   "px": 138,
+   "box": {
+    "x0": 305.328125,
+    "y0": 1297.96875,
+    "x1": 774.671875,
+    "y1": 1464.96875
+   }
+  },
+  {
+   "text": "stamped.",
+   "style": "word",
+   "from": 240,
+   "to": 288,
+   "px": 138,
+   "box": {
+    "x0": 234.734375,
+    "y0": 1297.96875,
+    "x1": 845.265625,
+    "y1": 1464.96875
+   }
+  },
+  {
+   "text": "provable.",
+   "style": "accent",
+   "from": 336,
+   "to": 384,
+   "px": 138,
+   "box": {
+    "x0": 231.109375,
+    "y0": 1297.96875,
+    "x1": 848.875,
+    "y1": 1464.96875
+   }
+  },
+  {
+   "text": "a proof anyone can check.",
+   "style": "word",
+   "from": 384,
+   "to": 480,
+   "px": 138,
+   "box": {
+    "x0": 190.234375,
+    "y0": 1022.734375,
+    "x1": 889.75,
+    "y1": 1471.234375
+   }
+  },
+  {
+   "text": "cortex",
+   "style": "end",
+   "from": 480,
+   "to": 648,
+   "px": 138,
+   "box": {
+    "x0": 100.390625,
+    "y0": 743.5,
+    "x1": 979.59375,
+    "y1": 1048.953125
+   }
+  }
+ ],
+ "glitches": [
+  {
+   "from": 192,
+   "frames": 3
+  }
+ ],
+ "music": {
+  "seed": 53,
+  "bpm": 150,
+  "arrangement": "intro:1 build:1 drop:3 outro:1",
+  "tail": 1.2,
+  "loudness": {
+   "integrated": -13.9,
+   "range": 3.8,
+   "truePeak": -2.2
+  }
+ },
+ "take": "promo/out/proof_take.json"
+}

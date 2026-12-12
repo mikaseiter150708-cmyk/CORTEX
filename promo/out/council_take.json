@@ -1,0 +1,59 @@
+{
+ "script": "promo/scripts/council.yaml",
+ "seed": 414141,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "demo constellation",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"constellation\", window.__cortexEngine))"
+  },
+  {
+   "frame": 360,
+   "at": 6,
+   "cmd": "demo pipeline",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"pipeline\", window.__cortexEngine))"
+  },
+  {
+   "frame": 1080,
+   "at": 18,
+   "cmd": "page brain",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"brain\"))"
+  },
+  {
+   "frame": 1083,
+   "at": 18.05,
+   "cmd": "demo spectrum",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"spectrum\", window.__cortexEngine))"
+  },
+  {
+   "frame": 1980,
+   "at": 33,
+   "cmd": "demo scoreboard",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"scoreboard\", window.__cortexEngine))"
+  }
+ ],
+ "frames": 2520,
+ "written": 919,
+ "stepMs": {
+  "median": 1.2,
+  "p95": 4.3
+ },
+ "load1": 7.31
+}

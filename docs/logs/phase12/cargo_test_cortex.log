@@ -1,0 +1,648 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling const-oid v0.9.6
+   Compiling subtle v2.6.1
+   Compiling jobserver v0.1.35
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling getrandom v0.2.17
+   Compiling base64ct v1.8.3
+   Compiling smallvec v1.16.6
+   Compiling synstructure v0.14.0
+   Compiling zeroize_derive v1.5.0
+   Compiling der_derive v0.7.3
+   Compiling pem-rfc7468 v0.7.0
+   Compiling rand_core v0.6.4
+   Compiling flagset v0.4.7
+   Compiling zerofrom-derive v0.1.8
+   Compiling zeroize v1.9.2
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling itoa v1.0.19
+   Compiling der v0.7.10
+   Compiling yoke-derive v0.8.4
+   Compiling spki v0.7.3
+   Compiling memchr v2.8.3
+   Compiling stable_deref_trait v1.2.1
+   Compiling serde_core v1.0.229
+   Compiling zerovec-derive v0.11.7
+   Compiling zerofrom v0.1.8
+   Compiling pin-project-lite v0.2.19
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling pkg-config v0.3.34
+   Compiling yoke v0.8.4
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling displaydoc v0.2.7
+   Compiling zerovec v0.11.9
+   Compiling once_cell v1.21.4
+   Compiling cpufeatures v0.2.17
+   Compiling bytes v1.12.2
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.14.2
+   Compiling pkcs8 v0.10.2
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling zerocopy v0.8.66
+   Compiling zmij v1.0.23
+   Compiling litemap v0.8.3
+   Compiling serde v1.0.229
+   Compiling utf8_iter v1.1.0
+   Compiling tinystr v0.8.5
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling hmac v0.12.1
+   Compiling serde_derive v1.0.229
+   Compiling errno v0.3.15
+   Compiling autocfg v1.5.1
+   Compiling getrandom v0.4.3
+   Compiling rustversion v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer_data v2.4.0
+   Compiling rand_core v0.10.1
+   Compiling icu_properties_data v2.4.0
+   Compiling libm v0.2.16
+   Compiling num-traits v0.2.19
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling tracing-core v0.1.36
+   Compiling aho-corasick v1.1.5
+   Compiling ff v0.13.1
+   Compiling ring v0.17.14
+   Compiling futures-core v0.3.34
+   Compiling base16ct v0.2.0
+   Compiling regex-syntax v0.8.12
+   Compiling vcpkg v0.2.15
+   Compiling scopeguard v1.2.0
+   Compiling spin v0.9.9
+   Compiling lazy_static v1.5.1
+   Compiling lock_api v0.4.14
+   Compiling regex-automata v0.4.19
+   Compiling sec1 v0.7.3
+   Compiling group v0.13.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling hkdf v0.12.4
+   Compiling sha2 v0.10.9
+   Compiling crypto-bigint v0.5.5
+   Compiling rustls-pki-types v1.16.0
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling percent-encoding v2.3.2
+   Compiling cfg_aliases v0.2.2
+   Compiling crc32fast v1.5.6
+   Compiling nix v0.32.0
+   Compiling openssl-sys v0.9.118
+   Compiling form_urlencoded v1.2.3
+   Compiling elliptic-curve v0.13.8
+   Compiling icu_properties v2.4.0
+   Compiling parking_lot v0.12.5
+   Compiling icu_normalizer v2.4.0
+   Compiling constant_time_eq v0.6.2
+   Compiling rand_chacha v0.3.1
+   Compiling signal-hook-registry v1.4.8
+   Compiling http v1.6.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling x509-cert v0.2.5
+   Compiling signature v2.2.0
+   Compiling tokio-macros v2.7.2
+   Compiling tracing-attributes v0.1.31
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling untrusted v0.9.0
+   Compiling tokio v1.54.1
+   Compiling tracing v0.1.44
+   Compiling cms v0.2.3
+   Compiling rand v0.8.8
+   Compiling idna_adapter v1.2.2
+   Compiling num-integer v0.1.47
+   Compiling rfc6979 v0.4.0
+   Compiling sqlcipher-src v420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2
+   Compiling bumpalo v3.20.4
+   Compiling num-bigint-dig v0.8.6
+   Compiling simd-adler32 v0.3.10
+   Compiling zlib-rs v0.6.9
+   Compiling rustls v0.23.47
+   Compiling flate2 v1.1.11
+   Compiling zopfli v0.8.4
+   Compiling libsqlite3-sys v0.40.0
+   Compiling ecdsa v0.16.9
+   Compiling num-iter v0.1.46
+   Compiling idna v1.1.0
+   Compiling crmf v0.2.0
+   Compiling rustls-webpki v0.103.17
+   Compiling http-body v1.1.0
+   Compiling primeorder v0.13.6
+   Compiling webpki-roots v1.0.12
+   Compiling inout v0.1.4
+   Compiling tinyvec v1.13.3
+   Compiling base64 v0.22.1
+   Compiling core-foundation-sys v0.8.7
+   Compiling jiff-core v1.1.0
+   Compiling httparse v1.10.1
+   Compiling zstd-safe v7.4.2
+   Compiling typed-path v0.13.0
+   Compiling hex v0.4.3
+   Compiling thiserror v2.0.21
+   Compiling bit-vec v0.6.3
+   Compiling anyhow v1.0.105
+   Compiling arrayvec v0.7.9
+   Compiling tower-service v0.3.3
+   Compiling jiff-tzdb v1.0.0
+   Compiling jiff v1.1.0
+   Compiling hex-conservative v0.2.3
+   Compiling bit-set v0.5.3
+   Compiling zip v9.9.0
+   Compiling unicode-normalization v0.1.26
+   Compiling cipher v0.4.4
+   Compiling webpki-roots v0.26.11
+   Compiling cmpv2 v0.2.0
+   Compiling url v2.5.9
+   Compiling chacha20 v0.10.2
+   Compiling pkcs1 v0.7.5
+   Compiling keccak v0.1.6
+   Compiling universal-hash v0.5.1
+   Compiling thiserror-impl v2.0.21
+   Compiling cortex-llm v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-llm)
+   Compiling tower-layer v0.3.3
+   Compiling opaque-debug v0.3.1
+   Compiling poly1305 v0.8.0
+   Compiling sha3 v0.10.9
+   Compiling rsa v0.9.10
+   Compiling rand v0.10.4
+   Compiling ureq v2.12.1
+   Compiling x509-tsp v0.1.0
+   Compiling chacha20 v0.9.1
+   Compiling fancy-regex v0.13.0
+   Compiling bitcoin_hashes v0.14.101
+   Compiling security-framework-sys v2.17.0
+   Compiling core-foundation v0.10.1
+   Compiling p384 v0.13.1
+   Compiling p256 v0.13.2
+   Compiling regex v1.13.2
+   Compiling bstr v1.14.0
+   Compiling sha1 v0.10.7
+   Compiling hashlink v0.12.2
+   Compiling blake2 v0.10.6
+   Compiling ripemd v0.1.3
+   Compiling aead v0.5.2
+   Compiling password-hash v0.5.0
+   Compiling futures-macro v0.3.34
+   Compiling winnow v1.0.5
+   Compiling slab v0.4.12
+   Compiling sync_wrapper v1.0.2
+   Compiling httpdate v1.0.3
+   Compiling futures-task v0.3.34
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling atomic-waker v1.1.2
+   Compiling utf8parse v0.2.2
+   Compiling fallible-iterator v0.3.0
+   Compiling rustc-hash v1.1.0
+   Compiling tiktoken-rs v0.7.0
+   Compiling futures-util v0.3.34
+   Compiling anstyle-parse v1.0.0
+   Compiling hyper v1.13.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling argon2 v0.5.3
+   Compiling cortex-verify v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-verify)
+   Compiling chacha20poly1305 v0.10.1
+   Compiling security-framework v3.7.0
+   Compiling bip39 v2.2.2
+   Compiling ulid v3.0.0
+   Compiling zstd v0.13.6
+   Compiling http-body-util v0.1.5
+   Compiling anstyle-query v1.1.5
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling ryu v1.0.23
+   Compiling mime v0.3.18
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling futures-sink v0.3.34
+   Compiling colorchoice v1.0.5
+   Compiling anstyle v1.0.14
+   Compiling anstream v1.0.0
+   Compiling tokio-util v0.7.20
+   Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling axum-core v0.5.6
+   Compiling serde_urlencoded v0.7.1
+   Compiling hyper-util v0.1.21
+   Compiling tower v0.5.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling objc2-core-foundation v0.3.2
+   Compiling axum-macros v0.5.1
+   Compiling notify v9.0.0
+   Compiling heck v0.5.0
+   Compiling clap_lex v1.1.2
+   Compiling rustix v1.1.6
+   Compiling matchit v0.8.4
+   Compiling same-file v1.0.6
+   Compiling strsim v0.11.1
+   Compiling clap_builder v4.6.10
+   Compiling axum v0.8.9
+   Compiling walkdir v2.5.1
+   Compiling clap_derive v4.6.9
+   Compiling objc2-core-services v0.3.2
+   Compiling tokio-stream v0.1.19
+   Compiling matchers v0.2.0
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-serde v0.2.0
+   Compiling tracing-log v0.2.0
+   Compiling notify-types v2.3.1
+   Compiling thread_local v1.1.10
+   Compiling xxhash-rust v0.8.21
+   Compiling nu-ansi-term v0.50.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling clap v4.6.10
+   Compiling tower-http v0.6.11
+   Compiling cortex-demo v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/demo)
+   Compiling cortex-proxy v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-proxy)
+   Compiling memmap2 v0.9.12
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling rusqlite v0.43.0
+   Compiling cortex-core v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-core)
+   Compiling cortex-tools v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-tools)
+   Compiling cortex-mcp v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex-mcp)
+   Compiling cortex v0.1.0 (/Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/crates/cortex)
+    Finished `test` profile [unoptimized] target(s) in 10m 53s
+     Running unittests src/main.rs (target-p12test/debug/build/cortex/04c52d8d2b15d055/out/cortex-04c52d8d2b15d055)
+
+running 213 tests
+test answers_b_api::fixture::write_fixture_home ... ignored, writes a record folder for a development service
+test answers_b_api::fixture::the_routes_are_closed_while_locked ... ok
+test builtin_api::quality_line_tests::a_no_ai_task_says_why ... ok
+test builtin_tests::t22_08_ram_with_a_job ... ok
+test builtin_tests::t22_13_intel ... ok
+test builtin_tests::t22_11_battery_and_cpu ... FAILED
+test builtin_tests::t22_10_window_stays_fluid ... FAILED
+test builtin_tests::notebook_outputs_run_on_the_builtin_model_or_say_why_not ... FAILED
+test builtin_tests::t22_09_memory_pressure_and_waiting_for_memory ... FAILED
+test builtin_tests::t22_14_ollama_stays ... FAILED
+test builtin_tests::t22_07_ram_without_a_job ... FAILED
+test caller::sys::tests::tcp_ports_of_a_socket_of_this_process ... ok
+test caller::tests::a_script_is_exactly_interpreter_flags_script ... ok
+test caller::tests::a_terminal_is_the_person_only_with_a_live_grant ... ok
+test caller::tests::classes_follow_the_process_tree_and_doubt_is_strict ... ok
+test caller::tests::decisions_are_cached_by_the_audit_token ... ok
+test caller::tests::the_development_identity_counts_only_on_an_invented_record ... ok
+test carry_cli::tests::printed_and_copied_blocks_are_built_for_a_cloud_model ... ok
+test builtin_tests::a_slow_model_call_leaves_the_writer_free_and_can_be_cancelled ... FAILED
+test builtin_tests::change_model_lists_the_whole_catalogue ... ok
+test caller::sys::tests::code_signing_flags_by_audit_token ... ok
+test builtin_tests::t22_01_fresh_apple_silicon_mac_without_subscription ... FAILED
+test answers_b_api::fixture::seals_name_the_broken_day_of_the_last_check ... ok
+test cli::tests::completion_scripts_name_every_command_and_its_flags ... ok
+test cli::tests::hook_output_is_checked_for_blocking_and_size ... ok
+test cli::tests::the_synthetic_inputs_carry_the_fields_of_each_event ... ok
+test confirm::tests::every_guarded_template_is_a_route ... ok
+test confirm::tests::forgetting_needs_touch_id_the_dry_run_does_not ... ok
+test confirm::tests::raw_paths_decode_like_the_router ... ok
+test confirm::tests::what_needs_touch_id_and_what_does_not ... ok
+test hook::tests::a_locked_record_or_an_error_prints_nothing ... ok
+test hook::tests::a_service_that_does_not_answer_is_cut_off_at_the_deadline ... ok
+test hook::tests::an_active_stop_hook_ends_at_once ... ok
+test hook::tests::bad_input_and_huge_input_print_nothing ... ok
+test hook::tests::routes_of_every_spelling ... ok
+test hook::tests::the_log_line_holds_no_content ... ok
+test hook::tests::without_a_service_nothing_is_printed_and_it_is_quick ... ok
+test hooks_api::tests::an_empty_brief_is_no_block ... ok
+test hooks_api::tests::dedupe_cap_and_refs ... ok
+test carry_tests::carry_t12_memory_budgets_unchanged ... ok
+test answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references ... ok
+test builtin_tests::t22_15_remove_model ... FAILED
+test builtin_tests::t22_16_licence ... ok
+test builtin_tests::the_persons_ask_runs_on_the_builtin_model_under_the_job_gates ... FAILED
+test carry_tests::carry_t06_preview_recall_log_and_copy_are_the_same_bytes ... ok
+test carry_tests::carry_t07_copy_needs_the_setting_and_is_concealed ... ok
+test builtin_tests::the_launchers_question_is_answered_by_the_model_with_its_source ... FAILED
+test hooks_api::tests::the_project_is_the_git_root_of_the_working_folder ... ok
+test hooks_api::tests::tool_patterns_match_like_globs ... ok
+test hooks_api::tests::no_recall_engine_or_a_slow_one_means_no_context_within_the_plan ... ok
+test hooks_install::tests::events_are_read_in_any_spelling ... ok
+test hooks_install::tests::install_into_an_empty_file_and_uninstall_leaves_an_empty_object ... ok
+test hooks_install::tests::install_keeps_foreign_hooks_and_appends_its_own ... ok
+test hooks_install::tests::own_entries_are_replaced_not_doubled_and_foreign_ones_in_the_same_group_stay ... ok
+test hooks_api::tests::hooks_answer_on_the_socket_only_and_refuse_unknown_events ... ok
+test hooks_install::tests::status_sees_changed_duplicate_and_fix_restores ... ok
+test hooks_install::tests::the_block_is_the_one_of_the_spec ... ok
+test hooks_install::tests::the_diff_shows_the_change_with_context ... ok
+test hooks_install::tests::wrong_shapes_are_refused_and_disable_all_hooks_is_only_reported ... ok
+test hooks_api::tests::pre_tool_names_a_matching_lesson_and_asks_only_for_critical_ones ... ok
+test carry_tests::carry_t08_p95_under_300_ms ... ok
+test hooks_api::tests::session_end_reads_the_transcript_and_queues_the_session_chain ... ok
+test hooks_api::tests::short_slash_and_hash_prompts_are_not_recalled_for ... ok
+test hooks_api::tests::session_start_gives_the_brief_and_prompts_do_not_repeat_it ... ok
+test launcher_tests::launcher_and_plugins_are_closed_while_locked ... ok
+test hooks_api::tests::the_hook_process_prints_the_answer_as_claude_code_expects_it ... ok
+test hooks_api::tests::stop_with_an_active_stop_hook_does_nothing_and_answers_at_once ... ok
+test hooks_api::tests::without_approval_no_memory_leaves_and_the_person_is_asked_once_a_day ... ok
+test hub_api::tests::exclusions_and_not_mine ... ok
+test hub_api::tests::a_service_without_places_scans_nothing ... ok
+test hub_api::tests::memory_lists_the_family_the_budgets_and_what_the_service_holds ... ok
+test hub_api::tests::record_live_exports_and_downloads ... ok
+test hub_api::tests::sources_scan_and_actions ... ok
+test lock::tests::only_the_lock_events_go_out_while_locked ... ok
+test hub_api::tests::the_pressure_stand_in_exists_only_for_a_development_service ... ok
+test lock::tests::a_record_without_a_profile_opens_as_before ... ok
+test lock::tests::agents_on_the_socket_read_while_locked_only_when_allowed ... ok
+test lock::tests::create_unlock_and_lock_guard_every_route_of_the_record ... ok
+test logs::tests::forbidden_fields_never_reach_the_file ... ok
+test logs::tests::include_content_switches_itself_off_after_an_hour ... ok
+test logs::tests::rotates_daily_and_prunes_old_days ... ok
+test logs::tests::crash_report_has_no_content_and_is_shown_once ... ok
+test builtin_tests::t22_02_no_download_without_a_click ... ok
+test lock::tests::five_failures_cool_down_and_the_cooldown_survives_a_restart ... ok
+test lock::tests::forgot_password_needs_the_owner_check_of_the_shell_or_the_recovery_key ... ok
+test lock::tests::touch_id_goes_only_through_the_socket_and_a_stale_key_needs_the_password ... ok
+test lock::tests::settings_follow_the_rules_of_spec_21 ... ok
+test mem::sys::tests::freed_memory_goes_back_to_the_system ... ok
+test mem::sys::tests::level_names_round_trip ... ok
+test mem::sys::tests::procargs_are_split_into_arguments_and_environment ... ok
+test mem::sys::tests::this_process_is_found_and_measured ... ok
+test mem::tests::a_window_is_held_against_the_peak_and_flagged_above_the_rest_budget ... ok
+test mem::tests::background_is_held_against_45_mb_and_names_the_cause ... ok
+test mem::tests::each_bridge_adds_its_4_mb_and_is_checked_alone ... ok
+test mem::tests::external_models_are_listed_apart ... ok
+test mem::tests::the_budgets_are_those_of_the_spec ... ok
+test mem::tests::the_family_is_the_service_its_app_the_apps_helpers_and_its_bridges ... ok
+test mem::tests::the_record_folder_comes_from_the_flag_then_the_variable_then_the_default ... ok
+test mem::tests::the_running_system_can_be_listed ... ok
+test mem::tests::without_an_app_no_web_view_belongs_to_the_family ... ok
+test lock::tests::strict_mode_starts_sealed_and_only_an_unlock_gives_the_key ... ok
+test mcp_host::tests::streamable_http_sessions_follow_the_spec ... ok
+test mcp_host::tests::pending_never_and_the_lock ... ok
+test notebooks_api::tests::every_route_is_locked_with_the_record ... ok
+test mcp_host::tests::subscribers_hear_of_new_lessons ... ok
+test p4ui_api::tests::filter_escapes_like_and_numbers_parameters ... ok
+test p4ui_api::tests::gave_counts_by_section ... ok
+test p4ui_api::tests::gave_counts_the_passages_of_a_full_block ... ok
+test mcp_host::tests::the_first_read_waits_for_touch_id_and_answers_in_the_same_call ... ok
+test memory_api::tests::lessons_list_detail_and_the_person_s_actions ... ok
+test memory_api::tests::inbox_answer_dismiss_and_undo ... ok
+test p4ui_api::tests::seed_dev_record ... ignored, writes into the record named by CORTEX_P4_SEED_HOME
+test mcp_host::tests::the_stdio_bridge_carries_only_json_rpc_lines ... ok
+test carry_tests::carry_t11_an_agent_without_approval_gets_no_block ... ok
+test p6a_api::tests::day_and_month_starts_in_the_owner_zone ... ok
+test p6a_api::tests::only_the_person_writes ... ok
+test p6a_proxy::tests::slugs_and_base_urls ... ok
+test notebooks_api::tests::a_notebook_from_start_to_export ... ok
+test p4ui_api::tests::a_fact_is_edited_into_a_new_one_and_forgotten_by_retraction ... ok
+test launcher_tests::plugin_grant_needs_touch_id ... ok
+test p4ui_api::tests::memory_inspector_gathers_what_the_ais_know ... ok
+test mcp_host::tests::rest_and_cli_answer_exactly_what_mcp_answers_for_every_tool ... ok
+test p4ui_api::tests::recall_log_pages_filters_and_details ... ok
+test p7_tests::start_at_login_writes_and_removes_the_launch_agent ... ok
+test p4ui_api::tests::record_numbers_of_ids ... ok
+test p4ui_api::tests::show_says_count_span_first_and_last_with_sources_in_date_order_inside_the_period ... ok
+test p8views_api::tests::every_phase8_route_is_closed_while_locked ... ok
+test pulse_api::dev_seed::seed_pulse_dev_record ... ignored, writes into the record named by CORTEX_PULSE_SEED_HOME
+test range_api::tests::every_range_route_is_closed_while_locked ... ok
+test p6a_tests::an_unreachable_upstream_answers_502_in_the_provider_format ... ok
+test p4ui_api::tests::the_canvas_snapshot_carries_folders_and_a_merge ... ok
+test p6a_tests::the_proxy_injects_memory_streams_unchanged_and_stores_the_turns ... ok
+test p6a_tests::the_routes_answer_and_only_the_person_writes ... ok
+test sec23_tests::sec23_helper ... ignored, a fixture process of the sec23 tests, started by them
+test p7_tests::every_setting_survives_a_restart ... FAILED
+test p7_tests::outbound_rows_follow_the_registry_and_the_switches ... FAILED
+test p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns ... FAILED
+test sec23_tests::sec23_gap_disk_token_opens_tcp ... ok
+test p7_tests::the_permissions_matrix_reads_and_writes ... FAILED
+test launcher_tests::t33_capture_seals_ask_cites_search_is_quick has been running for over 60 seconds
+test launcher_tests::the_launchers_passages_keep_other_peoples_names has been running for over 60 seconds
+test p7_tests::every_network_caller_in_the_code_has_a_row ... FAILED
+test launcher_tests::the_launchers_passages_keep_other_peoples_names ... ok
+test sec23_tests::sec23_t07_no_token_on_the_disk ... ok
+found: CORTEX_DEV_IDENTITY_V1 in /Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/target-p12test/debug/build/cortex/04c52d8d2b15d055/out/cortex-04c52d8d2b15d055
+found: CORTEX_DEV_CALLER in /Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/target-p12test/debug/build/cortex/04c52d8d2b15d055/out/cortex-04c52d8d2b15d055
+ok: the check sees the development identity in /Users/mika.seiter/Documents/Clx Visuals/CORTEX-wt-p12promo/target-p12test/debug/build/cortex/04c52d8d2b15d055/out/cortex-04c52d8d2b15d055
+test sec23_tests::sec23_t05_a_script_is_unknown_and_needs_an_approval ... ok
+test sec23_tests::sec23_t06_a_terminal_alone_is_not_the_person ... ok
+test sec23_tests::sec23_gap_self_approval_without_la_proof ... ok
+test sec23_tests::sec23_t12_memory_budgets_unchanged ... ok
+test sec23_tests::sec23_t11_the_look_back_counts_read_only ... ok
+test sec23_tests::sec23_gap_fake_claude_reads_medical ... ok
+test sec23_tests::sec23_gap_tty_header_makes_an_agent_human ... ok
+test sec23b_tests::sec23_r02_orphan_on_a_new_pty_with_env_cleared_is_not_the_person ... ok
+test sec23_tests::sec23_t04_public_stamps_need_touch_id_in_the_app ... ok
+test sec23_tests::sec23_t02_tty_header_from_an_agent_writes_machine ... ok
+test sec23b_tests::sec23_r03_a_tmux_session_is_not_the_person ... ok
+test sec23b_tests::sec23_r07_the_window_token_cannot_make_touch_id_proofs ... ok
+test sec23b_tests::sec23_r01_agent_orphan_on_its_own_terminal_is_not_the_person ... ok
+test sec23b_tests::sec23_r04_an_uncatalogued_agent_in_a_terminal_is_not_the_person ... ok
+test launcher_tests::t33_capture_seals_ask_cites_search_is_quick ... ok
+test sec23_tests::sec23_t08_only_the_app_gets_the_token ... ok
+test sec23_tests::sec23_t01_agent_child_waits_for_approval_and_never_sees_medical has been running for over 60 seconds
+test sec23_tests::sec23_t03_allow_needs_the_app_and_a_touch_id_proof ... ok
+test sec23b_tests::sec23_r09_exec_after_connect_does_not_inherit_the_app ... ok
+test sec23_tests::sec23_t10_allowed_agent_recall_p95_under_300_ms ... ok
+test sec23b_tests::sec23_r16_meets_checks_the_running_code_by_its_audit_token ... ok
+test sec23b_tests::sec23_r17_percent_encoded_settings_keys_need_touch_id ... ok
+test sec23b_tests::sec23_r18_encoded_query_and_head_mint_no_agent_token ... ok
+test sec23_tests::sec23_t01_agent_child_waits_for_approval_and_never_sees_medical ... ok
+test sec23_tests::sec23_t09_release_has_no_dev_identity has been running for over 60 seconds
+test sec23b_tests::sec23_r19_unseal_delete_and_move_need_touch_id ... ok
+test sec23b_tests::sec23_r05_a_terminal_reads_only_after_a_touch_id_grant_in_the_app has been running for over 60 seconds
+test sec23b_tests::sec23_r12_an_mcp_token_over_tcp_must_match_the_detected_agent ... ok
+test sec23b_tests::sec23_r20_backup_needs_touch_id ... ok
+test sec23b_tests::sec23_r14_the_hooks_install_record_is_the_persons ... ok
+test sec23b_tests::sec23_r10_owner_check_and_touch_id_enrolment_need_the_app_and_a_proof ... ok
+test sec23b_tests::sec23_r08_the_app_key_is_pinned_and_a_swap_reaches_the_inbox ... ok
+test sec23b_tests::sec23_r15_the_development_identity_needs_an_invented_record ... ok
+test sec23b_tests::sec23_r27_the_audit_token_and_an_exec_before_accept ... ok
+test sec23b_tests::sec23_r26_the_window_runs_no_outbound_tool ... ok
+test sec23b_tests::sec23_r13_scripts_are_approved_one_by_one ... ok
+test sec23b_tests::sec23_r06_an_agent_inside_an_allowed_terminal_is_still_the_agent has been running for over 60 seconds
+test sec23b_tests::sec23_r21_a_proof_is_bound_to_its_request ... ok
+test sec23b_tests::sec23_r05_a_terminal_reads_only_after_a_touch_id_grant_in_the_app ... ok
+test sec23b_tests::sec23_r32_an_inbox_undo_does_not_move_out_of_medical ... ok
+test sec23b_tests::sec23_r31_an_inbox_answer_does_not_move_out_of_medical ... ok
+test sec23b_tests::sec23_r11_ways_out_need_the_app_and_a_touch_id_proof has been running for over 60 seconds
+test sec23b_tests::sec23_r33_a_lesson_does_not_leave_medical_without_touch_id ... ok
+test sec23b_tests::sec23b_helper ... ignored, a fixture process of the sec23b tests, started by them
+test setup_api::tests::a_development_service_without_an_invented_home_finds_and_writes_nothing ... ok
+test setup_api::tests::detect_preview_apply_and_remove_stay_in_the_invented_home ... ok
+test setup_api::tests::t08_46_tutorial_steps_change_only_the_demo_record ... ok
+test sec23b_tests::sec23_r25_a_script_approval_is_bound_to_the_script_file ... ok
+test spaces_api::tests::a_hypothesis_with_a_check_date_is_sealed_counted_for_the_person_only_and_answered_in_the_inbox ... ok
+test spaces_api::tests::directions_are_listed_added_given_an_outcome_and_removed ... ok
+test spaces_api::tests::the_new_routes_are_closed_while_the_record_is_locked ... ok
+test spaces_api::tests::spaces_are_made_changed_ordered_and_deleted ... ok
+test state::tests::critical_also_holds_background_jobs_until_the_level_drops ... ok
+test state::tests::the_event_ring_is_bounded_in_events_and_in_bytes ... ok
+test sec23b_tests::sec23_r28_sh_s_does_not_borrow_a_script_approval ... ok
+test state::tests::the_service_reports_what_it_holds ... ok
+test studio_api::tests::the_print_page_has_superscripts_and_slide_breaks ... ok
+test state::tests::the_window_is_told_about_every_change_of_the_level ... ok
+test tables_api::tests::every_route_is_locked_with_the_record ... ok
+test state::tests::warn_empties_the_caches_and_closes_idle_readers_but_jobs_go_on ... ok
+test tables_api::tests::counting_answers_with_the_question ... ok
+test viz_layout::tests::a_file_that_is_not_a_picture_reads_as_none ... ok
+test viz_layout::tests::a_new_picture_replaces_the_old_one_under_a_live_map ... ok
+test viz_layout::tests::a_picture_is_stored_whole_and_read_back_from_the_map ... ok
+test viz_layout::tests::anything_else_is_refused_and_leaves_the_saved_picture_alone ... ok
+test tables_api::tests::saved_tables_save_rename_duplicate_reopen_delete ... ok
+test tables_api::tests::exports_go_into_the_exports_folder_only ... ok
+test sec23b_tests::sec23_r29_python_dash_does_not_borrow_a_script_approval ... ok
+test sec23b_tests::sec23_r30_interpreter_variables_taint_a_script ... ok
+test sec23b_tests::sec23_r22_a_terminal_request_carries_a_code_the_terminal_shows ... ok
+test sec23b_tests::sec23_r23_new_terminal_requests_do_not_evict_older_ones has been running for over 60 seconds
+test sec23b_tests::sec23_r06_an_agent_inside_an_allowed_terminal_is_still_the_agent ... ok
+test sec23b_tests::sec23_r24_a_name_or_a_variable_does_not_borrow_an_approval has been running for over 60 seconds
+test sec23b_tests::sec23_r34_the_allowed_program_is_the_one_that_asked ... ok
+test sec23b_tests::sec23_r24_a_name_or_a_variable_does_not_borrow_an_approval ... ok
+test sec23b_tests::sec23_r11_ways_out_need_the_app_and_a_touch_id_proof ... ok
+test sec23b_tests::sec23_r23_new_terminal_requests_do_not_evict_older_ones ... ok
+test sec23_tests::sec23_t09_release_has_no_dev_identity ... ok
+
+failures:
+
+---- builtin_tests::t22_11_battery_and_cpu stdout ----
+
+thread 'builtin_tests::t22_11_battery_and_cpu' (10907914) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- builtin_tests::t22_10_window_stays_fluid stdout ----
+
+thread 'builtin_tests::t22_10_window_stays_fluid' (10907913) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::notebook_outputs_run_on_the_builtin_model_or_say_why_not stdout ----
+
+thread 'builtin_tests::notebook_outputs_run_on_the_builtin_model_or_say_why_not' (10907907) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::t22_09_memory_pressure_and_waiting_for_memory stdout ----
+
+thread 'builtin_tests::t22_09_memory_pressure_and_waiting_for_memory' (10907912) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::t22_14_ollama_stays stdout ----
+
+thread 'builtin_tests::t22_14_ollama_stays' (10907931) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::t22_07_ram_without_a_job stdout ----
+
+thread 'builtin_tests::t22_07_ram_without_a_job' (10907910) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::a_slow_model_call_leaves_the_writer_free_and_can_be_cancelled stdout ----
+
+thread 'builtin_tests::a_slow_model_call_leaves_the_writer_free_and_can_be_cancelled' (10907905) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::t22_01_fresh_apple_silicon_mac_without_subscription stdout ----
+
+thread 'builtin_tests::t22_01_fresh_apple_silicon_mac_without_subscription' (10907908) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::t22_15_remove_model stdout ----
+
+thread 'builtin_tests::t22_15_remove_model' (10908533) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::the_persons_ask_runs_on_the_builtin_model_under_the_job_gates stdout ----
+
+thread 'builtin_tests::the_persons_ask_runs_on_the_builtin_model_under_the_job_gates' (10908599) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- builtin_tests::the_launchers_question_is_answered_by_the_model_with_its_source stdout ----
+
+thread 'builtin_tests::the_launchers_question_is_answered_by_the_model_with_its_source' (10908597) panicked at crates/cortex/src/builtin_tests.rs:69:5:
+target-p12test/debug/cortex-llm is missing: `cargo build -p cortex-llm` (cargo test --workspace builds it)
+
+---- p7_tests::every_setting_survives_a_restart stdout ----
+
+thread 'p7_tests::every_setting_survives_a_restart' (10912663) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::outbound_rows_follow_the_registry_and_the_switches stdout ----
+
+thread 'p7_tests::outbound_rows_follow_the_registry_and_the_switches' (10912707) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns stdout ----
+
+thread 'p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns' (10912753) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::the_permissions_matrix_reads_and_writes stdout ----
+
+thread 'p7_tests::the_permissions_matrix_reads_and_writes' (10912884) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::every_network_caller_in_the_code_has_a_row stdout ----
+
+thread 'p7_tests::every_network_caller_in_the_code_has_a_row' (10912563) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+
+failures:
+    builtin_tests::a_slow_model_call_leaves_the_writer_free_and_can_be_cancelled
+    builtin_tests::notebook_outputs_run_on_the_builtin_model_or_say_why_not
+    builtin_tests::t22_01_fresh_apple_silicon_mac_without_subscription
+    builtin_tests::t22_07_ram_without_a_job
+    builtin_tests::t22_09_memory_pressure_and_waiting_for_memory
+    builtin_tests::t22_10_window_stays_fluid
+    builtin_tests::t22_11_battery_and_cpu
+    builtin_tests::t22_14_ollama_stays
+    builtin_tests::t22_15_remove_model
+    builtin_tests::the_launchers_question_is_answered_by_the_model_with_its_source
+    builtin_tests::the_persons_ask_runs_on_the_builtin_model_under_the_job_gates
+    p7_tests::every_network_caller_in_the_code_has_a_row
+    p7_tests::every_setting_survives_a_restart
+    p7_tests::outbound_rows_follow_the_registry_and_the_switches
+    p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns
+    p7_tests::the_permissions_matrix_reads_and_writes
+
+test result: FAILED. 192 passed; 16 failed; 5 ignored; 0 measured; 0 filtered out; finished in 903.34s
+
+error: test failed, to rerun pass `-p cortex --bin cortex`
+     Running tests/audit_script.rs (target-p12test/debug/build/cortex/aab9d4d47002c6d0/out/audit_script-aab9d4d47002c6d0)
+
+running 1 test
+test the_look_back_writes_its_section_into_the_security_document ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+
+     Running tests/hooks_cli.rs (target-p12test/debug/build/cortex/b130243cdce831e5/out/hooks_cli-b130243cdce831e5)
+
+running 4 tests
+test hooks_against_a_running_service_stay_within_the_time_budget ... ignored, spec 23: needs `--features cortex/dev-identity` to pin the caller of the test service
+test exit_codes_of_the_command_line ... ok
+test hooks_fail_open_quickly_without_a_service ... ok
+test installer_round_trip_on_an_invented_settings_file ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/mcp_bridges.rs (target-p12test/debug/build/cortex/18980e90471b6197/out/mcp_bridges-18980e90471b6197)
+
+running 1 test
+kill: 2698: No such process
+test ten_bridges_stay_under_forty_megabytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+
+     Running tests/phase4_e2e.rs (target-p12test/debug/build/cortex/1a966dffb159d3ef/out/phase4_e2e-1a966dffb159d3ef)
+
+running 1 test
+test a_known_lesson_reaches_claude_code_through_the_hooks ... ignored, spec 23: needs `--features cortex/dev-identity` (the test plays the signed app)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p cortex --bin cortex`
+EXIT 101

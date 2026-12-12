@@ -804,6 +804,58 @@ enum Cmd {
         #[arg(long)]
         record: Option<std::path::PathBuf>,
     },
+    /// Promo Studio (spec 18): `cortex promo list`, `cortex promo render <script.yaml>
+    /// [--format 9x16|16x9|1x1]`, `cortex promo check <video.mp4>` (development builds; runs
+    /// promo/promo.mjs of the source tree; only writes files, nothing is uploaded).
+    Promo {
+        /// list, render or check
+        action: String,
+        /// The script (render) or the video (check).
+        target: Option<std::path::PathBuf>,
+        /// Output format for render: 9x16, 16x9 or 1x1 (both 9x16 and 16x9 when left out).
+        #[arg(long)]
+        format: Option<String>,
+    },
+}
+
+/// `cortex promo …` (18 §7): hands over to the Promo Studio of the source tree (`promo/promo.mjs`),
+/// which records the real app in film mode and composes the video with ffmpeg (D-107).
+fn run_promo(
+    action: &str,
+    target: Option<&std::path::Path>,
+    format: Option<&str>,
+) -> std::result::Result<(), String> {
+    let mut dirs: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(r) = std::env::var("CORTEX_REPO") {
+        dirs.push(r.into());
+    }
+    if let Ok(c) = std::env::current_dir() {
+        dirs.extend(c.ancestors().map(std::path::Path::to_path_buf));
+    }
+    if let Ok(e) = std::env::current_exe() {
+        dirs.extend(e.ancestors().map(std::path::Path::to_path_buf));
+    }
+    let script = dirs
+        .iter()
+        .map(|d| d.join("promo/promo.mjs"))
+        .find(|p| p.is_file())
+        .ok_or("the Promo Studio (promo/promo.mjs) is part of the source tree; run this from the repository or set CORTEX_REPO")?;
+    let mut cmd = std::process::Command::new("node");
+    cmd.arg(&script).arg(action);
+    if let Some(t) = target {
+        cmd.arg(t);
+    }
+    if let Some(f) = format {
+        cmd.args(["--format", f]);
+    }
+    let st = cmd
+        .status()
+        .map_err(|e| format!("could not start node: {e}"))?;
+    if st.success() {
+        Ok(())
+    } else {
+        Err(format!("promo {action} failed ({st})"))
+    }
 }
 
 /// `cortex demo <name>` (09 §12): hands over to the demo runner of the source tree, which plays the
@@ -2613,6 +2665,23 @@ fn run(cli: Cli) -> u8 {
                 }
             }
             Ok(())
+        }
+        Cmd::Promo {
+            action,
+            target,
+            format,
+        } => {
+            if !matches!(action.as_str(), "list" | "render" | "check") {
+                return Err(cx.fail(&json!({"error": {"code": "INVALID_ARGUMENT",
+                    "message": "use: cortex promo list | render <script.yaml> [--format 9x16|16x9|1x1] | check <video.mp4>"}})));
+            }
+            if action != "list" && target.is_none() {
+                return Err(cx.fail(&json!({"error": {"code": "INVALID_ARGUMENT",
+                    "message": format!("cortex promo {action} needs a file")}})));
+            }
+            run_promo(&action, target.as_deref(), format.as_deref()).map_err(|m| {
+                cx.fail(&json!({"error": {"code": "PROMO_FAILED", "message": m}}))
+            })
         }
         Cmd::Demo {
             action,

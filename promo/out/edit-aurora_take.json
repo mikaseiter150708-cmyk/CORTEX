@@ -1,0 +1,172 @@
+{
+ "script": "promo/scripts/edit-aurora.yaml",
+ "seed": 808084,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\": \"none\", \"palette\": \"aurora\", \"theme\": \"graphite\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\": \"none\", \"palette\": \"aurora\", \"theme\": \"graphite\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\"})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "camera-set {\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.5,\"pitch\":0.06}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.5,\"pitch\":0.06} })"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "turning 0.45",
+   "js": "window.__cortexEngine.camera.turning = 0.45"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "home",
+   "js": "window.__cortexEngine.camera.resetToHome()"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "form clock",
+   "js": "window.__cortexViz.getState().setForm(\"clock\")"
+  },
+  {
+   "frame": 186,
+   "at": 3.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 330,
+   "at": 5.5,
+   "cmd": "form balance",
+   "js": "window.__cortexViz.getState().setForm(\"balance\")"
+  },
+  {
+   "frame": 336,
+   "at": 5.6,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 480,
+   "at": 8,
+   "cmd": "form waves",
+   "js": "window.__cortexViz.getState().setForm(\"waves\")"
+  },
+  {
+   "frame": 486,
+   "at": 8.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 630,
+   "at": 10.5,
+   "cmd": "form spheres",
+   "js": "window.__cortexViz.getState().setForm(\"spheres\")"
+  },
+  {
+   "frame": 633,
+   "at": 10.55,
+   "cmd": "dims 2",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 2 })"
+  },
+  {
+   "frame": 636,
+   "at": 10.6,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 779,
+   "at": 12.99,
+   "cmd": "dims 3",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 3 })"
+  },
+  {
+   "frame": 780,
+   "at": 13,
+   "cmd": "form seals",
+   "js": "window.__cortexViz.getState().setForm(\"seals\")"
+  },
+  {
+   "frame": 786,
+   "at": 13.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 930,
+   "at": 15.5,
+   "cmd": "form grid",
+   "js": "window.__cortexViz.getState().setForm(\"grid\")"
+  },
+  {
+   "frame": 936,
+   "at": 15.6,
+   "cmd": "turning 0.3",
+   "js": "window.__cortexEngine.camera.turning = 0.3"
+  },
+  {
+   "frame": 1080,
+   "at": 18,
+   "cmd": "form shells",
+   "js": "window.__cortexViz.getState().setForm(\"shells\")"
+  },
+  {
+   "frame": 1086,
+   "at": 18.1,
+   "cmd": "turning 0.3",
+   "js": "window.__cortexEngine.camera.turning = 0.3"
+  },
+  {
+   "frame": 1227,
+   "at": 20.45,
+   "cmd": "dims 3",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 3 })"
+  },
+  {
+   "frame": 1230,
+   "at": 20.5,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 1236,
+   "at": 20.6,
+   "cmd": "turning 0.25",
+   "js": "window.__cortexEngine.camera.turning = 0.25"
+  }
+ ],
+ "frames": 1620,
+ "written": 1086,
+ "stepMs": {
+  "median": 1.9,
+  "p95": 5
+ },
+ "load1": 10.99
+}

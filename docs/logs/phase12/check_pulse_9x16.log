@@ -1,0 +1,14 @@
+check pulse_9x16.mp4: PASS
+  ok   video stream: h264 1080x1920 @ 60.00 fps
+  ok   frame rate 60: 60.000 fps
+  ok   length: 14.73 s (allowed 12–15 s)
+  ok   no black frames: none
+  ok   no duplicate frames: 884 frames, each differs from the one before (smallest mean difference 0.320)
+  ok   loudness −14 LUFS ±1: -13.9 LUFS integrated, true peak -1.9 dBTP, LRA 3.4 LU
+  ok   true peak ≤ −1 dBTP: -1.9 dBTP
+  ok   text in safe zones (tiktok): 6 cards inside top 14.000000000000002 %, bottom 20 %, sides 6 %
+  ok   text in safe zones (reels): 6 cards inside top 14.000000000000002 %, bottom 20 %, sides 6 %
+  ok   type 7–11 % of height: 7.2 %, 7.2 %, 7.2 %, 7.2 %, 7.2 %
+  ok   cuts and cards on the beat ±1 frame: 24 cut/card frames on the 124.13793103448276 BPM grid
+  ok   detected cuts on the beat ±1 frame: 5 hard cuts detected, all on a beat
+  ok   glitch ≤ 4 frames: 3 at 232, 2 at 580

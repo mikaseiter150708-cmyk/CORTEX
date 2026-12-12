@@ -15,3 +15,4 @@ coverage/
 # llama.cpp source for the built-in AI (spec 22): fetched by scripts/fetch_llama_cpp.sh, never versioned
 /crates/cortex-llm/vendor
 /target-show
+/target-gate

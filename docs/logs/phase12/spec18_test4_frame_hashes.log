@@ -1,0 +1,12 @@
+spec 18 test 4: promo/scripts/nervous-system.yaml rendered twice in 9:16 (seed 120120, music seed 23), Sat Dec 12 23:42:15 CET 2026
+[promo] take done: 786 frames, step median 1.9 ms p95 4.4 ms, load 12.53
+check nervous-system_9x16.mp4: PASS
+[promo] done in 193 s
+[promo] take done: 786 frames, step median 1.9 ms p95 4.7 ms, load 14.1
+check nervous-system_9x16.mp4: PASS
+[promo] done in 204 s
+decoded frames: 792 and 792 - frames with different MD5: 187
+first hashes: cc88bcc19db221f2ef43b0ddbc504ac7 cc88bcc19db221f2ef43b0ddbc504ac7
+last hashes:  771f3fe645e40844f573aa28987ed3a2 bdf8e8e5046d5b9ec45201ef83ce1a22
+RESULT: NOT identical
+file MD5: 8bdba0ccf27e598e83a2c81f4af9ba40 d93ac4f9fbd4974c89964a3cdab98b70

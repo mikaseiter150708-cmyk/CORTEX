@@ -1,0 +1,83 @@
+{
+ "script": "promo/scripts/polymath.yaml",
+ "seed": 191919,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"palette\":\"sunset\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"palette\":\"sunset\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "form range",
+   "js": "window.__cortexViz.getState().setForm(\"range\")"
+  },
+  {
+   "frame": 150,
+   "at": 2.5,
+   "cmd": "form fieldtime",
+   "js": "window.__cortexViz.getState().setForm(\"fieldtime\")"
+  },
+  {
+   "frame": 300,
+   "at": 5,
+   "cmd": "form bridges",
+   "js": "window.__cortexViz.getState().setForm(\"bridges\")"
+  },
+  {
+   "frame": 450,
+   "at": 7.5,
+   "cmd": "form lineage",
+   "js": "window.__cortexViz.getState().setForm(\"lineage\")"
+  },
+  {
+   "frame": 600,
+   "at": 10,
+   "cmd": "form spheres",
+   "js": "window.__cortexViz.getState().setForm(\"spheres\")"
+  },
+  {
+   "frame": 603,
+   "at": 10.05,
+   "cmd": "dims 2",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 2 })"
+  },
+  {
+   "frame": 750,
+   "at": 12.5,
+   "cmd": "dims 3",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 3 })"
+  },
+  {
+   "frame": 753,
+   "at": 12.55,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 756,
+   "at": 12.6,
+   "cmd": "turning 0.3",
+   "js": "window.__cortexEngine.camera.turning = 0.3"
+  }
+ ],
+ "frames": 1140,
+ "written": 740,
+ "stepMs": {
+  "median": 4,
+  "p95": 13.9
+ },
+ "load1": 12.2
+}

@@ -1,0 +1,71 @@
+{
+ "script": "promo/scripts/proof-blueprint.yaml",
+ "seed": 707071,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"theme\":\"blueprint\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"theme\":\"blueprint\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "camera-set {\"target\":[0.2,-0.25,0],\"distance\":4.6,\"yaw\":0.9,\"pitch\":0.12}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.2,-0.25,0],\"distance\":4.6,\"yaw\":0.9,\"pitch\":0.12} })"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "turning 0.12",
+   "js": "window.__cortexEngine.camera.turning = 0.12"
+  },
+  {
+   "frame": 36,
+   "at": 0.6,
+   "cmd": "demo seal",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"seal\", window.__cortexEngine))"
+  },
+  {
+   "frame": 360,
+   "at": 6,
+   "cmd": "demo stamp",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"stamp\", window.__cortexEngine))"
+  },
+  {
+   "frame": 510,
+   "at": 8.5,
+   "cmd": "demo proof",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"proof\", window.__cortexEngine))"
+  },
+  {
+   "frame": 690,
+   "at": 11.5,
+   "cmd": "fly 2.5 {\"target\":[0.2,-0.85,0],\"distance\":6.8,\"yaw\":0.2,\"pitch\":0.03}",
+   "js": "(() => {\n          const e = window.__cortexEngine; const a = e.camera.state; const b = { ...a, ...{\"target\":[0.2,-0.85,0],\"distance\":6.8,\"yaw\":0.2,\"pitch\":0.03} }; const t0 = e.simTime; const D = 2.5\n          const L = (x, y, s) => x + (y - x) * s\n          const f = () => {\n            const u = Math.min(1, (e.simTime - t0) / D); const s = u * u * (3 - 2 * u)\n            e.camera.set({ target: a.target.map((v, i) => L(v, b.target[i], s)), distance: Math.exp(L(Math.log(a.distance), Math.log(b.distance), s)),\n              yaw: L(a.yaw, b.yaw, s), pitch: L(a.pitch, b.pitch, s), fovY: a.fovY, panX: L(a.panX, b.panX, s), panY: L(a.panY, b.panY, s), roll: 0 })\n            if (u >= 1) e.frameListeners.delete(f)\n          }\n          e.frameListeners.add(f)\n        })()"
+  },
+  {
+   "frame": 690,
+   "at": 11.5,
+   "cmd": "turning 0.25",
+   "js": "window.__cortexEngine.camera.turning = 0.25"
+  }
+ ],
+ "frames": 960,
+ "written": 666,
+ "stepMs": {
+  "median": 1.4,
+  "p95": 3.2
+ },
+ "load1": 11.83
+}

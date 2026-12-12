@@ -1,0 +1,95 @@
+{
+ "script": "promo/scripts/all-in-one.yaml",
+ "seed": 818181,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50356
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "camera-set {\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.6,\"pitch\":0.06}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.6,\"pitch\":0.06} })"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "turning 0.4",
+   "js": "window.__cortexEngine.camera.turning = 0.4"
+  },
+  {
+   "frame": 150,
+   "at": 2.5,
+   "cmd": "page pulse",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"pulse\"))"
+  },
+  {
+   "frame": 156,
+   "at": 2.6,
+   "cmd": "click Flow",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Flow\"); if (!b) throw new Error('no button ' + \"Flow\"); b.click() })()"
+  },
+  {
+   "frame": 300,
+   "at": 5,
+   "cmd": "page you",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"you\"))"
+  },
+  {
+   "frame": 420,
+   "at": 7,
+   "cmd": "demo ops",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"ops\", window.__cortexEngine))"
+  },
+  {
+   "frame": 660,
+   "at": 11,
+   "cmd": "page brain",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"brain\"))"
+  },
+  {
+   "frame": 663,
+   "at": 11.05,
+   "cmd": "demo spectrum",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"spectrum\", window.__cortexEngine))"
+  },
+  {
+   "frame": 900,
+   "at": 15,
+   "cmd": "form range",
+   "js": "window.__cortexViz.getState().setForm(\"range\")"
+  },
+  {
+   "frame": 1080,
+   "at": 18,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 1086,
+   "at": 18.1,
+   "cmd": "turning 0.3",
+   "js": "window.__cortexEngine.camera.turning = 0.3"
+  }
+ ],
+ "frames": 1380,
+ "written": 706,
+ "stepMs": {
+  "median": 1.8,
+  "p95": 6
+ },
+ "load1": 4.52
+}

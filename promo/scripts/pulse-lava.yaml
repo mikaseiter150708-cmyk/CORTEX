@@ -1,0 +1,60 @@
+# Variant of style C (Lava palette, other scene order, words and track). Style C "Pulse / Dashboard" (spec 18 §3): a short opening with text cards without numbers (no
+# sourced figures are claimed), then the Pulse dashboard — its tiles, the big numbers, the hero scenes
+# Core → Flow → Beams → Terrain → Burst. The numbers on screen are the invented demo record's.
+name: pulse-lava
+title: Pulse · Lava
+style: C
+lengthRange: [12, 15]
+formats: [9x16]
+seed: 313132
+music:
+  seed: 89
+  bpm: 144
+  arrangement: 'intro:1 build:1 drop:2 break:1 drop:1 outro:1'
+  tail: 1.2
+drift: 0.03
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 17
+  before:
+    - { cmd: 'view {"labels":"none","palette":"lava"}' }
+    - { cmd: 'lens {"closed":true}' }
+    - { cmd: 'page pulse' }
+  events:
+    - { at: 0, cmd: 'click Burst' }
+    - { at: 2.5, cmd: 'click Terrain' }
+    - { at: 5.0, cmd: 'click Clock' }
+    - { at: 7.5, cmd: 'click Core' }
+    - { at: 10.0, cmd: 'click Beams' }
+    - { at: 12.5, cmd: 'click Flow' }
+defaults:
+  f9x16: { zoom: 1.6, focus: [0.62, 0.38] }
+  f16x9: { zoom: 1.5, focus: [0.5, 0.38] }
+shots:
+  - { beat: 0, beats: 4, src: 1.0, frame: window }
+  - { beat: 4, beats: 2, src: 1.2 }
+  - { beat: 6, beats: 2, src: 2.0, f9x16: { zoom: 1.6, focus: [0.26, 0.25] }, f16x9: { zoom: 1.5, focus: [0.4, 0.33] } }
+  - { beat: 8, beats: 2, src: 3.3, kick: true }
+  - { beat: 10, beats: 2, src: 5.6, kick: true }
+  - { beat: 12, beats: 2, src: 8.2 }
+  - { beat: 14, beats: 2, src: 9.0, frame: window }
+  - { beat: 16, beats: 4, src: 10.4 }
+  - { beat: 20, beats: 1, src: 13.0, kick: true }
+  - { beat: 21, beats: 1, src: 1.9 }
+  - { beat: 22, beats: 1, src: 4.0, kick: true }
+  - { beat: 23, beats: 1, src: 6.3 }
+  - { beat: 24, src: 11.6 }
+cards:
+  - { beat: 0, beats: 4, text: 'is AI part of my day now?', style: quote, dim: 0.5 }
+  - { beat: 4, beats: 2, text: 'see it live.' }
+  - { beat: 6, beats: 2, text: 'what it read.' }
+  - { beat: 10, beats: 2, text: 'what it learned.' }
+  - { beat: 16, beats: 4, text: 'one glance.' }
+end: { beat: 24, line: 'the pulse of you and your AI.' }
+glitch:
+  - { beat: 8, frames: 3 }
+  - { beat: 20, frames: 2 }
+poster: 9
+caption: 'Is AI part of your day now? The Pulse dashboard shows it at a glance, from your own record on your Mac. Real app, demo record.'
+hashtags: [cortex, ai, dashboard, dataviz, mac]

@@ -1,0 +1,128 @@
+{
+ "name": "flight-mono",
+ "style": "B",
+ "format": "9x16",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 60,
+ "frames": 792,
+ "lengthRange": [
+  10,
+  15
+ ],
+ "bpm": 120,
+ "beatFrames": [
+  0,
+  30,
+  60,
+  90,
+  120,
+  150,
+  180,
+  210,
+  240,
+  270,
+  300,
+  330,
+  360,
+  390,
+  420,
+  450,
+  480,
+  510,
+  540,
+  570,
+  600,
+  630,
+  660,
+  690,
+  720
+ ],
+ "cuts": [
+  120,
+  240,
+  300,
+  360,
+  480,
+  600
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 120,
+   "src": 6,
+   "frame": "punch"
+  },
+  {
+   "from": 120,
+   "to": 240,
+   "src": 246,
+   "frame": "punch"
+  },
+  {
+   "from": 240,
+   "to": 300,
+   "src": 435,
+   "frame": "punch"
+  },
+  {
+   "from": 300,
+   "to": 360,
+   "src": 489,
+   "frame": "punch"
+  },
+  {
+   "from": 360,
+   "to": 480,
+   "src": 597,
+   "frame": "punch"
+  },
+  {
+   "from": 480,
+   "to": 600,
+   "src": 720,
+   "frame": "punch"
+  },
+  {
+   "from": 600,
+   "to": 792,
+   "src": 840,
+   "frame": "punch"
+  }
+ ],
+ "cards": [
+  {
+   "text": "cortex",
+   "style": "end",
+   "from": 600,
+   "to": 792,
+   "px": 138,
+   "box": {
+    "x0": 197.1875,
+    "y0": 743.5,
+    "x1": 882.796875,
+    "y1": 1048.953125
+   }
+  }
+ ],
+ "glitches": [
+  {
+   "from": 360,
+   "frames": 3
+  }
+ ],
+ "music": {
+  "seed": 43,
+  "bpm": 120,
+  "arrangement": "intro:2 build:1 drop:2 outro:1",
+  "tail": 1.2,
+  "loudness": {
+   "integrated": -13.9,
+   "range": 4.9,
+   "truePeak": -1.7
+  }
+ },
+ "take": "promo/out/flight-mono_take.json"
+}

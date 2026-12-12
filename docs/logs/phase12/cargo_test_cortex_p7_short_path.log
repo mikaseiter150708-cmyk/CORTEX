@@ -1,0 +1,51 @@
+    Finished `test` profile [unoptimized] target(s) in 2.59s
+     Running unittests src/main.rs (/tmp/cxp7t/debug/build/cortex/04c52d8d2b15d055/out/cortex-04c52d8d2b15d055)
+
+running 6 tests
+test p7_tests::every_setting_survives_a_restart ... FAILED
+test p7_tests::every_network_caller_in_the_code_has_a_row ... FAILED
+test p7_tests::start_at_login_writes_and_removes_the_launch_agent ... ok
+test p7_tests::outbound_rows_follow_the_registry_and_the_switches ... FAILED
+test p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns ... FAILED
+test p7_tests::the_permissions_matrix_reads_and_writes ... FAILED
+
+failures:
+
+---- p7_tests::every_setting_survives_a_restart stdout ----
+
+thread 'p7_tests::every_setting_survives_a_restart' (11155823) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- p7_tests::every_network_caller_in_the_code_has_a_row stdout ----
+
+thread 'p7_tests::every_network_caller_in_the_code_has_a_row' (11155822) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::outbound_rows_follow_the_registry_and_the_switches stdout ----
+
+thread 'p7_tests::outbound_rows_follow_the_registry_and_the_switches' (11155904) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns stdout ----
+
+thread 'p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns' (11155926) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+---- p7_tests::the_permissions_matrix_reads_and_writes stdout ----
+
+thread 'p7_tests::the_permissions_matrix_reads_and_writes' (11156013) panicked at crates/cortex/src/p7_tests.rs:57:57:
+called `Result::unwrap()` on an `Err` value: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+
+
+failures:
+    p7_tests::every_network_caller_in_the_code_has_a_row
+    p7_tests::every_setting_survives_a_restart
+    p7_tests::outbound_rows_follow_the_registry_and_the_switches
+    p7_tests::the_extension_pairs_saves_a_page_and_sends_chat_turns
+    p7_tests::the_permissions_matrix_reads_and_writes
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 207 filtered out; finished in 2.84s
+
+error: test failed, to rerun pass `-p cortex --bin cortex`
+EXIT 101

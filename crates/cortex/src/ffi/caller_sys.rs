@@ -545,11 +545,17 @@ mod win {
     pub fn tcp_peer_pid(_uid: u32, _peer: u16, _server: u16) -> Option<i32> {
         None
     }
+
+    /// No code-directory hash on Windows (Authenticode is not checked yet, D-104): nothing is the
+    /// app, so the app's pin (D-109) fails closed.
+    pub fn cdhash(_token: [u32; 8]) -> Option<String> {
+        None
+    }
 }
 
 #[cfg(windows)]
 pub use win::{
-    bsd, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_token_of, pids_of, sid,
+    bsd, cdhash, command, cs_flags, cwd, fd_rdev, file_meets, meets, peer_token_of, pids_of, sid,
     tcp_peer_pid, tty_name,
 };
 

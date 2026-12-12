@@ -1,0 +1,79 @@
+# Style A "Brain Edit" (spec 18 §3): the app on black, a hard view change on the beat — Anatomy,
+# Folders, Clock, Chord, Clusters 3D, Columns, Ribbon, Bubbles — and big white words between them: a
+# counter-voice that gets answered. Everything on screen is the real app on the invented demo record.
+name: brain-edit
+title: Brain Edit
+style: A
+lengthRange: [12, 22]
+formats: [9x16, 16x9]
+seed: 789998
+music:
+  seed: 7
+  bpm: 144 # 25 frames per beat at 60 fps
+  arrangement: 'build:1 drop:4 break:1 drop:2 outro:1'
+  tail: 1.0
+take:
+  clock: '2026-12-01T15:00:00Z'
+  settle: 3
+  seconds: 27
+  before:
+    - { cmd: 'view {"labels":"none"}' }
+    - { cmd: 'lens {"closed":true}' }
+    - { cmd: 'spec {"groupBy":"project"}' }
+  events:
+    - { at: 0, cmd: 'camera-set {"target":[0.15,0.55,0],"distance":6.0,"yaw":-0.5,"pitch":0.06}' }
+    - { at: 0, cmd: 'turning 0.45' }
+    - { at: 3.0, cmd: 'home' }
+    - { at: 3.0, cmd: 'turning 0' }
+    - { at: 3.0, cmd: 'form folders' }
+    - { at: 5.5, cmd: 'form clock' }
+    - { at: 8.0, cmd: 'form chord' }
+    - { at: 10.5, cmd: 'form clusters' }
+    - { at: 10.6, cmd: 'turning 0.3' }
+    - { at: 13.0, cmd: 'turning 0' }
+    - { at: 13.0, cmd: 'form columns' }
+    - { at: 15.5, cmd: 'form ribbon' }
+    - { at: 18.0, cmd: 'form spheres' }
+    - { at: 18.05, cmd: 'dims 2' }
+    - { at: 20.5, cmd: 'form anatomy' }
+    - { at: 20.6, cmd: 'turning 0.25' }
+defaults:
+  f16x9: { zoom: 1.3, focus: [0.54, 0.52] }
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+shots:
+  - { beat: 0, beats: 4, src: 0.3 }
+  - { beat: 4, beats: 2, src: 2.0, kick: true }
+  - { beat: 6, beats: 2, src: 3.6, frame: window }
+  - { beat: 8, beats: 2, src: 6.1, kick: true }
+  - { beat: 10, beats: 2, src: 8.6 }
+  - { beat: 12, beats: 2, src: 11.1, kick: true }
+  - { beat: 14, beats: 2, src: 13.6 }
+  - { beat: 16, beats: 2, src: 16.1, kick: true }
+  - { beat: 18, beats: 2, src: 18.6 }
+  - { beat: 20, beats: 4, src: 20.6 }
+  - { beat: 24, beats: 1, src: 4.6, kick: true }
+  - { beat: 25, beats: 1, src: 7.1, kick: true }
+  - { beat: 26, beats: 1, src: 9.6, kick: true }
+  - { beat: 27, beats: 1, src: 12.1 }
+  - { beat: 28, beats: 1, src: 14.6, kick: true }
+  - { beat: 29, beats: 1, src: 17.1 }
+  - { beat: 30, beats: 1, src: 19.6, frame: window }
+  - { beat: 31, beats: 1, src: 2.9, kick: true }
+  - { beat: 32, src: 23.4 }
+cards:
+  - { beat: 0, beats: 4, text: 'your AI forgets everything.', style: quote, dim: 0.45 }
+  - { beat: 4, beats: 2, text: 'not anymore.' }
+  - { beat: 8, beats: 2, text: 'every chat.' }
+  - { beat: 12, beats: 2, text: 'every fix.' }
+  - { beat: 16, beats: 2, text: 'every idea.' }
+  - { beat: 20, beats: 2, text: 'one record.' }
+  - { beat: 22, beats: 2, text: 'on your Mac.' }
+  - { beat: 28, beats: 4, text: 'remembered.', style: accent }
+end: { beat: 32, line: 'a memory for you and your AI.' }
+glitch:
+  - { beat: 6, frames: 3 }
+  - { beat: 20, frames: 4 }
+  - { beat: 24, frames: 2 }
+poster: 4.5
+caption: 'Your AI forgets everything. Not anymore. cortex keeps one record of every chat, fix and idea - on your Mac.'
+hashtags: [cortex, ai, memory, productivity, mac]

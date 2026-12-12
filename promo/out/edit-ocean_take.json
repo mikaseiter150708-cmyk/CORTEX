@@ -1,0 +1,160 @@
+{
+ "script": "promo/scripts/edit-ocean.yaml",
+ "seed": 808082,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\": \"none\", \"palette\": \"ocean\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\": \"none\", \"palette\": \"ocean\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\"})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "camera-set {\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.5,\"pitch\":0.06}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.5,\"pitch\":0.06} })"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "turning 0.45",
+   "js": "window.__cortexEngine.camera.turning = 0.45"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "home",
+   "js": "window.__cortexEngine.camera.resetToHome()"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 180,
+   "at": 3,
+   "cmd": "form spheres",
+   "js": "window.__cortexViz.getState().setForm(\"spheres\")"
+  },
+  {
+   "frame": 186,
+   "at": 3.1,
+   "cmd": "turning 0.3",
+   "js": "window.__cortexEngine.camera.turning = 0.3"
+  },
+  {
+   "frame": 330,
+   "at": 5.5,
+   "cmd": "form calendar",
+   "js": "window.__cortexViz.getState().setForm(\"calendar\")"
+  },
+  {
+   "frame": 336,
+   "at": 5.6,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 480,
+   "at": 8,
+   "cmd": "form returns",
+   "js": "window.__cortexViz.getState().setForm(\"returns\")"
+  },
+  {
+   "frame": 486,
+   "at": 8.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 630,
+   "at": 10.5,
+   "cmd": "form lifelines",
+   "js": "window.__cortexViz.getState().setForm(\"lifelines\")"
+  },
+  {
+   "frame": 636,
+   "at": 10.6,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 780,
+   "at": 13,
+   "cmd": "form flow",
+   "js": "window.__cortexViz.getState().setForm(\"flow\")"
+  },
+  {
+   "frame": 786,
+   "at": 13.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 930,
+   "at": 15.5,
+   "cmd": "form bars",
+   "js": "window.__cortexViz.getState().setForm(\"bars\")"
+  },
+  {
+   "frame": 936,
+   "at": 15.6,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 1080,
+   "at": 18,
+   "cmd": "form origins",
+   "js": "window.__cortexViz.getState().setForm(\"origins\")"
+  },
+  {
+   "frame": 1086,
+   "at": 18.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 1227,
+   "at": 20.45,
+   "cmd": "dims 3",
+   "js": "window.__cortexViz.getState().setSpec({ dims: 3 })"
+  },
+  {
+   "frame": 1230,
+   "at": 20.5,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 1236,
+   "at": 20.6,
+   "cmd": "turning 0.25",
+   "js": "window.__cortexEngine.camera.turning = 0.25"
+  }
+ ],
+ "frames": 1620,
+ "written": 1026,
+ "stepMs": {
+  "median": 2.1,
+  "p95": 7.3
+ },
+ "load1": 8.32
+}

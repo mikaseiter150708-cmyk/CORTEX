@@ -1,0 +1,94 @@
+{
+ "script": "promo/scripts/nervous-system.yaml",
+ "seed": 120120,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50337
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens {\"closed\":true}",
+   "js": "window.__cortexViz.getState().setLens({\"closed\":true})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\"})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "camera-set {\"target\":[0.25,-1.75,0],\"distance\":2.4,\"yaw\":-1.0,\"pitch\":0.28}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.25,-1.75,0],\"distance\":2.4,\"yaw\":-1.0,\"pitch\":0.28} })"
+  },
+  {
+   "frame": 3,
+   "at": 0.05,
+   "cmd": "fly 3.9 {\"target\":[0.2,-0.85,0],\"distance\":7.0,\"yaw\":-0.12,\"pitch\":0.03}",
+   "js": "(() => {\n          const e = window.__cortexEngine; const a = e.camera.state; const b = { ...a, ...{\"target\":[0.2,-0.85,0],\"distance\":7.0,\"yaw\":-0.12,\"pitch\":0.03} }; const t0 = e.simTime; const D = 3.9\n          const L = (x, y, s) => x + (y - x) * s\n          const f = () => {\n            const u = Math.min(1, (e.simTime - t0) / D); const s = u * u * (3 - 2 * u)\n            e.camera.set({ target: a.target.map((v, i) => L(v, b.target[i], s)), distance: Math.exp(L(Math.log(a.distance), Math.log(b.distance), s)),\n              yaw: L(a.yaw, b.yaw, s), pitch: L(a.pitch, b.pitch, s), fovY: a.fovY, panX: L(a.panX, b.panX, s), panY: L(a.panY, b.panY, s), roll: 0 })\n            if (u >= 1) e.frameListeners.delete(f)\n          }\n          e.frameListeners.add(f)\n        })()"
+  },
+  {
+   "frame": 240,
+   "at": 4,
+   "cmd": "fly 3.0 {\"target\":[0.15,0.75,0],\"distance\":3.9,\"yaw\":0.35,\"pitch\":0.08}",
+   "js": "(() => {\n          const e = window.__cortexEngine; const a = e.camera.state; const b = { ...a, ...{\"target\":[0.15,0.75,0],\"distance\":3.9,\"yaw\":0.35,\"pitch\":0.08} }; const t0 = e.simTime; const D = 3\n          const L = (x, y, s) => x + (y - x) * s\n          const f = () => {\n            const u = Math.min(1, (e.simTime - t0) / D); const s = u * u * (3 - 2 * u)\n            e.camera.set({ target: a.target.map((v, i) => L(v, b.target[i], s)), distance: Math.exp(L(Math.log(a.distance), Math.log(b.distance), s)),\n              yaw: L(a.yaw, b.yaw, s), pitch: L(a.pitch, b.pitch, s), fovY: a.fovY, panX: L(a.panX, b.panX, s), panY: L(a.panY, b.panY, s), roll: 0 })\n            if (u >= 1) e.frameListeners.delete(f)\n          }\n          e.frameListeners.add(f)\n        })()"
+  },
+  {
+   "frame": 420,
+   "at": 7,
+   "cmd": "fly 1.6 {\"target\":[0.2,-0.7,0],\"distance\":5.0,\"yaw\":0.15,\"pitch\":0.04}",
+   "js": "(() => {\n          const e = window.__cortexEngine; const a = e.camera.state; const b = { ...a, ...{\"target\":[0.2,-0.7,0],\"distance\":5.0,\"yaw\":0.15,\"pitch\":0.04} }; const t0 = e.simTime; const D = 1.6\n          const L = (x, y, s) => x + (y - x) * s\n          const f = () => {\n            const u = Math.min(1, (e.simTime - t0) / D); const s = u * u * (3 - 2 * u)\n            e.camera.set({ target: a.target.map((v, i) => L(v, b.target[i], s)), distance: Math.exp(L(Math.log(a.distance), Math.log(b.distance), s)),\n              yaw: L(a.yaw, b.yaw, s), pitch: L(a.pitch, b.pitch, s), fovY: a.fovY, panX: L(a.panX, b.panX, s), panY: L(a.panY, b.panY, s), roll: 0 })\n            if (u >= 1) e.frameListeners.delete(f)\n          }\n          e.frameListeners.add(f)\n        })()"
+  },
+  {
+   "frame": 432,
+   "at": 7.2,
+   "cmd": "fire render",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"render\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 462,
+   "at": 7.7,
+   "cmd": "fire replication test",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"replication test\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 492,
+   "at": 8.2,
+   "cmd": "fire merge queue",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"merge queue\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 522,
+   "at": 8.7,
+   "cmd": "fire invoice",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"invoice\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 600,
+   "at": 10,
+   "cmd": "form clusters",
+   "js": "window.__cortexViz.getState().setForm(\"clusters\")"
+  },
+  {
+   "frame": 660,
+   "at": 11,
+   "cmd": "turning 0.22",
+   "js": "window.__cortexEngine.camera.turning = 0.22"
+  }
+ ],
+ "frames": 1080,
+ "written": 786,
+ "stepMs": {
+  "median": 2.6,
+  "p95": 22.7
+ },
+ "load1": 16.62
+}

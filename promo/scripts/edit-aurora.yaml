@@ -1,0 +1,84 @@
+# Variant of style A: Aurora palette on the Graphite theme, other views (Clock, Balance, Waves, Bubbles, Seals, Grid, Shells), own track and words.
+name: edit-aurora
+title: Brain Edit · Aurora
+style: A
+lengthRange: [12, 22]
+formats: [9x16]
+seed: 808084
+music:
+  seed: 29
+  bpm: 124.13793103448276
+  arrangement: 'build:1 drop:4 break:1 drop:2 outro:1'
+  tail: 1.0
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 27
+  before:
+    - { cmd: "view {\"labels\": \"none\", \"palette\": \"aurora\", \"theme\": \"graphite\"}" }
+    - { cmd: 'lens {"closed":true}' }
+    - { cmd: 'spec {"groupBy":"project"}' }
+  events:
+    - { at: 0, cmd: "camera-set {\"target\":[0.15,0.55,0],\"distance\":6.0,\"yaw\":-0.5,\"pitch\":0.06}" }
+    - { at: 0, cmd: "turning 0.45" }
+    - { at: 3.0, cmd: "home" }
+    - { at: 3.0, cmd: "turning 0" }
+    - { at: 3.0, cmd: "form clock" }
+    - { at: 3.1, cmd: "turning 0" }
+    - { at: 5.5, cmd: "form balance" }
+    - { at: 5.6, cmd: "turning 0" }
+    - { at: 8.0, cmd: "form waves" }
+    - { at: 8.1, cmd: "turning 0" }
+    - { at: 10.5, cmd: "form spheres" }
+    - { at: 10.55, cmd: "dims 2" }
+    - { at: 10.6, cmd: "turning 0" }
+    - { at: 12.99, cmd: "dims 3" }
+    - { at: 13.0, cmd: "form seals" }
+    - { at: 13.1, cmd: "turning 0" }
+    - { at: 15.5, cmd: "form grid" }
+    - { at: 15.6, cmd: "turning 0.3" }
+    - { at: 18.0, cmd: "form shells" }
+    - { at: 18.1, cmd: "turning 0.3" }
+    - { at: 20.45, cmd: "dims 3" }
+    - { at: 20.5, cmd: "form anatomy" }
+    - { at: 20.6, cmd: "turning 0.25" }
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { zoom: 1.3, focus: [0.54, 0.52] }
+shots:
+  - { beat: 0, beats: 4, src: 0.3 }
+  - { beat: 4, beats: 2, src: 2.0, kick: true }
+  - { beat: 6, beats: 2, src: 3.6, frame: window }
+  - { beat: 8, beats: 2, src: 6.1, kick: true }
+  - { beat: 10, beats: 2, src: 8.6 }
+  - { beat: 12, beats: 2, src: 11.1, kick: true }
+  - { beat: 14, beats: 2, src: 13.6 }
+  - { beat: 16, beats: 2, src: 16.1, kick: true }
+  - { beat: 18, beats: 2, src: 18.6 }
+  - { beat: 20, beats: 4, src: 20.6 }
+  - { beat: 24, beats: 1, src: 4.6, kick: true }
+  - { beat: 25, beats: 1, src: 7.1 }
+  - { beat: 26, beats: 1, src: 9.6, kick: true }
+  - { beat: 27, beats: 1, src: 12.1 }
+  - { beat: 28, beats: 1, src: 14.6, kick: true }
+  - { beat: 29, beats: 1, src: 17.1 }
+  - { beat: 30, beats: 1, src: 19.6, kick: true }
+  - { beat: 31, beats: 1, src: 2.9, kick: true }
+  - { beat: 32, src: 23.4 }
+cards:
+  - { beat: 0, beats: 4, text: "you’re explaining it again?", style: quote, dim: 0.45 }
+  - { beat: 4, beats: 2, text: "never twice." }
+  - { beat: 8, beats: 2, text: "your rules." }
+  - { beat: 12, beats: 2, text: "your habits." }
+  - { beat: 16, beats: 2, text: "your decisions." }
+  - { beat: 20, beats: 2, text: "remembered." }
+  - { beat: 22, beats: 2, text: "for every AI." }
+  - { beat: 28, beats: 4, text: "once is enough.", style: accent }
+end: { beat: 32, line: "tell your AI once." }
+glitch:
+  - { beat: 6, frames: 3 }
+  - { beat: 20, frames: 4 }
+  - { beat: 24, frames: 2 }
+poster: 4.5
+caption: "Explaining the same thing to your AI again? Tell it once: your rules, habits and decisions stay. Real app (Graphite theme), demo record."
+hashtags: ["cortex", "ai", "aiagents", "mac"]

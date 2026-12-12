@@ -1,0 +1,67 @@
+# Style H "All in one" (spec 18 §3), adapted to what the invented demo record holds: a fast run through
+# the one app — the brain, the Pulse dashboard, a lesson, Agent Ops, the Session Spectrum, the Range
+# treemap — and back into the brain. Text: "one app. one record." (Notes, Learn, Notebook and Research
+# need more demo content in the record than it holds yet; they are not shown as empty pages.)
+name: all-in-one
+title: All in one
+style: H
+lengthRange: [12, 15]
+formats: [9x16, 16x9]
+seed: 818181
+music:
+  seed: 109
+  bpm: 136
+  arrangement: 'intro:1 build:1 drop:2 break:1 drop:1 outro:1'
+  tail: 1.2
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 3
+  seconds: 23
+  before:
+    - { cmd: 'view {"labels":"none"}' }
+    - { cmd: 'lens {"closed":true}' }
+  events:
+    - { at: 0, cmd: 'camera-set {"target":[0.15,0.55,0],"distance":6.0,"yaw":-0.6,"pitch":0.06}' }
+    - { at: 0, cmd: 'turning 0.4' }
+    - { at: 2.5, cmd: 'page pulse' }
+    - { at: 2.6, cmd: 'click Flow' }
+    - { at: 5.0, cmd: 'page you' }
+    - { at: 7.0, cmd: 'demo ops' }
+    - { at: 11.0, cmd: 'page brain' }
+    - { at: 11.05, cmd: 'demo spectrum' }
+    - { at: 15.0, cmd: 'form range' }
+    - { at: 18.0, cmd: 'form anatomy' }
+    - { at: 18.1, cmd: 'turning 0.3' }
+drift: 0.02
+defaults:
+  f9x16: { zoom: 1.12, focus: [0.54, 0.56] }
+  f16x9: { focus: [0.54, 0.52], zoom: 1.3 }
+shots:
+  - { beat: 0, beats: 4, src: 0.2 }
+  - { beat: 4, beats: 2, src: 4.3, kick: true, f9x16: { zoom: 1.6, focus: [0.62, 0.38] }, f16x9: { zoom: 1.5, focus: [0.55, 0.38] } }
+  - { beat: 6, beats: 2, src: 5.6, f9x16: { zoom: 2.2, focus: [0.45, 0.28] }, f16x9: { zoom: 1.6, focus: [0.55, 0.32] } }
+  - { beat: 8, beats: 2, src: 8.6, frame: window, kick: true }
+  - { beat: 10, beats: 2, src: 9.5, f9x16: { zoom: 1.5, focus: [0.72, 0.5] }, f16x9: { zoom: 1.3, focus: [0.54, 0.625] } }
+  - { beat: 12, beats: 2, src: 13.6, f9x16: { zoom: 1.12, focus: [0.45, 0.55] }, f16x9: { zoom: 1.3, focus: [0.5, 0.53] } }
+  - { beat: 14, beats: 2, src: 16.4, kick: true }
+  - { beat: 16, beats: 4, src: 18.6 }
+  - { beat: 20, beats: 1, src: 4.9, kick: true, f9x16: { zoom: 1.6, focus: [0.62, 0.38] }, f16x9: { zoom: 1.5, focus: [0.55, 0.38] } }
+  - { beat: 21, beats: 1, src: 10.2, f9x16: { zoom: 1.5, focus: [0.72, 0.5] }, f16x9: { zoom: 1.3, focus: [0.54, 0.625] } }
+  - { beat: 22, beats: 1, src: 14.3, kick: true, f9x16: { zoom: 1.12, focus: [0.45, 0.55] }, f16x9: { zoom: 1.3, focus: [0.5, 0.53] } }
+  - { beat: 23, beats: 1, src: 16.9 }
+  - { beat: 24, src: 19.6 }
+cards:
+  - { beat: 0, beats: 4, text: 'five apps for one brain?', style: quote, dim: 0.45 }
+  - { beat: 4, beats: 2, text: 'your pulse.' }
+  - { beat: 6, beats: 2, text: 'your lessons.' }
+  - { beat: 10, beats: 2, text: 'your agents.' }
+  - { beat: 14, beats: 2, text: 'your fields.' }
+  - { beat: 16, beats: 2, text: 'one app.' }
+  - { beat: 18, beats: 2, text: 'one record.', style: accent }
+end: { beat: 24, line: 'one app. one record. on your Mac.' }
+glitch:
+  - { beat: 8, frames: 3 }
+  - { beat: 20, frames: 2 }
+poster: 17
+caption: 'Your pulse, your lessons, your agents, your fields: one app, one record, on your Mac. Real app, demo record.'
+hashtags: [cortex, ai, productivity, secondbrain, mac]

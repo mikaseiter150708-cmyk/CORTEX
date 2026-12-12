@@ -1,0 +1,76 @@
+{
+ "source": "procedural (promo/lib/music.mjs)",
+ "seed": 53,
+ "bpm": 150,
+ "arrangement": "intro:1 build:1 drop:3 outro:1",
+ "tail": 1.2,
+ "spb": 0.4,
+ "bars": 6,
+ "beats": [
+  0,
+  0.4,
+  0.8,
+  1.2,
+  1.6,
+  2,
+  2.4,
+  2.8,
+  3.2,
+  3.6,
+  4,
+  4.4,
+  4.8,
+  5.2,
+  5.6,
+  6,
+  6.4,
+  6.8,
+  7.2,
+  7.6,
+  8,
+  8.4,
+  8.8,
+  9.2,
+  9.6
+ ],
+ "downbeats": [
+  0,
+  1.6,
+  3.2,
+  4.8,
+  6.4,
+  8,
+  9.6
+ ],
+ "sections": [
+  {
+   "kind": "intro",
+   "bar": 0,
+   "beat": 0,
+   "at": 0
+  },
+  {
+   "kind": "build",
+   "bar": 1,
+   "beat": 4,
+   "at": 1.6
+  },
+  {
+   "kind": "drop",
+   "bar": 2,
+   "beat": 8,
+   "at": 3.2
+  },
+  {
+   "kind": "outro",
+   "bar": 5,
+   "beat": 20,
+   "at": 8
+  }
+ ],
+ "loudness": {
+  "integrated": -13.9,
+  "range": 3.8,
+  "truePeak": -2.2
+ }
+}
