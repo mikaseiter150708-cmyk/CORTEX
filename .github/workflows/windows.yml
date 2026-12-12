@@ -28,8 +28,6 @@ env:
   CARGO_TERM_COLOR: never
 jobs:
   lint-test:
-    # the canvas fixtures were written in the owner's time zone; jiff reads TZ on Windows too
-    env: { TZ: Europe/Zurich }
     if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '([bundle]') }}
     runs-on: windows-latest
     timeout-minutes: 90
@@ -42,6 +40,9 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with: { shared-key: win-debug, cache-on-failure: true }
+      # the canvas fixtures count hours in the owner's time zone (SQLite's localtime reads the
+      # system's zone on Windows); the runner is thrown away after the job
+      - run: tzutil /s "W. Europe Standard Time" && tzutil /g
       - name: clippy -D warnings (Windows target, all errors listed)
         run: |
           set +e

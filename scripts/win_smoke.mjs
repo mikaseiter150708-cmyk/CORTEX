@@ -354,11 +354,35 @@ async function personSteps() {
     pr = {};
   }
   const zip = pr.path ?? pr.file;
+  const waits = /sealed tonight|seals at midnight/.test(prr.out);
   result(
     "6 proof",
-    !!zip && existsSync(zip),
-    `proof package exported for entry ${seq || "1"}`,
+    (!!zip && existsSync(zip)) || (waits ? "WAITS" : false),
+    waits
+      ? `entry ${seq}: its day block seals at 00:00 (a new record's day, as on the Mac, D-103); the installed cortex-verify checks the committed proof packages instead`
+      : `proof package exported for entry ${seq || "1"}`,
   );
+  if (!(zip && existsSync(zip))) {
+    // the proof packages of the app's tests (app/src/alive/fixtures): intact, and one changed byte is caught
+    const stranger = mkdtempSync(join(tmpdir(), "stranger-"));
+    for (const f of ["proof-reveal.zip", "proof-sealed.zip"]) {
+      cpSync(join(REPO, "app", "src", "alive", "fixtures", f), join(stranger, f));
+      const v = sh(join(PROGRAMS, "cortex-verify.exe"), [join(stranger, f)], {
+        env: { SystemRoot: process.env.SystemRoot, PATH: "" },
+      });
+      for (const l of v.out.split("\n").slice(-3)) log(`  cortex-verify ${f}: ${l}`);
+      result("6 proof", v.code === 0 || v.code === 2, `the installed cortex-verify.exe on ${f} in a stranger's folder: exit ${v.code}`);
+    }
+    const bad = readFileSync(join(stranger, "proof-reveal.zip"));
+    bad[Math.floor(bad.length / 2)] ^= 0xff;
+    writeFileSync(join(stranger, "changed.zip"), bad);
+    const c = sh(join(PROGRAMS, "cortex-verify.exe"), [join(stranger, "changed.zip")], {
+      env: { SystemRoot: process.env.SystemRoot, PATH: "" },
+    });
+    log(`  cortex-verify changed.zip: ${c.out.split("\n").slice(-1)[0]}`);
+    result("6 proof", c.code !== 0 && c.code !== 2, `a package with one changed byte is refused: exit ${c.code}`);
+    rmSync(stranger, { recursive: true, force: true });
+  }
   if (zip && existsSync(zip)) {
     const stranger = mkdtempSync(join(tmpdir(), "stranger-"));
     cpSync(zip, join(stranger, "proof.zip"));
@@ -380,7 +404,9 @@ async function views() {
   log("--- 7 every view headless, console errors counted");
   // the onboarding, done in the window in real life
   const ob = await uds("PUT", "/api/settings/onboarding.completed_at", { value: Date.now() });
-  log(`onboarding marked done: ${ob.status}`);
+  // the Set-Up screen's version (app/src/setup/store.ts SETUP_VERSION), done in the window in real life
+  const su = await uds("PUT", "/api/settings/setup.completed_version", { value: "0.4.0" });
+  log(`onboarding and Set Up marked done: ${ob.status}, ${su.status}`);
   const vite = spawn(
     process.execPath,
     [join(REPO, "app", "node_modules", "vite", "bin", "vite.js"), "--port", String(UI_PORT), "--strictPort"],
@@ -492,6 +518,8 @@ async function views() {
     const pages = await js(
       `[...document.querySelectorAll('nav[aria-label=Main] button')].map((b) => b.getAttribute('aria-label') || b.innerText.trim()).filter(Boolean)`,
     );
+    if (!pages?.length)
+      log(`no main navigation; the page shows: ${String(await js("document.body.innerText")).replace(/\s+/g, " ").slice(0, 240)}`);
     const opened = [];
     for (const label of pages ?? []) {
       where = `page ${label}`;

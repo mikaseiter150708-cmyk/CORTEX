@@ -1,0 +1,294 @@
+# Windows run 8 (ci/p7-win, f9db80a): cargo test --workspace on windows-latest — test binaries, results and the failures in full; the per-test ok lines left out
+     Running unittests src\main.rs (target\debug\build\cortex/68893c9e6b7f8b25\out\cortex-68893c9e6b7f8b25.exe)
+test answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references ... FAILED
+test p7_tests::every_network_caller_in_the_code_has_a_row ... FAILED
+test setup_api::tests::detect_preview_apply_and_remove_stay_in_the_invented_home ... FAILED
+failures:
+
+---- answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references stdout ----
+
+thread 'answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references' (2272) panicked at crates\cortex\src\tests\answers_b_fixture.rs:751:5:
+the committed snapshot is not what viz::snapshot gives for the fixture record
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- p7_tests::every_network_caller_in_the_code_has_a_row stdout ----
+
+thread 'p7_tests::every_network_caller_in_the_code_has_a_row' (6408) panicked at crates\cortex\src\p7_tests.rs:372:17:
+crates/cortex/src/ffi/caller_sys.rs opens a connection but has no row in What can leave this Mac
+
+---- setup_api::tests::detect_preview_apply_and_remove_stay_in_the_invented_home stdout ----
+
+thread 'setup_api::tests::detect_preview_apply_and_remove_stay_in_the_invented_home' (7856) panicked at crates\cortex\src\setup_api.rs:744:9:
+assertion failed: after["mcpServers"]["cortex"]["command"].as_str().unwrap().ends_with("/bin/cortex")
+
+
+failures:
+    answers_b_api::fixture::fixture_matches_the_record_and_its_sql_references
+    p7_tests::every_network_caller_in_the_code_has_a_row
+    setup_api::tests::detect_preview_apply_and_remove_stay_in_the_invented_home
+
+test result: FAILED. 124 passed; 3 failed; 3 ignored; 0 measured; 0 filtered out; finished in 48.26s
+test result: FAILED. 124 passed; 3 failed; 3 ignored; 0 measured; 0 filtered out; finished in 48.26s
+error: test failed, to rerun pass `-p cortex --bin cortex`
+     Running tests\audit_script.rs (target\debug\build\cortex/cb1f695deba6cbad\out\audit_script-cb1f695deba6cbad.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
+     Running tests\hooks_cli.rs (target\debug\build\cortex/20fc69ba20378386\out\hooks_cli-20fc69ba20378386.exe)
+test installer_round_trip_on_an_invented_settings_file ... FAILED
+failures:
+
+---- installer_round_trip_on_an_invented_settings_file stdout ----
+
+thread 'installer_round_trip_on_an_invented_settings_file' (1080) panicked at crates\cortex\tests\hooks_cli.rs:496:5:
+assertion `left == right` failed: {"settings":"\\\\?\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ckid8iOQt\\home\\.claude\\settings.json","bin":"D:\\a\\CORTEX\\CORTEX\\target\\debug\\cortex.exe","exists":true,"events":[{"event":"session-start","state":"missing","optional":false},{"event":"prompt","state":"missing","optional":false},{"event":"pre-tool","state":"missing","optional":true},{"event":"stop","state":"missing","optional":false},{"event":"session-end","state":"missing","optional":false}],"ok":false,"warnings":[],"block":{"hooks":{"SessionStart":[{"matcher":"startup|resume|clear|compact","hooks":[{"type":"command","command":"\"D:\\a\\CORTEX\\CORTEX\\target\\debug\\cortex.exe\" hook session-start","timeout":5}]}],"UserPromptSubmit":[{"hooks":[{"type":"command","command":"\"D:\\a\\CORTEX\\CORTEX\\target\\debug\\cortex.exe\" hook prompt","timeout":3}]}],"Stop":[{"hooks":[{"type":"command","command":"\"D:\\a\\CORTEX\\CORTEX\\target\\debug\\cortex.exe\" hook stop","timeout":2}]}],"SessionEnd":[{"hooks":[{"type":"command","command":"\"D:\\a\\CORTEX\\CORTEX\\target\\debug\\cortex.exe\" hook session-end","timeout":5}]}]}}}
+  left: Bool(false)
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    installer_round_trip_on_an_invented_settings_file
+
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
+error: test failed, to rerun pass `-p cortex --test hooks_cli`
+     Running tests\mcp_bridges.rs (target\debug\build\cortex/451481958447790a\out\mcp_bridges-451481958447790a.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\phase4_e2e.rs (target\debug\build\cortex/3110e3b8efcfc2db\out\phase4_e2e-3110e3b8efcfc2db.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\build\cortex-ai/66aab0d348a39624\out\cortex_ai-66aab0d348a39624.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\main.rs (target\debug\build\cortex-app/a6d60eff45fb6b28\out\cortex_app-a6d60eff45fb6b28.exe)
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running unittests src\lib.rs (target\debug\build\cortex-core/58e37611898e03c3\out\cortex_core-58e37611898e03c3.exe)
+test result: ok. 510 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.25s
+     Running tests\acceptance.rs (target\debug\build\cortex-core/b902234b78ed1093\out\acceptance-b902234b78ed1093.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\alive.rs (target\debug\build\cortex-core/9b39ae2a0f537739\out\alive-9b39ae2a0f537739.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.57s
+     Running tests\alive_b.rs (target\debug\build\cortex-core/6311f97a16519f46\out\alive_b-6311f97a16519f46.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.67s
+     Running tests\alive_eval.rs (target\debug\build\cortex-core/bdeba817193f4736\out\alive_eval-bdeba817193f4736.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.53s
+     Running tests\alive_proof_fixture.rs (target\debug\build\cortex-core/3abc934b377b883a\out\alive_proof_fixture-3abc934b377b883a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\anatomy_assignment.rs (target\debug\build\cortex-core/4f756b4361e24fd4\out\anatomy_assignment-4f756b4361e24fd4.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+     Running tests\answers_reference.rs (target\debug\build\cortex-core/9df912b1a797cbfd\out\answers_reference-9df912b1a797cbfd.exe)
+test every_number_of_the_first_nine_answers_comes_from_sql ... FAILED
+failures:
+
+---- every_number_of_the_first_nine_answers_comes_from_sql stdout ----
+
+thread 'every_number_of_the_first_nine_answers_comes_from_sql' (9140) panicked at crates\cortex-core\tests\answers_reference.rs:759:5:
+assertion `left == right` failed: app/src/canvas/answers/fixture/ref.json is not what SQL says (CORTEX_WRITE_ANSWERS_FIXTURE=1)
+  left: Object {"now": Number(1795348800000), "stream": Object {"space": String("Building"), "n": Number(102), "total": Number(172), "pct": Number(59)}, "space_counts": Object {"Building": Number(1440), "Business": Number(173), "Home": Number(47), "Medical": Number(174), "Money": Number(231), "Not in a space": Number(175), "Resume": Number(132), "Writing": Number(621)}, "flow": Object {"space": String("Building"), "project": String("atlas"), "n": Number(486), "kind": String("answer")}, "chord": Object {"a": String("you"), "b": String("the AI"), "n": Number(2404), "groups": Number(3)}, "speaker_counts": Object {"the AI": Number(1300), "tools": Number(256), "you": Number(1437)}, "clock": Object {"around": String("hour"), "slot": Number(21), "n": Number(400), "space": String("Building"), "slot2": Number(21), "n2": Number(185)}, "hour_counts": Array [Number(77), Number(24), Number(0), Number(0), Number(0), Number(0), Number(0), Number(19), Number(92), Number(111), Number(96), Number(72), Number(128), Number(194), Number(54), Number(89), Number(158), Number(229), Number(274), Number(189), Number(332), Number(400), Number(280), Number(175)], "clock_weekday": Object {"around": String("weekday"), "slot": Number(4), "n": Number(646), "space": String("Building"), "slot2": Number(4), "n2": Number(383)}, "clock_month": Object {"around": String("month"), "slot": Number(5), "n": Number(539), "space": String("Building"), "slot2": Number(3), "n2": Number(316)}, "calendar": Object {"d": Number(101), "k": Number(5), "end": Number(20782), "first": Number(20514)}, "calendar_cells": Number(101), "returns": Object {"topic": String("sync"), "k": Number(7), "gap": Number(32), "source": String("entities")}, "lifelines": Object {"n": Number(9), "p": String("atlas"), "months": Number(9), "days": Number(265), "m": Number(3)}, "project_counts": Object {"atlas": Number(516), "harbor": Number(13), "kiln": Number(340), "lantern": Number(71), "orbit": Number(113), "pebble": Number(19), "quill": Number(56), "sundial": Number(60), "tidepool": Number(341)}, "balance": Object {"pct": Number(25.779758115849777), "you": Number(17820), "total": Number(69124), "space": String("Resume"), "ratio": Number(3.2)}, "waves": Object {"phases": Number(1), "kind": String("praise"), "period": Number(101), "month": Number(4), "peak": Number(0.33285816772414406)}}
+ right: Object {"now": Number(1795348800000), "stream": Object {"space": String("Building"), "n": Number(102), "total": Number(172), "pct": Number(59)}, "space_counts": Object {"Building": Number(1440), "Business": Number(173), "Home": Number(47), "Medical": Number(174), "Money": Number(231), "Not in a space": Number(175), "Resume": Number(132), "Writing": Number(621)}, "flow": Object {"space": String("Building"), "project": String("atlas"), "n": Number(486), "kind": String("answer")}, "chord": Object {"a": String("you"), "b": String("the AI"), "n": Number(2404), "groups": Number(3)}, "speaker_counts": Object {"the AI": Number(1300), "tools": Number(256), "you": Number(1437)}, "clock": Object {"around": String("hour"), "slot": Number(19), "n": Number(366), "space": String("Building"), "slot2": Number(18), "n2": Number(170)}, "hour_counts": Array [Number(0), Number(0), Number(0), Number(0), Number(0), Number(19), Number(69), Number(124), Number(106), Number(72), Number(125), Number(171), Number(80), Number(42), Number(166), Number(203), Number(298), Number(194), Number(357), Number(366), Number(259), Number(140), Number(119), Number(83)], "clock_weekday": Object {"around": String("weekday"), "slot": Number(4), "n": Number(669), "space": String("Building"), "slot2": Number(4), "n2": Number(390)}, "clock_month": Object {"around": String("month"), "slot": Number(5), "n": Number(539), "space": String("Building"), "slot2": Number(3), "n2": Number(316)}, "calendar": Object {"d": Number(101), "k": Number(5), "end": Number(20782), "first": Number(20514)}, "calendar_cells": Number(101), "returns": Object {"topic": String("sync"), "k": Number(7), "gap": Number(32), "source": String("entities")}, "lifelines": Object {"n": Number(9), "p": String("atlas"), "months": Number(9), "days": Number(265), "m": Number(3)}, "project_counts": Object {"atlas": Number(516), "harbor": Number(13), "kiln": Number(340), "lantern": Number(71), "orbit": Number(113), "pebble": Number(19), "quill": Number(56), "sundial": Number(60), "tidepool": Number(341)}, "balance": Object {"pct": Number(25.779758115849777), "you": Number(17820), "total": Number(69124), "space": String("Resume"), "ratio": Number(3.2)}, "waves": Object {"phases": Number(1), "kind": String("praise"), "period": Number(101), "month": Number(4), "peak": Number(0.33285816772414406)}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_number_of_the_first_nine_answers_comes_from_sql
+
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.75s
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.75s
+error: test failed, to rerun pass `-p cortex-core --test answers_reference`
+     Running tests\builtin.rs (target\debug\build\cortex-core/3087bc4befc3b99a\out\builtin-3087bc4befc3b99a.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\camera_bookmarks.rs (target\debug\build\cortex-core/dfcd503bacbcbc9e\out\camera_bookmarks-dfcd503bacbcbc9e.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+     Running tests\carry_over.rs (target\debug\build\cortex-core/a9ac4d01718f7988\out\carry_over-a9ac4d01718f7988.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.75s
+     Running tests\chunks.rs (target\debug\build\cortex-core/f9aa254aee2eba4a\out\chunks-f9aa254aee2eba4a.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+     Running tests\classify.rs (target\debug\build\cortex-core/1b41b6a905a0b977\out\classify-1b41b6a905a0b977.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.42s
+     Running tests\classify_gold.rs (target\debug\build\cortex-core/d657d3df86fc5216\out\classify_gold-d657d3df86fc5216.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests\decisions.rs (target\debug\build\cortex-core/7881d5de9de50a97\out\decisions-7881d5de9de50a97.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.52s
+     Running tests\directions_view.rs (target\debug\build\cortex-core/f33d6c28694d392b\out\directions_view-f33d6c28694d392b.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.65s
+     Running tests\echo_rule.rs (target\debug\build\cortex-core/ebaeccce77fe738d\out\echo_rule-ebaeccce77fe738d.exe)
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.87s
+     Running tests\embed.rs (target\debug\build\cortex-core/a85bf8624c354781\out\embed-a85bf8624c354781.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.85s
+     Running tests\exclude.rs (target\debug\build\cortex-core/fd0f68c7187905ee\out\exclude-fd0f68c7187905ee.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.32s
+     Running tests\facts.rs (target\debug\build\cortex-core/4d6f40bad8ad27c1\out\facts-4d6f40bad8ad27c1.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.45s
+     Running tests\facts_gold.rs (target\debug\build\cortex-core/7b18f2d5910accf4\out\facts_gold-7b18f2d5910accf4.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.48s
+     Running tests\fill_model.rs (target\debug\build\cortex-core/0dc340e6bd13731a\out\fill_model-0dc340e6bd13731a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+     Running tests\folders.rs (target\debug\build\cortex-core/a71089f9750d799a\out\folders-a71089f9750d799a.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.64s
+     Running tests\forget.rs (target\debug\build\cortex-core/cd15877ea1023716\out\forget-cd15877ea1023716.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+     Running tests\hub.rs (target\debug\build\cortex-core/66bd3138d490d143\out\hub-66bd3138d490d143.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.76s
+     Running tests\import.rs (target\debug\build\cortex-core/a4192ef34d7a0655\out\import-a4192ef34d7a0655.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.19s
+     Running tests\import_ai_cli.rs (target\debug\build\cortex-core/23e0a3939cd148ea\out\import_ai_cli-23e0a3939cd148ea.exe)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.05s
+     Running tests\import_ai_exports.rs (target\debug\build\cortex-core/5a09c9d1e44acc44\out\import_ai_exports-5a09c9d1e44acc44.exe)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.59s
+     Running tests\import_files.rs (target\debug\build\cortex-core/b915852dcd29223f\out\import_files-b915852dcd29223f.exe)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.35s
+     Running tests\import_streaming.rs (target\debug\build\cortex-core/27eeaa4a8cf941cf\out\import_streaming-27eeaa4a8cf941cf.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.94s
+     Running tests\import_tools.rs (target\debug\build\cortex-core/d52c17839eb47d7c\out\import_tools-d52c17839eb47d7c.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.45s
+     Running tests\labviews.rs (target\debug\build\cortex-core/f46ae79f4f13f75a\out\labviews-f46ae79f4f13f75a.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.98s
+     Running tests\learn.rs (target\debug\build\cortex-core/87f9156045b1a5b7\out\learn-87f9156045b1a5b7.exe)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 198.36s
+     Running tests\learn_sched.rs (target\debug\build\cortex-core/f48ea8885cf59d84\out\learn_sched-f48ea8885cf59d84.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\learn_schema.rs (target\debug\build\cortex-core/aa4a59adaa8cc3c7\out\learn_schema-aa4a59adaa8cc3c7.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+     Running tests\learn_seed.rs (target\debug\build\cortex-core/03e4614be84ada45\out\learn_seed-03e4614be84ada45.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ledger.rs (target\debug\build\cortex-core/83470c45886bb923\out\ledger-83470c45886bb923.exe)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.62s
+     Running tests\ledger_view.rs (target\debug\build\cortex-core/52b222db7f5ac7e4\out\ledger_view-52b222db7f5ac7e4.exe)
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.09s
+     Running tests\lessons.rs (target\debug\build\cortex-core/233e888f68befcd1\out\lessons-233e888f68befcd1.exe)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.57s
+     Running tests\lessons_gold.rs (target\debug\build\cortex-core/514b50d51965cbb6\out\lessons_gold-514b50d51965cbb6.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.79s
+     Running tests\llm.rs (target\debug\build\cortex-core/217a63b2be9a4991\out\llm-217a63b2be9a4991.exe)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.16s
+     Running tests\memory_view.rs (target\debug\build\cortex-core/bf678951d4600412\out\memory_view-bf678951d4600412.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.58s
+     Running tests\notebooks.rs (target\debug\build\cortex-core/e152f28ca419362b\out\notebooks-e152f28ca419362b.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.44s
+     Running tests\notes.rs (target\debug\build\cortex-core/4651bbb3f580e2f2\out\notes-4651bbb3f580e2f2.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.42s
+     Running tests\p6b_activity.rs (target\debug\build\cortex-core/6545d876b2295118\out\p6b_activity-6545d876b2295118.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.03s
+     Running tests\p6b_council.rs (target\debug\build\cortex-core/8be9bfeb668f9ecc\out\p6b_council-8be9bfeb668f9ecc.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.00s
+     Running tests\p6b_range.rs (target\debug\build\cortex-core/050dc81ddbcbc452\out\p6b_range-050dc81ddbcbc452.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.78s
+     Running tests\p6b_swarm.rs (target\debug\build\cortex-core/076316b84dbf0cbc\out\p6b_swarm-076316b84dbf0cbc.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+     Running tests\p6l_imap.rs (target\debug\build\cortex-core/b964d9919898e452\out\p6l_imap-b964d9919898e452.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+     Running tests\phase3_acceptance.rs (target\debug\build\cortex-core/ba9ca5f9afe17c5d\out\phase3_acceptance-ba9ca5f9afe17c5d.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.85s
+     Running tests\plugins.rs (target\debug\build\cortex-core/628ed283bb172e30\out\plugins-628ed283bb172e30.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\predictions.rs (target\debug\build\cortex-core/21ed36a0c6a04653\out\predictions-21ed36a0c6a04653.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.92s
+     Running tests\preserve_backup.rs (target\debug\build\cortex-core/ce227e30ada8cfd8\out\preserve_backup-ce227e30ada8cfd8.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.91s
+     Running tests\pulse.rs (target\debug\build\cortex-core/6d0e873e7fefd72d\out\pulse-6d0e873e7fefd72d.exe)
+test result: ok. 13 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 22.12s
+     Running tests\range.rs (target\debug\build\cortex-core/cb538c916f7454ba\out\range-cb538c916f7454ba.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.61s
+     Running tests\range_schema.rs (target\debug\build\cortex-core/fbc8eb2b8a3fa4f1\out\range_schema-fbc8eb2b8a3fa4f1.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+     Running tests\reader.rs (target\debug\build\cortex-core/26c10d6ba10fb77f\out\reader-26c10d6ba10fb77f.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.67s
+     Running tests\recall.rs (target\debug\build\cortex-core/8e9723c82c016a56\out\recall-8e9723c82c016a56.exe)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.09s
+     Running tests\recall_p95.rs (target\debug\build\cortex-core/9656a610e14914eb\out\recall_p95-9656a610e14914eb.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\registry.rs (target\debug\build\cortex-core/a468270727c531f4\out\registry-a468270727c531f4.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.78s
+     Running tests\research.rs (target\debug\build\cortex-core/d7b2b7c10fd3edf5\out\research-d7b2b7c10fd3edf5.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.71s
+     Running tests\schemas.rs (target\debug\build\cortex-core/42367d62acef986e\out\schemas-42367d62acef986e.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.73s
+     Running tests\sniff.rs (target\debug\build\cortex-core/6ad65a03718f11d4\out\sniff-6ad65a03718f11d4.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\spaces_view.rs (target\debug\build\cortex-core/0484db5d9965009d\out\spaces_view-0484db5d9965009d.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.86s
+     Running tests\stamp_proof.rs (target\debug\build\cortex-core/50c97c623c6d49fa\out\stamp_proof-50c97c623c6d49fa.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+     Running tests\studio.rs (target\debug\build\cortex-core/888a9a8e7b19afb7\out\studio-888a9a8e7b19afb7.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.14s
+     Running tests\superset.rs (target\debug\build\cortex-core/55f6f529684eccb4\out\superset-55f6f529684eccb4.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.82s
+     Running tests\superset_seed.rs (target\debug\build\cortex-core/fc66c803913435a8\out\superset_seed-fc66c803913435a8.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\tables.rs (target\debug\build\cortex-core/9671f5d51c7cbfd0\out\tables-9671f5d51c7cbfd0.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.62s
+     Running tests\v1_bridge.rs (target\debug\build\cortex-core/dcf99411a528c15b\out\v1_bridge-dcf99411a528c15b.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.74s
+     Running tests\witness_schema.rs (target\debug\build\cortex-core/03bb39ffae89ee0b\out\witness_schema-03bb39ffae89ee0b.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running unittests src\lib.rs (target\debug\build\cortex-demo/5201636e5c0f5966\out\cortex_demo-5201636e5c0f5966.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+     Running unittests src\main.rs (target\debug\build\cortex-demo/3d2f9441d4cb6377\out\cortex_demo-3d2f9441d4cb6377.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\build\cortex-llm/cee261f3a758a2c3\out\cortex_llm-cee261f3a758a2c3.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\main.rs (target\debug\build\cortex-llm/52e67a1b786dc5d2\out\cortex_llm-52e67a1b786dc5d2.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\helper.rs (target\debug\build\cortex-llm/6ba795f85ff4a878\out\helper-6ba795f85ff4a878.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\build\cortex-mcp/fafa3f00795d654f\out\cortex_mcp-fafa3f00795d654f.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\build\cortex-proxy/cb150dad90e9959f\out\cortex_proxy-cb150dad90e9959f.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (target\debug\build\cortex-sys/b9e9e6a3805afe01\out\cortex_sys-b9e9e6a3805afe01.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src\lib.rs (target\debug\build\cortex-tools/12603101168bb815\out\cortex_tools-12603101168bb815.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\config_writers.rs (target\debug\build\cortex-tools/53f92524963cdfbf\out\config_writers-53f92524963cdfbf.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\contract.rs (target\debug\build\cortex-tools/63cb02b2c9b2a703\out\contract-63cb02b2c9b2a703.exe)
+test every_tool_answers_its_contract ... FAILED
+test prove_writes_a_package_for_a_sealed_day ... FAILED
+test undo_and_edits_never_touch_the_persons_words ... FAILED
+failures:
+
+---- every_tool_answers_its_contract stdout ----
+
+thread 'every_tool_answers_its_contract' (2332) panicked at crates\cortex-tools\tests\contract.rs:292:69:
+prove {"entry_id":"2","out_dir":"\\\\?\\D:\\a\\CORTEX\\CORTEX\\target\\mc-tests\\cfRyrFo\\proofs"}: PATH_NOT_ALLOWED: this path is outside the places CORTEX may read or write
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- prove_writes_a_package_for_a_sealed_day stdout ----
+
+thread 'prove_writes_a_package_for_a_sealed_day' (9140) panicked at crates\cortex-tools\tests\contract.rs:292:69:
+prove {"entry_id":"rec_01M9NXPWQT96P4R2B8ZH3MNN3V","out_dir":"\\\\?\\D:\\a\\CORTEX\\CORTEX\\target\\mc-tests\\cieq3cy\\p"}: PATH_NOT_ALLOWED: this path is outside the places CORTEX may read or write
+
+---- undo_and_edits_never_touch_the_persons_words stdout ----
+
+thread 'undo_and_edits_never_touch_the_persons_words' (848) panicked at crates\cortex-tools\tests\contract.rs:292:69:
+prove {"entry_id":"seq_2","out_dir":"\\\\?\\D:\\a\\CORTEX\\CORTEX\\target\\mc-tests\\c3XQmQj\\p"}: PATH_NOT_ALLOWED: this path is outside the places CORTEX may read or write
+
+
+failures:
+    every_tool_answers_its_contract
+    prove_writes_a_package_for_a_sealed_day
+    undo_and_edits_never_touch_the_persons_words
+
+test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.04s
+test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.04s
+error: test failed, to rerun pass `-p cortex-tools --test contract`
+     Running unittests src\lib.rs (target\debug\build\cortex-verify/1b3c2d25844d32c5\out\cortex_verify-1b3c2d25844d32c5.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src\main.rs (target\debug\build\cortex-verify/8b2f7bbb638ca494\out\cortex_verify-8b2f7bbb638ca494.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\package.rs (target\debug\build\cortex-verify/e49258f7b156d350\out\package-e49258f7b156d350.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+     Running tests\stamps.rs (target\debug\build\cortex-verify/6e0bf0fb65c18faa\out\stamps-6e0bf0fb65c18faa.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.94s
+     Running tests\vectors.rs (target\debug\build\cortex-verify/5beb1b5c7cee3794\out\vectors-5beb1b5c7cee3794.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.97s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: 4 targets failed:
+exit=101
+
+totals: 1336 passed, 8 failed, 13 ignored
