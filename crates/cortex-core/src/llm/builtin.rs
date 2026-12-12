@@ -24,7 +24,6 @@ use super::provider::{Caps, LlmRequest, LlmResponse, Provider, ProviderError, St
 use crate::ingest::chunk::Tokens;
 use cortex_llm::proto::{self, Reply, Request, StopReason, Turn};
 use std::io::{BufRead, BufReader, ErrorKind, Write};
-use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
@@ -159,10 +158,22 @@ pub struct Loaded {
     pub load_ms: u64,
 }
 
+/// What the service writes requests to: one end of a socket pair on the Mac, the helper's
+/// standard input on Windows (D-104).
+#[cfg(unix)]
+type ToHelper = std::os::unix::net::UnixStream;
+#[cfg(windows)]
+type ToHelper = std::process::ChildStdin;
+/// What the service reads replies from: the same socket, or the helper's standard output.
+#[cfg(unix)]
+type FromHelper = std::os::unix::net::UnixStream;
+#[cfg(windows)]
+type FromHelper = std::process::ChildStdout;
+
 struct Running {
     child: Child,
-    writer: UnixStream,
-    reader: BufReader<UnixStream>,
+    writer: ToHelper,
+    reader: BufReader<FromHelper>,
     next_id: u64,
     loaded: Loaded,
 }
@@ -172,6 +183,7 @@ impl Running {
         let _ = self
             .writer
             .write_all(proto::line(&Request::Shutdown).as_bytes());
+        #[cfg(unix)]
         let _ = self.writer.shutdown(std::net::Shutdown::Both);
         // a short grace, then the hard way
         for _ in 0..20 {
@@ -368,8 +380,9 @@ impl Helper {
     }
 
     fn spawn(&self) -> Result<Running, StartError> {
-        let (ours, theirs) =
-            UnixStream::pair().map_err(|e| StartError::Failed(e.kind().to_string()))?;
+        #[cfg(unix)]
+        let (ours, theirs) = std::os::unix::net::UnixStream::pair()
+            .map_err(|e| StartError::Failed(e.kind().to_string()))?;
         let s = &self.spec;
         let mut cmd = Command::new(&s.program);
         cmd.arg("--model")
@@ -387,23 +400,48 @@ impl Helper {
         if s.kv_q8 {
             cmd.arg("--kv-q8");
         }
-        cmd.args(&s.extra_args)
-            .env_clear()
-            .env("PATH", "/usr/bin:/bin")
-            .envs(s.env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
+        cmd.args(&s.extra_args).env_clear();
+        #[cfg(unix)]
+        cmd.env("PATH", "/usr/bin:/bin")
             .stdin(Stdio::from(std::os::fd::OwnedFd::from(theirs)))
-            .stdout(Stdio::null())
+            .stdout(Stdio::null());
+        #[cfg(windows)]
+        {
+            // the system folder only; the DLLs of Windows need SystemRoot
+            if let Some(root) = std::env::var_os("SystemRoot") {
+                cmd.env("PATH", std::path::Path::new(&root).join("System32"))
+                    .env("SystemRoot", root);
+            }
+            cmd.stdin(Stdio::piped()).stdout(Stdio::piped());
+        }
+        cmd.envs(s.env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
             .stderr(Stdio::null());
-        let child = cmd
+        #[allow(
+            unused_mut,
+            reason = "the Windows build takes the pipes out of the child"
+        )]
+        let mut child = cmd
             .spawn()
             .map_err(|e| StartError::Failed(e.kind().to_string()))?;
-        let reader = ours
-            .try_clone()
-            .map_err(|e| StartError::Failed(e.kind().to_string()))?;
-        let _ = reader.set_read_timeout(Some(Duration::from_secs(300)));
+        #[cfg(unix)]
+        let (writer, reader) = {
+            let reader = ours
+                .try_clone()
+                .map_err(|e| StartError::Failed(e.kind().to_string()))?;
+            let _ = reader.set_read_timeout(Some(Duration::from_secs(300)));
+            (ours, reader)
+        };
+        #[cfg(windows)]
+        let (writer, reader) = match (child.stdin.take(), child.stdout.take()) {
+            (Some(w), Some(r)) => (w, r),
+            _ => {
+                let _ = child.kill();
+                return Err(StartError::Failed("no_pipes".into()));
+            }
+        };
         let mut run = Running {
             child,
-            writer: ours,
+            writer,
             reader: BufReader::new(reader),
             next_id: 1,
             loaded: Loaded::default(),
@@ -511,13 +549,13 @@ impl Drop for Helper {
 
 /// End a helper by pid (only while a request holds the lock).
 fn terminate(pid: u32) {
-    let Ok(pid) = libc::pid_t::try_from(pid) else {
+    let Ok(pid) = i32::try_from(pid) else {
         return;
     };
     sys::kill(pid);
 }
 
-fn read_reply(r: &mut BufReader<UnixStream>) -> Result<Reply, String> {
+fn read_reply(r: &mut impl BufRead) -> Result<Reply, String> {
     let mut line = String::new();
     loop {
         match r.read_line(&mut line) {

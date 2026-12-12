@@ -706,11 +706,10 @@ impl Db {
 
 /// Files of the database get mode 600.
 fn restrict_files(path: &Path) {
-    use std::os::unix::fs::PermissionsExt;
     for suffix in ["", "-wal", "-shm"] {
         let p = PathBuf::from(format!("{}{suffix}", path.display()));
         if p.exists() {
-            let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
+            let _ = cortex_sys::rights::private_file(&p);
         }
     }
 }
@@ -762,6 +761,7 @@ pub fn rekey_file(path: &Path, old: &[u8; 32], new: &[u8; 32]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use std::os::unix::fs::{FileExt, MetadataExt};
 
     const KEY: [u8; 32] = [7u8; 32];
@@ -929,6 +929,7 @@ mod tests {
 
     /// Files this process holds open that have no name any more (how `SQLite` keeps temporary
     /// files) and contain `needle`.
+    #[cfg(unix)]
     fn unlinked_files_with(needle: &[u8]) -> usize {
         let mut found = 0;
         for fd in 3..1024 {
@@ -957,6 +958,8 @@ mod tests {
     /// Why `temp_store` is not `FILE` although 20 §3.2 names it: `SQLCipher` encrypts the
     /// database file, not what `SQLite` puts into temporary files. A sort that does not fit into
     /// memory then writes the text of the record to disk in the clear.
+    // reads this process's open files through /dev/fd (Unix only)
+    #[cfg(unix)]
     #[test]
     fn temp_store_file_would_write_plain_text() {
         const MARK: &str = "ZQ-PLAIN-TEXT-OF-THE-RECORD-QZ";

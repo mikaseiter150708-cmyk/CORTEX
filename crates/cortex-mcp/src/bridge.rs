@@ -7,10 +7,10 @@
 //! repeats the client's `initialize` on the new connection and sends
 //! `notifications/tools/list_changed` so the client refreshes.
 
+use cortex_sys::link::LocalStream;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -33,8 +33,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 /// Open the upgraded connection; returns the stream positioned after the `101` head.
-pub fn connect(sock: &Path, o: &Options) -> std::io::Result<UnixStream> {
-    let mut s = UnixStream::connect(sock)?;
+pub fn connect(sock: &Path, o: &Options) -> std::io::Result<LocalStream> {
+    let mut s = cortex_sys::link::connect(sock)?;
     let head = format!(
         "POST /mcp/bridge HTTP/1.1\r\nHost: cortex\r\nConnection: Upgrade\r\nUpgrade: cortex-mcp\r\nx-cortex-bridge: stdio\r\nx-cortex-peer-pid: {}\r\nx-cortex-client-hint: {}\r\nContent-Length: 0\r\n\r\n",
         o.peer_pid.unwrap_or(0),
@@ -100,7 +100,7 @@ pub fn run<I: Read + Send + 'static, O: Write + Send + 'static>(
             None
         }
     };
-    let writer: Arc<Mutex<Option<UnixStream>>> =
+    let writer: Arc<Mutex<Option<LocalStream>>> =
         Arc::new(Mutex::new(conn.as_ref().and_then(|c| c.try_clone().ok())));
     // stdin → socket
     let input = {
@@ -157,7 +157,7 @@ pub fn run<I: Read + Send + 'static, O: Write + Send + 'static>(
                 }
                 lock(&shared).done = true;
                 if let Some(s) = lock(&writer).as_ref() {
-                    let _ = s.shutdown(std::net::Shutdown::Both);
+                    s.shutdown();
                 }
             })
     };

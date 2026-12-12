@@ -353,7 +353,7 @@ fn parse_answer(raw: &[u8]) -> Option<(u16, Value)> {
 impl Service for Socket {
     fn call(&self, method: &str, path: &str, body: &Value) -> Option<(u16, Value)> {
         use std::io::{Read as _, Write as _};
-        let mut s = std::os::unix::net::UnixStream::connect(&self.path).ok()?;
+        let mut s = cortex_sys::link::connect(&self.path).ok()?;
         let wait = Some(std::time::Duration::from_secs(10));
         s.set_read_timeout(wait).ok()?;
         s.set_write_timeout(wait).ok()?;

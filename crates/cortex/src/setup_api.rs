@@ -416,6 +416,32 @@ async fn command(AxState(s): St, headers: HeaderMap) -> ApiResult<Json<Value>> {
             let (home, _) = base(&s);
             let home = home.ok_or_else(no_home)?;
             let stable = crate::hooks_install::default_bin(s.home());
+            command_link(&home, &stable)
+        })
+        .await?,
+    ))
+}
+
+/// Windows (D-104): no links; the installer's folder holds `cortex.exe`, and the answer says
+/// whether that folder is on the PATH.
+#[cfg(windows)]
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "the same answer shape as the Mac's, which can fail"
+)]
+fn command_link(_home: &Path, stable: &Path) -> Result<Value, ApiError> {
+    let dir = stable.parent().unwrap_or(stable);
+    let on_path = std::env::var_os("PATH")
+        .is_some_and(|p| std::env::split_paths(&p).any(|p| p.as_path() == dir));
+    Ok(json!({"path": stable, "target": stable,
+              "hint": (!on_path).then_some("Add the CORTEX program folder to your PATH to type `cortex` anywhere.")}))
+}
+
+#[cfg(unix)]
+fn command_link(home: &Path, stable: &Path) -> Result<Value, ApiError> {
+    let stable = stable.to_path_buf();
+    {
+        {
             let io = |e: std::io::Error| ApiError::new("INTERNAL", e.to_string());
             if std::fs::symlink_metadata(&stable).is_err() {
                 // the app keeps this link (07 §1.1); a service started without the app makes it
@@ -448,9 +474,8 @@ async fn command(AxState(s): St, headers: HeaderMap) -> ApiResult<Json<Value>> {
                 .any(|p| Path::new(p) == dir);
             Ok(json!({"path": link, "target": stable,
                       "hint": (!on_path).then_some("Add ~/.local/bin to your PATH to type `cortex` anywhere.")}))
-        })
-        .await?,
-    ))
+        }
+    }
 }
 
 #[derive(Deserialize)]

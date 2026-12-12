@@ -9,19 +9,42 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// The `cortex` sidecar next to the app's own binary (`CORTEX.app/Contents/MacOS/cortex`).
+#[cfg(not(windows))]
 fn sidecar() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let bin = exe.parent()?.join("cortex");
     (bin.is_file() && exe.parent()?.ends_with("Contents/MacOS")).then_some(bin)
 }
 
-/// Make `<home>/bin/cortex` a link to `bin` (create the folders with mode 700). Returns whether
-/// the link had to be made or changed.
-pub fn ensure_link(home: &Path, bin: &Path) -> std::io::Result<bool> {
-    use std::os::unix::fs::PermissionsExt;
+/// Windows (D-104): `cortex.exe` next to the installed app (the NSIS installer puts the sidecars
+/// there); a development build under `target\` has none that counts.
+#[cfg(windows)]
+fn sidecar() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let bin = dir.join("cortex.exe");
+    let dev = dir.components().any(|c| c.as_os_str() == "target");
+    (bin.is_file() && !dev).then_some(bin)
+}
+
+/// Windows has no stable link (D-104): the installed `cortex.exe` stays where the installer put
+/// it. Only the record folder is made (this user only).
+#[cfg(windows)]
+pub fn ensure_link(home: &Path, _bin: &Path) -> std::io::Result<bool> {
     if !home.exists() {
         std::fs::create_dir_all(home)?;
-        std::fs::set_permissions(home, std::fs::Permissions::from_mode(0o700))?;
+        cortex_sys::rights::private_dir(home)?;
+    }
+    Ok(false)
+}
+
+/// Make `<home>/bin/cortex` a link to `bin` (create the folders with mode 700). Returns whether
+/// the link had to be made or changed.
+#[cfg(not(windows))]
+pub fn ensure_link(home: &Path, bin: &Path) -> std::io::Result<bool> {
+    if !home.exists() {
+        std::fs::create_dir_all(home)?;
+        cortex_sys::rights::private_dir(home)?;
     }
     let dir = home.join("bin");
     std::fs::create_dir_all(&dir)?;
@@ -35,7 +58,7 @@ pub fn ensure_link(home: &Path, bin: &Path) -> std::io::Result<bool> {
 }
 
 fn answers(home: &Path) -> bool {
-    std::os::unix::net::UnixStream::connect(home.join("run/cortexd.sock")).is_ok()
+    cortex_sys::link::connect(&home.join("run").join("cortexd.sock")).is_ok()
 }
 
 fn wait_for(home: &Path, limit: Duration) -> bool {
@@ -74,7 +97,14 @@ pub fn ensure(home: &Path) -> &'static str {
         return "installed";
     }
     // launchd said no: the service runs as a child of nobody until the next login
-    let spawned = std::process::Command::new(&bin)
+    let mut cmd = std::process::Command::new(&bin);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP: no console window, not ended with the app
+        cmd.creation_flags(0x0000_0008 | 0x0000_0200);
+    }
+    let spawned = cmd
         .arg("daemon")
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
@@ -89,14 +119,24 @@ pub fn ensure(home: &Path) -> &'static str {
 }
 
 /// The log folder in the Finder (the crash notice of 07 §8.10): `<CORTEX_HOME>/logs` for a
-/// development or test record, `~/Library/Logs/CORTEX` otherwise.
+/// development or test record, `~/Library/Logs/CORTEX` otherwise; on Windows in Explorer,
+/// `%APPDATA%\CORTEX\logs`.
 #[tauri::command]
 pub fn open_log_folder() {
+    #[cfg(not(windows))]
     let dir = std::env::var_os("CORTEX_HOME")
         .map(|h| PathBuf::from(h).join("logs"))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Logs/CORTEX")));
+    #[cfg(windows)]
+    let dir = std::env::var_os("CORTEX_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("CORTEX")))
+        .map(|h| h.join("logs"));
     if let Some(d) = dir {
         let _ = std::fs::create_dir_all(&d);
+        #[cfg(windows)]
+        let _ = std::process::Command::new("explorer.exe").arg(&d).status();
+        #[cfg(not(windows))]
         let _ = std::process::Command::new("/usr/bin/open").arg(&d).status();
     }
 }
@@ -222,6 +262,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn the_link_follows_the_app() {
         let d = std::env::temp_dir().join(format!("cortex-app-link-{}", std::process::id()));

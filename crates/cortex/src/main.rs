@@ -49,6 +49,7 @@ mod launcher_api;
 #[cfg(test)]
 mod launcher_tests;
 mod learn_api;
+mod local;
 mod lock;
 mod logs;
 mod mcp_host;
@@ -2665,18 +2666,10 @@ fn url_encode(s: &str) -> String {
 /// socket is missing and this is the person's own record, the service is started once through
 /// launchd and given 3 s (07 §1.5); a test or development home is never started this way.
 fn mcp_bridge(sock: &std::path::Path, client: Option<String>, own_home: bool) -> u8 {
-    if !sock.exists() && !own_home && std::env::var_os("CORTEX_HOME").is_none() {
-        let uid = std::fs::metadata(sock.parent().unwrap_or(sock)).map_or(0, |m| {
-            use std::os::unix::fs::MetadataExt;
-            m.uid()
-        });
-        let _ = std::process::Command::new("/bin/launchctl")
-            .args(["kickstart", &format!("gui/{uid}/app.cortex.daemon")])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+    if !cortex_sys::link::present(sock) && !own_home && std::env::var_os("CORTEX_HOME").is_none() {
+        service::kickstart();
         for _ in 0..30 {
-            if sock.exists() {
+            if cortex_sys::link::present(sock) {
                 break;
             }
             std::thread::sleep(Duration::from_millis(100));
@@ -2684,7 +2677,7 @@ fn mcp_bridge(sock: &std::path::Path, client: Option<String>, own_home: bool) ->
     }
     let o = cortex_mcp::bridge::Options {
         client,
-        peer_pid: Some(std::os::unix::process::parent_id()),
+        peer_pid: cortex_sys::parent_pid(),
         retries: 3,
         retry_pause: Duration::from_secs(1),
     };

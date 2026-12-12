@@ -10,6 +10,9 @@ on:
 concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
+env:
+  # the vendored OpenSSL of SQLCipher configures with Perl; Git Bash's Perl lacks modules it needs
+  OPENSSL_SRC_PERL: C:/Strawberry/perl/bin/perl.exe
 jobs:
   check:
     runs-on: windows-latest

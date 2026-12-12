@@ -5,14 +5,26 @@
     reason = "statvfs, host_statistics64, setxattr and sysctl have no safe wrapper in the dependencies"
 )]
 
+#[cfg(target_os = "macos")]
 use std::ffi::CString;
+#[cfg(target_os = "macos")]
 use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 
 /// Bytes free for this user on the volume of `path`.
+#[cfg(windows)]
 #[must_use]
 pub fn free_disk(path: &Path) -> Option<u64> {
-    let c = CString::new(path.as_os_str().as_bytes()).ok()?;
+    cortex_sys::win::disk_free(path)
+}
+
+/// Bytes free for this user on the volume of `path`.
+#[cfg(unix)]
+#[must_use]
+pub fn free_disk(path: &Path) -> Option<u64> {
+    #[cfg(not(target_os = "macos"))]
+    use std::os::unix::ffi::OsStrExt as _;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
     // SAFETY: a valid C path and a zeroed out struct the call fills.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     if unsafe { libc::statvfs(c.as_ptr(), &raw mut st) } != 0 {
@@ -54,8 +66,15 @@ pub fn free_memory() -> Option<u64> {
     }
 }
 
-/// Not macOS: unknown.
-#[cfg(not(target_os = "macos"))]
+/// Windows: the available physical memory (`GlobalMemoryStatusEx`).
+#[cfg(windows)]
+#[must_use]
+pub fn free_memory() -> Option<u64> {
+    cortex_sys::win::memory().map(|(_, avail)| avail)
+}
+
+/// Neither macOS nor Windows: unknown.
+#[cfg(not(any(target_os = "macos", windows)))]
 #[must_use]
 pub fn free_memory() -> Option<u64> {
     None
@@ -187,7 +206,11 @@ pub fn mem_bytes() -> Option<u64> {
         };
         (rc == 0).then_some(v)
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    {
+        cortex_sys::win::memory().map(|(total, _)| total)
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         None
     }

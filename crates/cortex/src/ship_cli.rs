@@ -288,19 +288,13 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
     let mut out = Vec::new();
     // the record folder
     if root.is_dir() {
-        use std::os::unix::fs::PermissionsExt;
-        let mode = std::fs::metadata(root)
-            .map(|m| m.permissions().mode() & 0o777)
-            .unwrap_or(0);
+        let mode = cortex_sys::rights::mode(root).unwrap_or(0);
         let mut k = c(
             "folder",
             if mode & 0o077 == 0 { "ok" } else { "fail" },
             format!("record folder {} (mode {mode:o})", root.display()),
         );
-        if mode & 0o077 != 0
-            && fix
-            && std::fs::set_permissions(root, std::fs::Permissions::from_mode(0o700)).is_ok()
-        {
+        if mode & 0o077 != 0 && fix && cortex_sys::rights::private_dir(root).is_ok() {
             k.state = "ok";
             k.text = format!("record folder {} (mode 700)", root.display());
             k.fixed = Some("set to 700".into());
@@ -371,7 +365,8 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
             false
         }
     };
-    // the socket's rights
+    // the socket's rights (Windows: the pipe's access list is set when it is made, D-104)
+    #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let sock = home.socket();
@@ -423,12 +418,11 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
         )),
     }
     {
-        use std::os::unix::fs::PermissionsExt;
         let t = home.api_token();
         // spec 23 §3 rule 5: no token on the disk; the service deletes an old file at start
         match std::fs::metadata(&t) {
-            Ok(m) => {
-                let mode = m.permissions().mode() & 0o777;
+            Ok(_) => {
+                let mode = cortex_sys::rights::mode(&t).unwrap_or(0);
                 out.push(c(
                     "token",
                     if running { "fail" } else { "warn" },
@@ -440,41 +434,54 @@ pub fn checks(cx: &Ctx, fix: bool) -> Vec<Check> {
             Err(_) => out.push(c("token", "ok", "app token only in memory")),
         }
     }
-    // the stable path of the command (07 §1.1)
-    let link = root.join("bin/cortex");
-    let exe = std::env::current_exe().and_then(std::fs::canonicalize).ok();
-    match std::fs::read_link(&link) {
-        Ok(target) if target.exists() => out.push(c(
-            "symlink",
-            "ok",
-            format!("bin/cortex → {}", target.display()),
-        )),
-        other => {
-            let mut k = c(
+    // the stable path of the command (07 §1.1); Windows has none: the installed program is it
+    #[cfg(windows)]
+    out.push(match std::env::current_exe() {
+        Ok(e) => c("program", "ok", format!("cortex.exe at {}", e.display())),
+        Err(e) => c(
+            "program",
+            "fail",
+            format!("the program's own path is not known: {e}"),
+        ),
+    });
+    #[cfg(unix)]
+    {
+        let link = root.join("bin/cortex");
+        let exe = std::env::current_exe().and_then(std::fs::canonicalize).ok();
+        match std::fs::read_link(&link) {
+            Ok(target) if target.exists() => out.push(c(
                 "symlink",
-                "fail",
-                match other {
-                    Ok(t) => format!(
-                        "bin/cortex points to {}, which is gone (the app was moved?)",
-                        t.display()
-                    ),
-                    Err(_) => {
-                        "bin/cortex is missing: hooks and agent configs cannot start cortex".into()
-                    }
-                },
-            );
-            if fix {
-                if let Some(e) = &exe {
-                    let _ = std::fs::create_dir_all(root.join("bin"));
-                    let _ = std::fs::remove_file(&link);
-                    if std::os::unix::fs::symlink(e, &link).is_ok() {
-                        k.state = "ok";
-                        k.text = format!("bin/cortex → {}", e.display());
-                        k.fixed = Some("link made again".into());
+                "ok",
+                format!("bin/cortex → {}", target.display()),
+            )),
+            other => {
+                let mut k = c(
+                    "symlink",
+                    "fail",
+                    match other {
+                        Ok(t) => format!(
+                            "bin/cortex points to {}, which is gone (the app was moved?)",
+                            t.display()
+                        ),
+                        Err(_) => {
+                            "bin/cortex is missing: hooks and agent configs cannot start cortex"
+                                .into()
+                        }
+                    },
+                );
+                if fix {
+                    if let Some(e) = &exe {
+                        let _ = std::fs::create_dir_all(root.join("bin"));
+                        let _ = std::fs::remove_file(&link);
+                        if std::os::unix::fs::symlink(e, &link).is_ok() {
+                            k.state = "ok";
+                            k.text = format!("bin/cortex → {}", e.display());
+                            k.fixed = Some("link made again".into());
+                        }
                     }
                 }
+                out.push(k);
             }
-            out.push(k);
         }
     }
     // launchd

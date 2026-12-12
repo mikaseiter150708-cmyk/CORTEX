@@ -1,9 +1,9 @@
-//! Minimal HTTP/1.1 client over the daemon's Unix socket (07 §1.4): one request per connection,
-//! `Connection: close`, body read to the end. Used by the CLI.
+//! Minimal HTTP/1.1 client over the daemon's local link (07 §1.4: the Unix socket; on Windows the
+//! named pipe, D-104): one request per connection, `Connection: close`, body read to the end. Used
+//! by the CLI.
 
 use serde_json::Value;
 use std::io::{Read, Write};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -74,7 +74,7 @@ pub fn request(
     tty: bool,
     timeout: Duration,
 ) -> std::io::Result<Resp> {
-    let mut s = UnixStream::connect(sock)?;
+    let mut s = cortex_sys::link::connect(sock)?;
     s.set_read_timeout(Some(timeout))?;
     s.set_write_timeout(Some(timeout))?;
     let payload = body.map(Value::to_string).unwrap_or_default();

@@ -22,8 +22,7 @@ mod sandbox;
 
 use cortex_llm::proto::{self, Reply, Request, StopReason, Turn};
 use engine::Engine;
-use std::io::{BufRead, BufReader, ErrorKind, Write};
-use std::os::unix::net::UnixStream;
+use std::io::{BufRead, ErrorKind, Write};
 use std::time::{Duration, Instant};
 
 /// Start options (argv).
@@ -87,7 +86,7 @@ fn parse(args: &[String]) -> Result<Opts, String> {
     Ok(o)
 }
 
-fn send(out: &mut UnixStream, r: &Reply) -> bool {
+fn send(out: &mut dyn Write, r: &Reply) -> bool {
     out.write_all(proto::line(r).as_bytes()).is_ok()
 }
 
@@ -107,16 +106,27 @@ fn main() {
     if !opts.no_pressure_exit {
         sandbox::watch_pressure();
     }
-    let Some(sock) = sandbox::socket() else {
-        std::process::exit(4);
-    };
-    run(&opts, sock);
+    // the Mac: one end of a socket pair as standard input; Windows: standard input and output
+    // (two anonymous pipes of the service, D-104)
+    #[cfg(unix)]
+    {
+        let Some(sock) = sandbox::socket() else {
+            std::process::exit(4);
+        };
+        let Ok(mut out) = sock.try_clone() else {
+            return;
+        };
+        // reads wake every 500 ms, so the idle end is seen without a request
+        let _ = sock.set_read_timeout(Some(Duration::from_millis(500)));
+        run(&opts, std::io::BufReader::new(sock), &mut out);
+    }
+    #[cfg(windows)]
+    {
+        run(&opts, std::io::stdin().lock(), &mut std::io::stdout());
+    }
 }
 
-fn run(opts: &Opts, sock: UnixStream) {
-    let Ok(mut out) = sock.try_clone() else {
-        return;
-    };
+fn run(opts: &Opts, mut reader: impl BufRead, out: &mut dyn Write) {
     let t0 = Instant::now();
     let loaded = if opts.test_engine {
         Ok(engine::boxed_test())
@@ -126,13 +136,13 @@ fn run(opts: &Opts, sock: UnixStream) {
     let mut eng: Box<dyn Engine> = match loaded {
         Ok(e) => e,
         Err(code) => {
-            send(&mut out, &Reply::Error { id: None, code });
+            send(out, &Reply::Error { id: None, code });
             return;
         }
     };
     let info = eng.info();
     if !send(
-        &mut out,
+        out,
         &Reply::Ready {
             n_ctx: info.n_ctx,
             model_bytes: info.model_bytes,
@@ -142,8 +152,6 @@ fn run(opts: &Opts, sock: UnixStream) {
     ) {
         return;
     }
-    let _ = sock.set_read_timeout(Some(Duration::from_millis(500)));
-    let mut reader = BufReader::new(sock);
     let mut last = Instant::now();
     let mut buf = String::new();
     loop {
@@ -159,7 +167,7 @@ fn run(opts: &Opts, sock: UnixStream) {
         let line = std::mem::take(&mut buf);
         let Ok(req) = serde_json::from_str::<Request>(line.trim()) else {
             send(
-                &mut out,
+                out,
                 &Reply::Error {
                     id: None,
                     code: "bad_request".into(),
@@ -167,7 +175,7 @@ fn run(opts: &Opts, sock: UnixStream) {
             );
             continue;
         };
-        let keep = handle(opts, eng.as_mut(), &mut out, req);
+        let keep = handle(opts, eng.as_mut(), out, req);
         last = Instant::now();
         if !keep {
             return;
@@ -175,7 +183,7 @@ fn run(opts: &Opts, sock: UnixStream) {
     }
 }
 
-fn handle(opts: &Opts, eng: &mut dyn Engine, out: &mut UnixStream, req: Request) -> bool {
+fn handle(opts: &Opts, eng: &mut dyn Engine, out: &mut dyn Write, req: Request) -> bool {
     match req {
         Request::Shutdown => false,
         Request::Count { id, text } => send(

@@ -11,6 +11,7 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+cortex-sys = { path = "../../crates/cortex-sys" }
 # spec 23: the development key of the Touch-ID proofs (debug builds with `dev-identity`); already in
 # the lock file through rustls
 ring = { version = "0.17", optional = true }

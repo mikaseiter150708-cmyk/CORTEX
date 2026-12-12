@@ -24,6 +24,7 @@ base64 = "0.22"
 bip39 = { version = "2", default-features = false, features = ["std"] }
 chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
 cortex-llm = { path = "../cortex-llm" }
+cortex-sys = { path = "../cortex-sys" }
 cortex-verify = { path = "../cortex-verify" }
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 hex = "0.4"

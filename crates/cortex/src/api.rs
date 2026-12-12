@@ -1185,6 +1185,7 @@ pub struct Peer {
     decided: Arc<std::sync::Mutex<Option<(std::time::Instant, crate::caller::Caller)>>>,
 }
 
+#[cfg(unix)]
 impl
     axum::extract::connect_info::Connected<
         axum::serve::IncomingStream<'_, tokio::net::UnixListener>,
@@ -1200,6 +1201,25 @@ impl
             uid,
             pid,
             token,
+            decided: Arc::default(),
+        }
+    }
+}
+
+/// Windows (D-104): the pipe gives the client's process id and whether it runs as the same user;
+/// "the same user" stands where the socket's peer uid stood. A process has no audit token: the pid
+/// with its start time takes its place (Windows has no `exec`, so they name one program).
+#[cfg(windows)]
+impl axum::extract::connect_info::Connected<axum::serve::IncomingStream<'_, crate::local::Listener>>
+    for Peer
+{
+    fn connect_info(stream: axum::serve::IncomingStream<'_, crate::local::Listener>) -> Self {
+        let p = *stream.remote_addr();
+        let pid = p.pid.and_then(|p| i32::try_from(p).ok());
+        Self {
+            uid: p.same_user.then(cortex_sys::uid),
+            pid,
+            token: pid.and_then(crate::caller::sys::peer_token_of),
             decided: Arc::default(),
         }
     }

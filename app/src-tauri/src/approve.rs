@@ -313,7 +313,7 @@ pub fn follow(
     show: &dyn Fn(String),
 ) -> std::io::Result<()> {
     use std::io::Write as _;
-    let mut s = std::os::unix::net::UnixStream::connect(sock)?;
+    let mut s = cortex_sys::link::connect(sock)?;
     // the service sends a keep-alive every 15 s: a minute of silence is a dead stream
     s.set_read_timeout(Some(std::time::Duration::from_secs(60)))?;
     write!(
@@ -817,6 +817,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn the_listener_follows_a_real_socket_and_shows_open_and_new_requests() {
         use std::io::{Read as _, Write as _};

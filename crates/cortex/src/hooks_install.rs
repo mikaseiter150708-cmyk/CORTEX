@@ -512,9 +512,10 @@ pub fn resolve_settings(
             if let Some(d) = std::env::var_os("CLAUDE_CONFIG_DIR").filter(|d| !d.is_empty()) {
                 return Ok(PathBuf::from(d).join("settings.json"));
             }
-            let home = std::env::var_os("HOME")
+            // Windows: %USERPROFILE%\.claude (D-104)
+            let home = cortex_sys::user_home()
                 .ok_or_else(|| InstallError::new("INTERNAL", "HOME is not set"))?;
-            Ok(PathBuf::from(home).join(".claude/settings.json"))
+            Ok(home.join(".claude").join("settings.json"))
         }
         _ => Err(InstallError::new(
             "INVALID_ARGUMENT",
@@ -526,7 +527,17 @@ pub fn resolve_settings(
 /// The binary the hooks run: the stable path `<record>/bin/cortex` (07 §1.1), written out.
 #[must_use]
 pub fn default_bin(home: &cortex_core::paths::Home) -> PathBuf {
-    home.root().join("bin").join("cortex")
+    #[cfg(windows)]
+    {
+        // Windows has no stable link (D-104): the installer keeps `cortex.exe` in one place, and
+        // the hooks run that program
+        let _ = home;
+        std::env::current_exe().unwrap_or_else(|_| PathBuf::from("cortex.exe"))
+    }
+    #[cfg(not(windows))]
+    {
+        home.root().join("bin").join("cortex")
+    }
 }
 
 /// The backup folder of Claude Code settings under a record (07 §1.2).
@@ -595,14 +606,13 @@ fn stamp(now_ms: i64) -> String {
 
 /// Copy the current file into the backup folder (mode 600) and remove backups older than 30 days.
 fn take_backup(path: &Path, dir: &Path, now_ms: i64) -> Res<Option<PathBuf>> {
-    use std::os::unix::fs::PermissionsExt;
     if !path.exists() {
         return Ok(None);
     }
     std::fs::create_dir_all(dir).map_err(|e| {
         InstallError::new("INTERNAL", format!("cannot create {}: {e}", dir.display()))
     })?;
-    let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+    let _ = cortex_sys::rights::private_dir(dir);
     let mut target = dir.join(format!("{}.bak", stamp(now_ms)));
     let mut n = 1;
     while target.exists() {
@@ -611,7 +621,7 @@ fn take_backup(path: &Path, dir: &Path, now_ms: i64) -> Res<Option<PathBuf>> {
     }
     std::fs::copy(path, &target)
         .map_err(|e| InstallError::new("INTERNAL", format!("backup failed: {e}")))?;
-    let _ = std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600));
+    let _ = cortex_sys::rights::private_file(&target);
     let limit = std::time::Duration::from_secs(u64::try_from(BACKUP_DAYS).unwrap_or(30) * 86_400);
     if let Ok(rd) = std::fs::read_dir(dir) {
         for e in rd.flatten() {
@@ -632,7 +642,6 @@ fn take_backup(path: &Path, dir: &Path, now_ms: i64) -> Res<Option<PathBuf>> {
 /// Write atomically: temporary file next to it, the old file's permissions, rename.
 fn write_atomic(path: &Path, text: &str) -> Res<()> {
     use std::io::Write as _;
-    use std::os::unix::fs::PermissionsExt;
     let dir = path
         .parent()
         .filter(|d| !d.as_os_str().is_empty())
@@ -640,9 +649,7 @@ fn write_atomic(path: &Path, text: &str) -> Res<()> {
     std::fs::create_dir_all(dir).map_err(|e| {
         InstallError::new("INTERNAL", format!("cannot create {}: {e}", dir.display()))
     })?;
-    let mode = std::fs::metadata(path)
-        .map(|m| m.permissions().mode() & 0o7777)
-        .unwrap_or(0o600);
+    let mode = cortex_sys::rights::mode(path).unwrap_or(0o600);
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -652,7 +659,7 @@ fn write_atomic(path: &Path, text: &str) -> Res<()> {
         let mut f = std::fs::File::create(&tmp)?;
         f.write_all(text.as_bytes())?;
         f.sync_all()?;
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode))?;
+        cortex_sys::rights::set_mode(&tmp, mode)?;
         std::fs::rename(&tmp, path)
     })();
     if let Err(e) = res {

@@ -274,7 +274,9 @@ pub fn dev_identity(exe: &str) -> bool {
     let Ok(p) = std::fs::canonicalize(exe) else {
         return false;
     };
-    p.starts_with(&target) && p.file_name().is_some_and(|n| n == "cortex-app")
+    p.starts_with(&target)
+        && p.file_name()
+            .is_some_and(|n| n == "cortex-app" || n == "cortex-app.exe")
 }
 
 #[cfg(not(any(test, all(debug_assertions, feature = "dev-identity"))))]
@@ -325,8 +327,12 @@ impl Procs for SystemProcs {
 }
 
 fn base_name(p: &str) -> &str {
-    let name = p.rsplit('/').next().unwrap_or(p);
-    name.strip_suffix(".app").unwrap_or(name)
+    // Windows paths use `\` and programs end in `.exe` (D-104)
+    let name = p.rsplit(['/', '\\']).next().unwrap_or(p);
+    let name = name.strip_suffix(".app").unwrap_or(name);
+    name.strip_suffix(".exe")
+        .or_else(|| name.strip_suffix(".EXE"))
+        .unwrap_or(name)
 }
 
 /// The catalogued agent a program path (or its first arguments, for `node` clients) stands for,
@@ -501,9 +507,10 @@ pub fn file_hash(path: &str) -> Option<String> {
     let key = (
         path.to_string(),
         meta.len(),
-        std::os::unix::fs::MetadataExt::mtime(&meta)
-            .saturating_mul(1_000_000_000)
-            .saturating_add(std::os::unix::fs::MetadataExt::mtime_nsec(&meta)),
+        meta.modified()
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map_or(0, |d| i64::try_from(d.as_nanos()).unwrap_or(i64::MAX)),
     );
     let cache = H.get_or_init(|| Mutex::new(VecDeque::new()));
     if let Some((_, h)) = cache

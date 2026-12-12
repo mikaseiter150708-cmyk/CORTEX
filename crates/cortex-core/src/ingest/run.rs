@@ -39,7 +39,6 @@ fn cursor(conn: &Connection, source: &str, file: &Path) -> Result<(u64, Option<i
 }
 
 fn set_cursor(conn: &Connection, source: &str, file: &Path, offset: u64, now: i64) -> Result<()> {
-    use std::os::unix::fs::MetadataExt;
     let m = std::fs::metadata(file).ok();
     conn.execute(
         "INSERT INTO ingest_cursors(source_id, locator, inode, offset, mtime_ms, size, last_scan_at) VALUES (?1,?2,?3,?4,?5,?6,?7)
@@ -48,9 +47,12 @@ fn set_cursor(conn: &Connection, source: &str, file: &Path, offset: u64, now: i6
         params![
             source,
             file.to_string_lossy(),
-            m.as_ref().map(|m| i64::try_from(m.ino()).unwrap_or(0)),
+            m.as_ref().map(|m| i64::try_from(cortex_sys::file_id(m)).unwrap_or(0)),
             i64::try_from(offset).unwrap_or(i64::MAX),
-            m.as_ref().map(|m| m.mtime() * 1000),
+            m.as_ref()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| i64::try_from(d.as_secs()).unwrap_or(0) * 1000),
             m.as_ref().map(|m| i64::try_from(m.len()).unwrap_or(0)),
             now
         ],
@@ -110,7 +112,6 @@ fn store_chunk(
 
 /// Live tail of one file (Record Live): read from its cursor and seal what is new.
 pub fn tail_file(db: &Db, clock: &dyn Clock, root: &Path, file: &Path) -> Result<Stats> {
-    use std::os::unix::fs::MetadataExt;
     let source = {
         let w = db.writer();
         claude_source(&w, root, clock.now_ms())?
@@ -120,7 +121,9 @@ pub fn tail_file(db: &Db, clock: &dyn Clock, root: &Path, file: &Path) -> Result
         cursor(&r, &source, file)?
     };
     let meta = std::fs::metadata(file)?;
-    if offset > meta.len() || inode.is_some_and(|i| u64::try_from(i).unwrap_or(0) != meta.ino()) {
+    if offset > meta.len()
+        || inode.is_some_and(|i| u64::try_from(i).unwrap_or(0) != cortex_sys::file_id(&meta))
+    {
         offset = 0; // rotated or rewritten: dedupe prevents doubles (04 §3.5 point 3)
     }
     if file.extension().is_some_and(|x| x == "md") && offset == meta.len() {

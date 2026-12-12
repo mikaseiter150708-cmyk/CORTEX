@@ -486,7 +486,6 @@ fn toml_set(before: &str, block: &str, add: bool) -> Result<String, ConfigError>
 /// Apply a plan: back up into `backup_dir/<slug>/<now>.bak` (mode 600), write atomically keeping
 /// the original's mode, read back and parse; restore the backup when that fails.
 pub fn apply(plan: &Plan, backup_dir: &Path, now_ms: i64) -> Result<Applied, ConfigError> {
-    use std::os::unix::fs::PermissionsExt;
     let t = target(&plan.slug)?;
     let mut backup = None;
     let mode = if plan.existed {
@@ -494,11 +493,9 @@ pub fn apply(plan: &Plan, backup_dir: &Path, now_ms: i64) -> Result<Applied, Con
         std::fs::create_dir_all(&dir).map_err(|e| io(&e))?;
         let b = dir.join(format!("{now_ms}.bak"));
         std::fs::copy(&plan.path, &b).map_err(|e| io(&e))?;
-        std::fs::set_permissions(&b, std::fs::Permissions::from_mode(0o600)).map_err(|e| io(&e))?;
+        cortex_sys::rights::private_file(&b).map_err(|e| io(&e))?;
         backup = Some(b);
-        std::fs::metadata(&plan.path)
-            .map(|m| m.permissions().mode() & 0o777)
-            .unwrap_or(0o600)
+        cortex_sys::rights::mode(&plan.path).unwrap_or(0o600)
     } else {
         0o600
     };
@@ -507,7 +504,7 @@ pub fn apply(plan: &Plan, backup_dir: &Path, now_ms: i64) -> Result<Applied, Con
     }
     let tmp = plan.path.with_extension(format!("cortex-tmp-{now_ms}"));
     std::fs::write(&tmp, &plan.after).map_err(|e| io(&e))?;
-    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode)).map_err(|e| io(&e))?;
+    cortex_sys::rights::set_mode(&tmp, mode).map_err(|e| io(&e))?;
     std::fs::rename(&tmp, &plan.path).map_err(|e| io(&e))?;
     let back = std::fs::read_to_string(&plan.path).map_err(|e| io(&e))?;
     if let Err(e) = parse(t.format, &back) {

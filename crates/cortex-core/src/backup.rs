@@ -50,7 +50,6 @@ use rand::RngCore;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 use zeroize::Zeroizing;
 
@@ -470,7 +469,7 @@ pub fn write(
             .write(true)
             .create_new(true)
             .open(&part)?;
-        std::fs::set_permissions(&part, std::fs::Permissions::from_mode(0o600))?;
+        cortex_sys::rights::private_file(&part)?;
         let mut s = Sealer::new(std::io::BufWriter::new(f), pass, kdf)?;
         let mut files = Vec::new();
         let size = std::fs::metadata(&tmp)?.len();
@@ -631,7 +630,7 @@ pub fn restore(
                 .create_new(true)
                 .open(&dest)?;
             written.push(dest.clone());
-            std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o600))?;
+            cortex_sys::rights::private_file(&dest)?;
             let mut w = std::io::BufWriter::new(f);
             let mut h = Sha256::new();
             o.take(n, |b| {

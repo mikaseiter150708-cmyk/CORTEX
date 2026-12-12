@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "crates/cortex-verify",
+  "crates/cortex-sys",
   "crates/cortex-core",
   "crates/cortex-tools",
   "crates/cortex-ai",

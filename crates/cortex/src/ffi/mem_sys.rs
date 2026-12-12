@@ -278,9 +278,17 @@ mod other {
     pub fn pids() -> Vec<i32> {
         Vec::new()
     }
-    /// Not known here.
-    pub fn path(_pid: i32) -> Option<String> {
-        None
+    /// The program of a process (Windows: `QueryFullProcessImageNameW`).
+    pub fn path(pid: i32) -> Option<String> {
+        #[cfg(windows)]
+        {
+            cortex_sys::win::exe_path(u32::try_from(pid).ok()?)
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = pid;
+            None
+        }
     }
     /// Not known here.
     pub fn command(_pid: i32) -> Option<(Vec<String>, Vec<String>)> {

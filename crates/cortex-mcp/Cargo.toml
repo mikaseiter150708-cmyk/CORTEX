@@ -15,6 +15,7 @@ path = "src/lib.rs"
 axum = "0.8"
 base64 = "0.22"
 cortex-core = { path = "../cortex-core" }
+cortex-sys = { path = "../cortex-sys" }
 cortex-tools = { path = "../cortex-tools" }
 futures-util = "0.3"
 hyper = { version = "1", features = ["server"] }

@@ -3,6 +3,8 @@
 //! side), test 12 (no texts in logs, the helper's side) — and its life cycle (60 s idle rule, ended
 //! by the service). The debug binary runs with its scripted stand-in engine (`--test-engine`), so
 //! no model file is needed; the sandbox, the socket and the pressure watch are the real ones.
+// the sandbox and the socket pair are macOS's; on Windows the helper refuses to run (D-104)
+#![cfg(target_os = "macos")]
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

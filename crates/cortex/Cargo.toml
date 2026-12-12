@@ -15,6 +15,7 @@ path = "src/main.rs"
 axum = { version = "0.8", features = ["macros"] }
 clap = { version = "4", features = ["derive"] }
 cortex-core = { path = "../cortex-core" }
+cortex-sys = { path = "../cortex-sys" }
 cortex-demo = { path = "../../demo" }
 cortex-mcp = { path = "../cortex-mcp" }
 cortex-proxy = { path = "../cortex-proxy" }
