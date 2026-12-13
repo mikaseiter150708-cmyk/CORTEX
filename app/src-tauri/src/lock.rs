@@ -332,6 +332,7 @@ impl Socket {
 
     /// The socket of the record in `home`, accepting `expect` at the other end (tests).
     #[cfg(test)]
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub fn expecting(home: &std::path::Path, expect: crate::peer::Expect) -> Self {
         Self {
             path: home.join("run").join("cortexd.sock"),

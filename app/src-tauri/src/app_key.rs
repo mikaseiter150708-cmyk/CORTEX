@@ -473,6 +473,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn a_new_key_is_pinned_only_with_the_password_and_then_proves_each_request() {
         let home = PathBuf::from("/tmp/app-key-test-a");
@@ -523,6 +524,7 @@ mod tests {
     }
 
     /// D-113: the proof is made only for the app's own service and record, and names the request.
+    #[cfg(target_os = "macos")]
     #[test]
     fn a_proof_goes_only_to_the_service_that_gave_the_nonce_and_names_the_request() {
         let home = std::env::temp_dir().join("app-key-test-c");

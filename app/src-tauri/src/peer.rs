@@ -29,6 +29,7 @@
 //!
 //! Windows (D-104): the pipe's server is not checked in this version; the app holds no key there,
 //! so it never signs a proof (docs/SECURITY.md).
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use std::path::{Path, PathBuf};
 
