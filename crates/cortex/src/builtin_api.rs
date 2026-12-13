@@ -1490,7 +1490,7 @@ mod quality_line_tests {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "macos"))]
 mod helper_pin_tests {
     #![allow(clippy::unwrap_used, reason = "test code")]
     use super::unsigned_helper_ok;
