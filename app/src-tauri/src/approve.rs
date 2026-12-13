@@ -317,7 +317,9 @@ pub fn follow(
     show: &dyn Fn(String),
 ) -> std::io::Result<()> {
     use std::io::Write as _;
-    let mut s = cortex_sys::link::connect(sock)?;
+    // only the app's own service is listened to (D-113): a stranger on the path shows no panel
+    let (mut s, _) = crate::peer::connect(sock, &crate::peer::expected())
+        .ok_or_else(|| std::io::Error::other("the socket's peer is not the CORTEX service"))?;
     // the service sends a keep-alive every 15 s: a minute of silence is a dead stream
     s.set_read_timeout(Some(std::time::Duration::from_secs(60)))?;
     write!(

@@ -15,6 +15,7 @@ mod la_key;
 mod launcher;
 mod live;
 mod lock;
+mod peer;
 mod service;
 mod shell;
 mod switches;

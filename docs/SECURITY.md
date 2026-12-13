@@ -12,7 +12,7 @@ open", items 11–12.
 
 | Class | How the service knows | What it may do |
 |---|---|---|
-| `app` | the image the socket peer's audit token names is CORTEX.app — signed build: "Apple anchor, `app.cortex.desktop`, team `CORTEX_TEAM_ID`"; unsigned build: identifier `app.cortex.desktop`, next to the service in the same bundle, the code hash the person pinned — with the hardened runtime, no `get-task-allow`, not debugged; **and the request carries a proof by the app's own pinned key** (`x-cortex-app-proof`, a service nonce signed per request, D-109) | everything, including what needs Touch ID (with a proof) |
+| `app` | the image the socket peer's audit token names is CORTEX.app — signed build: "Apple anchor, `app.cortex.desktop`, team `CORTEX_TEAM_ID`"; unsigned build: identifier `app.cortex.desktop`, next to the service in the same bundle, the code hash the person pinned — with the hardened runtime, no `get-task-allow`, not debugged; **and the request carries a proof by the app's own pinned key** (`x-cortex-app-proof`, a service nonce signed per request, D-109) **for exactly that request on exactly this service** (method, target, body hash, the service's process id and start time, D-113) | everything, including what needs Touch ID (with a proof) |
 | `window` | the app's window token over TCP (memory only, handed to the signed app) | reads and acts like the person; **nothing that needs Touch ID**, no outbound tools |
 | `cli:human` | a terminal (below) **plus** the person's Touch-ID grant in the app for that terminal session (12 h at most, ends with the session) | reads like the person; writes as `human` only with stdin and stdout on the terminal; nothing that needs Touch ID |
 | `terminal` | a controlling terminal, descends from the session leader, hosted by an app bundle (or iTerm2's session server) or `sshd`, no known agent attached to the terminal or session | nothing (no reads, no writes) until the person allows it; the CLI prints "Confirm it in the CORTEX app" with a **four-character code** that the app's panel shows too |
@@ -90,7 +90,11 @@ the real thing; no real record, agent configuration or keychain is touched):
 | the nonce store, the pin's rules, upgrade only of an app image | `app_trust::tests` |
 | the shell registers only a key it just made, stores it only after the pin, proves every call; strict mode unlocks first | app `app_key::tests` |
 | **through the real ad-hoc app bundle**: the installed app's window is let in only after the invented password; a plain process, a connect-then-`exec` of the real app and a process with the app's identifier elsewhere get no token; the app's keychain item cannot be read silently by another program; the built-in AI's helper file is pinned at the same step (its start rule: `builtin_api::helper_pin_tests`) | `docs/logs/phase7/d109_adhoc_bundle_trust.log` |
-| a build with a team id compiles and names the team (`scripts/release.sh --standin-compile`, STANDIN01) | `caller::tests::a_team_build_names_its_team`, `docs/logs/phase7/spec07_release_dry_run.log` |
+| a proof names one request on one service: signed for another process (a program relaying on the socket's path), another method, target, query or body, it is refused; the nonce answer names the record folder | `app_trust_tests::app_trust_t05`, `app_trust::tests::a_proof_holds_only_for_its_request_and_this_service`, `cortex_sys` `the_proof_message_binds_the_request_and_the_service` |
+| the app tells a stranger on the socket's path nothing (not one byte: no request, no password, no proof); it accepts only the service of its build (same user; team requirement, or the code hash built into the app; hardened; the program beside the app; the image unchanged); a proof goes only to the service that gave the nonce and serves the app's own record | app `peer::tests`, `lock::tests::a_stranger_on_the_socket_path_is_told_nothing`, `app_key::tests::a_proof_goes_only_to_the_service_that_gave_the_nonce_and_names_the_request` |
+| the service binds its socket only in a private folder of its user, never through a link | `local::unix_tests`, `cortex_sys` `the_run_folder_must_be_a_private_folder_of_this_user` |
+| **through the real ad-hoc app bundle**: the socket moved aside and a fake on its path, fed with real "trusted" nonces over a connect-then-`exec` connection: a plain fake gets not one byte; fakes the kernel names as the bundle's own `cortex` get at most a signature for their own process, which the real service refuses; the window's token is never handed out | step 9 of `docs/logs/phase7/d109_adhoc_bundle_trust.log` (`scripts/socket_relay.py`) |
+| one rule for "team build" in service and app: a `CORTEX_TEAM_ID` that is not ten uppercase letters or digits does not compile; `release.sh` stops on it first; a build with the stand-in team id STANDIN001 builds clean and names the team | `cortex_sys` `a_team_id_is_ten_uppercase_letters_or_digits`, `caller::tests::a_team_build_names_its_team`, `docs/logs/phase7/spec07_release_dry_run.log` |
 
 What the tests **cannot** prove here: the real code requirement with a team id, the hardened-runtime
 check passing for a real signed app, the app's key in its keychain access group (needs the team's
@@ -184,24 +188,68 @@ tests with a stand-in: an image marked team-signed and a key made in the test.
    What a borrower gains is what that script or agent may read — never `local_only` spaces (their
    locality is `unknown` or cloud), never an approval of its own, never a `human` write. The real
    boundary needs code signing (see "What depends on the owner's Apple Developer ID").
-10. **The audit token follows an `exec` (tested, `sec23_r27`) — closed by the app's own key
-    (D-109).** The kernel answers `LOCAL_PEERTOKEN` with the token of the image running when the
-    service asks, not of the one that connected; a process that connects, hands the descriptor to a
-    helper and `exec`s the genuine CORTEX.app has the app's **image** on that connection. Since D-109
-    the image is not enough: every request that is to count as the app carries
+10. **The audit token follows an `exec` (tested, `sec23_r27`), and the socket's path can be taken
+    over (critic 7A round 2, finding 1) — both handled by the app's own key and its check of the
+    service (D-109, D-113).** The kernel answers `LOCAL_PEERTOKEN` with the token of the image
+    running when the service asks, not of the one that connected; a process that connects, hands
+    the descriptor to a helper and `exec`s the genuine CORTEX.app has the app's **image** on that
+    connection. So the image is not enough: every request that is to count as the app carries
     `x-cortex-app-proof: <nonce>.<signature>` — a one-time value of the service (30 s, 16 at most)
     signed by the app's own non-interactive key (`crates/cortex/src/app_trust.rs`,
-    `app/src-tauri/src/app_key.rs`). The helper holding the descriptor has no such key, so it gets
-    no token, no Touch-ID challenge and cannot register a key (tested in unit tests and through the
-    real ad-hoc bundle). Where the key lives: signed build — the app's own keychain access group
-    `<TEAMID>.app.cortex.desktop` (`release.sh` adds the entitlement); unsigned build — a login-keychain
-    item whose access list trusts only the app's code. The key is pinned only with the record's
-    password typed into the app's window (`POST /api/app/trust`), so neither the image nor a
-    stolen nonce pins anything. The build guard on `CORTEX_TEAM_ID` is lifted. **What stays open:**
-    a brand-new record has no password yet, so its first "Create your cortex" is trust on first use —
-    a process of the user that runs before the person first opens CORTEX could take that place (the
-    person then finds their own password refused). The sealed service of strict mode has no pin to
-    check: there the app signs in with the password through the same step first.
+    `app/src-tauri/src/app_key.rs`).
+    **Until D-113 this was not closed.** The app signed the nonce of whatever answered on
+    `<record>/run/cortexd.sock`, and every process of the user can write to that folder: a program
+    could move the socket aside, listen on its path, hold a connect-then-`exec` connection to the
+    real service (which hands an app image "trusted" nonces), relay one to the real app, get it
+    signed and use the proof to take the window's token — no password, no finger, in the signed
+    build too. Since D-113:
+    - **The app checks who answers before it says anything** (`app/src-tauri/src/peer.rs`, every
+      call of the shell and the approval stream): the same user; in a team build the team's
+      requirement for the service (`identifier "app.cortex.service"`, `release.sh` signs it so);
+      in the unsigned build the exact `cortex` of the bundle, by the code hash `bundle.sh` builds
+      into the app (the person's password pinned the app's own code hash with the service, so the
+      chain holds without a third party); in both the hardened runtime, no `get-task-allow`, not
+      debugged, the program beside the app's own, the image unchanged at the end of the checks. A
+      link at the socket's path, or a folder that is not this user's, is not even connected to.
+      Anything else is told nothing (tested: not one byte).
+    - **The proof names its request and both ends** (`cortex_sys::app_proof::message`): the
+      nonce, the method, the target with its query, the body's SHA-256, the service's process id
+      and start time as the app saw them at its end of the socket, and the app's own. The service
+      checks the first against itself and the second against the process at its end of the
+      request's connection, and the request against the one it holds. A proof goes only to the
+      service that gave the nonce, and only when the nonce answer names the app's own record.
+    - **Why both ends.** The bundle test showed that the app's check alone can be passed by timing:
+      the kernel names, as the server of a new connection, the *last process that used the
+      listening socket* — a program can let a child touch its listener and `exec` the genuine
+      `cortex`, and accept later itself (`scripts/socket_relay.py`, phase B: the app took such
+      fakes for its service and signed). Those signatures name the child's process, so the real
+      service refused all of them (403) and the token stayed in. To get through, a program would
+      have to stop the real service and start the genuine `cortex` itself in that way (so the
+      service it relays to *is* the process the app saw), **and** start the person's app itself on
+      a connection it holds (so the app that signs is the process the service sees). Both are
+      possible for a program of the same user; each is a hurdle, not a proof.
+    - **The run folder** must be a real folder of the user, mode 700, not a link; the service
+      refuses to bind elsewhere (`local::bind`). A folder only the service controls does not exist
+      for one macOS user, so this is a hurdle, not the line: the line is the app's check.
+    Tested in unit tests and through the real ad-hoc bundle (`scripts/socket_relay.py`, step 9 of
+    `d109_adhoc_bundle_trust.log`). Where the key lives: signed build — the app's own keychain
+    access group `<TEAMID>.app.cortex.desktop` (`release.sh` adds the entitlement); unsigned build —
+    a login-keychain item whose access list trusts only the app's code. The key is pinned only with
+    the record's password typed into the app's window (`POST /api/app/trust`), so neither the image
+    nor a stolen nonce pins anything. **What stays open:** (a) a brand-new record has no password
+    yet, so its first "Create your cortex" is trust on first use — a process of the user that runs
+    before the person first opens CORTEX could take that place (the person then finds their own
+    password refused). (b) **What the app sends without a proof can reach a program that passed
+    its check by the timing trick above** — above all the record's password in the trust step
+    ("Create your cortex", or the password after a new copy). Such a program can make the app ask
+    for it (it answers "not trusted"), and with the password and a connect-then-`exec` connection
+    it could pin a key of its own. Closing this needs a secret only the genuine service can read
+    (a service key in the keychain whose access list trusts only the service's code, pinned by the
+    app at the first trust) and the password sealed to it; not built in this round. (c) A program
+    that takes the socket's path can stop the app from reaching its service (the window waits at
+    "Connecting"): a denial. (d) Windows: the pipe's server is not checked in this version; the app
+    holds no key there, so it signs no proof. The sealed service of strict
+    mode has no pin to check: there the app signs in with the password through the same step first.
 11. **The record's master key at rest.** In standard mode the master key is a generic password in the
     login keychain with a legacy access list until the programs are signed (D-019); the item is
     trusted for the `cortex` binary, which every process of the user can start, and an unhardened
@@ -266,6 +314,9 @@ in Settings → About and in INSTALL/README. How it decides who the app is:
 - The service looks for an image with the identifier `app.cortex.desktop`, the hardened runtime,
   no `get-task-allow`, not debugged, whose program sits **next to the service's own program in the
   same bundle** (`CORTEX.app/Contents/MacOS/`). That is the candidate.
+- The app, in turn, talks only to the `cortex` it was bundled with: its code hash is built into
+  the app when the bundle is made, and the app checks it at its end of every connection before it
+  sends anything (D-113).
 - The person's first sign-in in that window ("Create your cortex", or the password after an
   update) pins three things: the app's public key, the app's code hash (`CS_OPS_CDHASH` of the
   running image), and the helper file's SHA-256. From then on a request is the app's only from that
@@ -294,9 +345,19 @@ Weaker than the signed build, and why:
 5. **The password is the lever.** Whoever knows the record's password can trust a new copy (or
    their own program dressed as one, through the connect-then-`exec` race) — the same password
    also opens `lock.json`'s wrapping of the master key, so this is no new hole, but it means the
-   password must only go into the window the person opened. A program could start the genuine app
-   against a fake service (`CORTEX_HOME`) to phish it; the signed build has the same exposure.
-6. **No updates.** The unsigned build has no update address, so the switch in About stays off.
+   password must only go into the window the person opened. The app sends it only to what it
+   takes for the bundle's own service of its own record (D-113): a plain fake on the socket's path
+   gets nothing, but a program that passes the app's check by timing can still receive it (open
+   item 10 (b)). A program could also start the genuine app against a record folder of its choice
+   (`CORTEX_HOME`) with the genuine service on it, and the person might type their password
+   there; that service keeps it as genuine CORTEX does (it is checked, not stored), and the
+   signed build has the same exposure.
+6. **The app knows its service by a code hash, not by a certificate.** `scripts/bundle.sh` signs
+   `cortex` first (ad hoc, identifier `app.cortex.service`) and builds its code hash into the app;
+   the app talks to no other program on its socket (D-113). That hash is as good as the app's own
+   pin — no third party vouches for either. A program that replaces `cortex` inside the installed
+   bundle (the user can write there) gets no answer from the app: the person sees "Connecting".
+7. **No updates.** The unsigned build has no update address, so the switch in About stays off.
 
 ## What depends on the owner's Apple Developer ID (not provable here)
 
@@ -304,8 +365,12 @@ Weaker than the signed build, and why:
    service then accepts as the app only code that meets
    `anchor apple generic and identifier "app.cortex.desktop" and certificate leaf[subject.OU] = "<TEAMID>"`
    **and** runs with the hardened runtime, without `get-task-allow`, not debugged, **and** proves
-   each request with the app key of its keychain access group (D-109, open item 10). The build
-   guard is gone; `scripts/release.sh --standin-compile` shows the build compiles with a team id.
+   each request with the app key of its keychain access group (D-109, open item 10), signed for
+   that request and that service (D-113). The app in turn talks only to the service that meets
+   `anchor apple generic and identifier "app.cortex.service" and certificate leaf[subject.OU] = "<TEAMID>"`
+   (`release.sh` and `notarize.sh` sign `cortex` with that identifier). The team id must be ten
+   uppercase letters or digits — anything else does not build, and `release.sh` stops on it first
+   (D-113). `scripts/release.sh --standin-build` builds service and app with a stand-in team id.
 2. Sign the app with Developer ID **and the hardened runtime**, with the entitlement
    `keychain-access-groups` = `<TEAMID>.app.cortex.desktop` (`release.sh` and `notarize.sh` add it to
    a copy of `app/src-tauri/entitlements.plist`), so the app key of D-109 lives in the app's own

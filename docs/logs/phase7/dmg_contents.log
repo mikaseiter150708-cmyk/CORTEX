@@ -1,15 +1,15 @@
-# scripts/dmg_listing.sh CORTEX_0.1.0_aarch64.dmg (2026-12-12T19:16:26Z)
-# image:  39M · sha256 c580c7d95e175248…
+# scripts/dmg_listing.sh CORTEX_0.1.0_aarch64.dmg (2026-12-13T13:48:45Z)
+# image:  40M · sha256 b19a1ba55f72b503…
 # volume: CORTEX 0.1.0
 
 ## top level
-total 24
-drwx------@ 6 <user> <group> 272 Dec 12 20:15 .
-drwxrwxrwt 55 <user> <group> 1760 Dec 12 20:16 ..
-lrwxr-xr-x@ 1 <user> <group> 13 Dec 12 20:15 Applications -> /Applications
-drwxr-xr-x@ 3 <user> <group> 102 Dec 12 20:15 CORTEX.app
-drwxr-xr-x@ 4 <user> <group> 136 Dec 12 20:15 Chrome extension
--rw-r--r--@ 1 <user> <group> 5337 Dec 12 20:15 Read me first.md
+total 40
+drwx------@ 6 <user> <group> 272 Dec 13 14:47 .
+drwxrwxrwt 55 <user> <group> 1760 Dec 13 14:48 ..
+lrwxr-xr-x@ 1 <user> <group> 13 Dec 13 14:47 Applications -> /Applications
+drwxr-xr-x@ 3 <user> <group> 102 Dec 13 14:46 CORTEX.app
+drwxr-xr-x@ 4 <user> <group> 136 Dec 13 14:46 Chrome extension
+-rw-r--r--@ 1 <user> <group> 14956 Dec 13 14:46 Read me first.md
 
 ## every file (size, path), two levels into the app
 dir     .
@@ -21,7 +21,7 @@ dir     ./CORTEX.app/Contents/Library
 dir     ./CORTEX.app/Contents/Library/LaunchAgents
 dir     ./CORTEX.app/Contents/MacOS
  51M    ./CORTEX.app/Contents/MacOS/cortex
- 21M    ./CORTEX.app/Contents/MacOS/cortex-app
+ 22M    ./CORTEX.app/Contents/MacOS/cortex-app
  11M    ./CORTEX.app/Contents/MacOS/cortex-llm
 4.1M    ./CORTEX.app/Contents/MacOS/cortex-verify
 dir     ./CORTEX.app/Contents/Resources
@@ -30,9 +30,13 @@ dir     ./CORTEX.app/Contents/_CodeSignature
 4.0K    ./CORTEX.app/Contents/_CodeSignature/CodeResources
 dir     ./Chrome extension
 dir     ./Chrome extension/CORTEX-Chrome-extension
- 28K    ./Chrome extension/CORTEX-Chrome-extension-0.1.0.zip
+ 76K    ./Chrome extension/CORTEX-Chrome-extension-0.1.0.zip
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/background.js
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/content.js
+dir     ./Chrome extension/CORTEX-Chrome-extension/fonts
+8.0K    ./Chrome extension/CORTEX-Chrome-extension/fonts/OFL-Inter.txt
+ 24K    ./Chrome extension/CORTEX-Chrome-extension/fonts/inter-latin-400-normal.woff2
+ 24K    ./Chrome extension/CORTEX-Chrome-extension/fonts/inter-latin-600-normal.woff2
 dir     ./Chrome extension/CORTEX-Chrome-extension/icons
  12K    ./Chrome extension/CORTEX-Chrome-extension/icons/icon128.png
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/icons/icon16.png
@@ -48,7 +52,7 @@ dir     ./Chrome extension/CORTEX-Chrome-extension/selectors
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/selectors/chatgpt.com.json
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/selectors/claude.ai.json
 4.0K    ./Chrome extension/CORTEX-Chrome-extension/selectors/gemini.google.com.json
-8.0K    ./Read me first.md
+ 16K    ./Read me first.md
 
 ## binaries
 cortex: arm64 · minos 13.0
@@ -67,6 +71,9 @@ codesign --verify --deep --strict: ok
 Chrome extension/CORTEX-Chrome-extension-0.1.0.zip
 Chrome extension/CORTEX-Chrome-extension/background.js
 Chrome extension/CORTEX-Chrome-extension/content.js
+Chrome extension/CORTEX-Chrome-extension/fonts/OFL-Inter.txt
+Chrome extension/CORTEX-Chrome-extension/fonts/inter-latin-400-normal.woff2
+Chrome extension/CORTEX-Chrome-extension/fonts/inter-latin-600-normal.woff2
 Chrome extension/CORTEX-Chrome-extension/icons/icon128.png
 Chrome extension/CORTEX-Chrome-extension/icons/icon16.png
 Chrome extension/CORTEX-Chrome-extension/icons/icon48.png
@@ -79,4 +86,4 @@ Chrome extension/CORTEX-Chrome-extension/popup.js
 Chrome extension/CORTEX-Chrome-extension/selectors/chatgpt.com.json
 Chrome extension/CORTEX-Chrome-extension/selectors/claude.ai.json
 Chrome extension/CORTEX-Chrome-extension/selectors/gemini.google.com.json
-    29556                     18 files
+    82679                     22 files

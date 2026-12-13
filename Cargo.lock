@@ -824,7 +824,9 @@ name = "cortex-app"
 version = "0.1.0"
 dependencies = [
  "block2",
+ "core-foundation 0.10.1",
  "cortex-sys",
+ "libc",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",

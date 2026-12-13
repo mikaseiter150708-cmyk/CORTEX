@@ -313,9 +313,12 @@ impl LockShell {
     }
 }
 
-/// The service on `<record>/run/cortexd.sock`: one HTTP/1.1 request per connection.
+/// The service on `<record>/run/cortexd.sock`: one HTTP/1.1 request per connection. Every
+/// connection is checked first: only the app's own service is told anything ([`crate::peer`],
+/// D-113).
 pub struct Socket {
     path: std::path::PathBuf,
+    expect: crate::peer::Expect,
 }
 
 impl Socket {
@@ -323,6 +326,16 @@ impl Socket {
     pub fn new(home: &std::path::Path) -> Self {
         Self {
             path: home.join("run").join("cortexd.sock"),
+            expect: crate::peer::expected(),
+        }
+    }
+
+    /// The socket of the record in `home`, accepting `expect` at the other end (tests).
+    #[cfg(test)]
+    pub fn expecting(home: &std::path::Path, expect: crate::peer::Expect) -> Self {
+        Self {
+            path: home.join("run").join("cortexd.sock"),
+            expect,
         }
     }
 }
@@ -364,24 +377,18 @@ impl Socket {
         self.path.parent()?.parent()
     }
 
-    /// One request, with the app's proof when the service takes this app as trusted (D-109).
-    fn raw(
-        &self,
+    /// One request on the checked connection `s`, with `proof` when there is one.
+    fn send(
+        s: &mut cortex_sys::link::LocalStream,
         method: &str,
         path: &str,
-        body: &Value,
+        payload: &str,
         proof: Option<&str>,
     ) -> Option<(u16, Value)> {
         use std::io::{Read as _, Write as _};
-        let mut s = cortex_sys::link::connect(&self.path).ok()?;
         let wait = Some(std::time::Duration::from_secs(10));
         s.set_read_timeout(wait).ok()?;
         s.set_write_timeout(wait).ok()?;
-        let payload = if body.is_null() {
-            String::new()
-        } else {
-            body.to_string()
-        };
         let proof = proof.map_or_else(String::new, |p| {
             format!("{}: {p}\r\n", crate::app_key::HEADER)
         });
@@ -395,20 +402,41 @@ impl Socket {
         s.take(256 * 1024).read_to_end(&mut raw).ok()?;
         parse_answer(&raw)
     }
+
+    /// One request without a proof, on a checked connection: the answer and who gave it.
+    fn plain(&self, method: &str, path: &str) -> Option<(u16, Value, String)> {
+        let (mut s, id) = crate::peer::connect(&self.path, &self.expect)?;
+        let (st, v) = Self::send(&mut s, method, path, "", None)?;
+        Some((st, v, id))
+    }
 }
 
 impl Service for Socket {
     fn call(&self, method: &str, path: &str, body: &Value) -> Option<(u16, Value)> {
-        // the nonce and the trust step go without a proof; every other request carries one
+        let payload = if body.is_null() {
+            String::new()
+        } else {
+            body.to_string()
+        };
+        // who answers is checked before anything is sent (D-113)
+        let (mut s, service) = crate::peer::connect(&self.path, &self.expect)?;
+        // the nonce and the trust step go without a proof; every other request carries one, made
+        // for exactly this request on exactly this service
         let proof = match (self.home(), path) {
             (_, "/api/app/nonce" | "/api/app/trust") | (None, _) => None,
-            (Some(home), _) => {
-                crate::app_key::proof_for(home, &*crate::app_key::store(home), &|m, p| {
-                    self.raw(m, p, &Value::Null, None)
-                })
-            }
+            (Some(home), _) => crate::app_key::proof_for(
+                home,
+                &*crate::app_key::store(home),
+                &service,
+                &crate::app_key::Req {
+                    method,
+                    target: path,
+                    body: payload.as_bytes(),
+                },
+                &|m, p| self.plain(m, p),
+            ),
         };
-        self.raw(method, path, body, proof.as_deref())
+        Self::send(&mut s, method, path, &payload, proof.as_deref())
     }
 }
 
@@ -797,6 +825,44 @@ mod tests {
         assert_eq!(parse_answer(chunked), Some((401, json!({"a": 1}))));
         assert_eq!(unhex(&hex(&[0, 255, 16])), Some(vec![0, 255, 16]));
         assert_eq!(unhex("abc"), None);
+    }
+
+    /// D-113, critic 7A round 2 finding 1: something else listens on the service's path. The app
+    /// sends it nothing — no request, no password, no proof.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_stranger_on_the_socket_path_is_told_nothing() {
+        use std::io::{Read as _, Write as _};
+        let home = std::env::temp_dir().join(format!("cxl{}", std::process::id()));
+        std::fs::create_dir_all(home.join("run")).unwrap();
+        cortex_sys::rights::private_dir(&home.join("run")).unwrap();
+        let sock = home.join("run").join("cortexd.sock");
+        let _ = std::fs::remove_file(&sock);
+        let l = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+        // the fake: records every byte it is sent, answers a nonce that says "trusted"
+        let fake = std::thread::spawn(move || {
+            let mut got = Vec::new();
+            for _ in 0..2 {
+                let (mut c, _) = l.accept().unwrap();
+                c.set_read_timeout(Some(std::time::Duration::from_millis(300)))
+                    .unwrap();
+                let mut b = vec![0u8; 4096];
+                let n = c.read(&mut b).unwrap_or(0);
+                got.push(String::from_utf8_lossy(&b[..n]).into_owned());
+                let _ = c.write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 34\r\n\r\n{\"nonce\":\"ab\",\"trusted\":true}  ",
+                );
+            }
+            got
+        });
+        // the unsigned build's rule: this test program is not the bundle's `cortex`
+        let app = Socket::expecting(&home, crate::peer::Expect::Code("ab".repeat(20)));
+        let body = json!({"password": "invented-pass-3", "public_key": "04ab"});
+        assert!(app.call("POST", "/api/app/trust", &body).is_none());
+        assert!(app.call("GET", "/api/app/token", &Value::Null).is_none());
+        let got = fake.join().unwrap();
+        assert_eq!(got, vec![String::new(), String::new()], "not one byte");
+        let _ = std::fs::remove_dir_all(&home);
     }
 }
 

@@ -14,7 +14,12 @@
 #   7  a new start of the same app: no password for trust (its key came from the keychain), the
 #      normal sign-in over the window's token
 #   8  the built-in AI's helper: the trust step pinned it (the service says so)
-# The test item in the login keychain is removed at the end.
+#   9  the socket relay (D-113, critic 7A round 2 finding 1; scripts/socket_relay.py): a program moves
+#      the socket aside, listens on its path and relays real nonces of the service to the real app.
+#      A plain fake gets not one byte; fakes the kernel names as the bundle's own `cortex` get at
+#      most a signature for *their* process, which the real service refuses; the token is never
+#      handed out. Then the real socket is back and the app opens as before.
+# The invented keychain goes with the folder at the end.
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DMG="${1:?usage: adhoc_trust_test.sh <dmg> [log]}"
@@ -41,7 +46,7 @@ cleanup() {
 trap cleanup EXIT
 
 rm -rf "$ROOT"; mkdir -p "$ROOT/Applications" "$ROOT/home" "$ROOT/mnt" "$ROOT/fake" "$ROOT/shots"
-log "# D-109 through the real ad-hoc bundle · $(date -u +%Y-%m-%dT%H:%MZ) · commit $(git -C "$REPO" rev-parse --short HEAD) · load $(sysctl -n vm.loadavg)"
+log "# D-109 + D-113 through the real ad-hoc bundle · $(date -u +%Y-%m-%dT%H:%MZ) · commit $(git -C "$REPO" rev-parse --short HEAD) · load $(sysctl -n vm.loadavg)"
 hdiutil attach -quiet -readonly -nobrowse -mountpoint "$ROOT/mnt" "$DMG"
 cp -R "$ROOT/mnt/CORTEX.app" "$ROOT/Applications/"
 hdiutil detach -quiet "$ROOT/mnt"
@@ -50,6 +55,7 @@ log "installed from $(basename "$DMG") into <root>/Applications"
 log "app:     $(codesign -dv "$APP" 2>&1 | grep -E '^(Identifier|CodeDirectory|Signature)' | tr '\n' ' ')"
 log "cdhash:  $(codesign -dvvv "$APP" 2>&1 | grep '^CDHash=' | head -1)"
 log "helper:  $(codesign -dv "$M/cortex-llm" 2>&1 | grep -E '^Identifier' ) $(shasum -a 256 "$M/cortex-llm" | cut -c1-16)…"
+log "service: $(codesign -dvvv "$M/cortex" 2>&1 | grep -E '^(Identifier|CDHash)=' | tr '\n' ' ')(the only code the app talks to on its socket)"
 mkdir -p "$ROOT/rec" "$ROOT/home/Library/Keychains"
 REC="$(cd "$ROOT/rec" && pwd -P)"
 # the invented home has its own login keychain (with HOME pointing there, macOS takes it as the default
@@ -111,7 +117,7 @@ check $? "4 the app's key item is there and cannot be read in silence by another
 python3 -I "$REPO/scripts/exec_race.py" "$SOCK" "$M/cortex-app" "$ROOT/race-real.json" "$SVC" \
   HOME="$ROOT/home" CORTEX_HOME="$REC" CORTEX_SERVICE_LABEL=app.cortex.daemon.p7r2 CORTEX_APP_TEST=nowindow
 for _ in $(seq 1 60); do [ -s "$ROOT/race-real.json" ] && break; sleep 0.25; done
-cat "$ROOT/race-real.json.pid" >> "$ROOT/race.pids" 2>/dev/null
+cat "$ROOT/race-real.json.pid" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
 log "5 connect, then exec the real app: $(cat "$ROOT/race-real.json" 2>/dev/null)"
 python3 - "$ROOT/race-real.json" <<'PY'
 import json,sys
@@ -127,7 +133,7 @@ codesign --force --options runtime --timestamp=none --identifier app.cortex.desk
 python3 -I "$REPO/scripts/exec_race.py" "$SOCK" "$ROOT/fake/cortex-app" "$ROOT/race-fake.json" "$SVC" \
   HOME="$ROOT/home" CORTEX_HOME="$REC" CORTEX_SERVICE_LABEL=app.cortex.daemon.p7r2 CORTEX_APP_TEST=nowindow
 for _ in $(seq 1 60); do [ -s "$ROOT/race-fake.json" ] && break; sleep 0.25; done
-cat "$ROOT/race-fake.json.pid" >> "$ROOT/race.pids" 2>/dev/null
+cat "$ROOT/race-fake.json.pid" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
 log "6 a copy at <root>/fake signed as app.cortex.desktop: $(cat "$ROOT/race-fake.json" 2>/dev/null)"
 python3 -c 'import json,sys;r=json.load(open(sys.argv[1]));sys.exit(0 if r["nonce"][0]!=200 and r["token_with_own_proof"]!=200 else 1)' "$ROOT/race-fake.json"
 check $? "6 a copy outside the bundle is not even an image of the app"
@@ -158,6 +164,42 @@ screencapture -x -o -l "$WIN" "$ROOT/shots/4-second-start.png" 2>/dev/null
 
 # 8 the helper pinned with the app
 grep -hq '"event":"app.trusted"' "$REC"/logs/*.log && log "8 helper file pinned at trust: $(shasum -a 256 "$M/cortex-llm" | cut -c1-16)… (its start rule: builtin_api::helper_pin_tests)"
+
+# 9 the socket relay (D-113, critic 7A round 2 finding 1)
+kill -9 "$APPPID" 2>/dev/null; APPPID=""; sleep 1
+rm -rf "$ROOT/relay" "$ROOT/relay.json"
+before=$(cat "$REC"/logs/*.log | grep -c '"event":"app.proof_refused"')
+python3 -I "$REPO/scripts/socket_relay.py" "$SOCK" "$SVC" "$M/cortex-app" "$M/cortex" "$ROOT/relay" \
+  "$ROOT/relay.json" HOME="$ROOT/home" CORTEX_KEY_SOURCE=file CORTEX_DISCOVERY_HOME="$ROOT/home" \
+  CORTEX_SERVICE_LABEL=app.cortex.daemon.p7r2 PATH=/usr/bin:/bin RELAY_SECONDS=45
+for _ in $(seq 1 120); do [ -f "$ROOT/relay/ready" ] && break; sleep 0.25; done
+cat "$ROOT/relay/raced.pid" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
+cat "$ROOT/relay/fakes.pids" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
+log "9 the socket is moved aside and a fake listens on its path (scripts/socket_relay.py)"
+python3 -I "$REPO/scripts/orphan.py" "$ROOT/app.pid" "$M/cortex-app" "${ENVV[@]}" CORTEX_APP_TEST=unfocused \
+  ORPHAN_STDERR="$ROOT/app-relay.err"
+sleep 1; APPPID=$(cat "$ROOT/app.pid")
+log "   the real app (pid $APPPID) started against the fake"
+for _ in $(seq 1 300); do [ -s "$ROOT/relay.json" ] && break; sleep 0.25; done
+log "   relay: $(cat "$ROOT/relay.json" 2>/dev/null)"
+sort "$ROOT/app-relay.err" 2>/dev/null | uniq -c | sed 's/^ */   app said: /' | tee -a "$LOG.tmp"
+after=$(cat "$REC"/logs/*.log | grep -c '"event":"app.proof_refused"')
+refused=$(( after - before ))
+log "   the real service refused $refused app proof(s) during the relay (event app.proof_refused)"
+python3 "$REPO/scripts/socket_relay_check.py" a "$ROOT/relay.json" "$refused"
+check $? "9a a plain fake on the socket's path gets not one byte from the app (no request, no password, no proof)"
+python3 "$REPO/scripts/socket_relay_check.py" b "$ROOT/relay.json" "$refused"
+check $? "9b the relay held real \"trusted\" nonces of the service, and still the window's token was never handed out"
+python3 "$REPO/scripts/socket_relay_check.py" c "$ROOT/relay.json" "$refused" | tee -a "$LOG.tmp"
+check "${PIPESTATUS[0]}" "9c every proof the app made on a fake names the fake's process: the real service refuses it"
+for p in $(cat "$ROOT/race.pids"); do kill -9 "$p" 2>/dev/null; done
+kill -9 "$APPPID" 2>/dev/null; sleep 2
+n=$(curlu -X POST http://cortexd/api/app/nonce)
+log "   the real socket is back at its path (a plain process asks a nonce: $n)"
+python3 -I "$REPO/scripts/orphan.py" "$ROOT/app.pid" "$M/cortex-app" "${ENVV[@]}" CORTEX_APP_TEST=unfocused
+sleep 1; APPPID=$(cat "$ROOT/app.pid")
+"$AX" "$APPPID" wait "Sign in" 60 | sed 's/^/   /' | tee -a "$LOG.tmp"
+check "${PIPESTATUS[0]}" "9d with the real service back on the path, the same app opens its sign-in at once (its own key, no password for trust)"
 
 log ""
 log "result: $ok passed, $bad failed · load $(sysctl -n vm.loadavg)"

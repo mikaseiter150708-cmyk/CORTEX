@@ -81,18 +81,44 @@ fn image(s: &Service, kind: AppKind, cdhash: &str) {
     });
 }
 
-/// A proof by `k` for a fresh nonce.
-fn proof(s: &Service, k: &ring::signature::EcdsaKeyPair) -> String {
+/// A proof by `k` for a fresh nonce, made for `method target body` on the service `service`.
+fn proof_on(
+    s: &Service,
+    k: &ring::signature::EcdsaKeyPair,
+    service: &str,
+    method: &str,
+    target: &str,
+    body: Option<&Value>,
+) -> String {
     let (st, n) = req(&s.sock, "POST", "/api/app/nonce", None, &[]);
     assert_eq!(st, 200, "{n}");
     let nonce = n["nonce"].as_str().unwrap().to_string();
+    let payload = body.map(Value::to_string).unwrap_or_default();
+    // the test client is this process: the app end of the connection is this process
+    let msg = crate::app_trust::message(
+        &nonce,
+        service,
+        &me(),
+        &crate::app_trust::Request {
+            method,
+            target,
+            body: payload.as_bytes(),
+        },
+    );
     let sig = k
-        .sign(
-            &ring::rand::SystemRandom::new(),
-            crate::app_trust::message(&nonce).as_bytes(),
-        )
+        .sign(&ring::rand::SystemRandom::new(), msg.as_bytes())
         .unwrap();
     format!("{nonce}.{}", hex::encode(sig.as_ref()))
+}
+
+/// This service, as the app sees it.
+fn me() -> String {
+    crate::app_trust::service_id().unwrap()
+}
+
+/// A proof by `k` for `GET /api/app/token` on this service.
+fn proof(s: &Service, k: &ring::signature::EcdsaKeyPair) -> String {
+    proof_on(s, k, &me(), "GET", "/api/app/token", None)
 }
 
 fn token(s: &Service, proof: Option<&str>) -> u16 {
@@ -182,12 +208,14 @@ fn app_trust_t01_the_image_alone_gets_nothing_the_password_pins_the_key_each_req
         &[],
     );
     assert!(st == 401 || st == 403, "{st}");
+    let body = json!({"public_key": public(&app)});
+    let p = proof_on(&s, &app, &me(), "POST", "/api/la/key", Some(&body));
     let (st, v) = req(
         &s.sock,
         "POST",
         "/api/la/key",
-        Some(&json!({"public_key": public(&app)})),
-        &[(crate::app_trust::HEADER, &proof(&s, &app))],
+        Some(&body),
+        &[(crate::app_trust::HEADER, &p)],
     );
     assert_eq!(st, 200, "{v}");
 }
@@ -313,4 +341,83 @@ fn app_trust_t04_no_one_else_reaches_the_trust_step() {
     assert!(cortex_core::lock::profile(s.state.gate().home())
         .unwrap()
         .is_none());
+}
+
+/// D-113: the relay of critic 7A round 2, finding 1. A program sits on the socket's path, relays a
+/// real nonce of this service to the real app and gets it signed. The app names the process it was
+/// talking to — the program's, not this service's — and the request it made. Nothing of that is
+/// good for the window's token here.
+#[test]
+fn app_trust_t05_a_relayed_nonce_signed_for_another_peer_or_request_gets_nothing() {
+    let s = start();
+    let app = key();
+    image(&s, AppKind::AdHoc, &"aa".repeat(20));
+    let (st, _) = trust(
+        &s,
+        &app,
+        json!({"password": PASSWORD, "username": "tester", "create": true}),
+    );
+    assert_eq!(st, 200);
+    // the nonce answer names the record folder this service serves (the app checks it)
+    let (_, n) = req(&s.sock, "POST", "/api/app/nonce", None, &[]);
+    assert_eq!(
+        n["home"].as_str(),
+        std::fs::canonicalize(s.state.gate().home())
+            .unwrap()
+            .to_str()
+    );
+    // signed for the relaying program's process (another pid, or this pid with another start)
+    let mine = me();
+    let mut parts: Vec<String> = mine.split('.').map(str::to_string).collect();
+    let pid: u32 = parts[0].parse().unwrap();
+    let other_pid = format!("{}.{}.{}", pid + 1, parts[1], parts[2]);
+    parts[1] = (parts[1].parse::<u64>().unwrap() + 1).to_string();
+    let other_start = parts.join(".");
+    for other in [other_pid, other_start] {
+        let p = proof_on(&s, &app, &other, "GET", "/api/app/token", None);
+        assert!(refused(token(&s, Some(&p))), "signed for {other}");
+    }
+    // signed for another request the app made (its lock state, its Touch-ID key, a query)
+    let body = json!({"public_key": public(&app)});
+    for (m, t, b) in [
+        ("GET", "/api/lock", None),
+        ("POST", "/api/la/key", Some(&body)),
+        ("GET", "/api/app/token?again=1", None),
+        ("POST", "/api/app/token", None),
+    ] {
+        let p = proof_on(&s, &app, &mine, m, t, b);
+        assert!(refused(token(&s, Some(&p))), "made for {m} {t}");
+    }
+    // a proof for one body is none for another body on the same route
+    let p = proof_on(&s, &app, &mine, "POST", "/api/la/key", Some(&body));
+    let (st, _) = req(
+        &s.sock,
+        "POST",
+        "/api/la/key",
+        Some(&json!({"public_key": "04ff"})),
+        &[(crate::app_trust::HEADER, &p)],
+    );
+    assert!(st == 401 || st == 403, "{st}");
+    // signed by the app for itself, but sent on another process's connection (a relay's own
+    // connection to this service): the app the signature names is not the peer here
+    let (_, n) = req(&s.sock, "POST", "/api/app/nonce", None, &[]);
+    let nonce = n["nonce"].as_str().unwrap().to_string();
+    let other_app = format!("{}.1.1", std::process::id() + 1);
+    let msg = crate::app_trust::message(
+        &nonce,
+        &mine,
+        &other_app,
+        &crate::app_trust::Request {
+            method: "GET",
+            target: "/api/app/token",
+            body: b"",
+        },
+    );
+    let sig = app
+        .sign(&ring::rand::SystemRandom::new(), msg.as_bytes())
+        .unwrap();
+    let p = format!("{nonce}.{}", hex::encode(sig.as_ref()));
+    assert!(refused(token(&s, Some(&p))), "names another app process");
+    // the request it was made for, on this service, from this process: the app
+    assert_eq!(token(&s, Some(&proof(&s, &app))), 200);
 }

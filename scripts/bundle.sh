@@ -21,6 +21,15 @@ echo "== front end"
 (cd app && npm run build)
 echo "== sidecars ($ARCH)"
 scripts/build-sidecars.sh "$ARCH"
+# D-113: the service is signed first, with its own identifier, and its code hash is built into the
+# app: the app talks to no other program on its socket (app/src-tauri/src/peer.rs). The bundle keeps
+# this very file; the check below stops when the copy in the bundle is not it.
+SVC_BIN="app/src-tauri/binaries/cortex-$TRIPLE"
+codesign --force --options runtime --timestamp=none --identifier app.cortex.service --sign - "$SVC_BIN"
+CORTEX_SERVICE_CDHASH=$(codesign -dvvv "$SVC_BIN" 2>&1 | awk -F= '/^CDHash=/{print $2; exit}')
+[ "${#CORTEX_SERVICE_CDHASH}" = 40 ] || { echo "FAIL: no code hash for the service" >&2; exit 1; }
+export CORTEX_SERVICE_CDHASH
+echo "service: app.cortex.service, code hash $CORTEX_SERVICE_CDHASH (built into the app)"
 echo "== app bundle"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 (cd app && CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" nice -n 15 npx tauri build --target "$TRIPLE" \
@@ -30,9 +39,13 @@ APP="$TGT/$TRIPLE/release/bundle/macos/CORTEX.app"
 [ -d "$APP" ] || { echo "no $APP"; exit 1; }
 
 echo "== ad-hoc signature (07 §8.7 'Solange nicht notarisiert')"
-for b in "$APP/Contents/MacOS/cortex" "$APP/Contents/MacOS/cortex-verify"; do
-  codesign --force --options runtime --timestamp=none --sign - "$b"
-done
+# `cortex` keeps the signature made before the app was built (its code hash is in the app)
+codesign --force --options runtime --timestamp=none --sign - "$APP/Contents/MacOS/cortex-verify"
+IN_BUNDLE=$(codesign -dvvv "$APP/Contents/MacOS/cortex" 2>&1 | awk -F= '/^CDHash=/{print $2; exit}')
+[ "$IN_BUNDLE" = "$CORTEX_SERVICE_CDHASH" ] || {
+  echo "FAIL: the bundle's cortex ($IN_BUNDLE) is not the one built into the app ($CORTEX_SERVICE_CDHASH)" >&2; exit 1; }
+SVC_ID=$(codesign -dv "$APP/Contents/MacOS/cortex" 2>&1 | awk -F= '/^Identifier=/{print $2; exit}')
+[ "$SVC_ID" = app.cortex.service ] || { echo "FAIL: the bundle's cortex is '$SVC_ID', not app.cortex.service" >&2; exit 1; }
 # the helper's own identifier (spec 22 §7). Ad hoc, the service trusts it once the person's first
 # sign-in in the app pinned this very file together with the app (D-109)
 codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \

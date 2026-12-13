@@ -1,4 +1,4 @@
-# release.sh dry run (07 §8.7), 2026-12-12T21:46Z, commit 9fffc5b, load { 8.03 9.48 11.84 }
+# release.sh dry run (07 §8.7), 2026-12-13T13:49Z, commit d4bb4db, load { 8.34 10.31 11.75 }
 
 ## bash -n
 ok  scripts/release.sh
@@ -31,49 +31,67 @@ Nothing was built, signed or sent. Until then: scripts/bundle.sh aarch64 makes a
 signed app and .dmg (opened with System Settings → Privacy & Security → Open Anyway).
 exit 3
 
-## scripts/release.sh --standin-compile (D-109: the build guard on CORTEX_TEAM_ID is gone; past the identity check, a compile with the stand-in team id STANDIN01)
-== stand-in team id STANDIN01 (not a real team; nothing is signed)
-entitlements the signing would use (/var/folders/6w/33ywt_ss5fl4y5bm3fht_jnmvhcgvl/T//cortex-ent.sbkXiO.plist):
+## D-114: a malformed team id stops release.sh before anything is built (a trailing line break, as a pasted secret may have)
+STOP: the release needs the owner's identity. Missing:
+  - APPLE_TEAM_ID is not ten uppercase letters or digits (check for a space or a line break in the secret)
+Nothing was built, signed or sent. Until then: scripts/bundle.sh aarch64 makes an ad-hoc
+exit 3
+
+## scripts/release.sh --standin-build (D-109 lifted the build guard; D-114: a real release build of service and app with the stand-in team id, clean, one rule for 'team build')
+== stand-in team id STANDIN001 (not a real team; nothing is signed)
+entitlements the signing would use:
 {
   "com.apple.security.device.audio-input" => true
   "keychain-access-groups" => [
-    0 => "STANDIN01.app.cortex.desktop"
+    0 => "STANDIN001.app.cortex.desktop"
   ]
 }
-== cargo check --release, the service and the app, with CORTEX_TEAM_ID=STANDIN01
-
-warning: `cortex` (bin "cortex") generated 2 warnings
-    Finished `release` profile [optimized] target(s) in 3m 09s
-== the requirement the service then checks, and its own build word
+== cargo build --release, the service and the app, with CORTEX_TEAM_ID=STANDIN001
+    Finished `release` profile [optimized] target(s) in 6m 53s
+warnings: 0
+== the requirement the service then checks, the app's rule for its service, the build word
+team build: anchor apple generic and identifier "app.cortex.desktop" and certificate leaf[subject.OU] = "STANDIN001"
 test caller::tests::a_team_build_names_its_team ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
-compiled with a stand-in team id: ok
+test peer::tests::this_build_expects_what_it_was_built_for ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 0.00s
+test tests::a_team_id_is_ten_uppercase_letters_or_digits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== a malformed team id does not build
+CORTEX_TEAM_ID='STANDIN01': does not compile (as it should)
+CORTEX_TEAM_ID='STANDIN001 ': does not compile (as it should)
+CORTEX_TEAM_ID='standin001': does not compile (as it should)
+built with a stand-in team id: ok
 
-real	3m59.324s
-user	5m7.973s
-sys	1m15.791s
+real	8m22.419s
+user	15m10.313s
+sys	1m43.142s
 exit 0
 
 ## the build the script signs matches the bundle
 externalBin: ['binaries/cortex', 'binaries/cortex-verify', 'binaries/cortex-llm']
 release.sh signs:
-101:codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex" "$M/cortex-verify"
-102:codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
-105:codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$ID" "$APP"
+134:codesign --force --options runtime --timestamp --identifier app.cortex.service --sign "$ID" "$M/cortex"
+135:codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex-verify"
+136:codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
+139:codesign --force --options runtime --timestamp --entitlements "$ENT" --sign "$ID" "$APP"
 bundle.sh (ad hoc) signs:
-34:  codesign --force --options runtime --timestamp=none --sign - "$b"
-38:codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \
-40:codesign --force --options runtime --timestamp=none --entitlements app/src-tauri/entitlements.plist --sign - "$APP"
-59:codesign --force --timestamp=none --sign - "$DMG"
+28:codesign --force --options runtime --timestamp=none --identifier app.cortex.service --sign - "$SVC_BIN"
+43:codesign --force --options runtime --timestamp=none --sign - "$APP/Contents/MacOS/cortex-verify"
+51:codesign --force --options runtime --timestamp=none --identifier app.cortex.llm --sign - \
+53:codesign --force --options runtime --timestamp=none --entitlements app/src-tauri/entitlements.plist --sign - "$APP"
+72:codesign --force --timestamp=none --sign - "$DMG"
 
 ## the ad-hoc Apple silicon bundle of this branch (scripts/bundle.sh aarch64)
 cortex-app: arm64  Identifier=app.cortex.desktop
-cortex: arm64  Identifier=cortex-555549446655a3fa01b839c7a4b6428c0ffaa950
-cortex-verify: arm64  Identifier=cortex-verify-55554944a480ac52f3d731559e300cb83f462632
+cortex: arm64  Identifier=app.cortex.service
+cortex-verify: arm64  Identifier=cortex-verify-55554944bb2670c729183aa39c1a150f6eb306b8
 cortex-llm: arm64  Identifier=app.cortex.llm
+service code hash in the bundle: b6658c054e8c3ba80d644b8ae74e99912c6e556c (bundle.sh built the same into the app and checked it)
 codesign --verify --deep --strict: ok
-dmg: 41319895 target/aarch64-apple-darwin/release/bundle/CORTEX_0.1.0_aarch64.dmg
+dmg: 40955915 target/aarch64-apple-darwin/release/bundle/CORTEX_0.1.0_aarch64.dmg

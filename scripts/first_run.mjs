@@ -320,7 +320,7 @@ await endFilm()
 if (errors.length > 0) log(`console errors: ${errors.slice(0, 5).join(' | ')}`)
 else log('console errors: none')
 const ok = grown !== null && total < LIMIT_S
-log(`${ok ? 'PASS' : 'FAIL'}: from a fresh home to a growing brain in ${total.toFixed(1)} s (limit ${String(LIMIT_S)} s) · load ${load()}`)
+log(`${ok ? 'PASS' : 'FAIL'}: from a fresh home to the brain on screen (born whole or growing, as logged above) in ${total.toFixed(1)} s (limit ${String(LIMIT_S)} s) · load ${load()}`)
 if (logAt !== null) {
   mkdirSync(join(ROOT, logAt, '..'), { recursive: true })
   writeFileSync(join(ROOT, logAt), `# node scripts/first_run.mjs (${new Date().toISOString()})\n${lines.join('\n')}\n`)

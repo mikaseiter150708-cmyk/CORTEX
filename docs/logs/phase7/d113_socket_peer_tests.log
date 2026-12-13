@@ -1,0 +1,52 @@
+# D-113/D-114 unit tests (socket peer check, request binding, team rule) · 2026-12-13T14:13Z · commit d80099d · load { 15.89 23.71 24.30 }
+
+## service: cargo test -p cortex --all-features app_trust local::unix_tests caller::tests::a_team_build_names_its_team
+test caller::tests::a_team_build_names_its_team ... ok
+test app_trust::tests::nonces_expire_and_are_bounded ... ok
+test app_trust::tests::the_nonce_answer_says_whether_this_image_is_trusted ... ok
+test app_trust::tests::only_the_pinned_key_on_the_pinned_code_makes_the_app ... ok
+test app_trust::tests::a_proof_holds_only_for_its_request_and_this_service ... ok
+test local::unix_tests::the_socket_is_bound_only_in_a_private_folder_of_this_user ... ok
+test app_trust_tests::app_trust_t04_no_one_else_reaches_the_trust_step ... ok
+test app_trust_tests::app_trust_t05_a_relayed_nonce_signed_for_another_peer_or_request_gets_nothing ... ok
+test app_trust_tests::app_trust_t01_the_image_alone_gets_nothing_the_password_pins_the_key_each_request_proves_it ... ok
+test app_trust_tests::app_trust_t03_an_unsigned_app_is_pinned_by_its_code_hash ... ok
+test app_trust_tests::app_trust_t02_a_new_key_needs_the_password_and_the_person_is_told ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 6.07s
+
+## cortex-sys: cargo test -p cortex-sys
+test tests::a_team_id_is_ten_uppercase_letters_or_digits ... ok
+test tests::private_access_lists ... ok
+test tests::pipe_names_differ_per_record_and_ignore_case ... ok
+test tests::the_proof_message_binds_the_request_and_the_service ... ok
+test tests::private_file_and_folder ... ok
+test tests::the_run_folder_must_be_a_private_folder_of_this_user ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## app: cargo test -p cortex-app (peer, app_key, lock)
+test app_key::tests::the_build_is_named ... ok
+test lock::tests::locking_goes_to_the_service ... ok
+test lock::tests::a_new_profile_with_touch_id_is_set_up_quietly_and_only_once ... ok
+test lock::tests::no_sensor_means_no_button_and_no_prompt ... ok
+test lock::tests::strict_mode_wants_the_password_once_after_new_fingers ... ok
+test lock::tests::cancel_and_a_wrong_finger_stay_at_the_window ... ok
+test lock::tests::set_up_while_open_then_unlock_with_the_finger ... ok
+test lock::tests::the_owner_check_shows_the_shells_own_sentence ... ok
+test lock::tests::the_owner_check_tells_the_service_only_after_success ... ok
+test peer::tests::debug_builds_take_a_service_of_this_workspace_only ... ok
+test lock::tests::without_a_key_or_with_a_stale_one_the_password_is_needed_once ... ok
+test peer::tests::this_build_expects_what_it_was_built_for ... ok
+test peer::tests::only_the_bundles_own_service_is_accepted ... ok
+test lock::tests::answers_of_the_socket_are_read_plain_and_chunked ... ok
+test app_key::tests::strict_mode_unlocks_first_then_pins ... ok
+test app_key::tests::a_new_key_is_pinned_only_with_the_password_and_then_proves_each_request ... ok
+test app_key::tests::a_proof_goes_only_to_the_service_that_gave_the_nonce_and_names_the_request ... ok
+test lock::tests::a_stranger_on_the_socket_path_is_told_nothing ... ok
+test peer::tests::the_kernel_names_the_listening_process ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+## full run of the touched crates (cargo test -p cortex-sys -p cortex -p cortex-app --all-features --no-fail-fast)
+cortex (bin): 213 passed, 11 failed, 5 ignored at first — the 11 builtin_tests need the debug helper target/debug/cortex-llm, which only a workspace build makes;
+after cargo build -p cortex-llm: builtin_tests 17 passed, 0 failed. Integration tests 7 passed; cortex-app 63 passed; cortex-sys 6 passed.
+total: 300 passed, 0 failed, 5 ignored

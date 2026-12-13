@@ -54,6 +54,10 @@ pub fn routes() -> Router<Arc<State>> {
 }
 
 #[derive(Deserialize, Default)]
+#[cfg_attr(
+    not(debug_assertions),
+    allow(dead_code, reason = "demo data exists only in development builds")
+)]
 struct DemoB {
     /// `all` (default): the session, the agents, router scores and one Council run; `council`: one
     /// more Council run; `calls`: a burst of real tool calls by the demo agents (light dots);
@@ -188,9 +192,6 @@ fn demo_calls(s: &Arc<State>, count: usize) {
         });
     }
 }
-
-#[cfg(not(debug_assertions))]
-fn demo_calls(_s: &Arc<State>, _count: usize) {}
 
 async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> cortex_core::Result<T> + Send + 'static,

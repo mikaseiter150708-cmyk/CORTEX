@@ -59,6 +59,11 @@ CORTEX from its developer. The unsigned test build cannot ask macOS that. Instea
   Mac's Secure Enclave.
 - **Weaker than signed:** your password is the key to trusting a new copy. Type it only into the
   CORTEX window you opened yourself.
+- The app talks only to the background service it came with: the service's exact code is built
+  into the app, and the app checks it before it sends anything — your password included. In the
+  signed build, Apple's certificate names the service instead. A program already running as you
+  can still get around this check in a few ways; `docs/SECURITY.md` (item 10) says which, and
+  what it cannot get even then (the window's access).
 - The built-in AI's helper program is trusted because the same password step pinned it together
   with the app.
 - No updates: this build has no update address. A new test build comes as a new `.dmg`.
@@ -174,6 +179,11 @@ CORTEX seines Entwicklers ist. Der unsignierte Test-Build kann macOS das nicht f
   Enclave des Macs.
 - **Schwächer als signiert:** Dein Passwort ist der Schlüssel, um einer neuen Kopie zu vertrauen.
   Tippe es nur in das CORTEX-Fenster, das du selbst geöffnet hast.
+- Die App spricht nur mit dem Hintergrunddienst, mit dem sie gekommen ist: der genaue Code des
+  Dienstes ist in die App eingebaut, und die App prüft ihn, bevor sie etwas sendet — auch dein
+  Passwort. Im signierten Build nennt Apples Zertifikat den Dienst. Ein Programm, das schon unter
+  deinem Benutzer läuft, kann diese Prüfung auf einigen Wegen umgehen; `docs/SECURITY.md` (Punkt 10)
+  sagt welche, und was es auch dann nicht bekommt (den Zugang des Fensters).
 - Das Hilfsprogramm der eingebauten KI gilt als vertrauenswürdig, weil derselbe Passwort-Schritt es
   zusammen mit der App festgehalten hat.
 - Keine Updates: dieser Build hat keine Update-Adresse. Ein neuer Test-Build kommt als neue `.dmg`.

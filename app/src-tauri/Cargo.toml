@@ -32,6 +32,10 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSError", "NSData", "NSNotification", "NSDistributedNotificationCenter", "NSOperation"] }
 objc2-local-authentication = { version = "0.3", default-features = false, features = ["std", "block2", "LAContext", "LAError"] }
 security-framework = { version = "3", features = ["OSX_10_15"] }
+# D-113: who answers on the service's socket (audit token, code signing state); both already in the
+# lock file through the service and security-framework
+core-foundation = "0.10"
+libc = "0.2"
 
 [dev-dependencies]
 # the updater test drives the plugin on a mock app (no window, no web view)

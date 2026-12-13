@@ -6,7 +6,9 @@
 //!   on the Mac, a named pipe on Windows that only the current user can open, whose server end must
 //!   belong to that user;
 //! - [`win`] (Windows only): the user a process runs as, process facts for the caller check, and
-//!   generic credentials of Windows Credential Manager (where the master key lives on Windows).
+//!   generic credentials of Windows Credential Manager (where the master key lives on Windows);
+//! - [`team`] and [`app_proof`]: what the service and the app must agree on word for word — what a
+//!   team build is, and the message the app signs for one request (D-113).
 //!
 //! Everything unsafe is under `src/ffi/` (spec 01 §4.3).
 
@@ -16,6 +18,90 @@ mod ffi_win;
 
 /// Crate version, as built.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+pub mod team {
+    //! One definition of "a team build" for the service and the app (D-113). A build is a team
+    //! build when `CORTEX_TEAM_ID` was set at build time; it must then be Apple's form of a team id,
+    //! ten uppercase letters or digits. Anything else that is set there does not build at all, so a
+    //! stray space or newline in a secret can never give a signed app whose service takes the
+    //! unsigned path (or the other way round).
+
+    /// The team id this build was made for (`None`: the unsigned build).
+    pub const ID: Option<&str> = checked(option_env!("CORTEX_TEAM_ID"));
+
+    // evaluated by every build of this crate, used or not
+    const _: Option<&str> = checked(option_env!("CORTEX_TEAM_ID"));
+
+    /// Apple's form of a team id: exactly ten uppercase ASCII letters or digits.
+    #[must_use]
+    pub const fn well_formed(t: &str) -> bool {
+        let b = t.as_bytes();
+        if b.len() != 10 {
+            return false;
+        }
+        let mut i = 0;
+        while i < b.len() {
+            if !(b[i].is_ascii_uppercase() || b[i].is_ascii_digit()) {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
+
+    const fn checked(v: Option<&'static str>) -> Option<&'static str> {
+        if let Some(t) = v {
+            assert!(
+                well_formed(t),
+                "CORTEX_TEAM_ID must be ten uppercase letters or digits (Apple's team id), or unset"
+            );
+        }
+        v
+    }
+}
+
+pub mod app_proof {
+    //! The app's proof for one request on the socket (D-109, made exact by D-113). The service
+    //! hands out a one-time value; the app signs it **together with the request it is for and the
+    //! service it is talking to**, so a value relayed by a program that sits on the socket's path
+    //! proves nothing to the real service — the program is another process than the one the app
+    //! saw — and nothing for any other request.
+    use sha2::{Digest as _, Sha256};
+
+    /// The first line of what is signed (the version of this message).
+    pub const DOMAIN: &str = "cortex-app-proof-v2";
+    /// The request header with the proof: `<nonce>.<signature hex>`.
+    pub const HEADER: &str = "x-cortex-app-proof";
+
+    /// A process's identity as both ends of the socket see it: its process id and its start time
+    /// (seconds, microseconds). Used for both ends: the app names the service the kernel showed it
+    /// and itself; the service compares with itself and with the process the kernel showed it.
+    #[must_use]
+    pub fn service_id(pid: u32, start: (u64, u64)) -> String {
+        format!("{pid}.{}.{}", start.0, start.1)
+    }
+
+    /// Both ends of the connection a proof is for.
+    #[derive(Debug, Clone, Copy)]
+    pub struct Ends<'a> {
+        /// The service, as the app's end of the socket named it.
+        pub service: &'a str,
+        /// The app itself (the service compares it with its end's peer).
+        pub app: &'a str,
+    }
+
+    /// What the app signs: the nonce, both ends, the method, the request target exactly as sent
+    /// (path and query) and the SHA-256 of the body bytes exactly as sent.
+    #[must_use]
+    pub fn message(nonce: &str, ends: Ends<'_>, method: &str, target: &str, body: &[u8]) -> String {
+        format!(
+            "{DOMAIN}\n{nonce}\n{}\n{}\n{method}\n{target}\n{}",
+            ends.service,
+            ends.app,
+            hex::encode(Sha256::digest(body))
+        )
+    }
+}
 
 pub mod rights {
     //! "Only this user" on files and folders.
@@ -243,6 +329,51 @@ pub mod link {
         format!(r"\\.\pipe\cortex-{}", hex::encode(&h[..8]))
     }
 
+    /// The folder of the socket (`<record>/run`): a real folder (not a link) of this user, reachable
+    /// by nobody else (mode 700; a wider mode is narrowed). Anything else is refused — the service
+    /// does not bind there and the app does not connect (D-113). Every process of the same user can
+    /// still replace what is inside; that is why the app checks who answers ([`LocalStream`]'s peer)
+    /// before it says anything.
+    pub fn private_run_dir(dir: &Path) -> io::Result<()> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
+            let m = std::fs::symlink_metadata(dir)?;
+            if !m.file_type().is_dir() {
+                return Err(io::Error::other("the run folder is not a folder"));
+            }
+            if m.uid() != super::uid() {
+                return Err(io::Error::other("the run folder belongs to another user"));
+            }
+            if m.permissions().mode() & 0o077 != 0 {
+                super::rights::private_dir(dir)?;
+            }
+            Ok(())
+        }
+        #[cfg(windows)]
+        {
+            let _ = dir;
+            Ok(())
+        }
+    }
+
+    /// The socket file at `sock` is a socket of this user, not a link (Unix; a pipe on Windows has
+    /// no file).
+    #[must_use]
+    pub fn socket_is_mine(sock: &Path) -> bool {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{FileTypeExt as _, MetadataExt as _};
+            std::fs::symlink_metadata(sock)
+                .is_ok_and(|m| m.file_type().is_socket() && m.uid() == super::uid())
+        }
+        #[cfg(windows)]
+        {
+            let _ = sock;
+            true
+        }
+    }
+
     /// One connection to the service.
     pub struct LocalStream {
         #[cfg(unix)]
@@ -332,6 +463,14 @@ pub mod link {
             {
                 self.s.cancel();
             }
+        }
+    }
+
+    /// The descriptor, for the app's check of who answers (Unix).
+    #[cfg(unix)]
+    impl std::os::fd::AsRawFd for LocalStream {
+        fn as_raw_fd(&self) -> std::os::fd::RawFd {
+            self.s.as_raw_fd()
         }
     }
 
@@ -452,6 +591,93 @@ mod tests {
         assert_eq!(rights::is_private(&f).ok(), Some(true));
         assert_eq!(rights::mode(&f).ok().map(|m| m & 0o077), Some(0));
         assert_eq!(rights::mine(&d).ok(), Some(true));
+    }
+
+    /// D-113: one rule for "team build", shared by the service and the app.
+    #[test]
+    fn a_team_id_is_ten_uppercase_letters_or_digits() {
+        for good in ["ABCDE12345", "STANDIN001", "0123456789", "ZZZZZZZZZZ"] {
+            assert!(team::well_formed(good), "{good}");
+        }
+        for bad in [
+            "",
+            "STANDIN01",
+            "ABCDE123456",
+            "abcde12345",
+            "ABCDE 1234",
+            "ABCDE12345\n",
+            " ABCDE1234",
+            "ABCDE1234\t",
+            "ABCDE-1234",
+            "ÄBCDE12345",
+        ] {
+            assert!(!team::well_formed(bad), "{bad:?}");
+        }
+        // this build: either no team or a well-formed one (anything else does not compile)
+        assert!(team::ID.is_none_or(team::well_formed));
+        assert_eq!(team::ID, option_env!("CORTEX_TEAM_ID"));
+    }
+
+    /// D-113: the signed message names every part of the request and the service.
+    #[test]
+    fn the_proof_message_binds_the_request_and_the_service() {
+        let e = |service, app| app_proof::Ends { service, app };
+        let m = app_proof::message;
+        let base = m("n1", e("42.7.9", "77.7.1"), "GET", "/api/app/token", b"");
+        assert_eq!(
+            base,
+            "cortex-app-proof-v2\nn1\n42.7.9\n77.7.1\nGET\n/api/app/token\n\
+             e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        for other in [
+            m("n2", e("42.7.9", "77.7.1"), "GET", "/api/app/token", b""),
+            m("n1", e("43.7.9", "77.7.1"), "GET", "/api/app/token", b""),
+            m("n1", e("42.7.8", "77.7.1"), "GET", "/api/app/token", b""),
+            m("n1", e("42.7.9", "78.7.1"), "GET", "/api/app/token", b""),
+            m("n1", e("42.7.9", "77.7.2"), "GET", "/api/app/token", b""),
+            m("n1", e("42.7.9", "77.7.1"), "POST", "/api/app/token", b""),
+            m(
+                "n1",
+                e("42.7.9", "77.7.1"),
+                "GET",
+                "/api/app/token?x=1",
+                b"",
+            ),
+            m("n1", e("42.7.9", "77.7.1"), "GET", "/api/lock", b""),
+            m("n1", e("42.7.9", "77.7.1"), "GET", "/api/app/token", b"{}"),
+        ] {
+            assert_ne!(base, other);
+        }
+        assert_eq!(app_proof::service_id(42, (7, 9)), "42.7.9");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_run_folder_must_be_a_private_folder_of_this_user() {
+        let t = tempfile::tempdir().unwrap_or_else(|_| unreachable!());
+        let run = t.path().join("run");
+        std::fs::create_dir(&run).ok();
+        rights::set_mode(&run, 0o755).ok();
+        assert!(link::private_run_dir(&run).is_ok());
+        assert_eq!(rights::mode(&run).ok(), Some(0o700), "narrowed");
+        // a link in its place is refused
+        let real = t.path().join("elsewhere");
+        std::fs::create_dir(&real).ok();
+        let linked = t.path().join("linked");
+        std::os::unix::fs::symlink(&real, &linked).ok();
+        assert!(link::private_run_dir(&linked).is_err());
+        // a file in its place too
+        let f = t.path().join("file");
+        std::fs::write(&f, b"").ok();
+        assert!(link::private_run_dir(&f).is_err());
+        // the socket: a real socket of this user, not a link to one
+        let sock = run.join("s.sock");
+        let _l = std::os::unix::net::UnixListener::bind(&sock).ok();
+        assert!(link::socket_is_mine(&sock));
+        let ln = run.join("l.sock");
+        std::os::unix::fs::symlink(&sock, &ln).ok();
+        assert!(!link::socket_is_mine(&ln));
+        assert!(!link::socket_is_mine(&f));
     }
 
     #[cfg(windows)]

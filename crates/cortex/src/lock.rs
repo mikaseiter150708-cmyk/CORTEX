@@ -472,9 +472,16 @@ async fn app_nonce<H: LockHost>(
         .unwrap_or_else(|| crate::caller::Caller::of(crate::caller::Class::Unknown));
     let sealed = h.record_db().is_none();
     let pin = h.app_pin();
-    crate::app_trust::nonce_answer(&c, pin.as_ref(), h.app_nonces(), sealed, h.clock_ms())
-        .map(Json)
-        .ok_or_else(|| ApiError::new("UNAUTHENTICATED", "only the CORTEX app can ask for this"))
+    crate::app_trust::nonce_answer(
+        &c,
+        pin.as_ref(),
+        h.app_nonces(),
+        sealed,
+        h.clock_ms(),
+        h.lock_gate().home(),
+    )
+    .map(Json)
+    .ok_or_else(|| ApiError::new("UNAUTHENTICATED", "only the CORTEX app can ask for this"))
 }
 
 #[derive(Deserialize)]

@@ -11,7 +11,7 @@
 [   38s] PASS   3 onboarding: sources brought in, AI mode No AI, Start
 [   38s] OWNER  4 Set Up: connecting Claude Code makes its own token, which needs Touch ID in the app (the person's finger; not faked)
 [   52s]    entries after Start: first 21 → 21 at 0 s → 21 12 s later; from the first start: 41 s
-[   52s] PASS   6 brain grows: the window's brain shows 21 entries right after Start (the import ran while the onboarding was open: 41 s from the first start, limit 300 s), 27 after the live session of step 5 (still 09-question)
+[   52s] PASS   6 brain shown: the window's brain shows 21 entries right after Start (born whole, it did not grow on screen) (the import ran while the onboarding was open: 41 s from the first start, limit 300 s), 27 after the live session of step 5 (still 09-question)
 [   58s] PASS   5 Record Live switched on in Files → Sources (RECORDING LIVE)
 [   58s]    an invented Claude Code session (6 lines) written into the watched folder
 [   77s]    asked: When do the tomatoes in bed 2 need water?

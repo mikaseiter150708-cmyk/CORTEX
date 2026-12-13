@@ -270,13 +270,12 @@ pub struct SystemProcs;
 // only with a proof made by the app's own key ([`crate::app_trust`], docs/SECURITY.md item 10).
 
 /// The code requirement of CORTEX.app: Apple's anchor (Developer ID), our bundle identifier and our
-/// team. Without a team id at build time (`CORTEX_TEAM_ID`) no process can be the app in a release
-/// build (fail closed).
+/// team. A team build is what [`cortex_sys::team`] says — the one rule the app uses too (D-113): a
+/// `CORTEX_TEAM_ID` that is not ten uppercase letters or digits does not build. Without a team id
+/// the unsigned build's path applies (D-109).
 #[must_use]
 pub fn app_requirement() -> Option<String> {
-    let team = option_env!("CORTEX_TEAM_ID").filter(|t| {
-        !t.is_empty() && t.len() <= 16 && t.chars().all(|c| c.is_ascii_alphanumeric())
-    })?;
+    let team = cortex_sys::team::ID?;
     Some(format!(
         "anchor apple generic and identifier \"{APP_ID}\" and certificate leaf[subject.OU] = \"{team}\""
     ))
@@ -1372,11 +1371,13 @@ mod tests {
         assert_eq!(classify(&f, None, None, 501).class, Class::Unknown);
     }
 
-    /// D-109: a build with a team id (release.sh, or `--standin-compile` with STANDIN01) checks that
-    /// team's requirement and has no ad-hoc path; a build without one is the unsigned build.
+    /// D-109: a build with a team id (release.sh, or `--standin-build` with STANDIN001) checks that
+    /// team's requirement and has no ad-hoc path; a build without one is the unsigned build. D-113:
+    /// the service reads the same rule as the app (`cortex_sys::team`).
     #[test]
     fn a_team_build_names_its_team() {
-        match option_env!("CORTEX_TEAM_ID") {
+        assert_eq!(cortex_sys::team::ID, option_env!("CORTEX_TEAM_ID"));
+        match cortex_sys::team::ID {
             Some(team) => {
                 let r = app_requirement().unwrap();
                 assert!(

@@ -5,8 +5,13 @@
 //! CORTEX.app (test `sec23_r27`). So an image that meets the app's code requirement is only an
 //! [`AppImage`](crate::caller::AppImage). A request is the app's only when it also carries
 //! `x-cortex-app-proof: <nonce>.<signature>`: a one-time value the service handed out
-//! (`POST /api/app/nonce`, 30 s, at most 16 open) signed as `cortex-app-proof-v1\n<nonce>` with the
-//! app's own key (ECDSA P-256, SHA-256, X9.62 DER). The service keeps only the public half.
+//! (`POST /api/app/nonce`, 30 s, at most 16 open) signed with the app's own key (ECDSA P-256,
+//! SHA-256, X9.62 DER) **together with the request it is for and the service it was sent to**
+//! ([`cortex_sys::app_proof::message`], D-113): the method, the request target, the body's
+//! SHA-256, and this service's process id and start time as the app saw them at its end of the
+//! socket. A program that sits on the socket's path and relays a real nonce to the real app gets a
+//! signature that names *its own* process — this service refuses it — and that is good for no other
+//! request. The service keeps only the public half of the key.
 //!
 //! * **Signed build (team id):** the key lives in the app's own keychain access group
 //!   (`<TEAMID>.app.cortex.desktop`), usable only by code the team signed with that group.
@@ -25,10 +30,8 @@ use serde_json::json;
 use std::collections::VecDeque;
 use std::sync::{Mutex, PoisonError};
 
-/// What is signed before the nonce.
-pub const DOMAIN: &str = "cortex-app-proof-v1";
 /// The request header that carries the proof (the guard removes it after reading it).
-pub const HEADER: &str = "x-cortex-app-proof";
+pub const HEADER: &str = cortex_sys::app_proof::HEADER;
 /// The pinned public key of the app (uncompressed P-256 point, hex).
 pub const KEY_SETTING: &str = "security.app_key";
 /// The pinned code hash of an unsigned app (hex).
@@ -40,10 +43,55 @@ const LIFE_MS: i64 = 30_000;
 /// Open nonces, at most (spec 20: bounded).
 const OPEN: usize = 16;
 
-/// The message the app signs.
+/// The largest body the guard reads to check a proof (bigger requests with a proof are refused).
+pub const BODY_LIMIT: usize = 32 * 1024 * 1024;
+
+/// The request a proof must name, as this service received it.
+#[derive(Debug, Clone, Copy)]
+pub struct Request<'a> {
+    /// `GET`, `POST`, …
+    pub method: &'a str,
+    /// Path and query, exactly as sent.
+    pub target: &'a str,
+    /// The body's bytes.
+    pub body: &'a [u8],
+}
+
+/// This service's identity as the app sees it at its end of the socket: process id and start time
+/// (`None` when the system does not say: then no proof holds — fail closed).
 #[must_use]
-pub fn message(nonce: &str) -> String {
-    format!("{DOMAIN}\n{nonce}")
+pub fn service_id() -> Option<String> {
+    static ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    ID.get_or_init(|| {
+        let pid = std::process::id();
+        let b = crate::caller::sys::bsd(i32::try_from(pid).ok()?)?;
+        Some(cortex_sys::app_proof::service_id(pid, b.start))
+    })
+    .clone()
+}
+
+/// The identity of the process at the other end of a socket connection, read from what the kernel
+/// said at the accept (the audit token's pid, else the peer pid) and its start time.
+#[must_use]
+pub fn peer_id(token: Option<[u32; 8]>, pid: Option<i32>) -> Option<String> {
+    let pid = token.and_then(|t| i32::try_from(t[5]).ok()).or(pid)?;
+    let b = crate::caller::sys::bsd(pid)?;
+    Some(cortex_sys::app_proof::service_id(
+        u32::try_from(pid).ok()?,
+        b.start,
+    ))
+}
+
+/// The message the app signs for `req` with `nonce`: `service` is the service it saw, `app` itself.
+#[must_use]
+pub fn message(nonce: &str, service: &str, app: &str, req: &Request<'_>) -> String {
+    cortex_sys::app_proof::message(
+        nonce,
+        cortex_sys::app_proof::Ends { service, app },
+        req.method,
+        req.target,
+        req.body,
+    )
 }
 
 /// What is pinned.
@@ -119,19 +167,35 @@ impl Nonces {
     }
 }
 
-/// Is `proof` (the header's value) a valid proof by the pinned key, for an image the pin admits?
-/// The nonce is used up whether or not the signature verifies.
-pub fn proven(pin: Option<&Pin>, img: &AppImage, proof: &str, nonces: &Nonces, now: i64) -> bool {
+/// What a proof is checked against: the pin, this service's identity, the open nonces, the time.
+#[derive(Debug, Clone, Copy)]
+pub struct Check<'a> {
+    /// What the person pinned.
+    pub pin: Option<&'a Pin>,
+    /// This service ([`service_id`]).
+    pub me: Option<&'a str>,
+    /// The process at the other end of this request's connection ([`peer_id`]): the app must
+    /// have named itself as that process — a relay's own connection names another one.
+    pub peer: Option<&'a str>,
+    /// The open nonces.
+    pub nonces: &'a Nonces,
+    /// Now (ms).
+    pub now: i64,
+}
+
+/// Is `proof` (the header's value) a valid proof by the pinned key, for an image the pin admits,
+/// made for exactly `req` on exactly this service? The nonce is used up whether or not it holds.
+pub fn proven(c: &Check<'_>, img: &AppImage, proof: &str, req: &Request<'_>) -> bool {
     let Some((nonce, sig)) = proof.split_once('.') else {
         return false;
     };
     let Ok(sig) = hex::decode(sig) else {
         return false;
     };
-    if nonce.is_empty() || !nonces.take(nonce, now) {
+    if nonce.is_empty() || !c.nonces.take(nonce, c.now) {
         return false;
     }
-    let Some(pin) = pin else {
+    let (Some(pin), Some(me), Some(peer)) = (c.pin, c.me, c.peer) else {
         return false;
     };
     pin.admits(img)
@@ -139,28 +203,25 @@ pub fn proven(pin: Option<&Pin>, img: &AppImage, proof: &str, nonces: &Nonces, n
             &ring::signature::ECDSA_P256_SHA256_ASN1,
             &pin.key,
         )
-        .verify(message(nonce).as_bytes(), &sig)
+        .verify(message(nonce, me, peer, req).as_bytes(), &sig)
         .is_ok()
 }
 
-/// Make `caller` the app when its image is the app's and `proof` holds (the socket guard).
-pub fn upgrade(
-    caller: &mut Caller,
-    pin: Option<&Pin>,
-    proof: Option<&str>,
-    nonces: &Nonces,
-    now: i64,
-) {
+/// Make `caller` the app when its image is the app's and `proof` holds for `req` (the socket
+/// guard). True when it did.
+pub fn upgrade(c: &Check<'_>, caller: &mut Caller, proof: Option<&str>, req: &Request<'_>) -> bool {
     if caller.class != crate::caller::Class::Unknown {
-        return;
+        return false;
     }
     let (Some(img), Some(p)) = (caller.app_image.as_ref(), proof) else {
-        return;
+        return false;
     };
-    if proven(pin, img, p, nonces, now) {
+    if proven(c, img, p, req) {
         caller.class = crate::caller::Class::App;
         caller.script = None;
+        return true;
     }
+    false
 }
 
 /// What an image of the app may ask before it has proved itself: a nonce and the trust step.
@@ -204,7 +265,7 @@ pub fn helper_to_pin() -> Option<String> {
     helper.is_file().then(|| file_sha256(&helper)).flatten()
 }
 
-/// `unsigned` or `team`: what this service was built as.
+/// `unsigned` or `team`: what this service was built as (the one rule of [`cortex_sys::team`]).
 #[must_use]
 pub fn build() -> &'static str {
     if crate::caller::app_requirement().is_some() {
@@ -214,8 +275,9 @@ pub fn build() -> &'static str {
     }
 }
 
-/// The answer to `POST /api/app/nonce`: a nonce, and whether this image is the one the person
-/// trusted (when not, the app asks for the password instead of reading its key).
+/// The answer to `POST /api/app/nonce`: a nonce, whether this image is the one the person trusted
+/// (when not, the app asks for the password instead of reading its key), and the record folder
+/// this service serves (the app talks only to the service of its own record, D-113).
 #[must_use]
 pub fn nonce_answer(
     caller: &Caller,
@@ -223,15 +285,18 @@ pub fn nonce_answer(
     nonces: &Nonces,
     sealed: bool,
     now: i64,
+    home: &std::path::Path,
 ) -> Option<serde_json::Value> {
     let img = caller.app_image.as_ref()?;
     let (nonce, exp) = nonces.issue(now);
+    let home = std::fs::canonicalize(home).unwrap_or_else(|_| home.to_path_buf());
     Some(json!({
         "nonce": nonce,
         "expires_at": exp,
         "trusted": pin.is_some_and(|p| p.admits(img)),
         "build": build(),
         "sealed": sealed,
+        "home": home.to_string_lossy(),
     }))
 }
 
@@ -257,11 +322,42 @@ mod tests {
         .unwrap()
     }
 
-    fn sign(k: &ring::signature::EcdsaKeyPair, nonce: &str) -> String {
+    const ME: &str = "4242.1700000000.5";
+    const APP: &str = "777.1700000000.9";
+    const REQ: Request<'static> = Request {
+        method: "GET",
+        target: "/api/app/token",
+        body: b"",
+    };
+
+    fn sign_for(
+        k: &ring::signature::EcdsaKeyPair,
+        nonce: &str,
+        service: &str,
+        req: &Request<'_>,
+    ) -> String {
         let sig = k
-            .sign(&ring::rand::SystemRandom::new(), message(nonce).as_bytes())
+            .sign(
+                &ring::rand::SystemRandom::new(),
+                message(nonce, service, APP, req).as_bytes(),
+            )
             .unwrap();
         format!("{nonce}.{}", hex::encode(sig.as_ref()))
+    }
+
+    fn sign(k: &ring::signature::EcdsaKeyPair, nonce: &str) -> String {
+        sign_for(k, nonce, ME, &REQ)
+    }
+
+    fn upgrade(caller: &mut Caller, pin: Option<&Pin>, proof: Option<&str>, n: &Nonces, now: i64) {
+        let c = Check {
+            pin,
+            me: Some(ME),
+            peer: Some(APP),
+            nonces: n,
+            now,
+        };
+        super::upgrade(&c, caller, proof, &REQ);
     }
 
     fn image(kind: AppKind, cdhash: &str) -> Caller {
@@ -333,6 +429,96 @@ mod tests {
         assert_eq!(c.class, Class::Agent("codex".into()));
     }
 
+    /// D-113: a proof names one request on one service. A nonce relayed through a program on the
+    /// socket's path comes back signed for that program's process: refused here.
+    #[test]
+    fn a_proof_holds_only_for_its_request_and_this_service() {
+        let n = Nonces::default();
+        let k = key();
+        let pin = Pin {
+            key: k.public_key().as_ref().to_vec(),
+            code: Some("aa".into()),
+        };
+        let img = AppImage {
+            kind: AppKind::AdHoc,
+            cdhash: "aa".into(),
+        };
+        let body = br#"{"public_key":"04ab"}"#;
+        let la = Request {
+            method: "POST",
+            target: "/api/la/key",
+            body,
+        };
+        let check = |me: Option<&'static str>, now| Check {
+            pin: Some(&pin),
+            me,
+            peer: Some(APP),
+            nonces: &n,
+            now,
+        };
+        // the request it was made for, on this service: holds
+        let (nonce, _) = n.issue(0);
+        assert!(proven(
+            &check(Some(ME), 1),
+            &img,
+            &sign_for(&k, &nonce, ME, &la),
+            &la
+        ));
+        // signed for another service (the relaying program's process): refused
+        for other in [
+            "4243.1700000000.5",
+            "4242.1700000001.5",
+            "4242.1700000000.6",
+            "",
+        ] {
+            let (nonce, _) = n.issue(2);
+            let p = sign_for(&k, &nonce, other, &la);
+            assert!(!proven(&check(Some(ME), 3), &img, &p, &la), "{other}");
+        }
+        // signed for another request: refused for this one
+        for (m, t, b) in [
+            ("GET", "/api/la/key", &body[..]),
+            ("POST", "/api/app/token", &body[..]),
+            ("POST", "/api/la/key?x=1", &body[..]),
+            ("POST", "/api/la/key", br#"{"public_key":"04ac"}"#),
+            ("POST", "/api/la/key", b""),
+        ] {
+            let (nonce, _) = n.issue(4);
+            let made_for = Request {
+                method: m,
+                target: t,
+                body: b,
+            };
+            let p = sign_for(&k, &nonce, ME, &made_for);
+            assert!(!proven(&check(Some(ME), 5), &img, &p, &la), "{m} {t}");
+        }
+        // the request came on a connection of another process than the app that signed (a relay
+        // that holds its own connection to this service): refused; and unknown: refused
+        for peer in [Some("778.1700000000.9"), Some("777.1700000000.8"), None] {
+            let (nonce, _) = n.issue(6);
+            let c = Check {
+                peer,
+                ..check(Some(ME), 7)
+            };
+            assert!(
+                !proven(&c, &img, &sign_for(&k, &nonce, ME, &la), &la),
+                "{peer:?}"
+            );
+        }
+        // this service does not know who it is: nothing holds (fail closed)
+        let (nonce, _) = n.issue(6);
+        assert!(!proven(
+            &check(None, 7),
+            &img,
+            &sign_for(&k, &nonce, ME, &la),
+            &la
+        ));
+        // the service's own identity is a process id and a start time
+        let me = service_id().unwrap();
+        assert!(me.starts_with(&format!("{}.", std::process::id())), "{me}");
+        assert_eq!(me.split('.').count(), 3);
+    }
+
     #[test]
     fn nonces_expire_and_are_bounded() {
         let n = Nonces::default();
@@ -354,10 +540,33 @@ mod tests {
             key: vec![4; 65],
             code: Some("aa".into()),
         };
-        let a = nonce_answer(&image(AppKind::AdHoc, "aa"), Some(&pin), &n, false, 0).unwrap();
+        let home = std::env::temp_dir();
+        let a = nonce_answer(
+            &image(AppKind::AdHoc, "aa"),
+            Some(&pin),
+            &n,
+            false,
+            0,
+            &home,
+        )
+        .unwrap();
         assert_eq!(a["trusted"], true);
-        let b = nonce_answer(&image(AppKind::AdHoc, "bb"), Some(&pin), &n, false, 0).unwrap();
+        assert_eq!(
+            a["home"].as_str(),
+            std::fs::canonicalize(&home).unwrap().to_str()
+        );
+        let b = nonce_answer(
+            &image(AppKind::AdHoc, "bb"),
+            Some(&pin),
+            &n,
+            false,
+            0,
+            &home,
+        )
+        .unwrap();
         assert_eq!(b["trusted"], false);
-        assert!(nonce_answer(&Caller::of(Class::Unknown), Some(&pin), &n, false, 0).is_none());
+        assert!(
+            nonce_answer(&Caller::of(Class::Unknown), Some(&pin), &n, false, 0, &home).is_none()
+        );
     }
 }

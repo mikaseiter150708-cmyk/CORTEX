@@ -11,11 +11,24 @@ use std::path::Path;
 pub type Listener = tokio::net::UnixListener;
 
 /// Bind the local link at `sock` (a stale socket file is removed first; the new one gets mode 600).
+/// Its folder must be a real folder of this user that nobody else can reach (D-113): a link, a file
+/// or another user's folder in its place is refused, a wider mode is narrowed to 700; after the
+/// bind the file must be this user's socket. Processes of the same user can still replace it — the
+/// app checks who answers before it says anything (`cortex_sys::app_proof`, docs/SECURITY.md).
 #[cfg(unix)]
 pub fn bind(sock: &Path) -> std::io::Result<Listener> {
+    let dir = sock
+        .parent()
+        .ok_or_else(|| std::io::Error::other("the socket has no folder"))?;
+    cortex_sys::link::private_run_dir(dir)?;
     let _ = std::fs::remove_file(sock);
     let l = tokio::net::UnixListener::bind(sock)?;
-    let _ = cortex_sys::rights::private_file(sock);
+    cortex_sys::rights::private_file(sock)?;
+    if !cortex_sys::link::socket_is_mine(sock) {
+        return Err(std::io::Error::other(
+            "the socket file is not this service's",
+        ));
+    }
     Ok(l)
 }
 
@@ -141,5 +154,32 @@ mod tests {
         });
         let (_io, _peer) = axum::serve::Listener::accept(&mut l).await;
         assert_eq!(client.join().unwrap(), Err(std::io::ErrorKind::TimedOut));
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_tests {
+    #![allow(clippy::unwrap_used, reason = "test code")]
+
+    /// D-113: the service binds only in a private folder of its own user, never through a link.
+    #[tokio::test]
+    async fn the_socket_is_bound_only_in_a_private_folder_of_this_user() {
+        let t = tempfile::tempdir().unwrap();
+        let run = t.path().join("run");
+        std::fs::create_dir(&run).unwrap();
+        cortex_sys::rights::set_mode(&run, 0o755).unwrap();
+        let sock = run.join("cortexd.sock");
+        let l = super::bind(&sock).unwrap();
+        assert_eq!(cortex_sys::rights::mode(&run).unwrap(), 0o700);
+        assert_eq!(cortex_sys::rights::mode(&sock).unwrap(), 0o600);
+        assert!(cortex_sys::link::socket_is_mine(&sock));
+        drop(l);
+        // the run folder replaced by a link to another folder: refused
+        let other = t.path().join("other");
+        std::fs::create_dir(&other).unwrap();
+        let linked = t.path().join("linked");
+        std::os::unix::fs::symlink(&other, &linked).unwrap();
+        assert!(super::bind(&linked.join("cortexd.sock")).is_err());
+        assert!(!other.join("cortexd.sock").exists());
     }
 }

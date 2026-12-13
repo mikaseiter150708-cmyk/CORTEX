@@ -1,25 +1,30 @@
 //! The app's own key (D-109, docs/SECURITY.md open item 10): what makes a request on the socket
 //! the app's, and not just a request from a process that runs the app's image.
 //!
-//! The service hands out a one-time value (`POST /api/app/nonce`); the shell signs
-//! `cortex-app-proof-v1\n<nonce>` with this key and sends the request with
-//! `x-cortex-app-proof: <nonce>.<signature>` ([`proof_for`], used by every call of
-//! [`crate::lock::Socket`]). The service knows only the public half, pinned when the person typed the
-//! record's password into this window ([`trust`]). It signs without asking anybody; it never leaves
-//! this process except into the keychain item below.
+//! The service hands out a one-time value (`POST /api/app/nonce`); the shell signs it **together
+//! with the request it is for and the service it is talking to** ([`cortex_sys::app_proof::message`],
+//! D-113) and sends the request with `x-cortex-app-proof: <nonce>.<signature>` ([`proof_for`], used
+//! by every call of [`crate::lock::Socket`]). The service is the one [`crate::peer`] found at the
+//! other end of the connection — the bundle's own `cortex`, by its code identity — named by its
+//! process id and start time; a nonce relayed by anything else is signed for that other process
+//! and is worth nothing to the real service. The service knows only the public half, pinned when
+//! the person typed the record's password into this window ([`trust`]). It signs without asking
+//! anybody; it never leaves this process except into the keychain item below.
 //!
 //! Where the key lives:
-//! * **Signed build** (`CORTEX_TEAM_ID` at build time): a generic password in the data-protection
-//!   keychain, in the app's own access group `<TEAMID>.app.cortex.desktop` — only code the team
-//!   signed with that group can read it. Needs the owner's signature and the entitlement
-//!   (`scripts/release.sh`); not provable without them.
+//! * **Signed build** (`CORTEX_TEAM_ID` at build time, [`cortex_sys::team`]): a generic password in
+//!   the data-protection keychain, in the app's own access group `<TEAMID>.app.cortex.desktop` —
+//!   only code the team signed with that group can read it. Needs the owner's signature and the
+//!   entitlement (`scripts/release.sh`); not provable without them.
 //! * **Unsigned build** (ad-hoc `.dmg`): a generic password in the login keychain whose access list
 //!   trusts only this app's code; macOS asks for the Mac's password when anything else reads it.
 //!   Read with the keychain's own prompts switched off, so this app never shows one either.
 //! * **Tests:** [`Store`] stand-ins.
 //!
 //! Rules: the shell registers only a key it has just made ([`trust`]); a stored item it did not make
-//! is replaced, never reused; an item it cannot replace stops the trust step (fails closed).
+//! is replaced, never reused; an item it cannot replace stops the trust step (fails closed). No proof
+//! goes to a service that is not the app's own, not of the app's own record, or not the same on the
+//! nonce's connection and the request's.
 
 use crate::lock::Service;
 use serde_json::{json, Value};
@@ -27,15 +32,14 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-/// What is signed before the nonce (the service's `app_trust::DOMAIN`).
-pub const DOMAIN: &str = "cortex-app-proof-v1";
 /// The request header with the proof.
-pub const HEADER: &str = "x-cortex-app-proof";
+pub const HEADER: &str = cortex_sys::app_proof::HEADER;
 /// The keychain item's service name.
 #[cfg(target_os = "macos")]
 pub const SERVICE: &str = "CORTEX app key";
-/// The team id this app was built with (`None`: an unsigned build).
-pub const TEAM: Option<&str> = option_env!("CORTEX_TEAM_ID");
+/// The team id this app was built with (`None`: an unsigned build). The same rule as the service's
+/// (D-113): a malformed `CORTEX_TEAM_ID` does not build.
+pub const TEAM: Option<&str> = cortex_sys::team::ID;
 
 /// What this build is, for the page and the About part: `signed`, `unsigned` or `development`.
 #[must_use]
@@ -107,19 +111,41 @@ fn hex(b: &[u8]) -> String {
         })
 }
 
-/// The header value for the nonce answer `n` of the service, when it says this app is trusted.
+/// The request a proof is made for: exactly what goes on the socket.
+#[derive(Debug, Clone, Copy)]
+pub struct Req<'a> {
+    /// `GET`, `POST`, …
+    pub method: &'a str,
+    /// Path and query, exactly as sent.
+    pub target: &'a str,
+    /// The body's bytes, exactly as sent.
+    pub body: &'a [u8],
+}
+
+/// The header value for the nonce answer `n` of the service `service` (its identity as
+/// [`crate::peer`] found it), for `req`, when the service says this app is trusted.
 #[must_use]
-pub fn header_for(key: &AppKey, n: &Value) -> Option<String> {
-    if n["trusted"] != true {
+pub fn header_for(key: &AppKey, n: &Value, service: &str, req: &Req<'_>) -> Option<String> {
+    if n["trusted"] != true || service.is_empty() {
         return None;
     }
     let nonce = n["nonce"].as_str().filter(|s| !s.is_empty())?;
-    let sig = key.sign(format!("{DOMAIN}\n{nonce}").as_bytes())?;
+    let app = crate::peer::me()?;
+    let ends = cortex_sys::app_proof::Ends { service, app: &app };
+    let msg = cortex_sys::app_proof::message(nonce, ends, req.method, req.target, req.body);
+    let sig = key.sign(msg.as_bytes())?;
     Some(format!("{nonce}.{}", hex(&sig)))
 }
 
-/// One request on the socket without a proof (method, path) → status and body.
-pub type RawCall<'a> = &'a dyn Fn(&str, &str) -> Option<(u16, Value)>;
+/// One request on the socket without a proof (method, path) → status, body and the identity of
+/// the service that answered.
+pub type RawCall<'a> = &'a dyn Fn(&str, &str) -> Option<(u16, Value, String)>;
+
+/// The record folder named by the service is this app's own.
+fn same_home(home: &Path, named: Option<&str>) -> bool {
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    named.is_some_and(|n| canon(Path::new(n)) == canon(home))
+}
 
 /// Keys in this process, by record folder (read from the keychain once).
 type Keys = HashMap<PathBuf, Arc<AppKey>>;
@@ -154,18 +180,30 @@ fn forget(home: &Path) {
         .remove(home);
 }
 
-/// The proof for one request on the socket of the record in `home`: ask a nonce (`raw` is the
-/// socket without proofs), sign it. `None` when the service does not take this app as trusted
-/// (then the key is not even read, so no keychain prompt can come up) or there is no key.
-pub fn proof_for(home: &Path, store: &dyn Store, raw: RawCall<'_>) -> Option<String> {
-    let (200, n) = raw("POST", "/api/app/nonce")? else {
+/// The proof for `req` on the socket of the record in `home`, about to be sent to the service
+/// `service` (the identity [`crate::peer`] found on the request's connection): ask a nonce (`raw` is
+/// the socket without proofs), sign it with the request and the service. `None` when the service
+/// does not take this app as trusted (then the key is not even read, so no keychain prompt can come
+/// up), when the nonce came from another service than the request goes to, when that service serves
+/// another record, or when there is no key.
+pub fn proof_for(
+    home: &Path,
+    store: &dyn Store,
+    service: &str,
+    req: &Req<'_>,
+    raw: RawCall<'_>,
+) -> Option<String> {
+    let (200, n, from) = raw("POST", "/api/app/nonce")? else {
         return None;
     };
+    if from != service || !same_home(home, n["home"].as_str()) {
+        return None;
+    }
     if n["trusted"] != true {
         forget(home);
         return None;
     }
-    header_for(&*key_for(home, store)?, &n)
+    header_for(&*key_for(home, store)?, &n, service, req)
 }
 
 /// The trust step (D-109): the person typed the record's password (and, on a new record, a name)
@@ -376,25 +414,44 @@ mod tests {
         calls: Mutex<Vec<String>>,
         password: String,
     }
+    /// The service of the tests, as `crate::peer` would name it.
+    const ME: &str = "4242.1700000000.5";
+    const TOKEN: Req<'static> = Req {
+        method: "GET",
+        target: "/api/app/token",
+        body: b"",
+    };
     impl Svc {
-        fn nonce(&self) -> (u16, Value) {
+        fn nonce(&self, home: &Path) -> (u16, Value, String) {
             let n = format!("n{}", self.nonces.lock().unwrap().len());
             self.nonces.lock().unwrap().push(n.clone());
             (
                 200,
-                json!({"nonce": n, "trusted": self.pinned.lock().unwrap().is_some()}),
+                json!({"nonce": n, "trusted": self.pinned.lock().unwrap().is_some(),
+                       "home": home.to_string_lossy()}),
+                ME.to_string(),
             )
         }
-        fn verify(&self, header: &str) -> bool {
+        /// Like the real service: the proof must name this service and exactly this request.
+        fn verify_for(&self, header: &str, me: &str, req: &Req<'_>) -> bool {
             let (n, sig) = header.split_once('.').unwrap();
             let sig: Vec<u8> = (0..sig.len())
                 .step_by(2)
                 .map(|i| u8::from_str_radix(&sig[i..i + 2], 16).unwrap())
                 .collect();
             let key = self.pinned.lock().unwrap().clone().unwrap();
+            let app = crate::peer::me().unwrap();
+            let ends = cortex_sys::app_proof::Ends {
+                service: me,
+                app: &app,
+            };
+            let msg = cortex_sys::app_proof::message(n, ends, req.method, req.target, req.body);
             ring::signature::UnparsedPublicKey::new(&ring::signature::ECDSA_P256_SHA256_ASN1, key)
-                .verify(format!("{DOMAIN}\n{n}").as_bytes(), &sig)
+                .verify(msg.as_bytes(), &sig)
                 .is_ok()
+        }
+        fn verify(&self, header: &str) -> bool {
+            self.verify_for(header, ME, &TOKEN)
         }
     }
     impl Service for Svc {
@@ -425,7 +482,10 @@ mod tests {
             password: "invented-pass".into(),
             ..Svc::default()
         };
-        let raw = |_m: &str, _p: &str| Some(svc.nonce());
+        let raw = |_m: &str, _p: &str| Some(svc.nonce(&home));
+        let proof_for = |home: &Path, store: &dyn Store, raw: RawCall<'_>| {
+            super::proof_for(home, store, ME, &TOKEN, raw)
+        };
         // not trusted: no proof, and the key is not even read
         assert!(proof_for(&home, &store, &raw).is_none());
         // a wrong password pins nothing and stores nothing
@@ -460,6 +520,65 @@ mod tests {
         let h = proof_for(&home, &store, &raw).unwrap();
         assert!(!svc.verify(&h));
         forget(&home);
+    }
+
+    /// D-113: the proof is made only for the app's own service and record, and names the request.
+    #[test]
+    fn a_proof_goes_only_to_the_service_that_gave_the_nonce_and_names_the_request() {
+        let home = std::env::temp_dir().join("app-key-test-c");
+        std::fs::create_dir_all(&home).unwrap();
+        forget(&home);
+        let store = Mem::default();
+        let svc = Svc {
+            password: "invented-pass".into(),
+            ..Svc::default()
+        };
+        let v = trust(
+            &home,
+            &store,
+            &svc,
+            &json!({"password": "invented-pass"}),
+            &|| true,
+        );
+        assert_eq!(v["ok"], true, "{v}");
+        let honest = |_m: &str, _p: &str| Some(svc.nonce(&home));
+        let la = Req {
+            method: "POST",
+            target: "/api/la/key",
+            body: br#"{"public_key":"04ab"}"#,
+        };
+        let h = proof_for(&home, &store, ME, &la, &honest).unwrap();
+        assert!(svc.verify_for(&h, ME, &la));
+        // it is good for that request on that service only
+        assert!(!svc.verify(&h), "another request");
+        assert!(
+            !svc.verify_for(&h, "4243.1700000000.5", &la),
+            "another service"
+        );
+        // the nonce came from another process than the one the request goes to: no proof
+        let relayed = |_m: &str, _p: &str| {
+            let (st, n, _) = svc.nonce(&home);
+            Some((st, n, "999.1.1".to_string()))
+        };
+        assert!(proof_for(&home, &store, ME, &la, &relayed).is_none());
+        // a service of another record (the genuine `cortex` run on a folder of someone's choice)
+        let elsewhere = |_m: &str, _p: &str| Some(svc.nonce(Path::new("/tmp/another-record")));
+        assert!(proof_for(&home, &store, ME, &la, &elsewhere).is_none());
+        // an answer without the record folder: no proof (fail closed)
+        let silent = |_m: &str, _p: &str| {
+            let (st, mut n, me) = svc.nonce(&home);
+            n.as_object_mut().unwrap().remove("home");
+            Some((st, n, me))
+        };
+        assert!(proof_for(&home, &store, ME, &la, &silent).is_none());
+        // no identity of the service (Windows, where the pipe is not checked): never a proof
+        let none = |_m: &str, _p: &str| {
+            let (st, n, _) = svc.nonce(&home);
+            Some((st, n, String::new()))
+        };
+        assert!(proof_for(&home, &store, "", &la, &none).is_none());
+        forget(&home);
+        let _ = std::fs::remove_dir_all(&home);
     }
 
     #[test]

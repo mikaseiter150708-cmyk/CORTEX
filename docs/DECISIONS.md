@@ -2920,7 +2920,11 @@ Decision:
   ("The unsigned test build") list exactly what is weaker: no third party vouches for the code; a new
   record's first sign-in is trust on first use; Touch ID is checked by the app's code, not the
   Secure Enclave; the key's guard is the login keychain's access list; the password is the lever;
-  no updates.
+  no updates. **Corrected by D-113:** this list missed that the app signed its proof for whatever
+  answered on its socket — in both builds — so a program on the socket's path could relay a real
+  nonce and take the window's token; and that the unsigned app knows its service only by a code
+  hash built in at bundle time (no third party). The connect-then-`exec` race was not "closed by
+  the app's own key" until the app also checked its peer and bound the proof to the request.
 Principles: fail closed (no pin, no app; an item the shell did not make is never reused); never
 weaken the signed path (the ad-hoc path does not exist in a team build). Reversible: yes — the
 signed build replaces the unsigned one; pins are settings.
@@ -3139,3 +3143,68 @@ Principles: honest reporting; the security gap is named, not hidden. Reversible:
 - **Cost:** 100k points, 1440 × 900 at 2×: 2.5–9.1 ms per frame with Flow on (16.7 ms budget), at load 12–15 (`docs/logs/phase12/ref3_flow_frametime_100k.log`).
 - **Not built yet:** fading comet trails; nerve branches stream in a straight line from the junction instead of along each curved branch.
 - **Changes spec 09 §1.7** (the rest amplitude is no longer only sub-pixel when Flow is on). Reversible: yes (Off).
+
+## D-113 · 2026-12-13 · Phase 7 security, agent K: the app talks only to its own service and signs the exact request
+Context: critic 7A round 2, finding 1 (release blocker on D-111's polish list). The app signed the
+service's nonce for whatever answered on `<record>/run/cortexd.sock`; every process of the user can
+write to that folder. A program could move the socket aside, listen on its path, keep a
+connect-then-`exec` connection to the real service (an app image gets "trusted" nonces), relay one
+to the real app, have it signed and take the window's token — no password, no finger, in the
+signed build too. `docs/SECURITY.md` item 10 called the race closed.
+Decision:
+- **The app checks its peer before it sends anything** (`app/src-tauri/src/peer.rs`, every call of
+  `lock::Socket` and the approval stream): the peer's uid is the user's; team build — the peer's
+  code (by audit token) meets `anchor apple generic and identifier "app.cortex.service" and
+  certificate leaf[subject.OU] = "<TEAMID>"`; unsigned build — the peer's code hash is the one
+  `scripts/bundle.sh` built into the app (`CORTEX_SERVICE_CDHASH`: `cortex` is signed ad hoc with
+  the identifier `app.cortex.service` before the app is compiled, and the bundle keeps that very
+  file — checked); both — hardened runtime, no `get-task-allow`, not debugged, the program is the
+  `cortex` beside the app's own program, and the image is unchanged when the checks end. Debug
+  builds take a `cortex` of the workspace. A release build without either rule talks to nothing.
+  The run folder must be a real folder of the user and the socket a socket of the user (no links).
+  A refusal sends not one byte and writes one line to the app's stderr.
+- **The proof names its request and both ends** (`cortex_sys::app_proof`, version
+  `cortex-app-proof-v2`): nonce, the service's process id and start time as the app saw them at its
+  end of the socket, the app's own, method, target with query, SHA-256 of the body. The service
+  checks the service end against itself, the app end against the process at its end of the
+  request's connection, and the request against the one it holds (it reads the body of a request
+  with a proof, 32 MiB at most), and logs `app.proof_refused`. The app sends a proof only when the
+  nonce came from the same service as the request's connection and the nonce answer names the
+  app's own record folder (new field `home`).
+- **Found in the bundle test:** the kernel names the last process that used a *listening* socket
+  as the server of a new connection, so a relay can pass the app's peer check by timing (a child
+  touches the listener and `exec`s the genuine `cortex`). The relay test does exactly that; the app
+  signs, and the real service refuses every such proof (it names the child, not the service). The
+  check is a hurdle; the two ends in the proof are the line for the token. **Not closed:** what the
+  app sends without a proof — the password of the trust step — can reach such a program; the fix
+  is a service key only the genuine service can read, pinned by the app at the first trust, with
+  the password sealed to it (next round).
+- **The service binds only in a private run folder** (mode 700, its user, not a link; checked
+  after the bind). This is a hurdle: no folder is the service's alone for one macOS user; the line
+  is the app's check.
+- Windows: the pipe's server is not checked in this version; the app has no key there and signs
+  nothing (SECURITY item 10 (d)).
+- Proven: unit tests on both sides and the bundle test `scripts/socket_relay.py` (step 9 of
+  `scripts/adhoc_trust_test.sh`).
+Principles: fail closed (no identity, no proof; an unknown peer is told nothing); never weaken the
+signed path (it gets the same check by the team's requirement). Reversible: yes.
+
+## D-114 · 2026-12-13 · Phase 7 release path, agent K: one rule for "team build", a real stand-in build, loose ends of D-111
+Context: critic 7A round 2, findings 5 and 6. The service was a team build for 1–16 ASCII letters or
+digits, the app whenever `CORTEX_TEAM_ID` was set at all; `release.sh` passed `APPLE_TEAM_ID` on
+without a check. The stand-in "compile" was `cargo check` and printed 2 warnings.
+Decision:
+- **One rule** in `cortex_sys::team`, read by the service (`caller::app_requirement`) and the app
+  (`app_key::TEAM`, `peer::expected`): set means ten uppercase letters or digits; anything else
+  set (a space, a line break, lower case, nine characters) **does not compile** (a constant
+  evaluated in every build). `release.sh` and `notarize.sh` stop on a malformed `APPLE_TEAM_ID`
+  before building.
+- **`release.sh --standin-build`** (old name `--standin-compile` kept): `cargo build --release` of
+  service and app with `CORTEX_TEAM_ID=STANDIN001` (the old STANDIN01 has nine characters and no
+  longer builds), stops on any warning, runs the team tests, and shows that malformed ids do not
+  compile. `release.sh` and `notarize.sh` sign `cortex` with the identifier `app.cortex.service`.
+- **Loose ends of D-111:** RELEASE step 6 names what is built (update line, restart route);
+  `dmg_contents.log` is taken from this branch's fresh `.dmg`; the DoD logs say "brain shown"
+  where the brain was born whole (`dod_window.log` step 6, `first_run_growing_brain.log`), and the
+  scripts write it so from now on.
+Principles: fail closed at build time; honest logs. Reversible: yes.

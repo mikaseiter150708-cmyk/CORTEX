@@ -91,7 +91,7 @@ res $? "3 onboarding: sources brought in, AI mode No AI, Start"
 # 4 Set Up
 res owner "4 Set Up: connecting Claude Code makes its own token, which needs Touch ID in the app (the person's finger; not faked)"
 
-# 6 the brain grows
+# 6 the brain is shown (it may be born whole when the import ends before the window reads it)
 first=""; n0=""
 for _ in $(seq 1 600); do
   n=$(entries); [ -n "$n" ] && [ -z "$n0" ] && n0=$n
@@ -101,7 +101,7 @@ done
 shot 06-brain-born
 sleep 12; n1=$(entries); shot 07-brain-grown
 log "   entries after Start: first ${n0:-?} → ${n:-?} at ${first:-?} s → ${n1:-?} 12 s later; from the first start: $(( $(date +%s) - FIRST )) s"
-[ -n "$first" ] && [ "${n1:-0}" -gt 0 ]; res $? "6 brain grows: the window's brain shows ${n1:-?} entries ${first:-?} s after Start, $(( $(date +%s) - FIRST )) s from the first start (limit 300 s); the live session of step 5 adds to it"
+[ -n "$first" ] && [ "${n1:-0}" -gt 0 ]; res $? "6 brain shown: the window's brain shows ${n1:-?} entries ${first:-?} s after Start, $(( $(date +%s) - FIRST )) s from the first start (limit 300 s); the live session of step 5 adds to it"
 
 # 5 Record Live and a new Claude Code session, written as it happens
 "$AX" "$APPPID" press "=Files" > /dev/null; sleep 1

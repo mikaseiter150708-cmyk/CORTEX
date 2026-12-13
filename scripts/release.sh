@@ -5,16 +5,19 @@
 # of that identity is there and STOPS, before building or sending anything, if one is missing.
 #   scripts/release.sh            check, then build, sign, notarise, staple, verify, latest.json
 #   scripts/release.sh --check    only the check (nothing is built, nothing leaves this Mac)
-#   scripts/release.sh --standin-compile
-#                                 no identity needed: compiles the service and the app in release mode
-#                                 with the stand-in team id STANDIN01, the way the release builds them
-#                                 (D-109 lifted the build guard of D-072), and writes the entitlements the
+#   scripts/release.sh --standin-build
+#                                 no identity needed: builds the service and the app in release mode
+#                                 with the stand-in team id STANDIN001, the way the release builds them
+#                                 (D-109 lifted the build guard of D-072; D-113: one rule for "team
+#                                 build"), stops on any warning, and writes the entitlements the
 #                                 signing would use. Nothing is signed, nothing leaves this Mac.
+#                                 (--standin-compile is the old name.)
 # The build is the one of scripts/bundle.sh aarch64 (same sidecars, same bundle configuration),
 # signed with the Developer ID instead of ad hoc. docs/RELEASE.md is the owner's guide.
 # Needs (07 §8.6 secrets; locally as environment variables):
 #   APPLE_SIGNING_IDENTITY   "Developer ID Application: <Name> (<TEAMID>)", in the login keychain
-#   APPLE_TEAM_ID            the 10-character team id
+#   APPLE_TEAM_ID            the team id: ten uppercase letters or digits (anything else stops here;
+#                            a malformed CORTEX_TEAM_ID does not even compile, D-113)
 #   APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_KEY_PATH   App Store Connect API key (.p8) for notarytool
 #   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD   updater key (npx tauri signer generate)
 #   app/src-tauri/tauri.release.conf.json without "OWNER" placeholders (identity, pubkey, endpoint)
@@ -34,27 +37,55 @@ entitlements_for() {
   echo "$out"
 }
 
-if [ "${1:-}" = "--standin-compile" ]; then
+# D-113: Apple's form of a team id; the service and the app build only with this form (cortex_sys::team)
+team_id_ok() { [[ "$1" =~ ^[A-Z0-9]{10}$ ]]; }
+
+if [ "${1:-}" = "--standin-build" ] || [ "${1:-}" = "--standin-compile" ]; then
   set -e
-  echo "== stand-in team id STANDIN01 (not a real team; nothing is signed)"
-  ENT=$(entitlements_for STANDIN01)
-  echo "entitlements the signing would use ($ENT):"
+  STANDIN=STANDIN001
+  team_id_ok "$STANDIN"
+  echo "== stand-in team id $STANDIN (not a real team; nothing is signed)"
+  ENT=$(entitlements_for "$STANDIN")
+  echo "entitlements the signing would use:"
   plutil -p "$ENT"
-  echo "== cargo check --release, the service and the app, with CORTEX_TEAM_ID=STANDIN01"
-  CORTEX_TEAM_ID=STANDIN01 MACOSX_DEPLOYMENT_TARGET=13.0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" \
-    CARGO_INCREMENTAL=0 nice -n 15 cargo check --release -p cortex -p cortex-app 2>&1 | tail -3
-  echo "== the requirement the service then checks, and its own build word"
-  CORTEX_TEAM_ID=STANDIN01 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" CARGO_INCREMENTAL=0 \
+  echo "== cargo build --release, the service and the app, with CORTEX_TEAM_ID=$STANDIN"
+  OUT=$(mktemp "${TMPDIR:-/tmp}/cortex-standin.XXXXXX")
+  CORTEX_TEAM_ID=$STANDIN MACOSX_DEPLOYMENT_TARGET=13.0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" \
+    CARGO_INCREMENTAL=0 nice -n 15 cargo build --release -p cortex -p cortex-app > "$OUT" 2>&1 \
+    || { tail -30 "$OUT"; rm -f "$OUT" "$ENT"; exit 1; }
+  grep -E "^ *Finished" "$OUT" | tail -1
+  if grep -qE '^(warning|error)' "$OUT"; then
+    grep -E -A6 '^(warning|error)' "$OUT" | head -60; rm -f "$OUT" "$ENT"
+    echo "FAIL: the team build is not clean"; exit 1
+  fi
+  echo "warnings: 0"
+  rm -f "$OUT"
+  echo "== the requirement the service then checks, the app's rule for its service, the build word"
+  CORTEX_TEAM_ID=$STANDIN CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" CARGO_INCREMENTAL=0 \
     CARGO_PROFILE_DEV_DEBUG=0 nice -n 15 cargo test -p cortex --features dev-identity \
-    caller::tests::a_team_build_names_its_team -- --exact 2>&1 | grep -E "test |result" || true
+    caller::tests::a_team_build_names_its_team -- --exact --nocapture 2>&1 | grep -E "^test |team build:|result: ok. 1" || true
+  CORTEX_TEAM_ID=$STANDIN CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" CARGO_INCREMENTAL=0 \
+    CARGO_PROFILE_DEV_DEBUG=0 nice -n 15 cargo test -p cortex-sys -p cortex-app \
+    -- team expects 2>&1 | grep -E "^test |result: ok. [1-9]" || true
+  echo "== a malformed team id does not build"
+  for bad in "STANDIN01" "STANDIN001 " "standin001"; do
+    if CORTEX_TEAM_ID="$bad" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" CARGO_INCREMENTAL=0 \
+      CARGO_PROFILE_DEV_DEBUG=0 nice -n 15 cargo check -p cortex-sys > /dev/null 2>&1; then
+      echo "FAIL: CORTEX_TEAM_ID='$bad' compiled"; rm -f "$ENT"; exit 1
+    fi
+    echo "CORTEX_TEAM_ID='$bad': does not compile (as it should)"
+  done
   rm -f "$ENT"
-  echo "compiled with a stand-in team id: ok"
+  echo "built with a stand-in team id: ok"
   exit 0
 fi
 missing=()
 need() { [ -n "${!1:-}" ] || missing+=("$1 is not set: $2"); }
 need APPLE_SIGNING_IDENTITY "the Developer ID Application certificate's name (developer.apple.com → Certificates → + → Developer ID Application)"
 need APPLE_TEAM_ID "your team id (developer.apple.com → Membership)"
+if [ -n "${APPLE_TEAM_ID:-}" ] && ! team_id_ok "$APPLE_TEAM_ID"; then
+  missing+=("APPLE_TEAM_ID is not ten uppercase letters or digits (check for a space or a line break in the secret)")
+fi
 need APPLE_API_ISSUER "App Store Connect → Users and Access → Integrations → App Store Connect API → Issuer ID"
 need APPLE_API_KEY "the key id of that API key (role Developer)"
 need APPLE_API_KEY_PATH "path to the downloaded AuthKey_<id>.p8"
@@ -98,7 +129,10 @@ echo "== app bundle, not yet signed (the signing below goes inside out, D-102)"
   --config '{"bundle":{"createUpdaterArtifacts":false}}')
 M="$APP/Contents/MacOS"
 echo "== sign: sidecars, helper, app (hardened runtime, secure time stamp)"
-codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex" "$M/cortex-verify"
+# the service with its own identifier: the team-built app talks only to the team's
+# `app.cortex.service` on its socket (D-113, app/src-tauri/src/peer.rs)
+codesign --force --options runtime --timestamp --identifier app.cortex.service --sign "$ID" "$M/cortex"
+codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex-verify"
 codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
 # the app's own keychain access group (D-109): the key it proves itself with lives there
 ENT=$(entitlements_for "$APPLE_TEAM_ID")
@@ -128,7 +162,8 @@ xcrun stapler staple "$APP"; xcrun stapler staple "$DMG"
 xcrun stapler validate "$APP"; xcrun stapler validate "$DMG"
 echo "== check (07 test 50)"
 codesign --verify --deep --strict --verbose=2 "$APP"
-codesign -dv "$M/cortex-llm" 2>&1 | grep -q "Identifier=app.cortex.llm"
+[ "$(codesign -dv "$M/cortex-llm" 2>&1 | awk -F= '/^Identifier=/{print $2; exit}')" = app.cortex.llm ]
+[ "$(codesign -dv "$M/cortex" 2>&1 | awk -F= '/^Identifier=/{print $2; exit}')" = app.cortex.service ]
 spctl --assess --type execute -vv "$APP" 2>&1 | tee /dev/stderr | grep -q "Notarized Developer ID"
 spctl --assess --type open --context context:primary-signature -vv "$DMG"
 for b in cortex-app cortex cortex-verify cortex-llm; do

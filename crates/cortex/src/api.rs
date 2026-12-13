@@ -1400,14 +1400,46 @@ pub async fn uds_guard<D: Door>(
         .map(str::to_string);
     req.headers_mut().remove(crate::app_trust::HEADER);
     if caller.app_image.is_some() && proof.is_some() {
+        // D-113: the proof names this very request (method, target, body) and this service
+        let (parts, body) = req.into_parts();
+        let Ok(bytes) = axum::body::to_bytes(body, crate::app_trust::BODY_LIMIT).await else {
+            return ApiError::new(
+                "INVALID_ARGUMENT",
+                "the request is too large for the app's proof",
+            )
+            .into_response();
+        };
         let pin = s.app_pin();
-        crate::app_trust::upgrade(
+        let me = crate::app_trust::service_id();
+        let app_end = crate::app_trust::peer_id(peer.token, peer.pid);
+        let target = parts
+            .uri
+            .path_and_query()
+            .map_or_else(|| parts.uri.path(), axum::http::uri::PathAndQuery::as_str);
+        let upgraded = crate::app_trust::upgrade(
+            &crate::app_trust::Check {
+                pin: pin.as_ref(),
+                me: me.as_deref(),
+                peer: app_end.as_deref(),
+                nonces: s.app_nonces(),
+                now,
+            },
             &mut caller,
-            pin.as_ref(),
             proof.as_deref(),
-            s.app_nonces(),
-            now,
+            &crate::app_trust::Request {
+                method: parts.method.as_str(),
+                target,
+                body: &bytes,
+            },
         );
+        if !upgraded {
+            tracing::warn!(
+                event = "app.proof_refused",
+                path = parts.uri.path(),
+                "a request on the socket carried an app proof that does not hold for it here"
+            );
+        }
+        req = Request::from_parts(parts, axum::body::Body::from(bytes));
     }
     if caller.class == crate::caller::Class::Terminal && !harmless(req.method(), req.uri().path()) {
         let mut code = None;
