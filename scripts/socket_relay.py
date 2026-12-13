@@ -16,10 +16,18 @@ Two phases, one after the other, while the real app is running against the path:
      of timing — so the app signs, but it signs the process it saw. The real service must refuse
      every such proof.
 The window's token must never be handed out.
+
+D-117: phase B's fakes relay the app's nonce request — with the app's fresh key — to the real
+service, and turn the answer into "not trusted" to make the app ask for the password. The real
+service's proof of its key names the real service's process and this program's raced connection,
+not what the app saw: the app must send nothing after the nonce. Every byte the app sends on a
+fake is kept in <scratch-dir>/seen.bin, so the caller can look for the password in it.
    python3 -I scripts/socket_relay.py <socket> <service-pid> <app-program> <cortex-program>
        <scratch-dir> <out.json> [NAME=value ...]
 Writes <scratch-dir>/ready when the fake is in place (the caller then starts the app), runs for
 the seconds in RELAY_SECONDS (default 35), puts the real socket back and writes <out.json>.
+RELAY_PHASES=B leaves phase A out; RELAY_ROUND is the longest time one phase-B fake stays on the
+path (default 12 s); the file named by RELAY_STOP ends the relay early when it appears.
 """
 import json
 import os
@@ -33,6 +41,9 @@ sock_path, service, app_prog, cortex_prog, scratch, out = sys.argv[1:7]
 service = int(service)
 env = dict(a.split("=", 1) for a in sys.argv[7:])
 seconds = float(env.pop("RELAY_SECONDS", "35"))
+phases = env.pop("RELAY_PHASES", "AB")
+round_s = float(env.pop("RELAY_ROUND", "12"))
+stop_file = env.pop("RELAY_STOP", "")
 run_dir = os.path.dirname(sock_path)
 real_path = os.path.join(run_dir, "real.sock")
 os.makedirs(scratch, exist_ok=True)
@@ -138,8 +149,17 @@ os.kill(service, signal.SIGCONT)
 time.sleep(1.5)
 st, b = ask_real(r, "POST", "/api/app/nonce")
 first = json.loads(b or b"null") if st == 200 else None
+seen = open(os.path.join(scratch, "seen.bin"), "ab")
+
+
+def stopped():
+    return bool(stop_file) and os.path.exists(stop_file)
+
+
 res = {
     "raced_nonce": [st, (first or {}).get("trusted")],
+    "sealed_requests": 0,
+    "offers_relayed": 0,
     "phase_a": {"connections": 0, "bytes": 0},
     "phase_b": {"listeners": [], "connections": 0, "silent": 0, "requests": []},
     "nonces_relayed": 0,
@@ -195,15 +215,33 @@ def handle(c, phase):
         c.close()
         return False
     method, target = lines[0].split()[0], lines[0].split()[1]
+    seen.write(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body + b"\n")
+    seen.flush()
     headers = {}
     for line in lines[1:]:
         k, _, v = line.partition(":")
         headers[k.strip().lower()] = v.strip()
     proof = headers.get("x-cortex-app-proof")
-    phase["requests"].append(f"{method} {target}" + (" (with a proof)" if proof else ""))
+    sealed = headers.get("x-cortex-seal")
+    if sealed:
+        res["sealed_requests"] += 1
+    phase["requests"].append(
+        f"{method} {target}" + (" (with a proof)" if proof else "") + (" (sealed)" if sealed else "")
+    )
     if target == "/api/app/nonce":
-        st, b = ask_real(r, "POST", "/api/app/nonce")
+        # the app's fresh key goes to the real service; its signed offer comes back, and the answer
+        # says "not trusted" so that the app would ask the person for the password
+        st, b = ask_real(r, "POST", "/api/app/nonce", {"Content-Type": "application/json"}, body)
         res["nonces_relayed"] += 1
+        try:
+            v = json.loads(b or b"null")
+            if isinstance(v, dict):
+                if "offer" in v:
+                    res["offers_relayed"] += 1
+                v["trusted"] = False
+                b = json.dumps(v).encode()
+        except ValueError:
+            pass
         answer(c, st, b)
     elif proof:
         fwd = {"x-cortex-app-proof": proof, "Content-Type": "application/json"}
@@ -252,9 +290,9 @@ with open(os.path.join(scratch, "ready"), "w") as f:
     f.write("ready")
 
 start = time.time()
-a_until = start + min(10.0, seconds / 3)
+a_until = start + min(10.0, seconds / 3) if "A" in phases else start
 # A: accept everything for a while; the app must not say a word
-while time.time() < a_until:
+while time.time() < a_until and not stopped():
     la.settimeout(0.5)
     try:
         c, _ = la.accept()
@@ -274,13 +312,13 @@ la.close()
 # (an accept does not change who the kernel names for the next connection); accepted connections
 # are watched, the listener never is.
 for p, l, pid in blist:
-    if time.time() > start + seconds:
+    if time.time() > start + seconds or stopped():
         break
     os.rename(p, sock_path)
     sel = selectors.DefaultSelector()
-    round_end = min(start + seconds, time.time() + 12)
+    round_end = min(start + seconds, time.time() + round_s)
     proved = False
-    while time.time() < round_end and not proved:
+    while time.time() < round_end and not proved and not stopped():
         for c in accept_all(l):
             res["phase_b"]["connections"] += 1
             sel.register(c, selectors.EVENT_READ)
@@ -316,6 +354,7 @@ for pid in pids:
         os.kill(pid, signal.SIGTERM)
     except ProcessLookupError:
         pass
+seen.close()
 with open(out, "w") as f:
     json.dump(res, f)
 os._exit(0)

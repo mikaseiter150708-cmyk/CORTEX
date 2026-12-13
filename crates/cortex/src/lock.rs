@@ -461,17 +461,50 @@ async fn unlock<H: LockHost>(
 /// `POST /api/app/nonce` (socket, an image of the app, D-109): a one-time value for the app's proof
 /// and whether this image is the one the person trusted. The sealed service of strict mode has no
 /// pin to check against: the app signs in with the password through `/api/app/trust` there.
+///
+/// With `{"hello": <the app's fresh X25519 key, hex>}` the answer also carries this service's
+/// signed offer of its own key (D-117): the app checks it against the key it pinned and seals the
+/// request that follows to that exchange.
 async fn app_nonce<H: LockHost>(
     AxState(h): AxState<Arc<H>>,
     caller: Option<Extension<crate::caller::Caller>>,
     via: Option<Extension<Via>>,
+    end: Option<Extension<crate::app_trust::PeerEnd>>,
+    body: axum::body::Bytes,
 ) -> ApiResult<Json<Value>> {
     socket_only(via)?;
     let c = caller
         .map(|Extension(c)| c)
         .unwrap_or_else(|| crate::caller::Caller::of(crate::caller::Class::Unknown));
+    if c.app_image.is_none() {
+        return Err(ApiError::new(
+            "UNAUTHENTICATED",
+            "only the CORTEX app can ask for this",
+        ));
+    }
     let sealed = h.record_db().is_none();
     let pin = h.app_pin();
+    let eph = serde_json::from_slice::<Value>(&body)
+        .ok()
+        .and_then(|v| v["hello"].as_str().and_then(|x| hex::decode(x).ok()));
+    // read from the keychain once per process, off the async threads
+    let key = match &eph {
+        Some(_) => {
+            let home = h.lock_gate().home().to_path_buf();
+            blocking(move || Ok(crate::app_trust::service_key::get(&home))).await?
+        }
+        None => None,
+    };
+    let me = crate::app_trust::service_id();
+    let hello = match (&eph, &key, &me, &end) {
+        (Some(eph), Some(key), Some(me), Some(Extension(end))) => Some(crate::app_trust::Hello {
+            key,
+            me,
+            peer: &end.0,
+            eph,
+        }),
+        _ => None,
+    };
     crate::app_trust::nonce_answer(
         &c,
         pin.as_ref(),
@@ -479,6 +512,7 @@ async fn app_nonce<H: LockHost>(
         sealed,
         h.clock_ms(),
         h.lock_gate().home(),
+        hello,
     )
     .map(Json)
     .ok_or_else(|| ApiError::new("UNAUTHENTICATED", "only the CORTEX app can ask for this"))

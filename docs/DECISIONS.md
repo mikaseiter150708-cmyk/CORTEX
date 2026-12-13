@@ -3178,7 +3178,10 @@ Decision:
   check is a hurdle; the two ends in the proof are the line for the token. **Not closed:** what the
   app sends without a proof — the password of the trust step — can reach such a program; the fix
   is a service key only the genuine service can read, pinned by the app at the first trust, with
-  the password sealed to it (next round).
+  the password sealed to it (next round). **Closed by D-117** for an app that has pinned its
+  service's key: every request and answer is sealed to the service's own key, which the service
+  proves before the app sends anything; what stays open is the first use of a new copy
+  (docs/SECURITY.md item 10 (b)).
 - **The service binds only in a private run folder** (mode 700, its user, not a link; checked
   after the bind). This is a hurdle: no folder is the service's alone for one macOS user; the line
   is the app's check.
@@ -3220,3 +3223,72 @@ Principles: fail closed at build time; honest logs. Reversible: yes.
 - **What:** VIEW → MOTION → Trails (default on; works only with Flow Strong at the Full motion level, Gentle, Calm and Off have none). A half-size trail target holds the signals' light: each frame it fades by e^(−dt/0.42 s), the signals are drawn into it as streaks over their way since the last frame (light spread so a slow or still signal does not pile up), and the bloom's first pass and the composite add it with a soft shoulder, so crossing comets never burn the form out to white. Every point, signals too, is still drawn at full size in the picture, so the heads stay sharp. A camera cut clears the trails; a moving camera shortens them.
 - **Cost:** the trail target is half size and has no full-size pass of its own (measured: each full-size pass at 2880 × 1800 cost 2–3 ms). Frame times in `docs/logs/phase12/trails_frametime_100k.log`.
 - Reversible: yes (Trails off).
+
+## D-117 · 2026-12-13 · Phase 7 security, agent K2: the service proves its own key; the app seals everything to it
+Context: D-113 left one gap open. The kernel names the last process that used a listening socket as
+the server of a new connection, so a program of the same user can pass the app's peer check by
+timing. Proofs stayed safe (they name both ends), but what the app sent without one — the record's
+password in the trust step, the Touch-ID key, and the answers with the window's token and the
+recovery key — could reach such a program, and the program could make the app ask for the
+password by answering "not trusted".
+Decision:
+- **The service has a key of its own** (P-256, `crates/cortex/src/app_trust.rs`, `service_key`):
+  signed build — a keychain item in the service's own access group `<TEAMID>.app.cortex.service`
+  (`release.sh` and `notarize.sh` add the entitlement to `cortex`); unsigned build — a
+  login-keychain item made by `cortex` with `SecKeychainAddGenericPassword`, whose access list
+  trusts only that `cortex` by its code hash, read with prompts off (an item it cannot read in
+  silence is replaced by a new key); debug builds — a private file `service-dev.key` in the record
+  folder; Windows — none in this version. A key that cannot be kept is not used (no offer, the
+  app sends nothing).
+- **The service proves it before the app sends anything** (`cortex_sys::seal`, protocol
+  `cortex-service-seal-v1`, only `ring`, already in the lock file): the app asks
+  `POST /api/app/nonce {"hello": <fresh X25519 key>}`; the service answers with a fresh X25519 key
+  and an ECDSA signature by its own key over the nonce, both ends of the connection as it sees
+  them (D-113's process ids and start times), the record folder, both fresh keys and its public
+  key. The app takes the answer only when the signature holds for what its own end of the socket
+  saw, the record is its own and the key is the one it pinned; otherwise it sends nothing more and
+  writes one line to its stderr.
+- **Everything is sealed to that exchange:** every request of the app on the Mac (except the
+  version check `GET /api/health`) carries `x-cortex-seal: <nonce>` and a ChaCha20-Poly1305 body
+  under an HKDF-SHA256 key of that exchange, bound to the nonce, both ends, the method and the
+  target; the socket guard opens it (`app.seal_refused` when it does not open: another connection,
+  another request, changed bytes, a nonce not open) and seals the answer the same way (status
+  bound, `x-cortex-sealed: 1`). The app takes no unsealed answer to a sealed request. An app proof
+  counts only on the sealed request of its own exchange (same nonce, taken once); the trust step is
+  taken only sealed on the Mac.
+- **The pin:** the trust step stores the service key it was sealed to in the app's own keychain
+  item, next to the app key (`1 ‖ service key ‖ PKCS#8`; an older item has no pin). From then on
+  the app refuses every other key. With no pin yet (a new install, a new `.dmg`, a copy whose item
+  is gone) the app takes the key the service proves — trust on first use, named in
+  docs/SECURITY.md item 10 (b) and the unsigned-build list (item 8).
+- **Other things the app sends, looked at:** the Touch-ID key (`/api/lock/touch-id`), the password
+  of `la_key_rekey` (`/api/la/key`), the person's confirmed calls, and every answer (token,
+  recovery key, a new Touch-ID key) — all go through the same sealed call. The approval stream
+  (`GET /api/events` on the socket) sends no body and acts only through sealed calls: a fake can
+  show no panel and learn nothing from it. The version check carries nothing of the person's.
+- Windows: unchanged (the pipe's server is not checked, the app holds no key there; item 10 (d)).
+- Proven: `cortex_sys` `seal::tests` (3), service `app_trust::tests` (2 new, 2 changed) and
+  `app_trust_tests` t01–t06, app `app_key::tests` (2 new) and
+  `lock::tests::a_relay_that_passes_the_peer_check_learns_nothing`; the real ad-hoc bundle
+  (`scripts/adhoc_trust_test.sh` steps 4b, 9c, 10, 11).
+Principles: fail closed (no key, no offer, no word; an unsealed answer is no answer); never weaken
+the signed path (it gets the same protocol, with the key in the team's groups). Reversible: yes —
+the protocol is versioned; the pins are keychain items.
+
+## D-118 · 2026-12-13 · Phase 7 security, agent K2: a removed keychain item is a first use, not a silent downgrade
+Context: the bundle test showed that a program of the user can remove a login-keychain item
+without any prompt (it cannot read it). In the unsigned build both the service's key and the app's
+pin are such items.
+Decision:
+- Removing the **service's** item gives the service a new key at its next start; an app that
+  pinned the old key refuses it and sends nothing (bundle test step 11) — a denial, no leak. The
+  person's way out: delete the item **CORTEX app key** in Keychain Access and sign in again (that
+  copy then trusts the service's key on first use). INSTALL (EN, DE) says so.
+- Removing the **app's** item makes the next start of that copy a first use (bundle test step 10:
+  the window asks for the password; a fake that relays the real service's proof still gets
+  nothing, because that proof names the real service's process). A fake with a key of its own at
+  exactly that first sign-in is the open residual (docs/SECURITY.md item 10 (b)).
+- No marker file or second item is added to "remember" an earlier trust: anything the app could
+  keep there a program of the user could remove the same way, and it would only add a state that
+  bricks the window. The signed build closes this with access groups (not removable by others).
+Principles: honest residuals over a false line. Reversible: yes.

@@ -85,6 +85,11 @@ pub trait Secrets: Send + Sync {
 pub trait Service: Send + Sync {
     /// One request; `None` when the service did not answer.
     fn call(&self, method: &str, path: &str, body: &Value) -> Option<(u16, Value)>;
+    /// The service's own key that proved itself on the last call (D-117): pinned by the trust
+    /// step. `None` where there is none (Windows, stand-ins).
+    fn service_key(&self) -> Option<Vec<u8>> {
+        None
+    }
 }
 
 /// The lock part of the shell.
@@ -316,37 +321,68 @@ impl LockShell {
 /// The service on `<record>/run/cortexd.sock`: one HTTP/1.1 request per connection. Every
 /// connection is checked first: only the app's own service is told anything ([`crate::peer`],
 /// D-113).
+///
+/// On the Mac every request but the health check is **sealed** (D-117): a nonce is asked with a
+/// fresh key, the service signs the exchange with its own key, the app takes only the key it pinned
+/// ([`crate::app_key::exchange`]) and seals the request and opens the answer with the keys of that
+/// exchange. An answer that is not sealed to it is no answer. A program that passed the peer check
+/// by timing gets the app's fresh public key and nothing else.
 pub struct Socket {
     path: std::path::PathBuf,
     expect: crate::peer::Expect,
+    /// The service key of the last exchange that held.
+    last_key: std::sync::Mutex<Option<Vec<u8>>>,
+    /// The app's keychain item (tests: a stand-in; else the build's own store).
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    store: Option<Box<dyn crate::app_key::Store>>,
 }
 
 impl Socket {
     /// The socket of the record in `home`.
     pub fn new(home: &std::path::Path) -> Self {
-        Self {
-            path: home.join("run").join("cortexd.sock"),
-            expect: crate::peer::expected(),
-        }
+        Self::expecting(home, crate::peer::expected())
     }
 
-    /// The socket of the record in `home`, accepting `expect` at the other end (tests).
-    #[cfg(test)]
-    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    /// The socket of the record in `home`, accepting `expect` at the other end.
+    #[must_use]
     pub fn expecting(home: &std::path::Path, expect: crate::peer::Expect) -> Self {
         Self {
             path: home.join("run").join("cortexd.sock"),
             expect,
+            last_key: std::sync::Mutex::new(None),
+            store: None,
         }
+    }
+
+    /// With the app's item in `store` instead of the keychain (tests).
+    #[cfg(test)]
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    #[must_use]
+    pub fn with_store(mut self, store: Box<dyn crate::app_key::Store>) -> Self {
+        self.store = Some(store);
+        self
     }
 }
 
 /// The status and JSON body of a raw HTTP/1.1 answer (`Connection: close`, no chunking needed for
 /// the small answers of the lock routes, but chunked bodies are read too).
 fn parse_answer(raw: &[u8]) -> Option<(u16, Value)> {
+    let (status, _, body) = parse_raw(raw)?;
+    Some((
+        status,
+        serde_json::from_str(body.trim()).unwrap_or(Value::Null),
+    ))
+}
+
+/// The status, whether the answer says it is sealed (D-117), and the body text of a raw answer.
+fn parse_raw(raw: &[u8]) -> Option<(u16, bool, String)> {
     let text = std::str::from_utf8(raw).ok()?;
     let (head, body) = text.split_once("\r\n\r\n")?;
     let status = head.split_whitespace().nth(1)?.parse().ok()?;
+    let sealed = head.lines().any(|l| {
+        l.to_ascii_lowercase()
+            .starts_with(&format!("{}: 1", cortex_sys::seal::SEALED))
+    });
     let chunked = head.lines().any(|l| {
         l.to_ascii_lowercase()
             .starts_with("transfer-encoding: chunked")
@@ -366,49 +402,118 @@ fn parse_answer(raw: &[u8]) -> Option<(u16, Value)> {
     } else {
         body.to_string()
     };
-    Some((
-        status,
-        serde_json::from_str(body.trim()).unwrap_or(Value::Null),
-    ))
+    Some((status, sealed, body))
 }
 
 impl Socket {
     /// The record folder of this socket (`<home>/run/cortexd.sock`).
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     fn home(&self) -> Option<&std::path::Path> {
         self.path.parent()?.parent()
     }
 
-    /// One request on the checked connection `s`, with `proof` when there is one.
+    /// One request on the checked connection `s`, with the headers `extra` (the app's proof, the
+    /// seal): the raw answer.
     fn send(
         s: &mut cortex_sys::link::LocalStream,
         method: &str,
         path: &str,
         payload: &str,
-        proof: Option<&str>,
-    ) -> Option<(u16, Value)> {
+        extra: &[(&str, &str)],
+    ) -> Option<Vec<u8>> {
+        use std::fmt::Write as _;
         use std::io::{Read as _, Write as _};
         let wait = Some(std::time::Duration::from_secs(10));
         s.set_read_timeout(wait).ok()?;
         s.set_write_timeout(wait).ok()?;
-        let proof = proof.map_or_else(String::new, |p| {
-            format!("{}: {p}\r\n", crate::app_key::HEADER)
+        let headers = extra.iter().fold(String::new(), |mut h, (k, v)| {
+            let _ = write!(h, "{k}: {v}\r\n");
+            h
         });
         write!(
             s,
-            "{method} {path} HTTP/1.1\r\nHost: cortexd\r\nConnection: close\r\nUser-Agent: cortex-app\r\n{proof}Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
+            "{method} {path} HTTP/1.1\r\nHost: cortexd\r\nConnection: close\r\nUser-Agent: cortex-app\r\n{headers}Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
             payload.len()
         )
         .ok()?;
         let mut raw = Vec::new();
         s.take(256 * 1024).read_to_end(&mut raw).ok()?;
-        parse_answer(&raw)
+        Some(raw)
     }
 
-    /// One request without a proof, on a checked connection: the answer and who gave it.
-    fn plain(&self, method: &str, path: &str) -> Option<(u16, Value, String)> {
+    /// One request without a proof or a seal, on a checked connection: the answer and who gave it
+    /// (the nonce, whose body is the app's fresh public key).
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    fn plain(&self, method: &str, path: &str, payload: &str) -> Option<(u16, Value, String)> {
         let (mut s, id) = crate::peer::connect(&self.path, &self.expect)?;
-        let (st, v) = Self::send(&mut s, method, path, "", None)?;
+        let (st, v) = parse_answer(&Self::send(&mut s, method, path, payload, &[])?)?;
         Some((st, v, id))
+    }
+
+    /// The Mac: the request sealed to an exchange with the service's pinned key (D-117).
+    #[cfg(target_os = "macos")]
+    fn sealed_call(&self, method: &str, path: &str, payload: &str) -> Option<(u16, Value)> {
+        let home = self.home()?;
+        // who answers is checked before anything is sent (D-113)
+        let (mut s, service) = crate::peer::connect(&self.path, &self.expect)?;
+        if path == "/api/health" {
+            // the version alone, nothing of the person's: asked in the clear, so a program that
+            // does not take this app for CORTEX.app at all can still be told apart
+            return parse_answer(&Self::send(&mut s, method, path, payload, &[])?);
+        }
+        let own;
+        let store: &dyn crate::app_key::Store = if let Some(s) = self.store.as_deref() {
+            s
+        } else {
+            own = crate::app_key::store(home);
+            &*own
+        };
+        // the service proves its key before anything else is sent (D-117)
+        let ex =
+            match crate::app_key::exchange(home, store, &service, &|m, p, b| self.plain(m, p, b)) {
+                Ok(ex) => ex,
+                Err(reason) => {
+                    crate::peer::tell(reason);
+                    return None;
+                }
+            };
+        *self
+            .last_key
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(ex.service_key.clone());
+        if path == "/api/app/nonce" {
+            return Some((200, ex.answer));
+        }
+        let req = crate::app_key::Req {
+            method,
+            target: path,
+            body: payload.as_bytes(),
+        };
+        // the trust step goes without a proof (the password pins the key); every other request
+        // carries one, made for exactly this request on exactly this service
+        let proof = (path != "/api/app/trust")
+            .then(|| crate::app_key::proof_on(home, store, &ex, &service, &req))
+            .flatten();
+        let app = crate::peer::me()?;
+        let ends = cortex_sys::app_proof::Ends {
+            service: &service,
+            app: &app,
+        };
+        let aad = cortex_sys::seal::request_aad(&ex.nonce, ends, method, path);
+        let sealed = hex(&ex.keys.seal_request(&aad, payload.as_bytes())?);
+        let mut extra = vec![(cortex_sys::seal::HEADER, ex.nonce.as_str())];
+        if let Some(p) = proof.as_deref() {
+            extra.push((crate::app_key::HEADER, p));
+        }
+        let (st, is_sealed, body) = parse_raw(&Self::send(&mut s, method, path, &sealed, &extra)?)?;
+        if !is_sealed {
+            // not sealed to this exchange: not the service that proved its key
+            crate::peer::tell("an answer on the socket was not sealed to the service's key");
+            return None;
+        }
+        let aad = cortex_sys::seal::answer_aad(&ex.nonce, ends, method, path, st);
+        let plain = ex.keys.open_answer(&aad, &unhex(body.trim())?)?;
+        Some((st, serde_json::from_slice(&plain).unwrap_or(Value::Null)))
     }
 }
 
@@ -419,25 +524,24 @@ impl Service for Socket {
         } else {
             body.to_string()
         };
-        // who answers is checked before anything is sent (D-113)
-        let (mut s, service) = crate::peer::connect(&self.path, &self.expect)?;
-        // the nonce and the trust step go without a proof; every other request carries one, made
-        // for exactly this request on exactly this service
-        let proof = match (self.home(), path) {
-            (_, "/api/app/nonce" | "/api/app/trust") | (None, _) => None,
-            (Some(home), _) => crate::app_key::proof_for(
-                home,
-                &*crate::app_key::store(home),
-                &service,
-                &crate::app_key::Req {
-                    method,
-                    target: path,
-                    body: payload.as_bytes(),
-                },
-                &|m, p| self.plain(m, p),
-            ),
-        };
-        Self::send(&mut s, method, path, &payload, proof.as_deref())
+        #[cfg(target_os = "macos")]
+        {
+            self.sealed_call(method, path, &payload)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            // Windows (D-104): the pipe's server is not checked and the app holds no key there:
+            // no proof, no seal (docs/SECURITY.md item 10 (d))
+            let (mut s, _) = crate::peer::connect(&self.path, &self.expect)?;
+            parse_answer(&Self::send(&mut s, method, path, &payload, &[])?)
+        }
+    }
+
+    fn service_key(&self) -> Option<Vec<u8>> {
+        self.last_key
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 }
 
@@ -863,6 +967,234 @@ mod tests {
         assert!(app.call("GET", "/api/app/token", &Value::Null).is_none());
         let got = fake.join().unwrap();
         assert_eq!(got, vec![String::new(), String::new()], "not one byte");
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    /// What a fake on the socket's path does with the nonce (D-117).
+    #[cfg(target_os = "macos")]
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Fake {
+        /// the genuine service's signature, relayed (it names the genuine service's process)
+        Relayed,
+        /// a key of its own
+        OwnKey,
+        /// the genuine service itself, on a direct connection
+        Genuine,
+    }
+
+    /// Every byte the fake was sent, the bodies it could open, the keys of its open exchange.
+    #[cfg(target_os = "macos")]
+    type Seen = std::sync::Arc<
+        std::sync::Mutex<(
+            Vec<Vec<u8>>,
+            Vec<String>,
+            Vec<(String, cortex_sys::seal::Keys)>,
+        )>,
+    >;
+
+    #[cfg(target_os = "macos")]
+    fn pop_keys(seen: &Seen) -> Option<(String, cortex_sys::seal::Keys)> {
+        seen.lock().unwrap().2.pop()
+    }
+
+    /// One HTTP request read from `conn` (recorded in `seen`).
+    #[cfg(target_os = "macos")]
+    fn read_request(conn: &mut std::os::unix::net::UnixStream, seen: &Seen) -> String {
+        use std::io::Read as _;
+        // a connection the app already dropped cannot take a timeout (macOS: EINVAL)
+        let _ = conn.set_read_timeout(Some(std::time::Duration::from_millis(1500)));
+        let mut buf = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            match conn.read(&mut chunk) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => buf.extend_from_slice(&chunk[..n]),
+            }
+            let text = String::from_utf8_lossy(&buf).into_owned();
+            if let Some((head, rest)) = text.split_once("\r\n\r\n") {
+                let len = head
+                    .lines()
+                    .find_map(|line| line.strip_prefix("Content-Length: "))
+                    .and_then(|v| v.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                if rest.len() >= len {
+                    break;
+                }
+            }
+        }
+        let text = String::from_utf8_lossy(&buf).into_owned();
+        seen.lock().unwrap().0.push(buf);
+        text
+    }
+
+    /// The fake's answer on one connection: the nonce with an offer by `key`, or the sealed
+    /// request opened (when it can) and answered sealed.
+    #[cfg(target_os = "macos")]
+    fn fake_answer(
+        mut conn: std::os::unix::net::UnixStream,
+        fake: Fake,
+        key: &cortex_sys::seal::ServiceKey,
+        me: &str,
+        named: &str,
+        seen: &Seen,
+    ) {
+        use std::io::Write as _;
+        let request = read_request(&mut conn, seen);
+        let Some((head, rest)) = request.split_once("\r\n\r\n") else {
+            return;
+        };
+        let direct = cortex_sys::app_proof::Ends {
+            service: me,
+            app: me,
+        };
+        if head.starts_with("POST /api/app/nonce") {
+            let v: Value = serde_json::from_str(rest).unwrap();
+            let eph = unhex(v["hello"].as_str().unwrap()).unwrap();
+            let ends = if fake == Fake::Relayed {
+                cortex_sys::app_proof::Ends {
+                    service: "4243.1700000000.5",
+                    app: me,
+                }
+            } else {
+                direct
+            };
+            let (offer, keys) = cortex_sys::seal::offer(key, "n1", ends, named, &eph).unwrap();
+            seen.lock().unwrap().2.push(("n1".into(), keys));
+            let answer = json!({"nonce": "n1", "trusted": false, "home": named,
+                                "offer": offer.to_json()})
+            .to_string();
+            let _ = write!(
+                conn,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{answer}",
+                answer.len()
+            );
+        } else if let Some((nonce, keys)) = pop_keys(seen) {
+            let aad = cortex_sys::seal::request_aad(&nonce, direct, "POST", "/api/app/trust");
+            if let Some(plain) = unhex(rest.trim()).and_then(|b| keys.open_request(&aad, &b)) {
+                seen.lock()
+                    .unwrap()
+                    .1
+                    .push(String::from_utf8_lossy(&plain).into_owned());
+            }
+            let aad = cortex_sys::seal::answer_aad(&nonce, direct, "POST", "/api/app/trust", 200);
+            let sealed = hex(&keys.seal_answer(&aad, br#"{"ok":true}"#).unwrap());
+            let _ = write!(
+                conn,
+                "HTTP/1.1 200 OK\r\nx-cortex-sealed: 1\r\nContent-Length: {}\r\n\r\n{sealed}",
+                sealed.len()
+            );
+        }
+    }
+
+    /// D-117: a program that passes the app's peer check by timing (here: the debug rule takes this
+    /// test program for the service) and answers the nonce. Whether it relays the genuine
+    /// service's proof of its key (which names the genuine service's process) or signs with a key
+    /// of its own, the app sends it its fresh public key and nothing else: no password, no proof.
+    /// The genuine key on a direct connection gets the trust step — sealed, the password unreadable
+    /// in the bytes on the socket.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_relay_that_passes_the_peer_check_learns_nothing() {
+        struct Mem(std::sync::Mutex<Option<Vec<u8>>>);
+        impl crate::app_key::Store for Mem {
+            fn read(&self) -> Option<Vec<u8>> {
+                self.0.lock().unwrap().clone()
+            }
+            fn replace(&self, item: &[u8]) -> bool {
+                *self.0.lock().unwrap() = Some(item.to_vec());
+                true
+            }
+        }
+        let home = std::env::temp_dir().join(format!("cxr{}", std::process::id()));
+        std::fs::create_dir_all(home.join("run")).unwrap();
+        cortex_sys::rights::private_dir(&home.join("run")).unwrap();
+        let named = std::fs::canonicalize(&home)
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let sock = home.join("run").join("cortexd.sock");
+        let genuine = std::sync::Arc::new(cortex_sys::seal::ServiceKey::generate().unwrap().0);
+        // this app trusted the genuine service before: its item holds the pin
+        let app_pk8 = ring::signature::EcdsaKeyPair::generate_pkcs8(
+            &ring::signature::ECDSA_P256_SHA256_ASN1_SIGNING,
+            &ring::rand::SystemRandom::new(),
+        )
+        .unwrap();
+        let item = crate::app_key::Item::encode(Some(&genuine.public()), app_pk8.as_ref()).to_vec();
+        let me = crate::peer::me().unwrap();
+        let password = "invented-pass-relay-9";
+        let body = json!({"password": password, "public_key": "04ab"});
+        for fake in [Fake::Relayed, Fake::OwnKey, Fake::Genuine] {
+            let _ = std::fs::remove_file(&sock);
+            let listener = std::os::unix::net::UnixListener::bind(&sock).unwrap();
+            let key = if fake == Fake::OwnKey {
+                std::sync::Arc::new(cortex_sys::seal::ServiceKey::generate().unwrap().0)
+            } else {
+                genuine.clone()
+            };
+            // one thread per connection: the app holds its request's connection while it asks the
+            // nonce on another one
+            let seen: Seen = std::sync::Arc::default();
+            let server = {
+                let (seen, me, named) = (seen.clone(), me.clone(), named.clone());
+                std::thread::spawn(move || {
+                    let mut threads = Vec::new();
+                    for _ in 0..3 {
+                        let Ok((conn, _)) = listener.accept() else {
+                            break;
+                        };
+                        let (seen, key, me, named) =
+                            (seen.clone(), key.clone(), me.clone(), named.clone());
+                        threads.push(std::thread::spawn(move || {
+                            fake_answer(conn, fake, &key, &me, &named, &seen);
+                        }));
+                    }
+                    for t in threads {
+                        let _ = t.join();
+                    }
+                })
+            };
+            let app = Socket::expecting(&home, crate::peer::Expect::Dev)
+                .with_store(Box::new(Mem(std::sync::Mutex::new(Some(item.clone())))));
+            let answer = app.call("POST", "/api/app/trust", &body);
+            // unblock the fake's last accept
+            let _ = std::os::unix::net::UnixStream::connect(&sock);
+            server.join().unwrap();
+            let (got, opened, _) = std::mem::take(&mut *seen.lock().unwrap());
+            let all: Vec<u8> = got.concat();
+            let text = String::from_utf8_lossy(&all);
+            assert!(!text.contains(password), "the password in the clear");
+            assert!(!text.contains(crate::app_key::HEADER), "no proof");
+            if fake == Fake::Genuine {
+                assert_eq!(answer, Some((200, json!({"ok": true}))));
+                assert_eq!(
+                    opened.len(),
+                    1,
+                    "the genuine key opens the sealed trust step"
+                );
+                assert!(opened[0].contains(password));
+                assert_eq!(app.service_key(), Some(genuine.public()));
+            } else {
+                assert!(answer.is_none());
+                let requests: Vec<String> = got
+                    .iter()
+                    .filter(|b| !b.is_empty())
+                    .map(|b| {
+                        String::from_utf8_lossy(b)
+                            .lines()
+                            .next()
+                            .unwrap_or("")
+                            .to_string()
+                    })
+                    .collect();
+                assert_eq!(
+                    requests,
+                    vec!["POST /api/app/nonce HTTP/1.1".to_string()],
+                    "only the nonce, with the app's fresh public key"
+                );
+                assert_eq!(opened, Vec::<String>::new());
+            }
+        }
         let _ = std::fs::remove_dir_all(&home);
     }
 }

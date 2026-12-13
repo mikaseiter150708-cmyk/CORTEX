@@ -941,9 +941,12 @@ name = "cortex-sys"
 version = "0.1.0"
 dependencies = [
  "hex",
+ "ring",
+ "serde_json",
  "sha2 0.10.9",
  "tempfile",
  "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]

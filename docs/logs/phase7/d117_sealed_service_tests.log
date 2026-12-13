@@ -1,0 +1,54 @@
+# D-117/D-118 unit tests (service key, sealed requests, pin) · 2026-12-13T17:10Z · commit 61ebc6a · load { 4.68 9.42 9.48 }
+
+## full gate: cargo test -p cortex-sys -p cortex -p cortex-app --all-features --no-fail-fast
+## the tests of D-117 in it
+test app_key::tests::a_changed_service_key_is_refused_once_pinned ... ok
+test app_key::tests::a_new_key_is_pinned_only_with_the_password_and_then_proves_each_request ... ok
+test app_key::tests::a_proof_goes_only_to_the_service_that_gave_the_nonce_and_names_the_request ... ok
+test app_key::tests::strict_mode_unlocks_first_then_pins ... ok
+test app_key::tests::the_build_is_named ... ok
+test app_key::tests::the_item_keeps_the_key_and_the_pin ... ok
+test app_trust::tests::a_proof_holds_only_for_its_request_and_this_service ... ok
+test app_trust::tests::nonces_expire_and_are_bounded ... ok
+test app_trust::tests::only_the_pinned_key_on_the_pinned_code_makes_the_app ... ok
+test app_trust::tests::the_nonce_answer_offers_this_services_key_for_the_apps_hello ... ok
+test app_trust::tests::the_nonce_answer_says_whether_this_image_is_trusted ... ok
+test app_trust::tests::the_service_key_is_kept_or_not_used ... ok
+test app_trust_tests::app_trust_t01_the_image_alone_gets_nothing_the_password_pins_the_key_each_request_proves_it ... ok
+test app_trust_tests::app_trust_t02_a_new_key_needs_the_password_and_the_person_is_told ... ok
+test app_trust_tests::app_trust_t03_an_unsigned_app_is_pinned_by_its_code_hash ... ok
+test app_trust_tests::app_trust_t04_no_one_else_reaches_the_trust_step ... ok
+test app_trust_tests::app_trust_t05_a_relayed_nonce_signed_for_another_peer_or_request_gets_nothing ... ok
+test app_trust_tests::app_trust_t06_the_password_and_the_proofs_count_only_sealed_to_this_services_key ... ok
+test lock::tests::a_relay_that_passes_the_peer_check_learns_nothing ... ok
+test lock::tests::a_stranger_on_the_socket_path_is_told_nothing ... ok
+test peer::tests::debug_builds_take_a_service_of_this_workspace_only ... ok
+test peer::tests::only_the_bundles_own_service_is_accepted ... ok
+test peer::tests::the_kernel_names_the_listening_process ... ok
+test peer::tests::this_build_expects_what_it_was_built_for ... ok
+test seal::tests::an_exchange_seals_one_request_and_its_answer ... ok
+test seal::tests::only_the_pinned_key_signing_this_exchange_is_taken ... ok
+test seal::tests::the_service_key_comes_back_from_its_bytes ... ok
+
+## every target of the gate
+test result: FAILED. 216 passed; 11 failed; 5 ignored; 0 measured; 0 filtered out; finished in 424.53s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+first run: 298 passed, 11 failed, 5 ignored — the 11 are builtin_tests that need the debug helper
+target/debug/cortex-llm ("is missing: cargo build -p cortex-llm"), not built in this worktree yet.
+
+## cargo build -p cortex-llm, then cargo test -p cortex --all-features --bin cortex builtin_tests
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 215 filtered out; finished in 14.21s
+
+together: 309 passed, 0 failed, 5 ignored
+
+## other checks
+cargo fmt --all -- --check: clean
+cargo clippy -p cortex-sys -p cortex -p cortex-app --all-targets --all-features -- -D warnings: clean
+app: tsc --noEmit ok · eslint --max-warnings 0 ok · prettier --check ok · vitest 100 files, 814 tests passed
+scripts/forbidden.sh: ok · scripts/check_no_test_unlock.sh on the bundle's cortex: ok

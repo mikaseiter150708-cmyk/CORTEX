@@ -23,9 +23,9 @@
 //! into every proof ([`cortex_sys::app_proof::message`]); the service refuses a proof that names
 //! another service or another app process. That matters: the kernel names the *last process that
 //! used a listening socket* as the server, so a program can pass these checks by timing (shown by
-//! `scripts/socket_relay.py`) — its relayed proofs are still refused. What the app sends without a
-//! proof (the password of the trust step) is not protected against that trick (docs/SECURITY.md,
-//! item 10 (b)).
+//! `scripts/socket_relay.py`) — its relayed proofs are still refused. And nothing else reaches such
+//! a program either: the service must prove its own key, the one this app pinned, before the app
+//! sends anything, and every request is sealed to it (D-117, [`crate::app_key::exchange`]).
 //!
 //! Windows (D-104): the pipe's server is not checked in this version; the app holds no key there,
 //! so it never signs a proof (docs/SECURITY.md).
@@ -219,7 +219,7 @@ pub fn me() -> Option<String> {
     clippy::print_stderr,
     reason = "the app's own log: a refused peer is worth one line where the person can look"
 )]
-fn tell(reason: &str) {
+pub(crate) fn tell(reason: &str) {
     static LAST: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     let mut last = LAST
         .lock()

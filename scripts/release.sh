@@ -37,6 +37,16 @@ entitlements_for() {
   echo "$out"
 }
 
+# The service's signing entitlements for team $1 (D-117): its own keychain access group, where it
+# keeps the key it proves itself with to the app (crates/cortex/src/app_trust.rs, service_key).
+service_entitlements_for() {
+  local out; out="$(mktemp "${TMPDIR:-/tmp}/cortex-svc-ent.XXXXXX").plist"
+  rm -f "$out"
+  /usr/libexec/PlistBuddy -c "Add :keychain-access-groups array" \
+    -c "Add :keychain-access-groups:0 string $1.app.cortex.service" "$out" >/dev/null
+  echo "$out"
+}
+
 # D-113: Apple's form of a team id; the service and the app build only with this form (cortex_sys::team)
 team_id_ok() { [[ "$1" =~ ^[A-Z0-9]{10}$ ]]; }
 
@@ -48,6 +58,9 @@ if [ "${1:-}" = "--standin-build" ] || [ "${1:-}" = "--standin-compile" ]; then
   ENT=$(entitlements_for "$STANDIN")
   echo "entitlements the signing would use:"
   plutil -p "$ENT"
+  SENT=$(service_entitlements_for "$STANDIN")
+  echo "the service's entitlements (D-117):"
+  plutil -p "$SENT"; rm -f "$SENT"
   echo "== cargo build --release, the service and the app, with CORTEX_TEAM_ID=$STANDIN"
   OUT=$(mktemp "${TMPDIR:-/tmp}/cortex-standin.XXXXXX")
   CORTEX_TEAM_ID=$STANDIN MACOSX_DEPLOYMENT_TARGET=13.0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" \
@@ -131,7 +144,11 @@ M="$APP/Contents/MacOS"
 echo "== sign: sidecars, helper, app (hardened runtime, secure time stamp)"
 # the service with its own identifier: the team-built app talks only to the team's
 # `app.cortex.service` on its socket (D-113, app/src-tauri/src/peer.rs)
-codesign --force --options runtime --timestamp --identifier app.cortex.service --sign "$ID" "$M/cortex"
+# D-117: the service's own keychain access group holds the key it proves itself with to the app
+SENT=$(service_entitlements_for "$APPLE_TEAM_ID")
+codesign --force --options runtime --timestamp --identifier app.cortex.service --entitlements "$SENT" \
+  --sign "$ID" "$M/cortex"
+codesign -d --entitlements - "$M/cortex" 2>/dev/null | grep -q "$APPLE_TEAM_ID.app.cortex.service"
 codesign --force --options runtime --timestamp --sign "$ID" "$M/cortex-verify"
 codesign --force --options runtime --timestamp --identifier app.cortex.llm --sign "$ID" "$M/cortex-llm"
 # the app's own keychain access group (D-109): the key it proves itself with lives there

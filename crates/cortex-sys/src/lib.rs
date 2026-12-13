@@ -8,7 +8,8 @@
 //! - [`win`] (Windows only): the user a process runs as, process facts for the caller check, and
 //!   generic credentials of Windows Credential Manager (where the master key lives on Windows);
 //! - [`team`] and [`app_proof`]: what the service and the app must agree on word for word — what a
-//!   team build is, and the message the app signs for one request (D-113).
+//!   team build is, and the message the app signs for one request (D-113);
+//! - [`seal`]: the service's own key and the sealed requests and answers of the app (D-117).
 //!
 //! Everything unsafe is under `src/ffi/` (spec 01 §4.3).
 
@@ -102,6 +103,8 @@ pub mod app_proof {
         )
     }
 }
+
+pub mod seal;
 
 pub mod rights {
     //! "Only this user" on files and folders.

@@ -25,6 +25,17 @@
 //! is replaced, never reused; an item it cannot replace stops the trust step (fails closed). No proof
 //! goes to a service that is not the app's own, not of the app's own record, or not the same on the
 //! nonce's connection and the request's.
+//!
+//! **The service's key** (D-117, [`cortex_sys::seal`]): the kernel names the last process that used
+//! a listening socket as the server of a new connection, so a program can pass [`crate::peer`]'s
+//! check by timing. So before anything is sent the service proves its own key, signing a fresh
+//! exchange ([`exchange`]); the app takes only the key it pinned at the first trust — kept in the
+//! same keychain item as its own key ([`Item`]) — and seals request and answer to that exchange. A
+//! service that cannot sign with the pinned key is told nothing: no password, no proof, no request.
+
+// the exchange with the service's key (D-117) is the Mac's: Windows checks no pipe server and holds
+// no key (docs/SECURITY.md item 10 (d))
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use crate::lock::Service;
 use serde_json::{json, Value};
@@ -53,14 +64,56 @@ pub fn build() -> &'static str {
     }
 }
 
-/// Where the key's bytes (PKCS#8) are kept.
+/// Where the key's bytes ([`Item`]) are kept.
 pub trait Store: Send + Sync {
-    /// The stored key, read without any prompt; `None` when there is none or it cannot be read
+    /// The stored item, read without any prompt; `None` when there is none or it cannot be read
     /// silently.
     fn read(&self) -> Option<Vec<u8>>;
-    /// Remove whatever is stored under the name and add `pk8` as a new item. False when the new
+    /// Remove whatever is stored under the name and add `item` as a new item. False when the new
     /// item could not be added (then nothing of ours is stored).
-    fn replace(&self, pk8: &[u8]) -> bool;
+    fn replace(&self, item: &[u8]) -> bool;
+}
+
+/// What the keychain item holds: the app's key (PKCS#8) and the service's public key the app pinned
+/// with it at the trust step (D-117). Written as `1 ‖ service key (65 bytes) ‖ PKCS#8`; an item of
+/// an earlier build (PKCS#8 alone) has no pin.
+pub struct Item {
+    /// The app's key, PKCS#8.
+    pub pk8: zeroize::Zeroizing<Vec<u8>>,
+    /// The service's key the app pinned (uncompressed P-256 point).
+    pub pin: Option<Vec<u8>>,
+}
+
+impl Item {
+    const V1: u8 = 1;
+    const PIN: usize = 65;
+
+    /// The bytes to store.
+    #[must_use]
+    pub fn encode(pin: Option<&[u8]>, pk8: &[u8]) -> zeroize::Zeroizing<Vec<u8>> {
+        let mut out = zeroize::Zeroizing::new(Vec::with_capacity(1 + Self::PIN + pk8.len()));
+        if let Some(p) = pin.filter(|p| p.len() == Self::PIN) {
+            out.push(Self::V1);
+            out.extend_from_slice(p);
+        }
+        out.extend_from_slice(pk8);
+        out
+    }
+
+    /// The stored bytes read back.
+    #[must_use]
+    pub fn decode(b: &[u8]) -> Self {
+        match b.split_first() {
+            Some((&Self::V1, rest)) if rest.len() > Self::PIN => Self {
+                pin: Some(rest[..Self::PIN].to_vec()),
+                pk8: zeroize::Zeroizing::new(rest[Self::PIN..].to_vec()),
+            },
+            _ => Self {
+                pin: None,
+                pk8: zeroize::Zeroizing::new(b.to_vec()),
+            },
+        }
+    }
 }
 
 /// A P-256 key of the app.
@@ -137,9 +190,10 @@ pub fn header_for(key: &AppKey, n: &Value, service: &str, req: &Req<'_>) -> Opti
     Some(format!("{nonce}.{}", hex(&sig)))
 }
 
-/// One request on the socket without a proof (method, path) → status, body and the identity of
-/// the service that answered.
-pub type RawCall<'a> = &'a dyn Fn(&str, &str) -> Option<(u16, Value, String)>;
+/// One request on the socket without a proof or a seal (method, path, body) → status, body and the
+/// identity of the service that answered. Used only for the nonce (whose body is the app's fresh
+/// public key).
+pub type RawCall<'a> = &'a dyn Fn(&str, &str, &str) -> Option<(u16, Value, String)>;
 
 /// The record folder named by the service is this app's own.
 fn same_home(home: &Path, named: Option<&str>) -> bool {
@@ -147,63 +201,137 @@ fn same_home(home: &Path, named: Option<&str>) -> bool {
     named.is_some_and(|n| canon(Path::new(n)) == canon(home))
 }
 
-/// Keys in this process, by record folder (read from the keychain once).
-type Keys = HashMap<PathBuf, Arc<AppKey>>;
+/// What this process holds of a record's item: the app's key and the pinned service key.
+#[derive(Clone, Default)]
+struct Held {
+    key: Option<Arc<AppKey>>,
+    pin: Option<Vec<u8>>,
+}
 
-fn keys() -> &'static Mutex<Keys> {
-    static K: OnceLock<Mutex<Keys>> = OnceLock::new();
+/// Items in this process, by record folder (read from the keychain once, again after [`forget`]).
+type Items = HashMap<PathBuf, Held>;
+
+fn items() -> &'static Mutex<Items> {
+    static K: OnceLock<Mutex<Items>> = OnceLock::new();
     K.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// The key of the record in `home`: kept in memory, else read from its store.
-pub fn key_for(home: &Path, store: &dyn Store) -> Option<Arc<AppKey>> {
-    if let Some(k) = keys()
+fn held(home: &Path, store: &dyn Store) -> Held {
+    if let Some(h) = items()
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .get(home)
     {
-        return Some(k.clone());
+        return h.clone();
     }
-    let pk8 = zeroize::Zeroizing::new(store.read()?);
-    let k = Arc::new(AppKey::from_pk8(&pk8)?);
-    keys()
+    let h = store.read().map_or_else(Held::default, |b| {
+        let item = Item::decode(&zeroize::Zeroizing::new(b));
+        Held {
+            key: AppKey::from_pk8(&item.pk8).map(Arc::new),
+            pin: item.pin,
+        }
+    });
+    items()
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
-        .insert(home.to_path_buf(), k.clone());
-    Some(k)
+        .insert(home.to_path_buf(), h.clone());
+    h
+}
+
+/// The key of the record in `home`: kept in memory, else read from its store.
+pub fn key_for(home: &Path, store: &dyn Store) -> Option<Arc<AppKey>> {
+    held(home, store).key
+}
+
+/// The service key this app pinned for the record in `home` (`None`: not trusted yet — the first
+/// trust takes the key the service proves, D-117).
+pub fn pinned(home: &Path, store: &dyn Store) -> Option<Vec<u8>> {
+    held(home, store).pin
 }
 
 fn forget(home: &Path) {
-    keys()
+    items()
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .remove(home);
 }
 
-/// The proof for `req` on the socket of the record in `home`, about to be sent to the service
-/// `service` (the identity [`crate::peer`] found on the request's connection): ask a nonce (`raw` is
-/// the socket without proofs), sign it with the request and the service. `None` when the service
-/// does not take this app as trusted (then the key is not even read, so no keychain prompt can come
-/// up), when the nonce came from another service than the request goes to, when that service serves
-/// another record, or when there is no key.
-pub fn proof_for(
+/// One exchange with the service (D-117): its nonce answer, the keys that seal one request and its
+/// answer, and the service key that signed it.
+pub struct Exchange {
+    /// The nonce.
+    pub nonce: String,
+    /// The service's nonce answer (`trusted`, `sealed`, `home`, …).
+    pub answer: Value,
+    /// The keys of this exchange.
+    pub keys: cortex_sys::seal::Keys,
+    /// The service's public key that signed it.
+    pub service_key: Vec<u8>,
+}
+
+/// Ask a nonce with a fresh key of the app and check the service's offer (D-117): the nonce must
+/// come from the same service the request goes to (`service`, as [`crate::peer`] named it), that
+/// service must serve this app's own record, and it must sign this exchange with the key this app
+/// pinned (with none pinned yet, the key it proves is taken for this exchange — the trust step then
+/// pins it). The exchange, or why not; nothing else is sent before it holds.
+pub fn exchange(
     home: &Path,
     store: &dyn Store,
     service: &str,
-    req: &Req<'_>,
     raw: RawCall<'_>,
-) -> Option<String> {
-    let (200, n, from) = raw("POST", "/api/app/nonce")? else {
-        return None;
-    };
-    if from != service || !same_home(home, n["home"].as_str()) {
-        return None;
+) -> Result<Exchange, &'static str> {
+    if service.is_empty() {
+        return Err("the service's process is not known");
     }
-    if n["trusted"] != true {
+    let hello = cortex_sys::seal::Hello::new().ok_or("no fresh key")?;
+    let ask = json!({"hello": hex(hello.public())}).to_string();
+    let Some((200, n, from)) = raw("POST", "/api/app/nonce", &ask) else {
+        return Err("the service gave no nonce");
+    };
+    if from != service {
+        return Err("the nonce came from another process than the request goes to");
+    }
+    let named = n["home"].as_str().unwrap_or_default();
+    if !same_home(home, Some(named)) {
+        return Err("the service serves another record");
+    }
+    let nonce = n["nonce"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .ok_or("the service gave no nonce")?
+        .to_string();
+    let offer = cortex_sys::seal::Offer::from_json(&n["offer"])
+        .ok_or(cortex_sys::seal::Refusal::NoOffer.reason())?;
+    let app = crate::peer::me().ok_or("this app's own process is not known")?;
+    let ends = cortex_sys::app_proof::Ends { service, app: &app };
+    let pin = pinned(home, store);
+    let keys = cortex_sys::seal::accept(hello, &offer, &nonce, ends, named, pin.as_deref())
+        .map_err(cortex_sys::seal::Refusal::reason)?;
+    Ok(Exchange {
+        nonce,
+        answer: n,
+        keys,
+        service_key: offer.key,
+    })
+}
+
+/// The proof for `req` on the exchange `ex` with the service `service` (the identity
+/// [`crate::peer`] found on the request's connection). `None` when the service does not take this
+/// app as trusted, or when there is no key.
+pub fn proof_on(
+    home: &Path,
+    store: &dyn Store,
+    ex: &Exchange,
+    service: &str,
+    req: &Req<'_>,
+) -> Option<String> {
+    if ex.answer["trusted"] != true {
+        // the key is read again next time (a new item after the trust step); the pin stays in the
+        // item
         forget(home);
         return None;
     }
-    header_for(&*key_for(home, store)?, &n, service, req)
+    header_for(&*key_for(home, store)?, &ex.answer, service, req)
 }
 
 /// The trust step (D-109): the person typed the record's password (and, on a new record, a name)
@@ -233,12 +361,21 @@ pub fn trust(
     }
     match answer {
         Some((200, v)) if v["ok"] == true => {
-            // pinned but not kept (store refused): this start works, the next one asks again
-            let _kept = store.replace(&pk8);
-            keys()
+            // the service's key this trust step was sealed to is pinned with the app's own key
+            // (D-117); pinned but not kept (store refused): this start works, the next one asks
+            // again
+            let pin = service.service_key();
+            let _kept = store.replace(&Item::encode(pin.as_deref(), &pk8));
+            items()
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
-                .insert(home.to_path_buf(), Arc::new(key));
+                .insert(
+                    home.to_path_buf(),
+                    Held {
+                        key: Some(Arc::new(key)),
+                        pin,
+                    },
+                );
             let mut out = json!({"ok": true, "lock": v["lock"]});
             if let Some(w) = v["recovery_key"].as_str() {
                 out["recovery_key"] = json!(w);
@@ -310,7 +447,7 @@ impl Store for NoStore {
     fn read(&self) -> Option<Vec<u8>> {
         None
     }
-    fn replace(&self, _pk8: &[u8]) -> bool {
+    fn replace(&self, _item: &[u8]) -> bool {
         false
     }
 }
@@ -335,7 +472,7 @@ mod mac {
             let (pw, _) = find_generic_password(None, SERVICE, &self.account).ok()?;
             Some(pw.as_ref().to_vec())
         }
-        fn replace(&self, pk8: &[u8]) -> bool {
+        fn replace(&self, item: &[u8]) -> bool {
             use security_framework::os::macos::keychain::SecKeychain;
             use security_framework::passwords::delete_generic_password;
             let Ok(kc) = SecKeychain::default() else {
@@ -350,7 +487,8 @@ mod mac {
                     break;
                 }
             }
-            kc.add_generic_password(SERVICE, &self.account, pk8).is_ok()
+            kc.add_generic_password(SERVICE, &self.account, item)
+                .is_ok()
         }
     }
 
@@ -376,12 +514,12 @@ mod mac {
         fn read(&self) -> Option<Vec<u8>> {
             security_framework::passwords::generic_password(self.options()).ok()
         }
-        fn replace(&self, pk8: &[u8]) -> bool {
+        fn replace(&self, item: &[u8]) -> bool {
             use security_framework::passwords::{
                 delete_generic_password_options, set_generic_password_options,
             };
             let _ = delete_generic_password_options(self.options());
-            set_generic_password_options(pk8, self.options()).is_ok()
+            set_generic_password_options(item, self.options()).is_ok()
         }
     }
 }
@@ -399,22 +537,34 @@ mod tests {
         fn read(&self) -> Option<Vec<u8>> {
             self.0.lock().unwrap().clone()
         }
-        fn replace(&self, pk8: &[u8]) -> bool {
+        fn replace(&self, item: &[u8]) -> bool {
             if self.1 {
                 return false;
             }
-            *self.0.lock().unwrap() = Some(pk8.to_vec());
+            *self.0.lock().unwrap() = Some(item.to_vec());
             true
         }
     }
 
-    /// A service stand-in that pins what the trust step sends and checks proofs like the real one.
-    #[derive(Default)]
+    /// A service stand-in: pins what the trust step sends, proves its own key on every nonce
+    /// (D-117) and checks proofs like the real one.
     struct Svc {
+        key: cortex_sys::seal::ServiceKey,
         pinned: Mutex<Option<Vec<u8>>>,
         nonces: Mutex<Vec<String>>,
         calls: Mutex<Vec<String>>,
         password: String,
+    }
+    impl Svc {
+        fn new(password: &str) -> Self {
+            Self {
+                key: cortex_sys::seal::ServiceKey::generate().unwrap().0,
+                pinned: Mutex::new(None),
+                nonces: Mutex::new(Vec::new()),
+                calls: Mutex::new(Vec::new()),
+                password: password.into(),
+            }
+        }
     }
     /// The service of the tests, as `crate::peer` would name it.
     const ME: &str = "4242.1700000000.5";
@@ -424,15 +574,29 @@ mod tests {
         body: b"",
     };
     impl Svc {
-        fn nonce(&self, home: &Path) -> (u16, Value, String) {
+        /// The nonce answer for the app's `ask` (its fresh key), signed for the ends `ends`.
+        fn nonce_for(&self, home: &Path, ask: &str, service: &str) -> (u16, Value, String) {
             let n = format!("n{}", self.nonces.lock().unwrap().len());
             self.nonces.lock().unwrap().push(n.clone());
-            (
-                200,
-                json!({"nonce": n, "trusted": self.pinned.lock().unwrap().is_some(),
-                       "home": home.to_string_lossy()}),
-                ME.to_string(),
-            )
+            let home = std::fs::canonicalize(home).unwrap_or_else(|_| home.to_path_buf());
+            let home = home.to_string_lossy().into_owned();
+            let mut answer = json!({"nonce": n, "trusted": self.pinned.lock().unwrap().is_some(),
+                                    "home": home});
+            let eph: Value = serde_json::from_str(ask).unwrap_or(Value::Null);
+            if let Some(eph) = eph["hello"].as_str() {
+                let eph: Vec<u8> = (0..eph.len())
+                    .step_by(2)
+                    .map(|i| u8::from_str_radix(&eph[i..i + 2], 16).unwrap())
+                    .collect();
+                let app = crate::peer::me().unwrap();
+                let ends = cortex_sys::app_proof::Ends { service, app: &app };
+                let (offer, _) = cortex_sys::seal::offer(&self.key, &n, ends, &home, &eph).unwrap();
+                answer["offer"] = offer.to_json();
+            }
+            (200, answer, ME.to_string())
+        }
+        fn nonce(&self, home: &Path, ask: &str) -> (u16, Value, String) {
+            self.nonce_for(home, ask, ME)
         }
         /// Like the real service: the proof must name this service and exactly this request.
         fn verify_for(&self, header: &str, me: &str, req: &Req<'_>) -> bool {
@@ -473,6 +637,21 @@ mod tests {
             }
             Some((404, json!({})))
         }
+        fn service_key(&self) -> Option<Vec<u8>> {
+            Some(self.key.public())
+        }
+    }
+
+    /// The proof as `Socket` makes it: the exchange first, then the proof on it.
+    fn proof_via(
+        home: &Path,
+        store: &dyn Store,
+        service: &str,
+        req: &Req<'_>,
+        raw: RawCall<'_>,
+    ) -> Option<String> {
+        let ex = exchange(home, store, service, raw).ok()?;
+        proof_on(home, store, &ex, service, req)
     }
 
     #[cfg(target_os = "macos")]
@@ -481,21 +660,18 @@ mod tests {
         let home = PathBuf::from("/tmp/app-key-test-a");
         forget(&home);
         let store = Mem::default();
-        let svc = Svc {
-            password: "invented-pass".into(),
-            ..Svc::default()
-        };
-        let raw = |_m: &str, _p: &str| Some(svc.nonce(&home));
+        let svc = Svc::new("invented-pass");
+        let raw = |_m: &str, _p: &str, b: &str| Some(svc.nonce(&home, b));
         let proof_for = |home: &Path, store: &dyn Store, raw: RawCall<'_>| {
-            super::proof_for(home, store, ME, &TOKEN, raw)
+            proof_via(home, store, ME, &TOKEN, raw)
         };
-        // not trusted: no proof, and the key is not even read
+        // not trusted: no proof
         assert!(proof_for(&home, &store, &raw).is_none());
         // a wrong password pins nothing and stores nothing
         let v = trust(&home, &store, &svc, &json!({"password": "wrong"}), &|| true);
         assert_eq!(v["code"], "BAD_CREDENTIALS");
         assert!(store.read().is_none() && svc.pinned.lock().unwrap().is_none());
-        // the right one: the key the service pinned is the key stored
+        // the right one: the key the service pinned is the key stored, with the service's key
         let v = trust(
             &home,
             &store,
@@ -504,11 +680,13 @@ mod tests {
             &|| true,
         );
         assert_eq!(v["ok"], true, "{v}");
-        let stored = AppKey::from_pk8(&store.read().unwrap()).unwrap();
+        let item = Item::decode(&store.read().unwrap());
+        let stored = AppKey::from_pk8(&item.pk8).unwrap();
         assert_eq!(
             Some(stored.public_key()),
             svc.pinned.lock().unwrap().clone()
         );
+        assert_eq!(item.pin, Some(svc.key.public()), "the service's key pinned");
         // every request now carries a proof the service verifies
         let h = proof_for(&home, &store, &raw).unwrap();
         assert!(svc.verify(&h), "{h}");
@@ -519,7 +697,7 @@ mod tests {
         // another app's key (an agent's planted item) proves nothing
         forget(&home);
         let (_other, pk8) = AppKey::generate().unwrap();
-        *store.0.lock().unwrap() = Some(pk8.to_vec());
+        *store.0.lock().unwrap() = Some(Item::encode(Some(&svc.key.public()), &pk8).to_vec());
         let h = proof_for(&home, &store, &raw).unwrap();
         assert!(!svc.verify(&h));
         forget(&home);
@@ -533,10 +711,7 @@ mod tests {
         std::fs::create_dir_all(&home).unwrap();
         forget(&home);
         let store = Mem::default();
-        let svc = Svc {
-            password: "invented-pass".into(),
-            ..Svc::default()
-        };
+        let svc = Svc::new("invented-pass");
         let v = trust(
             &home,
             &store,
@@ -545,13 +720,13 @@ mod tests {
             &|| true,
         );
         assert_eq!(v["ok"], true, "{v}");
-        let honest = |_m: &str, _p: &str| Some(svc.nonce(&home));
+        let honest = |_m: &str, _p: &str, b: &str| Some(svc.nonce(&home, b));
         let la = Req {
             method: "POST",
             target: "/api/la/key",
             body: br#"{"public_key":"04ab"}"#,
         };
-        let h = proof_for(&home, &store, ME, &la, &honest).unwrap();
+        let h = proof_via(&home, &store, ME, &la, &honest).unwrap();
         assert!(svc.verify_for(&h, ME, &la));
         // it is good for that request on that service only
         assert!(!svc.verify(&h), "another request");
@@ -560,29 +735,108 @@ mod tests {
             "another service"
         );
         // the nonce came from another process than the one the request goes to: no proof
-        let relayed = |_m: &str, _p: &str| {
-            let (st, n, _) = svc.nonce(&home);
+        let relayed = |_m: &str, _p: &str, b: &str| {
+            let (st, n, _) = svc.nonce(&home, b);
             Some((st, n, "999.1.1".to_string()))
         };
-        assert!(proof_for(&home, &store, ME, &la, &relayed).is_none());
+        assert!(proof_via(&home, &store, ME, &la, &relayed).is_none());
         // a service of another record (the genuine `cortex` run on a folder of someone's choice)
-        let elsewhere = |_m: &str, _p: &str| Some(svc.nonce(Path::new("/tmp/another-record")));
-        assert!(proof_for(&home, &store, ME, &la, &elsewhere).is_none());
+        let elsewhere =
+            |_m: &str, _p: &str, b: &str| Some(svc.nonce(Path::new("/tmp/another-record"), b));
+        assert!(proof_via(&home, &store, ME, &la, &elsewhere).is_none());
         // an answer without the record folder: no proof (fail closed)
-        let silent = |_m: &str, _p: &str| {
-            let (st, mut n, me) = svc.nonce(&home);
+        let silent = |_m: &str, _p: &str, b: &str| {
+            let (st, mut n, me) = svc.nonce(&home, b);
             n.as_object_mut().unwrap().remove("home");
             Some((st, n, me))
         };
-        assert!(proof_for(&home, &store, ME, &la, &silent).is_none());
+        assert!(proof_via(&home, &store, ME, &la, &silent).is_none());
         // no identity of the service (Windows, where the pipe is not checked): never a proof
-        let none = |_m: &str, _p: &str| {
-            let (st, n, _) = svc.nonce(&home);
+        let none = |_m: &str, _p: &str, b: &str| {
+            let (st, n, _) = svc.nonce(&home, b);
             Some((st, n, String::new()))
         };
-        assert!(proof_for(&home, &store, "", &la, &none).is_none());
+        assert!(proof_via(&home, &store, "", &la, &none).is_none());
         forget(&home);
         let _ = std::fs::remove_dir_all(&home);
+    }
+
+    /// D-117: once the app pinned its service's key, an exchange signed by any other key — another
+    /// program's own key, or a new key of a service whose item was replaced — is refused, before
+    /// the app sends anything; so is the genuine service's offer relayed through a program that
+    /// passed the peer check by timing (it names the service's own process).
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_changed_service_key_is_refused_once_pinned() {
+        let home = std::env::temp_dir().join("app-key-test-d");
+        std::fs::create_dir_all(&home).unwrap();
+        forget(&home);
+        let store = Mem::default();
+        let svc = Svc::new("invented-pass");
+        // before the first trust: the key the service proves is taken (first use)
+        let first = |_m: &str, _p: &str, b: &str| Some(svc.nonce(&home, b));
+        let ex = exchange(&home, &store, ME, &first).unwrap();
+        assert_eq!(ex.service_key, svc.key.public());
+        let v = trust(
+            &home,
+            &store,
+            &svc,
+            &json!({"password": "invented-pass"}),
+            &|| true,
+        );
+        assert_eq!(v["ok"], true, "{v}");
+        // the same service: still taken, and the sealed request opens for it
+        assert!(exchange(&home, &store, ME, &first).is_ok());
+        // another key on the socket's path: refused, now and after a new start (read from the item)
+        let other = Svc::new("invented-pass");
+        let changed = |_m: &str, _p: &str, b: &str| Some(other.nonce(&home, b));
+        for _ in 0..2 {
+            assert_eq!(
+                exchange(&home, &store, ME, &changed).err(),
+                Some(cortex_sys::seal::Refusal::OtherKey.reason())
+            );
+            forget(&home);
+        }
+        // the genuine service's offer, relayed: it names the process that made it, not the one
+        // this app's end of the socket saw
+        let relayed = |_m: &str, _p: &str, b: &str| {
+            let (st, n, _) = svc.nonce_for(&home, b, "4243.1700000000.5");
+            Some((st, n, ME.to_string()))
+        };
+        assert_eq!(
+            exchange(&home, &store, ME, &relayed).err(),
+            Some(cortex_sys::seal::Refusal::BadSignature.reason())
+        );
+        // a nonce answer without an offer (an older service, or a plain fake): refused
+        let bare = |_m: &str, _p: &str, _b: &str| Some(svc.nonce(&home, ""));
+        assert_eq!(
+            exchange(&home, &store, ME, &bare).err(),
+            Some(cortex_sys::seal::Refusal::NoOffer.reason())
+        );
+        // nothing pinned (a new copy, a removed item): first use again — the residual of D-117
+        let fresh = Mem::default();
+        forget(&home);
+        assert!(exchange(&home, &fresh, ME, &changed).is_ok());
+        forget(&home);
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn the_item_keeps_the_key_and_the_pin() {
+        let (_, pk8) = AppKey::generate().unwrap();
+        let pin = vec![4u8; 65];
+        let item = Item::decode(&Item::encode(Some(&pin), &pk8));
+        assert_eq!(
+            (item.pin.as_deref(), &item.pk8[..]),
+            (Some(&pin[..]), &pk8[..])
+        );
+        // an item of an earlier build: the key alone, no pin
+        let old = Item::decode(&pk8);
+        assert_eq!((old.pin, &old.pk8[..]), (None, &pk8[..]));
+        // a malformed pin is not written
+        let item = Item::decode(&Item::encode(Some(&[4u8; 10]), &pk8));
+        assert_eq!(item.pin, None);
+        assert!(AppKey::from_pk8(&item.pk8).is_some());
     }
 
     #[test]

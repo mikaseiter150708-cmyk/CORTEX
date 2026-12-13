@@ -60,10 +60,18 @@ CORTEX from its developer. The unsigned test build cannot ask macOS that. Instea
 - **Weaker than signed:** your password is the key to trusting a new copy. Type it only into the
   CORTEX window you opened yourself.
 - The app talks only to the background service it came with: the service's exact code is built
-  into the app, and the app checks it before it sends anything — your password included. In the
-  signed build, Apple's certificate names the service instead. A program already running as you
-  can still get around this check in a few ways; `docs/SECURITY.md` (item 10) says which, and
-  what it cannot get even then (the window's access).
+  into the app, and the app checks it before it sends anything. In the signed build, Apple's
+  certificate names the service instead. On top of that the service proves itself with a key of
+  its own, which only the service can read (your login keychain shows it as **CORTEX service
+  key**). At your first sign-in the app remembers that key, and from then on everything it sends
+  is sealed to it — your password included. A program that gets around the code check
+  (`docs/SECURITY.md`, item 10, says how) gets nothing it can read.
+- **Weaker than signed:** a new copy of the app (every new `.dmg`) meets the service's key for the
+  first time at your first sign-in and trusts it then. Sign in right after you installed it.
+- If the window stays at "Connecting to the CORTEX service…" after you reset your keychain (or if
+  something removed the service's key), the app no longer knows its service's key and tells it
+  nothing. Open Keychain Access, delete the item **CORTEX app key**, quit and reopen CORTEX, and
+  sign in with your password.
 - The built-in AI's helper program is trusted because the same password step pinned it together
   with the app.
 - No updates: this build has no update address. A new test build comes as a new `.dmg`.
@@ -180,10 +188,20 @@ CORTEX seines Entwicklers ist. Der unsignierte Test-Build kann macOS das nicht f
 - **Schwächer als signiert:** Dein Passwort ist der Schlüssel, um einer neuen Kopie zu vertrauen.
   Tippe es nur in das CORTEX-Fenster, das du selbst geöffnet hast.
 - Die App spricht nur mit dem Hintergrunddienst, mit dem sie gekommen ist: der genaue Code des
-  Dienstes ist in die App eingebaut, und die App prüft ihn, bevor sie etwas sendet — auch dein
-  Passwort. Im signierten Build nennt Apples Zertifikat den Dienst. Ein Programm, das schon unter
-  deinem Benutzer läuft, kann diese Prüfung auf einigen Wegen umgehen; `docs/SECURITY.md` (Punkt 10)
-  sagt welche, und was es auch dann nicht bekommt (den Zugang des Fensters).
+  Dienstes ist in die App eingebaut, und die App prüft ihn, bevor sie etwas sendet. Im signierten
+  Build nennt Apples Zertifikat den Dienst. Dazu weist sich der Dienst mit einem eigenen Schlüssel
+  aus, den nur der Dienst lesen kann (dein Anmelde-Schlüsselbund zeigt ihn als **CORTEX service
+  key**). Bei deiner ersten Anmeldung merkt sich die App diesen Schlüssel, und von da an ist alles,
+  was sie sendet, an ihn versiegelt — auch dein Passwort. Ein Programm, das die Prüfung des Codes
+  umgeht (`docs/SECURITY.md`, Punkt 10, sagt wie), bekommt nichts, das es lesen kann.
+- **Schwächer als signiert:** Eine neue Kopie der App (jede neue `.dmg`) lernt den Schlüssel des
+  Dienstes bei deiner ersten Anmeldung kennen und vertraut ihm dann. Melde dich gleich nach der
+  Installation an.
+- Bleibt das Fenster nach dem Zurücksetzen deines Schlüsselbunds (oder wenn etwas den Schlüssel
+  des Dienstes entfernt hat) bei „Connecting to the CORTEX service…“ stehen, kennt die App den
+  Schlüssel ihres Dienstes nicht mehr und sagt ihm nichts. Öffne die Schlüsselbundverwaltung,
+  lösche den Eintrag **CORTEX app key**, beende CORTEX, öffne es neu und melde dich mit deinem
+  Passwort an.
 - Das Hilfsprogramm der eingebauten KI gilt als vertrauenswürdig, weil derselbe Passwort-Schritt es
   zusammen mit der App festgehalten hat.
 - Keine Updates: dieser Build hat keine Update-Adresse. Ein neuer Test-Build kommt als neue `.dmg`.

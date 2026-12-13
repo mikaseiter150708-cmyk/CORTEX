@@ -1391,7 +1391,158 @@ pub async fn uds_guard<D: Door>(
         use cortex_core::clock::Clock as _;
         cortex_core::clock::SystemClock.now_ms()
     };
-    let mut caller = s.callers().resolve(&facts, tty_hint, now);
+    let caller = s.callers().resolve(&facts, tty_hint, now);
+    // D-117: a sealed request is opened here, with the keys of its exchange (its nonce is taken
+    // now, once); its answer is sealed below. One that does not open is refused, unread.
+    let seal = match open_sealed(&*s, &peer, &mut req, now).await {
+        Ok(seal) => seal,
+        Err(refusal) => return refusal,
+    };
+    if seal.is_none()
+        && cfg!(target_os = "macos")
+        && caller.app_image.is_some()
+        && req.uri().path() == "/api/app/trust"
+    {
+        // the record's password goes only sealed to this service's own key (D-117)
+        tracing::warn!(
+            event = "app.seal_refused",
+            path = "/api/app/trust",
+            "the trust step came without a seal"
+        );
+        return ApiError::new("UNAUTHENTICATED", "the trust step must be sealed").into_response();
+    }
+    let answer = uds_after_seal(&*s, &peer, req, next, caller, seal.as_ref()).await;
+    match seal {
+        Some(seal) => seal_answer(answer, &seal).await,
+        None => answer,
+    }
+}
+
+/// One sealed request (D-117): its nonce, the keys of its exchange, both ends, method and target.
+struct Seal {
+    nonce: String,
+    keys: cortex_sys::seal::Keys,
+    me: String,
+    app: String,
+    method: String,
+    target: String,
+}
+
+/// Open a request sealed by the app (`x-cortex-seal: <nonce>`): `Ok(None)` when it is not sealed,
+/// `Ok(Some)` with its body replaced by the opened one, `Err` (the refusal to send) when it does
+/// not open — another nonce, another connection (a relay), another request, or changed bytes.
+async fn open_sealed<D: Door>(
+    s: &D,
+    peer: &Peer,
+    req: &mut Request,
+    now: i64,
+) -> Result<Option<Seal>, Response> {
+    let Some(nonce) = req
+        .headers()
+        .get(cortex_sys::seal::HEADER)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string)
+    else {
+        return Ok(None);
+    };
+    req.headers_mut().remove(cortex_sys::seal::HEADER);
+    let refuse = |path: &str| {
+        tracing::warn!(
+            event = "app.seal_refused",
+            path,
+            "a sealed request on the socket does not open here"
+        );
+        ApiError::new("UNAUTHENTICATED", "this sealed request does not open here").into_response()
+    };
+    let keys = s.app_nonces().take(&nonce, now).and_then(|t| t.keys);
+    let me = crate::app_trust::service_id();
+    let app = crate::app_trust::peer_id(peer.token, peer.pid);
+    let taken = std::mem::replace(req, Request::new(Body::empty()));
+    let (mut parts, body) = taken.into_parts();
+    let path = parts.uri.path().to_string();
+    let (Some(keys), Some(me), Some(app)) = (keys, me, app) else {
+        return Err(refuse(&path));
+    };
+    let Ok(bytes) = axum::body::to_bytes(body, crate::app_trust::BODY_LIMIT).await else {
+        return Err(refuse(&path));
+    };
+    let target = parts
+        .uri
+        .path_and_query()
+        .map_or_else(|| parts.uri.path(), axum::http::uri::PathAndQuery::as_str)
+        .to_string();
+    let method = parts.method.as_str().to_string();
+    let ends = cortex_sys::app_proof::Ends {
+        service: &me,
+        app: &app,
+    };
+    let aad = cortex_sys::seal::request_aad(&nonce, ends, &method, &target);
+    let Some(plain) = std::str::from_utf8(&bytes)
+        .ok()
+        .and_then(|h| hex::decode(h.trim()).ok())
+        .and_then(|b| keys.open_request(&aad, &b))
+    else {
+        return Err(refuse(&path));
+    };
+    parts.headers.remove(header::CONTENT_LENGTH);
+    *req = Request::from_parts(parts, Body::from(plain));
+    Ok(Some(Seal {
+        nonce,
+        keys,
+        me,
+        app,
+        method,
+        target,
+    }))
+}
+
+/// Seal the answer to a sealed request with the answer key of its exchange (D-117).
+async fn seal_answer(answer: Response, seal: &Seal) -> Response {
+    let status = answer.status();
+    let (mut parts, body) = answer.into_parts();
+    let Ok(bytes) = axum::body::to_bytes(body, crate::app_trust::BODY_LIMIT).await else {
+        return ApiError::new("INTERNAL", "the answer could not be sealed").into_response();
+    };
+    let ends = cortex_sys::app_proof::Ends {
+        service: &seal.me,
+        app: &seal.app,
+    };
+    let aad = cortex_sys::seal::answer_aad(
+        &seal.nonce,
+        ends,
+        &seal.method,
+        &seal.target,
+        status.as_u16(),
+    );
+    let Some(sealed) = seal.keys.seal_answer(&aad, &bytes) else {
+        return ApiError::new("INTERNAL", "the answer could not be sealed").into_response();
+    };
+    parts.headers.remove(header::CONTENT_LENGTH);
+    parts.headers.remove(header::TRANSFER_ENCODING);
+    parts.headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/plain; charset=utf-8"),
+    );
+    parts
+        .headers
+        .insert(cortex_sys::seal::SEALED, HeaderValue::from_static("1"));
+    Response::from_parts(parts, Body::from(hex::encode(sealed)))
+}
+
+/// The rest of the socket guard, after the request was opened: the app's proof, the terminal's
+/// confirmation, the routes of each class.
+async fn uds_after_seal<D: Door>(
+    s: &D,
+    peer: &Peer,
+    mut req: Request,
+    next: Next,
+    mut caller: crate::caller::Caller,
+    seal: Option<&Seal>,
+) -> Response {
+    let now = {
+        use cortex_core::clock::Clock as _;
+        cortex_core::clock::SystemClock.now_ms()
+    };
     // D-109: an image of the app is the app only with its key's proof on this very request
     let proof = req
         .headers()
@@ -1421,8 +1572,7 @@ pub async fn uds_guard<D: Door>(
                 pin: pin.as_ref(),
                 me: me.as_deref(),
                 peer: app_end.as_deref(),
-                nonces: s.app_nonces(),
-                now,
+                sealed: seal.map(|x| x.nonce.as_str()),
             },
             &mut caller,
             proof.as_deref(),
@@ -1461,6 +1611,13 @@ pub async fn uds_guard<D: Door>(
     mark(&mut req, &caller);
     req.extensions_mut().insert(Via::Uds);
     req.extensions_mut().insert(caller);
+    if req.uri().path() == "/api/app/nonce" {
+        // the process at the other end of this connection, named in the service's proof of its
+        // key (D-117)
+        if let Some(id) = crate::app_trust::peer_id(peer.token, peer.pid) {
+            req.extensions_mut().insert(crate::app_trust::PeerEnd(id));
+        }
+    }
     next.run(req).await
 }
 

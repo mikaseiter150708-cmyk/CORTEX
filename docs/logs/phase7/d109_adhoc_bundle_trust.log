@@ -1,51 +1,75 @@
-[   0s] # D-109 + D-113 through the real ad-hoc bundle · 2026-12-13T13:47Z · commit d4bb4db · load { 8.07 10.90 12.09 }
-[   2s] installed from CORTEX_0.1.0_aarch64.dmg into <root>/Applications
-[   2s] app:     Identifier=app.cortex.desktop CodeDirectory v=20500 size=44307 flags=0x10002(adhoc,runtime) hashes=1374+7 location=embedded Signature=adhoc 
-[   2s] cdhash:  CDHash=b5225487f2bbba5a57b9d7947a2e09026850fe08
-[   2s] helper:  Identifier=app.cortex.llm 1139c8a20e0d4007…
-[   2s] service: Identifier=app.cortex.service CDHash=b6658c054e8c3ba80d644b8ae74e99912c6e556c (the only code the app talks to on its socket)
-[   2s] the invented home's own login keychain: <root>/home/Library/Keychains/login.keychain-db
-[   4s] the bundle's own service runs (pid 64001) on <root>/rec, port 7789
-[   4s] 1 a plain process (curl, below this test's shell): nonce 403, token 403
-[   4s] PASS  1 a plain process gets neither a nonce nor the window's token
-[   5s] the bundle's own app runs (pid 64038), its window unfocused
+[   0s] # D-109 + D-113 + D-117 through the real ad-hoc bundle · 2026-12-13T16:57Z · commit 8994b31 · load { 3.62 7.59 6.96 }
+[   1s] installed from CORTEX_0.1.0_aarch64.dmg into <root>/Applications
+[   1s] app:     Identifier=app.cortex.desktop CodeDirectory v=20500 size=44211 flags=0x10002(adhoc,runtime) hashes=1371+7 location=embedded Signature=adhoc 
+[   1s] cdhash:  CDHash=332d1d7e0c3ac0ab08b500e1af94eba5e13dc4dd
+[   1s] helper:  Identifier=app.cortex.llm d05bfa1d823cb555…
+[   1s] service: Identifier=app.cortex.service CDHash=f10c90bf03676f0b9a4585548ec0e4a39b93371d (the only code the app talks to on its socket)
+[   1s] the invented home's own login keychain: <root>/home/Library/Keychains/login.keychain-db
+[   2s] the bundle's own service runs (pid 61950) on <root>/rec, port 7789
+[   2s] 1 a plain process (curl, below this test's shell): nonce 403, token 403
+[   2s] PASS  1 a plain process gets neither a nonce nor the window's token
+[   3s] the bundle's own app runs (pid 61983), its window unfocused
    seen: Create your cortex
-[  11s] PASS  2 the window shows "Create your cortex" (no token yet: the page asked the shell)
-[  12s]    the window's token for anybody before the password: 403
+[   9s] PASS  2 the window shows "Create your cortex" (no token yet: the page asked the shell)
+[   9s]    the window's token for anybody before the password: 403
    set cx-username
    pressed Create
    seen: Your recovery key
-[  13s] PASS  3a the password went through the shell: the profile exists, the recovery key shows
+[   9s] PASS  3a the password went through the shell: the profile exists, the recovery key shows
    pressed I saved it
    seen: The earlier your record runs
-[  15s] PASS  3b the window opens the record (the onboarding reads it with the window's token)
+[  12s] PASS  3b the window opens the record (the onboarding reads it with the window's token)
    service log: app.trusted
-[  15s] PASS  3c the service pinned the app (event app.trusted)
-[  15s] 4 item present: true · another program, prompts off: silent read status -25293
-[  15s] PASS  4 the app's key item is there and cannot be read in silence by another program
-[  19s] 5 connect, then exec the real app: {"nonce": [200, true, null], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
-[  19s] PASS  5 the exec'd real app's image gets a nonce, but no token without the app's key, and no Touch-ID challenge
-[  22s] 6 a copy at <root>/fake signed as app.cortex.desktop: {"nonce": [403, null, "AGENT_NOT_APPROVED"], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
-[  22s] PASS  6 a copy outside the bundle is not even an image of the app
+[  12s] PASS  3c the service pinned the app (event app.trusted)
+[  12s] 4 item present: true · another program, prompts off: silent read status -25293
+[  12s] PASS  4 the app's key item is there and cannot be read in silence by another program
+[  12s] 4b item present: true · another program, prompts off: silent read status -25293
+[  12s] PASS  4b the service's own key (D-117) is a keychain item of the bundle's cortex that another program cannot read in silence
+[  16s] 5 connect, then exec the real app: {"nonce": [200, true, null], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
+[  16s] PASS  5 the exec'd real app's image gets a nonce, but no token without the app's key, and no Touch-ID challenge
+[  19s] 6 a copy at <root>/fake signed as app.cortex.desktop: {"nonce": [403, null, "AGENT_NOT_APPROVED"], "token_without_proof": 403, "token_with_own_proof": 403, "la_challenge": 403}
+[  19s] PASS  6 a copy outside the bundle is not even an image of the app
    seen: Sign in
-[  32s] PASS  7a a new start of the same app is trusted at once (its key from the keychain): the plain sign-in, no trust line
+[  27s] PASS  7a a new start of the same app is trusted at once (its key from the keychain): the plain sign-in, no trust line
    pressed Sign in
-[  38s] PASS  7b the sign-in over the window's token opens the app
-[  38s] 8 helper file pinned at trust: 1139c8a20e0d4007… (its start rule: builtin_api::helper_pin_tests)
-[  45s] 9 the socket is moved aside and a fake listens on its path (scripts/socket_relay.py)
-[  46s]    the real app (pid 64836) started against the fake
-[  56s]    relay: {"raced_nonce": [200, true], "phase_a": {"connections": 123, "bytes": 0}, "phase_b": {"listeners": [64783, 64792, 64808], "connections": 6, "silent": 0, "requests": ["POST /api/app/nonce", "GET /api/app/token (with a proof)", "POST /api/app/nonce", "GET /api/app/token (with a proof)", "POST /api/app/nonce", "GET /api/app/token (with a proof)"]}, "nonces_relayed": 3, "proofs": [{"request": "GET /api/app/token", "real_service": 403}, {"request": "GET /api/app/token", "real_service": 403}, {"request": "GET /api/app/token", "real_service": 403}], "token_handed_out": false, "token_without_proof_on_raced_connection": 403}
+[  34s] PASS  7b the sign-in over the window's token opens the app
+[  34s] 8 helper file pinned at trust: d05bfa1d823cb555… (its start rule: builtin_api::helper_pin_tests)
+[  41s] 9 the socket is moved aside and a fake listens on its path (scripts/socket_relay.py)
+[  42s]    the real app (pid 62572) started against the fake
+[  86s]    relay: {"raced_nonce": [200, true], "sealed_requests": 0, "offers_relayed": 2, "phase_a": {"connections": 119, "bytes": 0}, "phase_b": {"listeners": [62501, 62515, 62541], "connections": 7, "silent": 2, "requests": ["POST /api/app/nonce", "POST /api/app/nonce", "GET /api/health", "GET /api/events", "GET /api/events"]}, "nonces_relayed": 2, "proofs": [], "token_handed_out": false, "token_without_proof_on_raced_connection": 403}
    app said: 1 cortex-app: not talking to the socket: Connection refused (os error 61)
    app said: 1 cortex-app: not talking to the socket: the peer is not the CORTEX service of this app
-[  56s]    the real service refused 3 app proof(s) during the relay (event app.proof_refused)
-[  56s] PASS  9a a plain fake on the socket's path gets not one byte from the app (no request, no password, no proof)
-[  56s] PASS  9b the relay held real "trusted" nonces of the service, and still the window's token was never handed out
-   phase B: 6 connection(s) on fakes named as the bundle's cortex, 0 silent, 3 nonce(s) relayed, 3 proof(s) signed for the fake's process: GET /api/app/token -> 403, GET /api/app/token -> 403, GET /api/app/token -> 403
-   requests the fakes saw: POST /api/app/nonce, GET /api/app/token (with a proof), POST /api/app/nonce, GET /api/app/token (with a proof), POST /api/app/nonce, GET /api/app/token (with a proof)
-[  56s] PASS  9c every proof the app made on a fake names the fake's process: the real service refuses it
-[  58s]    the real socket is back at its path (a plain process asks a nonce: 403)
+   app said: 1 cortex-app: not talking to the socket: the service's proof of its key does not hold for this connection
+[  86s]    the real service refused 0 app proof(s) during the relay (event app.proof_refused)
+[  86s] PASS  9a a plain fake on the socket's path gets not one byte from the app (no request, no password, no proof)
+[  86s] PASS  9b the relay held real "trusted" nonces of the service, and still the window's token was never handed out
+   phase B: 7 connection(s) on fakes named as the bundle's cortex, 2 silent, 2 nonce(s) relayed, 0 proof(s) signed for the fake's process: none
+   requests the fakes saw: POST /api/app/nonce, POST /api/app/nonce, GET /api/health, GET /api/events, GET /api/events
+   the app sent the fakes 5 request(s) (GET /api/events, GET /api/health, POST /api/app/nonce), 766 byte(s) in all; offers of the real service relayed: 2; sealed requests: 0; proofs: 0; the password in those bytes: no
+[  86s] PASS  9c the app sent the fakes only its nonce request (and the bodyless version check and approval stream): the real service's proof of its key, relayed, does not hold for what the app saw — no seal, no proof, no password
+[  88s]    the real socket is back at its path (a plain process asks a nonce: 403)
    seen: Sign in
-[  66s] PASS  9d with the real service back on the path, the same app opens its sign-in at once (its own key, no password for trust)
-[  66s] 
-[  66s] result: 14 passed, 0 failed · load { 8.16 10.47 11.85 }
-[  66s] the invented keychain goes with the folder (nothing was written to the real login keychain)
+[  95s] PASS  9d with the real service back on the path, the same app opens its sign-in at once (its own key, no password for trust)
+[  96s] 10 this copy's keychain item removed by another program: security delete-generic-password: status 0 · then item present: false
+   seen: new to your record
+[ 102s] PASS  10a without its item the window asks for the password ("This copy of CORTEX is new to your record")
+[ 108s]    a fake whose listener the kernel names as the bundle's cortex is on the path; the person presses Sign in
+   pressed Sign in
+   the window says: That did not work. Try again.
+[ 117s]    relay: {"raced_nonce": [200, true], "sealed_requests": 0, "offers_relayed": 1, "phase_a": {"connections": 0, "bytes": 0}, "phase_b": {"listeners": [63327, 63339, 63351], "connections": 3, "silent": 1, "requests": ["GET /api/events", "POST /api/app/nonce"]}, "nonces_relayed": 1, "proofs": [], "token_handed_out": false, "token_without_proof_on_raced_connection": 403}
+   app said: 1 cortex-app: not talking to the socket: the service's proof of its key does not hold for this connection
+   the app sent the fakes 2 request(s) (GET /api/events, POST /api/app/nonce), 314 byte(s) in all; offers of the real service relayed: 1; sealed requests: 0; proofs: 0; the password in those bytes: no
+[ 117s] PASS  10b the fake got the nonce request and nothing else: not the password, no proof, no token; nothing was trusted
+[ 118s]    the real socket is back at its path (a plain process asks a nonce: 403); the person presses Sign in again
+   pressed Sign in
+[ 121s]    the service trusted this copy: 1 before, 1 during the relay, 2 after
+[ 121s] PASS  10c with the real service back the same window signs the person in (the copy is trusted with the password, sealed)
+[ 122s] 11 the service's key item removed by another program: security delete-generic-password: status 0 · then item present: false
+[ 122s]    the bundle's service started again (pid 63566): it makes a new key
+   app said: 1 cortex-app: not talking to the socket: the service did not prove its key
+   app said: 2 cortex-app: not talking to the socket: the service's key is not the one this app trusted
+[ 138s]    item present: true (the new key)
+[ 138s] PASS  11 the app that pinned the service's old key refuses the new one: no window into the record, no password asked
+[ 138s] 
+[ 138s] result: 19 passed, 0 failed · load { 3.92 6.10 6.44 }
+[ 138s] the invented keychain goes with the folder (nothing was written to the real login keychain)

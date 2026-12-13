@@ -19,6 +19,16 @@
 #      A plain fake gets not one byte; fakes the kernel names as the bundle's own `cortex` get at
 #      most a signature for *their* process, which the real service refuses; the token is never
 #      handed out. Then the real socket is back and the app opens as before.
+#      D-117: the fakes relay the app's nonce request (with its fresh key) to the real service and
+#      tell the app "not trusted"; the real service's proof of its key names another process than
+#      the one the app saw, so the app sends nothing after the nonce: no seal, no proof, no password.
+#  10  the password typed while such a fake sits on the path (D-117): this copy's keychain item is
+#      removed (in silence — any program of the user can), so the window asks for the password; a
+#      fake that wins the timing race takes the path, the person presses "Sign in": the fake gets
+#      the nonce request and nothing else, the password is in none of its bytes. With the real
+#      service back the same window signs the person in.
+#  11  the service's key changes (its item removed in silence, the service starts with a new key):
+#      the app that pinned the old key tells it nothing.
 # The invented keychain goes with the folder at the end.
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,7 +41,7 @@ PASS="invented-pass-8261"
 AX="$REPO/target/ax_drive"
 KC="$REPO/target/kc_probe"
 [ -x "$AX" ] || swiftc -O "$REPO/scripts/ax_drive.swift" -o "$AX" 2>/dev/null
-[ -x "$KC" ] || swiftc -O "$REPO/scripts/kc_probe.swift" -o "$KC" 2>/dev/null
+[ "$KC" -nt "$REPO/scripts/kc_probe.swift" ] || swiftc -O "$REPO/scripts/kc_probe.swift" -o "$KC" 2>/dev/null
 T0=$(date +%s)
 : > "$LOG.tmp"
 log() { printf '[%4ss] %s\n' "$(( $(date +%s) - T0 ))" "$*" | sed "s#$ROOT#<root>#g" | tee -a "$LOG.tmp"; }
@@ -46,7 +56,7 @@ cleanup() {
 trap cleanup EXIT
 
 rm -rf "$ROOT"; mkdir -p "$ROOT/Applications" "$ROOT/home" "$ROOT/mnt" "$ROOT/fake" "$ROOT/shots"
-log "# D-109 + D-113 through the real ad-hoc bundle · $(date -u +%Y-%m-%dT%H:%MZ) · commit $(git -C "$REPO" rev-parse --short HEAD) · load $(sysctl -n vm.loadavg)"
+log "# D-109 + D-113 + D-117 through the real ad-hoc bundle · $(date -u +%Y-%m-%dT%H:%MZ) · commit $(git -C "$REPO" rev-parse --short HEAD) · load $(sysctl -n vm.loadavg)"
 hdiutil attach -quiet -readonly -nobrowse -mountpoint "$ROOT/mnt" "$DMG"
 cp -R "$ROOT/mnt/CORTEX.app" "$ROOT/Applications/"
 hdiutil detach -quiet "$ROOT/mnt"
@@ -63,6 +73,14 @@ REC="$(cd "$ROOT/rec" && pwd -P)"
 env -i HOME="$ROOT/home" PATH=/usr/bin:/bin security create-keychain -p invented-kc-pass "$ROOT/home/Library/Keychains/login.keychain-db"
 env -i HOME="$ROOT/home" PATH=/usr/bin:/bin security set-keychain-settings "$ROOT/home/Library/Keychains/login.keychain-db"
 kc() { env -i HOME="$ROOT/home" PATH=/usr/bin:/bin "$KC" "$@"; }
+# what any program of the user can do to a login-keychain item it cannot read: remove it, no prompt
+# (SecItemDelete is refused with -25244 for an item another program made; the `security` tool's
+# SecKeychainItemDelete is not)
+kcdel() {
+  env -i HOME="$ROOT/home" PATH=/usr/bin:/bin security delete-generic-password -s "$2" -a "$1" \
+    "$ROOT/home/Library/Keychains/login.keychain-db" > /dev/null 2>&1
+  echo "security delete-generic-password: status $? · then $(kc exists "$1" "$2")"
+}
 log "the invented home's own login keychain: <root>/home/Library/Keychains/login.keychain-db"
 ENVV=(HOME="$ROOT/home" CORTEX_HOME="$REC" CORTEX_KEY_SOURCE=file CORTEX_API_PORT="$PORT"
   CORTEX_DISCOVERY_HOME="$ROOT/home" CORTEX_SERVICE_LABEL=app.cortex.daemon.p7r2 PATH=/usr/bin:/bin)
@@ -111,6 +129,10 @@ grep -hq '"event":"app.trusted"' "$REC"/logs/*.log; check $? "3c the service pin
 log "4 $(kc exists "$REC") · another program, prompts off: $(kc read "$REC")"
 kc exists "$REC" | grep -q "present: true" && ! kc read "$REC" | grep -qE "status (0|-25300)"
 check $? "4 the app's key item is there and cannot be read in silence by another program"
+SK="CORTEX service key"
+log "4b $(kc exists "$REC" "$SK") · another program, prompts off: $(kc read "$REC" "$SK")"
+kc exists "$REC" "$SK" | grep -q "present: true" && ! kc read "$REC" "$SK" | grep -qE "status (0|-25300)"
+check $? "4b the service's own key (D-117) is a keychain item of the bundle's cortex that another program cannot read in silence"
 
 # 5 connect-then-exec of the real app (the service held with SIGSTOP until the exec ran: the worst case)
 : > "$ROOT/race.pids"
@@ -191,7 +213,8 @@ check $? "9a a plain fake on the socket's path gets not one byte from the app (n
 python3 "$REPO/scripts/socket_relay_check.py" b "$ROOT/relay.json" "$refused"
 check $? "9b the relay held real \"trusted\" nonces of the service, and still the window's token was never handed out"
 python3 "$REPO/scripts/socket_relay_check.py" c "$ROOT/relay.json" "$refused" | tee -a "$LOG.tmp"
-check "${PIPESTATUS[0]}" "9c every proof the app made on a fake names the fake's process: the real service refuses it"
+python3 "$REPO/scripts/socket_relay_check.py" d "$ROOT/relay.json" "$refused" "$ROOT/relay/seen.bin" "$PASS" | tee -a "$LOG.tmp"
+check "${PIPESTATUS[0]}" "9c the app sent the fakes only its nonce request (and the bodyless version check and approval stream): the real service's proof of its key, relayed, does not hold for what the app saw — no seal, no proof, no password"
 for p in $(cat "$ROOT/race.pids"); do kill -9 "$p" 2>/dev/null; done
 kill -9 "$APPPID" 2>/dev/null; sleep 2
 n=$(curlu -X POST http://cortexd/api/app/nonce)
@@ -200,6 +223,77 @@ python3 -I "$REPO/scripts/orphan.py" "$ROOT/app.pid" "$M/cortex-app" "${ENVV[@]}
 sleep 1; APPPID=$(cat "$ROOT/app.pid")
 "$AX" "$APPPID" wait "Sign in" 60 | sed 's/^/   /' | tee -a "$LOG.tmp"
 check "${PIPESTATUS[0]}" "9d with the real service back on the path, the same app opens its sign-in at once (its own key, no password for trust)"
+
+# 10 the password typed while a fake that won the timing race sits on the path (D-117)
+kill -9 "$APPPID" 2>/dev/null; APPPID=""; sleep 1
+log "10 this copy's keychain item removed by another program: $(kcdel "$REC" "CORTEX app key")"
+trusted_before=$(cat "$REC"/logs/*.log | grep -c '"event":"app.trusted"')
+python3 -I "$REPO/scripts/orphan.py" "$ROOT/app.pid" "$M/cortex-app" "${ENVV[@]}" CORTEX_APP_TEST=unfocused \
+  ORPHAN_STDERR="$ROOT/app-10.err"
+sleep 1; APPPID=$(cat "$ROOT/app.pid")
+"$AX" "$APPPID" wait "new to your record" 60 | sed 's/^/   /' | tee -a "$LOG.tmp"
+check "${PIPESTATUS[0]}" "10a without its item the window asks for the password (\"This copy of CORTEX is new to your record\")"
+"$AX" "$APPPID" set cx-username tester > /dev/null
+"$AX" "$APPPID" set cx-password "$PASS" > /dev/null
+rm -rf "$ROOT/relay10" "$ROOT/relay10.json"
+python3 -I "$REPO/scripts/socket_relay.py" "$SOCK" "$SVC" "$M/cortex-app" "$M/cortex" "$ROOT/relay10" \
+  "$ROOT/relay10.json" HOME="$ROOT/home" CORTEX_KEY_SOURCE=file CORTEX_DISCOVERY_HOME="$ROOT/home" \
+  CORTEX_SERVICE_LABEL=app.cortex.daemon.p7r2 PATH=/usr/bin:/bin RELAY_SECONDS=90 RELAY_PHASES=B \
+  RELAY_ROUND=60 RELAY_STOP="$ROOT/relay10/stop"
+for _ in $(seq 1 120); do [ -f "$ROOT/relay10/ready" ] && break; sleep 0.25; done
+cat "$ROOT/relay10/raced.pid" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
+cat "$ROOT/relay10/fakes.pids" >> "$ROOT/race.pids" 2>/dev/null; echo >> "$ROOT/race.pids"
+log "   a fake whose listener the kernel names as the bundle's cortex is on the path; the person presses Sign in"
+"$AX" "$APPPID" press "Sign in" | sed 's/^/   /' | tee -a "$LOG.tmp"
+sleep 8
+"$AX" "$APPPID" texts > "$ROOT/texts10.txt"
+grep -E "not|can't|cannot|again|reach" "$ROOT/texts10.txt" | head -3 | sed 's/^/   the window says: /' | tee -a "$LOG.tmp"
+touch "$ROOT/relay10/stop"
+for _ in $(seq 1 120); do [ -s "$ROOT/relay10.json" ] && break; sleep 0.25; done
+log "   relay: $(cat "$ROOT/relay10.json" 2>/dev/null)"
+sort "$ROOT/app-10.err" 2>/dev/null | uniq -c | sed 's/^ */   app said: /' | tee -a "$LOG.tmp"
+trusted_mid=$(cat "$REC"/logs/*.log | grep -c '"event":"app.trusted"')
+python3 "$REPO/scripts/socket_relay_check.py" d "$ROOT/relay10.json" 0 "$ROOT/relay10/seen.bin" "$PASS" | tee -a "$LOG.tmp"
+r10=${PIPESTATUS[0]}
+[ "$r10" = 0 ] && [ "$trusted_mid" = "$trusted_before" ] && ! grep -q "Navigator" "$ROOT/texts10.txt"
+check $? "10b the fake got the nonce request and nothing else: not the password, no proof, no token; nothing was trusted"
+for p in $(cat "$ROOT/race.pids"); do kill -9 "$p" 2>/dev/null; done
+sleep 1
+n=$(curlu -X POST http://cortexd/api/app/nonce)
+log "   the real socket is back at its path (a plain process asks a nonce: $n); the person presses Sign in again"
+"$AX" "$APPPID" set cx-username tester > /dev/null
+"$AX" "$APPPID" set cx-password "$PASS" > /dev/null
+"$AX" "$APPPID" press "Sign in" | sed 's/^/   /' | tee -a "$LOG.tmp"
+for _ in $(seq 1 120); do
+  "$AX" "$APPPID" texts > "$ROOT/texts10b.txt"
+  grep -q "Navigator" "$ROOT/texts10b.txt" && ! grep -q "Connecting to the CORTEX service" "$ROOT/texts10b.txt" && break
+  sleep 0.5
+done
+trusted_after=$(cat "$REC"/logs/*.log | grep -c '"event":"app.trusted"')
+log "   the service trusted this copy: $trusted_before before, $trusted_mid during the relay, $trusted_after after"
+grep -q "Navigator" "$ROOT/texts10b.txt" && [ "$trusted_after" -gt "$trusted_mid" ]
+check $? "10c with the real service back the same window signs the person in (the copy is trusted with the password, sealed)"
+WIN=$("$AX" "$APPPID" window)
+screencapture -x -o -l "$WIN" "$ROOT/shots/5-after-relay.png" 2>/dev/null
+
+# 11 the service's key changes: the app that pinned the old one tells it nothing (D-117)
+kill -9 "$APPPID" 2>/dev/null; APPPID=""
+kill "$SVC" 2>/dev/null; for _ in $(seq 1 40); do kill -0 "$SVC" 2>/dev/null || break; sleep 0.25; done; SVC=""
+log "11 the service's key item removed by another program: $(kcdel "$REC" "$SK")"
+env -i "${ENVV[@]}" "$M/cortex" daemon >> "$ROOT/service.log" 2>&1 &
+SVC=$!
+for _ in $(seq 1 120); do [ -S "$SOCK" ] && curlu http://cortexd/api/health | grep -q 200 && break; sleep 0.25; done
+log "   the bundle's service started again (pid $SVC): it makes a new key"
+python3 -I "$REPO/scripts/orphan.py" "$ROOT/app.pid" "$M/cortex-app" "${ENVV[@]}" CORTEX_APP_TEST=unfocused \
+  ORPHAN_STDERR="$ROOT/app-11.err"
+sleep 1; APPPID=$(cat "$ROOT/app.pid")
+sleep 15
+"$AX" "$APPPID" texts > "$ROOT/texts11.txt"
+sort "$ROOT/app-11.err" 2>/dev/null | uniq -c | sed 's/^ */   app said: /' | tee -a "$LOG.tmp"
+log "   $(kc exists "$REC" "$SK") (the new key)"
+grep -q "the service's key is not the one this app trusted" "$ROOT/app-11.err" && ! grep -q "Navigator" "$ROOT/texts11.txt" \
+  && ! grep -q "new to your record" "$ROOT/texts11.txt"
+check $? "11 the app that pinned the service's old key refuses the new one: no window into the record, no password asked"
 
 log ""
 log "result: $ok passed, $bad failed · load $(sysctl -n vm.loadavg)"

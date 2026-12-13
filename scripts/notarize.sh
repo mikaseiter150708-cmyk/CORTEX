@@ -17,7 +17,11 @@ cp "$(dirname "$0")/../app/src-tauri/entitlements.plist" "$ENT"
   -c "Add :keychain-access-groups:0 string $APPLE_TEAM_ID.app.cortex.desktop" "$ENT" >/dev/null
 # the service with its own identifier: a team-built app talks only to the team's
 # `app.cortex.service` (D-113)
-codesign --force --options runtime --timestamp --identifier app.cortex.service \
+# and its own keychain access group, where it keeps the key it proves itself with to the app (D-117)
+SENT="$(mktemp "${TMPDIR:-/tmp}/cortex-svc-ent.XXXXXX").plist"; rm -f "$SENT"
+/usr/libexec/PlistBuddy -c "Add :keychain-access-groups array" \
+  -c "Add :keychain-access-groups:0 string $APPLE_TEAM_ID.app.cortex.service" "$SENT" >/dev/null
+codesign --force --options runtime --timestamp --identifier app.cortex.service --entitlements "$SENT" \
   --sign "$APPLE_SIGNING_IDENTITY" "$APP/Contents/MacOS/cortex"
 codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$APP/Contents/MacOS/cortex-verify"
 # the built-in AI's helper carries its own identifier: the service trusts only that one (spec 22 §7)
