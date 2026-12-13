@@ -84,6 +84,8 @@ export interface Layout {
   paths?: Float32Array
   /** flags per particle (render/Points FLAG) */
   flags?: Uint16Array
+  /** anatomy: per original, the region (anchor `g`) whose label counts it; 0xffffffff = none (D-119) */
+  entryGroup?: Uint32Array
   /** stagger group per particle; groups leave in order of distance to the cause (09 §3.3) */
   group?: Uint32Array
   home: CameraState

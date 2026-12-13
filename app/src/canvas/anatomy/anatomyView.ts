@@ -12,7 +12,6 @@ import {
   type StreamPath,
   type V3,
 } from '../layouts/anatomyFx'
-import { LAYER } from '../data/columns'
 import { vizIndex } from '../vizIndex'
 import { useViz } from '../vizStore'
 import type { RegionCard } from './anatStore'
@@ -31,18 +30,8 @@ export function cardFor(oid: number): RegionCard | null {
   }
   const a = st.anchors.find((x) => x.g === g)
   if (a === undefined) return null
-  // what the region holds, by the hovered entry's kind (before notes exist the crown holds
-  // conversations, 09 §5.1.6)
-  const layer = vizIndex.layers[oid]
-  const unit =
-    a.kind === 'branch'
-      ? 'records'
-      : layer === LAYER.conversation
-        ? 'conversations'
-        : layer === LAYER.note
-          ? 'notes'
-          : 'entries'
-  return { anat: a.anat ?? '', label: a.label, count: a.count, unit }
+  // a region's and a branch's count are its entries (originals), the number Numbers shows (D-119)
+  return { anat: a.anat ?? '', label: a.label, count: a.count, unit: 'entries' }
 }
 
 /** Part and rest z of particle `oid` from the anatomy's node bytes. */

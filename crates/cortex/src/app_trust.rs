@@ -900,6 +900,8 @@ mod tests {
         let f = service_key::DevFile(t.join(service_key::DEV_FILE));
         let k = load(&f).unwrap().public();
         assert_eq!(load(&f).unwrap().public(), k);
+        // owner-only: a Unix mode here; Windows guards it with the folder's access list (D-104)
+        #[cfg(unix)]
         assert_eq!(
             cortex_sys::rights::mode(&t.join(service_key::DEV_FILE)).unwrap(),
             0o600

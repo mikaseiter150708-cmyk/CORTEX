@@ -66,13 +66,14 @@ describe('spec 16 test 21: the region card', () => {
       anat: 'Superior frontal gyrus · Frontal lobe',
       label: 'Business',
       count: 4049,
-      unit: 'notes',
+      // a region's count is its entries, the number Numbers shows (D-119)
+      unit: 'entries',
     })
     expect(cardFor(3)).toEqual({
       anat: 'Brachial plexus · C5–T1',
       label: 'Claude Code',
       count: 1203,
-      unit: 'records',
+      unit: 'entries',
     })
     expect(cardFor(2)?.anat).toBe('Spinal cord · C1–Co1')
     expect(cardFor(2)?.count).toBe(1)

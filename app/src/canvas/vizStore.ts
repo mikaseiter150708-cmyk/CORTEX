@@ -270,7 +270,10 @@ export const useViz = create<VizState>((set) => ({
   setDrawer: (o) => {
     set({ drawerOpen: o })
   },
-  lens: { collapsed: false, closed: false },
+  // a new window starts with the lens put away as a tab at the edge: the brain is the first thing a
+  // person sees, not a panel of controls (critic 7A round 2, finding 3; D-119). A reopened window gets
+  // the lens back the way it was left (windowState).
+  lens: { collapsed: false, closed: true },
   setLens: (p) => {
     set((st) => ({ lens: { ...st.lens, ...p } }))
   },

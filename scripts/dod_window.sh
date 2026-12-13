@@ -34,8 +34,13 @@ trap cleanup EXIT
 shot() { local w; w=$("$AX" "$APPPID" window) && screencapture -x -o -l "$w" "$SHOTS/$1.png" 2>/dev/null; }
 texts() { "$AX" "$APPPID" texts; }
 waitt() { "$AX" "$APPPID" wait "$1" "${2:-60}" > /dev/null; }
-# the entries of the record as the lens panel counts them ("NOT IN A SPACE" and its number)
-entries() { texts | grep -A1 -x "NOT IN A SPACE" | tail -1 | tr -d ',' | grep -E '^[0-9]+$'; }
+# the entries of the record as the canvas head counts them ("21 entries"; the lens starts put away
+# since D-119, so its SPACES footer is no longer on screen). The head's number is a split-flap: its
+# value may come as its own line before " entries".
+entries() {
+  texts | awk '/^[0-9][0-9,]* entries$/ { sub(/ entries$/, ""); gsub(/,/, ""); print; exit }
+    { if ($0 ~ /^ ?entries$/ && prev ~ /^[0-9][0-9,]*$/) { gsub(/,/, "", prev); print prev; exit } prev = $0 }'
+}
 
 rm -rf "$ROOT"; mkdir -p "$ROOT/Applications" "$ROOT/mnt" "$SHOTS" "$ROOT/home/Library/Keychains" "$ROOT/home/.claude"
 log "# Definition of Done through the release app's own window · $(date -u +%Y-%m-%dT%H:%MZ) · commit $(git -C "$REPO" rev-parse --short HEAD) · load $(sysctl -n vm.loadavg)"
@@ -98,7 +103,10 @@ for _ in $(seq 1 600); do
   if [ -n "$n" ] && [ "$n" -gt 0 ] 2>/dev/null; then first=$(( $(date +%s) - START )); break; fi
   sleep 0.5
 done
-shot 06-brain-born
+# the birth plays over the record's points once the canvas read them ("Your brain is forming…" until
+# then): the still is taken when the head counts what has arrived, 2 s into the birth
+for _ in $(seq 1 40); do texts | grep -q "Your brain is forming" || break; sleep 0.5; done
+sleep 2; shot 06-brain-born
 sleep 12; n1=$(entries); shot 07-brain-grown
 log "   entries after Start: first ${n0:-?} → ${n:-?} at ${first:-?} s → ${n1:-?} 12 s later; from the first start: $(( $(date +%s) - FIRST )) s"
 [ -n "$first" ] && [ "${n1:-0}" -gt 0 ]; res $? "6 brain shown: the window's brain shows ${n1:-?} entries ${first:-?} s after Start, $(( $(date +%s) - FIRST )) s from the first start (limit 300 s); the live session of step 5 adds to it"
@@ -154,6 +162,22 @@ done
 "$AX" "$APPPID" press "=About" > /dev/null; sleep 2
 texts > "$ROOT/t-about.txt"; shot 11-settings-about
 grep -q "Unsigned test build" "$ROOT/t-about.txt"; res $? "10 views: Settings → About in the release window says \"Unsigned test build\", with the version and the update switch"
+# Settings → Advanced in the release window (critic 7A round 2, finding 4; D-120): the memory against
+# the state the service sees, its sentence whole
+"$AX" "$APPPID" press "=Advanced" > /dev/null; sleep 5
+texts > "$ROOT/t-advanced.txt"; shot 12-settings-advanced
+log "   advanced: $(grep -E '^(CORTEX in total|Read from outside|Within budget|Over budget|Now ·|Over budget ·)' "$ROOT/t-advanced.txt" | head -4 | tr '\n' '|')"
+# Pulse on the wall (D-099 list: the second row was cut)
+"$AX" "$APPPID" press "=Pulse" > /dev/null; sleep 2
+"$AX" "$APPPID" press "=Wall" > /dev/null; sleep 4; shot 13-pulse-wall
+"$AX" "$APPPID" press "=Leave wall" > /dev/null; sleep 1
+# the first impression on a new record (D-119): no build words on any page the run opened
+# (the sidebar's ten pages and Files → Sources; Settings keeps its "later" mark on the three parts
+# 08 §5.31 lists but this version does not have)
+grep -hiE "^later$|LATER$|NOT BUILT YET|demo places|needs embeddings|Phase 7:|comes later" \
+  "$ROOT"/t-live.txt "$ROOT"/t-sources.txt $(for p in Brain Navigator Numbers Pulse You Lab Review Files Learn; do echo "$ROOT/t-$p.txt"; done) \
+  | sort -u > "$ROOT/t-buildwords.txt"
+[ ! -s "$ROOT/t-buildwords.txt" ]; res $? "10 views: no build words on the sidebar's pages and Sources (LATER, NOT BUILT YET, demo places, needs embeddings)$( [ -s "$ROOT/t-buildwords.txt" ] && echo ": $(tr '\n' '|' < "$ROOT/t-buildwords.txt")")"
 log "   pages:$seen"
 res $bad "10 views: every page of the sidebar opens in the release window, none says it is offline or broke"
 

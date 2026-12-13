@@ -1,0 +1,40 @@
+ RUN  v5.1.2 ~/Documents/Clx Visuals/CORTEX-wt-p7polish/app
+ ✓ src/settings/model.test.ts > memory numbers > shows MB the way Activity Monitor counts, one decimal below 100 30ms
+ ✓ src/settings/model.test.ts > memory numbers > writes a budget as the spec does 0ms
+ ✓ src/settings/model.test.ts > memory numbers > reads the state: a window the service cannot look into is at rest behind this page 0ms
+ ✓ src/settings/model.test.ts > memory view > lists the processes in a fixed order and numbers several bridges 3ms
+ ✓ src/settings/model.test.ts > memory view > compares the total with the budget of the state plus 4 MB per bridge 1ms
+ ✓ src/settings/model.test.ts > memory view > says over budget plainly and names the largest process 0ms
+ ✓ src/settings/model.test.ts > memory view > never counts the models of other programs 0ms
+ ✓ src/settings/model.test.ts > memory view > orders the budgets by state first and writes each as the spec does 0ms
+ ✓ src/settings/model.test.ts > memory view > marks a bridge that is over its own budget 1ms
+ ✓ src/settings/model.test.ts > memory view > reads the short form too: budgets by state, `external`, extra fields ignored 1ms
+ ✓ src/settings/model.test.ts > memory view > has no verdict without a budget for the state, and names unknown processes 0ms
+ ✓ src/settings/model.test.ts > memory view > refuses an answer without the numbers the page is about 0ms
+ ✓ src/settings/model.test.ts > memory view > says why memory could not be read 0ms
+ ✓ src/canvas/layouts/anatomyCounts.test.ts > brain labels count entries (D-119) > a region says how many originals it holds, as Numbers does, not how many conversations 88ms
+ ✓ src/canvas/layouts/anatomyCounts.test.ts > brain labels count entries (D-119) > names the region of every original for the time window (entryGroup), crown points none 50ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 21: the region card > names the region anatomically and its folder with the count; a nerve names its source 2ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 15: firing through nerve, cord and back > from a nerve it runs in along the nerve and up the cord to the brainstem 1ms
+ ✓ src/canvas/anatomy/anatomyView.test.ts > spec 16 test 15: firing through nerve, cord and back > between a nerve and the cord it goes up one and down the other, along the paths 0ms
+ ✓ src/design/Scramble.test.tsx > the lens text decodes fast (D-119) > settles a long answer within DECODE_MS, a short word on the 18 ms steps 2ms
+ ✓ src/design/Scramble.test.tsx > the lens text decodes fast (D-119) > never stops on noise when the motion setting changes mid-scramble 23ms
+ ✓ src/design/Scramble.test.tsx > the lens text decodes fast (D-119) > swaps, does not scramble, when the text changes under the same question 4ms
+ ✓ src/shell/Sidebar.test.tsx > status line under memory pressure (20 §3.6) > says "Saving memory" while the level is not normal, and goes back by itself 24ms
+ ✓ src/shell/Sidebar.test.tsx > status line under memory pressure (20 §3.6) > keeps the running job on the second line and says when it waits 10ms
+ ✓ src/shell/Sidebar.test.tsx > the built-in AI in the status line (spec 22 §1) > says "Built-in AI · organising" while its helper works, and shows a download with size and speed 8ms
+ ✓ src/shell/Sidebar.test.tsx > Settings in the navigation > opens from "Settings…" of the app menu (the shell sends cortex:open-settings) 8ms
+ ✓ src/shell/Sidebar.test.tsx > Settings in the navigation > opens with ⌘, and names the window 15ms
+ ✓ src/shell/Sidebar.test.tsx > Pulse on ⌘5 (12 §1, phase 5 list; D-097) > ⌘5 opens Pulse, ⌘0 opens You, and the sidebar shows both keys 7ms
+ ✓ src/shell/firstImpression.test.tsx > the sidebar says no "later" > shows only built areas, and leads to the folders without a LATER badge 58ms
+ ✓ src/shell/firstImpression.test.tsx > the lens on a new window > starts put away as a tab, and open it never prints "needs embeddings" 13ms
+ ✓ src/shell/firstImpression.test.tsx > the lens on a new window > says "Counting…" before the record's layout, never "0 originals" beside the head's count 11ms
+ ✓ src/shell/firstImpression.test.tsx > the canvas head on a new record > says the brain is forming while the birth holds it, not "21 entries" over an empty canvas 10ms
+ ✓ src/shell/firstImpression.test.tsx > the canvas head on a new record > shows no brain and one way on with 0 entries (a second start of an empty record) 23ms
+ ✓ src/shell/firstImpression.test.tsx > Sources says no "NOT BUILT YET" and no "demo places" > lists only the sources this version reads, and names the rest once 5ms
+ ✓ src/shell/firstImpression.test.tsx > Sources says no "NOT BUILT YET" and no "demo places" > never shows the "demo places" tag in a release build 1ms
+ ✓ src/shell/firstImpression.test.tsx > Pulse wall mode keeps its second row whole (D-099, D-120) > lets a wall row grow with its text instead of cutting it 1ms
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  19:06:02
+   Duration  1.95s (environment 76%, import 12%, transform 7%, tests 5%)

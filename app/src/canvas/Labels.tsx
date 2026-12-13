@@ -305,10 +305,26 @@ export function Labels(): ReactElement {
         }
       const reach = new Map<number, number>()
       const target = vizIndex.layout?.target
+      // the anatomy's regions count their originals, not the conversations they are laid out from
+      // (D-119): with `entryGroup` an original counts for its region too, a crown point for nothing
+      // (and a source's branch counts all its originals, the newest on the cord too)
+      const entryGroup = vizIndex.layout?.entryGroup
+      const branchOf = new Map<number, number>()
+      for (const a of anchors)
+        if (a.kind === 'branch' && a.g !== undefined && a.key.startsWith('branch'))
+          branchOf.set(Number(a.key.slice(6)), a.g)
       for (let i = 0; i < n; i++) {
         const tt = vizIndex.t[i] ?? 0
         if (tt >= lo && tt <= hi) {
           const gi = group[i] ?? 0
+          if (entryGroup !== undefined) {
+            if (vizIndex.layers[i] !== 0) continue
+            const eg = entryGroup[i] ?? 0xffffffff
+            if (eg !== 0xffffffff) m.set(eg, (m.get(eg) ?? 0) + 1)
+            const bg = branchOf.get(vizIndex.source[i] ?? 0)
+            if (bg !== undefined) m.set(bg, (m.get(bg) ?? 0) + 1)
+            continue
+          }
           m.set(gi, (m.get(gi) ?? 0) + 1)
           const d = dirs.get(gi)
           if (d !== undefined && target !== undefined && vizIndex.layers[i] === 0) {

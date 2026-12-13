@@ -52,6 +52,8 @@ const BUDGET_LABELS: Record<string, string> = {
   million: 'Record with 1,000,000 entries, at rest',
   import: 'Import of a 1 GB export, service above rest',
   embed: 'Embedding job, service above rest',
+  // the service's own words ("model file + up to this, back after 60 s") were cut to "ba…" (D-120)
+  builtin_job: 'Built-in AI working, beside its model file',
 }
 const BUDGET_ORDER = Object.keys(BUDGET_LABELS)
 const STATES: readonly string[] = ['idle', 'load', 'hidden', 'background']
@@ -188,7 +190,9 @@ export function view(raw: Memory): MemoryView {
       id,
       label: BUDGET_LABELS[id] ?? b.what ?? id,
       limit: limitText(b.bytes, b.kind ?? (id === 'mcp' ? 'each' : id === 'load' ? 'peak' : undefined)),
-      current: id === state,
+      // read from outside the app window, no row is "now": the window-closed line did not describe what
+      // this page costs (critic 7A round 2, finding 4: "NOW · 118 MB" against 45 MB; D-120)
+      current: id === state && !outside,
     }))
 
   const external = [...(raw.external_models ?? raw.external ?? [])]
@@ -220,7 +224,7 @@ export function view(raw: Memory): MemoryView {
 /** The sentence under the total: within the line, over it, or no line to compare with. */
 export function verdict(v: MemoryView): string {
   if (v.outside)
-    return 'This page runs outside the CORTEX window, so no budget is compared. The budgets hold for the app.'
+    return 'Read from outside the CORTEX window: no budget applies here. The budgets below are for the app.'
   if (v.limit === null) return 'No budget is known for this state.'
   if (v.over > 0) {
     const cause = v.largest === null ? '' : ` · largest: ${v.largest.label}, ${mb(v.largest.bytes)}`

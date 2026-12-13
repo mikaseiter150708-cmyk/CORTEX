@@ -143,6 +143,8 @@ export type WorkerResponse =
       labOverlay?: LabOverlay
       /** anatomy: 4 bytes per particle for the shader (normal, part, furrow depth, region) */
       aux?: Uint8Array
+      /** anatomy: per original, the region whose label counts it (D-119) */
+      entryGroup?: Uint32Array
       /** anatomy: streams, fit and box of the polish */
       anatomyFx?: AnatomyFxInfo
       /** anatomy: flow paths (engine/sim/paths.ts) — per particle (path + 1, arc length), the paths */
@@ -336,6 +338,7 @@ function handle(e: MessageEvent<WorkerRequest>): void {
         ...(r.overlay !== undefined ? { overlay: r.overlay } : {}),
         ...(r.labOverlay !== undefined ? { labOverlay: r.labOverlay } : {}),
         ...(r.aux !== undefined ? { aux: r.aux } : {}),
+        ...(r.entryGroup !== undefined ? { entryGroup: r.entryGroup } : {}),
         ...(r.anatomyFx !== undefined ? { anatomyFx: r.anatomyFx } : {}),
         ...(r.flowP !== undefined && r.paths !== undefined ? { flowP: r.flowP, paths: r.paths } : {}),
         center: r.center,
@@ -347,6 +350,7 @@ function handle(e: MessageEvent<WorkerRequest>): void {
         r.group.buffer,
         r.flags.buffer,
         ...(r.aux !== undefined ? [r.aux.buffer] : []),
+        ...(r.entryGroup !== undefined ? [r.entryGroup.buffer] : []),
         ...(r.flowP !== undefined && r.paths !== undefined ? [r.flowP.buffer, r.paths.buffer] : []),
       ],
     )
@@ -378,6 +382,7 @@ interface Computed {
   anatomyFx?: AnatomyFxInfo
   flowP?: Float32Array
   paths?: Float32Array
+  entryGroup?: Uint32Array
 }
 
 /** The field column joined from the last `records.bin` (kept for Clusters by field and the colour). */

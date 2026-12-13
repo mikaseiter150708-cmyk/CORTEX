@@ -105,7 +105,12 @@ function Failed({ error }: { error: MemoryError }): ReactElement {
 
 function Total({ v }: { v: MemoryView }): ReactElement {
   const over = v.over > 0
-  const state = v.state === null ? '' : (STATE_WORDS[v.state] ?? v.state)
+  // read from outside the window the service's state ("window closed") is not this page's (D-120)
+  const state = v.outside
+    ? 'read from outside the app'
+    : v.state === null
+      ? ''
+      : (STATE_WORDS[v.state] ?? v.state)
   const share = v.limit === null || v.limit <= 0 ? 0 : Math.min(100, (v.total / v.limit) * 100)
   return (
     <>

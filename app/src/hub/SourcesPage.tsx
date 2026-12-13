@@ -310,7 +310,9 @@ export function SourcesHead(): ReactElement {
     <>
       <span className={page.lastVerify}>
         {data === null ? '' : waiting(data.sources)}
-        {data?.places.invented === true ? ' · demo places' : ''}
+        {/* a development service's invented home is named in development builds only: the release
+            window never shows a "demo places" tag (D-119) */}
+        {import.meta.env.DEV && data?.places.invented === true ? ' · demo places' : ''}
       </span>
       <div className={page.actions}>
         <div className={s.liveSwitch} role="group" aria-label="Record live">

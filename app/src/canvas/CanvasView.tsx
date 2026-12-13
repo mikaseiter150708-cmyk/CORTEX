@@ -825,6 +825,7 @@ export function CanvasView(): ReactElement {
         dataCount: vizIndex.layers.length,
         target: m.target,
         ...(m.aux !== undefined ? { aux: m.aux } : {}),
+        ...(m.entryGroup !== undefined ? { entryGroup: m.entryGroup } : {}),
         ...(m.flowP !== undefined && m.paths !== undefined ? { flowP: m.flowP, paths: m.paths } : {}),
         color: m.color,
         size: m.size,
@@ -1411,7 +1412,11 @@ export function CanvasView(): ReactElement {
   // round 1: the histogram and the view cube stood in the welcome)
   const started = useStartFlow((st) => st.stage === 'app')
   // the first start's birth (09 §9.2): nothing stands before the brain is born from the record's points
-  const held = useBirthHold((st) => st.held)
+  const birthHeld = useBirthHold((st) => st.held)
+  // a record with no entries: the anatomy's structure alone is not a brain of the person's; nothing
+  // stands until the first entry arrives (critic 7A round 2: a full brain beside "0 entries"; D-119)
+  const emptyRecord = useStore((st) => st.status !== null && st.status.counts.records === 0)
+  const held = birthHeld || (started && emptyRecord)
   return (
     <>
       <canvas
@@ -1419,7 +1424,7 @@ export function CanvasView(): ReactElement {
         className={s.canvas}
         aria-label="Your record as particles"
         style={held ? { opacity: 0 } : undefined}
-        data-held={held ? 'birth' : undefined}
+        data-held={birthHeld ? 'birth' : held ? 'empty' : undefined}
       />
       {started && !held ? (
         <>

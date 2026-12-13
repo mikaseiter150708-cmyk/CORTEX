@@ -127,6 +127,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.nowText > .verdict,
+.nowText > .over {
+  /* the sentence under the total wraps instead of ending in "…" (critic 7A round 2, finding 4) */
+  white-space: normal;
+}
 .verdict {
   color: var(--text);
 }

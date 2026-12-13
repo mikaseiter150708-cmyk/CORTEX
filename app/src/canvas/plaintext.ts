@@ -44,6 +44,9 @@ export function answer(form: FormName, s: Record<string, number | string>, meta:
   const date = (t: number | string | undefined): string => day(meta.t0 + num(t) * 86_400_000)
   switch (form) {
     case 'anatomy':
+      // no layout of the record yet (the brain is still being born): not "0 originals" beside the
+      // head's entry count (critic 7A round 2, finding 3; D-119)
+      if (s['records'] === undefined) return 'Counting…'
       // singular for one ("1 original from 1 source")
       return `${sentenceCount(num(s['records']))} ${num(s['records']) === 1 ? 'original' : 'originals'} from ${sentenceCount(num(s['sources']))} ${num(s['sources']) === 1 ? 'source' : 'sources'}. Notes will grow as CORTEX reads them.`
     case 'grid':

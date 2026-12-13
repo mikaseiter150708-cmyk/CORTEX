@@ -315,7 +315,6 @@ export function Lens({
       </button>
     )
   }
-  const records = meta?.records ?? 0
   const groupList = anchors.filter((a) => a.kind !== 'branch')
   // "Export counts": the groups this form shows, as the service writes them into exports/ (08 §5.1)
   const countRows = (): string[][] => [
@@ -354,14 +353,19 @@ export function Lens({
       <div className={s.lensBody}>
         <div className={s.lensSection}>
           <div className="label">Arrangement</div>
-          <div className={s.slider} aria-disabled="true" title="From real structure to meaning">
+          {/* the slider waits for embeddings (none are made in this version); its title says so, the
+              panel does not print "needs embeddings · 0 / n" at the person (D-119) */}
+          <div
+            className={s.slider}
+            aria-disabled="true"
+            title="From real structure to meaning. Turns on once CORTEX has read your entries for meaning."
+          >
             <span>Anatomy</span>
             <i>
               <b />
             </i>
             <span>lens</span>
           </div>
-          <div className={s.lensHint}>lens needs embeddings · 0 / {sentenceCount(records)}</div>
           <Seg
             label="Order"
             value={spec.order}

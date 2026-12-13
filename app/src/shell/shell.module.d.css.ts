@@ -24,6 +24,7 @@ declare const styles: {
   readonly drawerHead: string
   readonly drawerSection: string
   readonly empty: string
+  readonly emptyBrain: string
   readonly exports: string
   readonly fill: string
   readonly find: string

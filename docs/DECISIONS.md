@@ -3292,3 +3292,54 @@ Decision:
   keep there a program of the user could remove the same way, and it would only add a state that
   bricks the window. The signed build closes this with access groups (not removable by others).
 Principles: honest residuals over a false line. Reversible: yes.
+
+## D-119 · 2026-12-13 · Release polish, agent Q: no build words on a new record; one count for an area
+Context: critic 7A round 2, finding 3, and D-111's release polish list. A buyer's first minutes in the
+release window read "Timeline LATER", "FOLDERS LATER … This list comes later", the lens open with
+"lens needs embeddings · 0 / 21", Sources with five "NOT BUILT YET" rows and a "· demo places" tag,
+a "born" still with "0 originals" beside "21 entries", a second start with a full brain beside
+"0 entries", and the brain's "ATLAS 5" beside Numbers' "atlas 19". The lens answer text took ~2 s
+to decode and was caught mid-scramble in films.
+Decision:
+- **What is not built has no row.** The sidebar lists only built areas (no Timeline). Folders keeps
+  its heading and one line that leads to the Brain's Folders view, without a badge. Sources lists
+  only the sources this version reads; the others are named once: "In a later version: Calendar,
+  Document versions, Shell history, Browser, Design & media." Settings keeps its three "later"
+  parts: 08 §5.31 lists every part and they open and say so (unchanged).
+- **The lens starts put away** as its tab at the edge; a reopened window keeps it as it was left.
+  The slider's "needs embeddings · 0 / n" line is gone; its title says it turns on once CORTEX has
+  read the entries for meaning.
+- **The canvas head tells the truth about the canvas.** While the first start's birth holds the
+  canvas it says "Your brain is forming…" (not the entry count over an empty canvas). A record with
+  0 entries and nothing coming in shows no brain (the anatomy's structure alone was a full brain of
+  nobody's) and says "Your record is empty. The brain grows from your first entry." with "Add a
+  source". The anatomy's
+  answer is "Counting…" before the record's layout, never "0 originals".
+- **A brain label counts entries.** A region counts the originals of its space/project/folder (the
+  crown is still laid out from conversations), a nerve branch all originals of its source (the
+  newest sit on the cord): the numbers Numbers and the lens show. Regions of a source with no
+  project read "Claude Code · no project", not "… chats". Inside a time window the labels count the
+  same way (`entryGroup` per original). The hover card says "entries".
+- **"demo places"** (a development service's invented home) shows in development builds only.
+- **Text decode** (09 §9.15) keeps 18 ms steps for short texts; a long text stands within 0.3 s
+  (steps shrink with its length). A scramble cut short by a motion change ends on the words.
+  Changes spec 09 §9.15 for long texts (as the quote's 420 ms did, D-061).
+- **Proof:** `app/src/shell/firstImpression.test.tsx`, `canvas/layouts/anatomyCounts.test.ts`,
+  `design/Scramble.test.tsx`; stills `docs/screenshots/phase7/polish/` from `scripts/first_look.mjs`
+  (headless Chrome, production build of the front end, debug service) — the Mac's screen was locked,
+  so the release window itself could not be captured; `scripts/dod_window.sh` is updated for it.
+Principles: show what is built, say plainly what is not, once; one number for one thing.
+Reversible: yes.
+
+## D-120 · 2026-12-13 · Release polish, agent Q: Advanced compares nothing it cannot see; the wall keeps its rows
+Context: critic 7A round 2, finding 4 (Advanced: "NOW · 118 MB" on the 45 MB window-closed row,
+its sentence cut to "The budgets hold for th…"); D-099's list (Pulse wall mode cut its second row).
+Decision:
+- When the service sees no app window while the page reads memory (the page runs outside the app),
+  no budget row is marked "now"; the head says "read from outside the app" and "Read from outside
+  the CORTEX window: no budget applies here. The budgets below are for the app." The sentence
+  wraps instead of ending in "…". The built-in AI's row reads "Built-in AI working, beside its model
+  file" (the service's own words were cut).
+- Pulse wall: rows grow with their tile's text (`minmax(150px, auto)`, no hidden overflow); the
+  wall scrolls when the window is too short.
+Reversible: yes.

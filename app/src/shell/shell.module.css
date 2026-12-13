@@ -1720,6 +1720,32 @@ button.empty:hover {
   cursor: default;
 }
 
+/* a record with no entries: no brain, one line and the way to a source (D-119) */
+.emptyBrain {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--text-2);
+  text-align: center;
+  z-index: var(--z-labels);
+}
+.emptyBrain p {
+  margin: 0;
+}
+.emptyBrain button {
+  border: 1px solid var(--line-strong);
+  padding: var(--s-1) var(--s-3);
+  color: var(--text);
+}
+.emptyBrain button:hover {
+  border-color: var(--text-2);
+}
+
 /* second status line under the canvas counter (birth: 09 §9.2) */
 .statusSub {
   display: block;

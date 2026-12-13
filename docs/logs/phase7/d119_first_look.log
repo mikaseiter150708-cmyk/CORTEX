@@ -1,0 +1,60 @@
+# Before (main 1394640's front end, CORTEX_FL_APP=<an extracted copy>) and after (p7/polish) — scripts/first_look.mjs
+# headless Chrome against the debug service on a fresh invented home; the front end is a production build
+# (the Mac's screen was locked during this run, so the release window could not be captured or driven)
+
+## before
+# node scripts/first_look.mjs (2026-12-13T18:03:39.129Z)
+   0.0 s  fresh invented home (an invented Claude Code, the fixtures) · load { 12.77 18.01 17.06 }
+   0.7 s  service: new record on 127.0.0.1:7892
+   4.5 s  front end: a production build
+  10.2 s  onboarding: “Bring it in” on 1 source(s)
+  12.5 s  onboarding: No AI · Start → the Brain
+  12.8 s  still brain-born.png · head: “2 1 entries”
+  12.8 s    0.3 s after Start
+  27.3 s  still brain.png · head: “2 1 entries”
+  27.3 s    lens: lens ARRANGEMENT Anatomy lens lens needs embeddings · 0 / 21 Oldest first Newest Size FORM Anatomy Grid Ribbon Wheel Spheres Shells Clusters Folders 2D 3D What is in my head right now? 21 originals from 1 source. Notes will grow as CORTEX reads them. Counts Links Scatter ANSWERS AXES WHAT SHOWS MERGE AND FOLD SAVED TABLES Export counts Export picture SPACES ENTRIES NOT IN A SPACE 21
+  27.3 s    brain labels: ATLAS 5 | CLAUDE CODE CHATS 2 | CLAUDE CODE 13
+  31.6 s  still numbers.png · head: “”
+  31.6 s    numbers: 21 in all over 10 months and 2 projects. The largest cell is atlas in Mar 2026, with 19.
+  37.4 s  still sources.png · head: “”
+  37.4 s    build words on Sources: LATER, LATER, demo places, NOT BUILT YET, NOT BUILT YET, Later phase, NOT BUILT YET, Later phase, NOT BUILT YET, Later phase, NOT BUILT YET, Later phase
+  44.2 s  still settings-advanced.png · head: “”
+  44.2 s    advanced: CORTEX in total · background, window closed This page runs outside the CORTEX window, so no budget is compared. The budgets hold for the app.
+  51.7 s  still pulse-wall.png · head: “”
+  51.7 s  console errors: none · load { 18.34 18.63 17.34 }
+# node scripts/first_look.mjs --empty (2026-12-13T18:04:06.909Z)
+   0.0 s  fresh invented home (no source) · load { 16.43 18.21 17.21 }
+   0.5 s  service: new record on 127.0.0.1:7892
+   2.2 s  front end: a production build
+  12.1 s  onboarding: No AI · Start → the Brain
+  18.4 s  still empty-first-start.png · head: “0 entries”
+  18.4 s  console errors: none · load { 15.09 17.85 17.10 }
+
+## after
+# node scripts/first_look.mjs (2026-12-13T18:04:57.241Z)
+   0.0 s  fresh invented home (an invented Claude Code, the fixtures) · load { 15.09 17.85 17.10 }
+   0.5 s  service: new record on 127.0.0.1:7892
+   1.4 s  front end: a production build
+   6.2 s  onboarding: “Bring it in” on 1 source(s)
+   8.5 s  onboarding: No AI · Start → the Brain
+   8.8 s  still brain-born.png · head: “Your brain is forming…”
+   8.8 s    0.3 s after Start
+  23.3 s  still brain.png · head: “2 1 entries”
+  25.2 s  still brain-lens-open.png · head: “2 1 entries”
+  25.2 s    lens: lens ARRANGEMENT Anatomy lens Oldest first Newest Size FORM Anatomy Grid Ribbon Wheel Spheres Shells Clusters Folders 2D 3D What is in my head right now? 21 originals from 1 source. Notes will grow as CORTEX reads them. Counts Links Scatter ANSWERS AXES WHAT SHOWS MERGE AND FOLD SAVED TABLES Export counts Export picture SPACES ENTRIES NOT IN A SPACE 21
+  25.2 s    brain labels: ATLAS 19 | CLAUDE CODE · NO PROJECT 2 | CLAUDE CODE 21
+  29.5 s  still numbers.png · head: “”
+  29.5 s    numbers: 21 in all over 10 months and 2 projects. The largest cell is atlas in Mar 2026, with 19.
+  35.3 s  still sources.png · head: “”
+  35.3 s    build words on Sources: none
+  42.2 s  still settings-advanced.png · head: “”
+  42.2 s    advanced: CORTEX in total · read from outside the app Read from outside the CORTEX window: no budget applies here. The budgets below are for the app.
+  49.5 s  still pulse-wall.png · head: “”
+  49.6 s  console errors: none · load { 18.59 18.54 17.40 }
+# node scripts/first_look.mjs --empty (2026-12-13T18:05:12.309Z)
+   0.0 s  fresh invented home (no source) · load { 18.59 18.54 17.40 }
+   0.5 s  service: new record on 127.0.0.1:7892
+   1.5 s  front end: a production build
+   8.0 s  onboarding: No AI · Start → the Brain
+  14.3 s  still empty-first-start.png · head: “0 entries”
+  14.3 s  console errors: none · load { 16.56 18.10 17.27 }

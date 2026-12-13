@@ -3,6 +3,9 @@
 // overlay. Calm, Off and reduced motion: the text simply appears (no flicker in a calm picture). With `trigger` the
 // text scrambles only when the trigger changes (a new question); other changes of the text (a 2D/3D
 // toggle, a camera turn, numbers following a filter) simply swap it (D-061).
+// D-119: a long text decodes in at most ~0.3 s (the steps shrink with its length; the lens answer took
+// ~2 s and was caught mid-scramble in films), and a scramble cut short by anything other than a new text
+// (the motion setting changing under it) ends on the words, never on the noise.
 import { scrambleRunning } from '../lib/settle'
 import { uiClock } from '../lib/uiClock'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
@@ -21,6 +24,18 @@ function noise01(text: string, i: number, k: number): number {
   return (h >>> 0) / 4294967296
 }
 
+/** Longest decode of a text, ms (D-119): short texts keep the 18 ms steps of 09 §9.15, long ones
+ *  get shorter steps so the whole text stands within this time. */
+export const DECODE_MS = 300
+
+/** When each character of `text` settles, ms after the change (09 §9.15, capped by D-119). */
+export function settleTimes(text: string): number[] {
+  const n = Math.max(1, Array.from(text).length)
+  // the last character's step and jitter together stay within DECODE_MS
+  const k = Math.min(1, DECODE_MS / (n * 18 + 60))
+  return Array.from(text).map((_, i) => (i * 18 + noise01(text, i, 0) * 60) * k)
+}
+
 export function Scramble({
   text,
   motion = 'full',
@@ -34,7 +49,16 @@ export function Scramble({
   const prev = useRef(text)
   const prevTrigger = useRef(trigger)
   useEffect(() => {
-    if (text === prev.current) return undefined
+    if (text === prev.current) {
+      // the effect ran again for the same words (the motion setting changed): whatever was cut short
+      // stands as written at once, never as noise (D-119)
+      const t = window.setTimeout(() => {
+        setShown(text)
+      }, 0)
+      return () => {
+        window.clearTimeout(t)
+      }
+    }
     prev.current = text
     const same = trigger !== undefined && trigger === prevTrigger.current
     prevTrigger.current = trigger
@@ -49,7 +73,7 @@ export function Scramble({
         window.clearTimeout(t)
       }
     }
-    const settle = Array.from(text).map((_, i) => i * 18 + noise01(text, i, 0) * 60)
+    const settle = settleTimes(text)
     const t0 = uiClock.now()
     let raf = 0
     let lastFlip = -1

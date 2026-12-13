@@ -323,7 +323,11 @@ export function ActivitySources(): ReactElement {
   useEffect(() => {
     void useSources.getState().load()
   }, [])
-  const list = sourceOrder(sources)
+  // only what this version can read has a row: five greyed "NOT BUILT YET" rows were the first thing a
+  // buyer read on Sources (critic 7A round 2, finding 3); the rest is named once, quietly (D-119)
+  const all = sourceOrder(sources)
+  const list = all.filter((x) => x.available)
+  const coming = all.filter((x) => !x.available).map((x) => SOURCE_NAMES[x.source]?.name ?? x.source)
   const mailOn = sources.find((x) => x.source === 'email')?.enabled === true
   return (
     <div>
@@ -337,6 +341,11 @@ export function ActivitySources(): ReactElement {
         ))}
         {list.length === 0 ? null : <ImapRow mailOn={mailOn} />}
       </ul>
+      {coming.length === 0 ? null : (
+        <p className={l.note} data-coming="">
+          In a later version: {coming.join(', ')}.
+        </p>
+      )}
       {note === null ? null : (
         <p className={l.mono} role="status">
           {note}

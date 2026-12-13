@@ -31,6 +31,7 @@ import { SplitFlap } from '../design/SplitFlap'
 import { useViz } from '../canvas/vizStore'
 import { useStartFlow } from '../boot/flow'
 import { useOnboarding } from '../onboarding/store'
+import { useBirthHold } from '../canvas/birthHold'
 import { Lens, type Who } from './Lens'
 import { ContextMenu } from '../carry/CarryMenu'
 import { Activity, useActivity } from './Activity'
@@ -272,8 +273,16 @@ export function Canvas(): ReactElement {
   const birth = useViz((st) => st.birthCounts !== null)
   // after the onboarding the first imports run (08 §5.34)
   const living = useOnboarding((st) => st.living)
+  // the first start's brain is held until it is born from the record's points: the head says so
+  // instead of "21 entries" over an empty canvas (critic 7A round 2, finding 3; D-119)
+  // (with nothing coming in — no source brought in, no entry yet — nothing forms: the empty state shows)
+  const held = useBirthHold((st) => st.held)
   const q = query.trim()
   const first = load === 'idle' || (load === 'loading' && results.length === 0)
+  // a record with no entries shows no brain (the anatomy's structure alone read as a full brain with
+  // "0 entries"); it says what to do instead (D-119)
+  const emptyRecord = status !== null && total === 0 && !birth && !living
+  const forming = held && !emptyRecord
   const statusText = first
     ? q === ''
       ? 'Loading your record…'
@@ -378,7 +387,15 @@ export function Canvas(): ReactElement {
       <div className={s.canvasStatus} data-boot-scramble="520" data-label-block="">
         <span className={s.statusRow}>
           {/* the record count rolls as a split-flap when it changes (08 §3, 09 §9.15) */}
-          {birth ? <BirthCounts /> : !first && q === '' ? <HeadCount total={total} /> : statusText}
+          {birth ? (
+            <BirthCounts />
+          ) : forming && q === '' ? (
+            'Your brain is forming…'
+          ) : !first && q === '' ? (
+            <HeadCount total={total} />
+          ) : (
+            statusText
+          )}
           {q !== '' && !first ? (
             <button
               className={s.statusClear}
@@ -395,6 +412,20 @@ export function Canvas(): ReactElement {
         <i className={load === 'loading' || birth || living ? s.loadingLine : undefined} />
         {birth || living ? <span className={s.statusSub}>Living files are loading.</span> : null}
       </div>
+      {emptyRecord && page === 'brain' && q === '' ? (
+        <div className={s.emptyBrain} role="status" data-label-block="">
+          <p>Your record is empty. The brain grows from your first entry.</p>
+          <button
+            type="button"
+            onClick={() => {
+              useNav.getState().setPage('files')
+              useNav.getState().setFilesTab('sources')
+            }}
+          >
+            Add a source
+          </button>
+        </div>
+      ) : null}
       <Lens
         who={who}
         setWho={setWho}

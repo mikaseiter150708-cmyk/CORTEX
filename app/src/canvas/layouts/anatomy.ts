@@ -357,6 +357,10 @@ export interface AnatomyResult {
     kind: 'arm' | 'leg' | 'trunk'
     segs: { a: V3; b: V3; depth: number }[]
   }[]
+  /** per particle: the region (anchor `g`) whose label counts this original; 0xffffffff = none. The
+   *  crown is laid out from conversations, but a region's label counts its entries, as Numbers and the
+   *  lens do (D-119); the time window counts by this too */
+  entryGroup?: Uint32Array
   /** Flow paths (engine/sim/paths.ts, D-115): per particle (path + 1, arc length of its place; 0 = none)
    *  and the paths (PATH_N points each): the cord from its tip up into the brainstem, each nerve branch
    *  from its root on the cord out to every tip, along its bends */
@@ -375,8 +379,9 @@ function regionOf(c: Columns, i: number): string {
 function regionLabel(meta: VizMeta, key: string): string {
   const n = Number(key.replace(/^\D+/, ''))
   // `src` before `s`: both start with s
-  // crown groups are conversations; the source's branch below carries the plain source name
-  if (key.startsWith('src')) return `${sourceName(meta, n)} chats`
+  // crown groups are laid out from conversations; the source's branch below carries the plain source name
+  // (the label counts entries since D-119: "Claude Code · no project 2", not "Claude Code chats 2")
+  if (key.startsWith('src')) return `${sourceName(meta, n)} · no project`
   if (key.startsWith('s')) return meta.spaces[n]?.name ?? 'Space'
   if (key.startsWith('p')) return meta.projects[n]?.name ?? 'Project'
   // the snapshot names its folders since round 3 (before, no record carried one)
@@ -456,6 +461,16 @@ export function anatomy(
   let cx = 0
   let cy = 0
   let cz = 0
+  // the originals of each region, the number its label shows (the same count as Numbers, D-119)
+  const regionIndex = new Map(regionKeys.map((k, ri) => [k, ri]))
+  const entryGroup = new Uint32Array(n).fill(0xffffffff)
+  const entries = new Array<number>(regionKeys.length).fill(0)
+  for (const i of records) {
+    const ri = regionIndex.get(regionOf(c, i))
+    if (ri === undefined) continue
+    entryGroup[i] = ri
+    entries[ri] = (entries[ri] ?? 0) + 1
+  }
   regionKeys.forEach((key, ri) => {
     const members = (regions.get(key) ?? []).sort((a, b) => (c.t[a] ?? 0) - (c.t[b] ?? 0))
     const span = Math.max(members.length, Math.round((members.length / totalCrown) * loop.length))
@@ -492,7 +507,7 @@ export function anatomy(
       x: members.length > 0 ? mid[0] : rx / cnt,
       y: members.length > 0 ? mid[1] : ry / cnt,
       z: members.length > 0 ? mid[2] : rz / cnt,
-      count: members.length,
+      count: entries[ri] ?? 0,
       kind: 'region',
     })
   })
@@ -691,7 +706,9 @@ export function anatomy(
       x: across ? fork[0] - slot.dir[0] * 0.16 : fork[0] + (Math.sign(slot.dir[0]) || 1) * 0.42,
       y: across ? fork[1] - slot.dir[1] * 0.16 - 0.22 : fork[1],
       z: fork[2],
-      count: list.length,
+      // every original of the source, the newest on the cord too: "Claude Code 27" beside "27 originals
+      // from 1 source", not 17 (D-119)
+      count: bySource.get(s)?.length ?? list.length,
       kind: 'branch',
     })
   })
@@ -706,6 +723,7 @@ export function anatomy(
     anchors,
     crownCenter,
     branches,
+    entryGroup,
     flowP,
     paths: ((): Float32Array => {
       // the crown: its signals run around each hemisphere's centre on the cortex's own ellipsoid shell

@@ -290,11 +290,12 @@ export function Sidebar(): ReactElement {
       <RailSearch />
       <SearchField />
       <nav className={s.nav} aria-label="Main">
-        {NAV.map((n) => (
+        {/* only what is built has a row: a greyed "Timeline LATER" was the first thing a buyer read
+            (critic 7A round 2, finding 3; D-119) */}
+        {NAV.filter((n) => n.ready).map((n) => (
           <button
             key={n.label}
             className={s.navItem}
-            disabled={!n.ready}
             aria-current={
               n.page === page ||
               (n.page === 'lab' && (page === 'notebooks' || page === 'studio' || page === 'research'))
@@ -322,9 +323,7 @@ export function Sidebar(): ReactElement {
                                 ? `Pulse (${n.key}) · wall ⇧⌘P`
                                 : n.page === 'numbers'
                                   ? `Numbers (${n.key}) · the table builder`
-                                  : n.ready
-                                    ? `${n.label} (${n.key})`
-                                    : `${n.label} arrives in a later phase (${n.key})`
+                                  : `${n.label} (${n.key})`
             }
             onClick={() => {
               if (n.page !== undefined) setPage(n.page)
@@ -335,19 +334,15 @@ export function Sidebar(): ReactElement {
             {n.page === 'you' ? <NavCount of="lessons" /> : null}
             {n.page === 'review' ? <NavCount of="inbox" /> : null}
             {n.page === 'learn' ? <LearnCount /> : null}
-            {n.ready ? null : <span className={s.count}>later</span>}
           </button>
         ))}
       </nav>
       <div className={s.section}>
         <div className={s.sectionHead}>
           <span className="label">Folders</span>
-          <span className={`${s.count} ${s.caps}`} style={{ marginLeft: 0 }}>
-            Later
-          </span>
         </div>
         {/* folders exist (made, filed and merged by the service and Your AI, shown by the Brain's form
-            Folders); only this list of them is not built yet: say that, and lead to where they are */}
+            Folders); the sidebar leads to where they are, without a "later" badge (D-119) */}
         <button
           type="button"
           className={s.empty}
@@ -357,7 +352,7 @@ export function Sidebar(): ReactElement {
             useViz.getState().setForm('folders')
           }}
         >
-          Your folders show in the Brain as Folders (7). This list comes later.
+          See your folders in the Brain (Folders view, 7)
         </button>
       </div>
       <div className={s.grow} />

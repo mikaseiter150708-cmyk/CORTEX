@@ -112,6 +112,9 @@ describe('memory view', () => {
     expect(v.limit).toBeNull()
     expect(v.over).toBe(0)
     expect(verdict(v)).toMatch(/outside the CORTEX window/)
+    // and no budget row is "now": "NOW · 118 MB" stood against the 45 MB window-closed line (critic 7A
+    // round 2, finding 4; D-120)
+    expect(v.budgets.some((b) => b.current)).toBe(false)
   })
 
   it('reads the short form too: budgets by state, `external`, extra fields ignored', () => {
