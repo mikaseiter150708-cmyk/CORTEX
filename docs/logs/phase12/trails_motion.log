@@ -1,0 +1,14 @@
+# Motion, measured as in STIL_ANALYSE.md (scale 360 px wide, tblend difference, signalstats YAVG; still = YAVG < 0.15),
+# whole frame and inside the app band (the window's place in the 9:16 frame). node promo/bandmotion.mjs (2026-12-13 16:58:53, load { 7.37 7.17 6.04 })
+# aim: every film beats test 3's band motion (2.141). Files with and without music share one video stream.
+test3_9x16_ohne_musik.mp4          whole 0.706 (5.4 % still)   band 2.141 (0.0 % still)   863 frames
+ref6.mp4                           whole 1.677 (11.3 % still)   441 frames
+ref9.mp4                           whole 0.867 (29.8 % still)   band 2.615 (19.8 % still)   949 frames
+01_my-ai-forgets-everything_9x16_ohne_musik.mp4 whole 0.874 (0.7 % still)   band 2.635 (0.0 % still)   863 frames
+02_where-did-that-idea-come-from_9x16_ohne_musik.mp4 whole 0.977 (1.7 % still)   band 2.943 (0.0 % still)   863 frames
+03_my-brain-but-searchable_9x16_ohne_musik.mp4 whole 0.722 (2.6 % still)   band 2.178 (0.0 % still)   767 frames
+04_it-remembers-so-i-dont-have-to_9x16_ohne_musik.mp4 whole 0.801 (2.2 % still)   band 2.418 (0.0 % still)   767 frames
+05_i-only-correct-it-once_9x16_ohne_musik.mp4 whole 0.848 (0.1 % still)   band 2.558 (0.0 % still)   863 frames
+06_every-chat-i-ever-had_reply_9x16_ohne_musik.mp4 whole 0.902 (0.9 % still)   band 2.720 (0.0 % still)   863 frames
+01_my-ai-forgets-everything_landscape_ohne_musik.mp4 whole 2.545 (0.0 % still)   band 2.643 (0.0 % still)   863 frames
+02_where-did-that-idea-come-from_landscape_ohne_musik.mp4 whole 2.843 (0.0 % still)   band 2.952 (0.0 % still)   863 frames

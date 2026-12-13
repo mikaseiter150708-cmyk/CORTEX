@@ -1,0 +1,18 @@
+# Frame time, 100k points, engine lab (#engine&n=100000&flow=…&flowMode=…&trails=…), headless Chrome 1440x900 at 2x,
+# k=120 engine frames back to back, GPU-synced (a 1-px readback), at rest and in a morph. 60 fps = 16.7 ms.
+# The lab's synthetic forms have no flow paths, so the flow uses its old directions there (the cost is the same).
+# node scripts/flow_bench.mjs <dev server> 100000 120   (2026-12-13 17:01:44, load before: { 5.23 6.20 5.84 })
+n 100000  flow off    trails off mode 0  rest 2.46 ms/frame  morph 2.38 ms/frame  (60 fps = 16.7 ms)  load 5.05
+n 100000  flow gentle trails off mode 0  rest 2.42 ms/frame  morph 2.34 ms/frame  (60 fps = 16.7 ms)  load 4.80
+n 100000  flow gentle trails off mode 1  rest 2.43 ms/frame  morph 2.38 ms/frame  (60 fps = 16.7 ms)  load 4.80
+n 100000  flow gentle trails off mode 2  rest 2.49 ms/frame  morph 2.40 ms/frame  (60 fps = 16.7 ms)  load 5.14
+n 100000  flow gentle trails off mode 3  rest 2.45 ms/frame  morph 2.37 ms/frame  (60 fps = 16.7 ms)  load 4.97
+n 100000  flow strong trails off mode 0  rest 2.41 ms/frame  morph 2.44 ms/frame  (60 fps = 16.7 ms)  load 4.89
+n 100000  flow strong trails off mode 1  rest 2.44 ms/frame  morph 2.39 ms/frame  (60 fps = 16.7 ms)  load 4.89
+n 100000  flow strong trails off mode 2  rest 2.41 ms/frame  morph 2.36 ms/frame  (60 fps = 16.7 ms)  load 4.58
+n 100000  flow strong trails off mode 3  rest 2.41 ms/frame  morph 2.35 ms/frame  (60 fps = 16.7 ms)  load 4.29
+n 100000  flow strong trails on  mode 0  rest 2.67 ms/frame  morph 2.65 ms/frame  (60 fps = 16.7 ms)  load 4.27
+n 100000  flow strong trails on  mode 1  rest 2.70 ms/frame  morph 2.73 ms/frame  (60 fps = 16.7 ms)  load 4.27
+n 100000  flow strong trails on  mode 2  rest 2.69 ms/frame  morph 2.72 ms/frame  (60 fps = 16.7 ms)  load 4.01
+n 100000  flow strong trails on  mode 3  rest 2.69 ms/frame  morph 2.68 ms/frame  (60 fps = 16.7 ms)  load 3.85
+# load after: { 3.85 5.69 5.68 }

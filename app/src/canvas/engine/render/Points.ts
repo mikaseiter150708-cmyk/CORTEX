@@ -70,6 +70,13 @@ uniform vec2 uSectionOn;
 uniform float uExplode;
 uniform int uHoverRegion;
 uniform float uZoomGain;               // start distance / distance, 1–3: the fine level's nodes grow near
+// Trails (VIEW → MOTION → Trails, D-116): 0 every point; 1 all but the flow's tracers (they go to the
+// trail target); 2 only the tracers, each a streak over its way since the last frame (uTrailDt), its
+// light spread so a slow or still tracer does not pile up (uTrailFloor = 1 − the trail's decay)
+uniform int uTracer;
+uniform float uFlowShare;
+uniform float uTrailDt;
+uniform float uTrailFloor;
 #ifdef SPRITE_POINT
 // One point per sprite: its square holds the sprite's whole ellipse (half side = radius × stretch), and
 // the fragment shader finds the disc coordinate from gl_PointCoord and the axis — the same pixels and
@@ -105,10 +112,18 @@ void main() {
   vec2 aCorner = CORNERS[gl_VertexID - pid * 3];
 #endif
   ivec2 c = ivec2(pid & 1023, pid >> 10);
-  vec4 pos = texelFetch(uPos, c, 0);
-  vec4 vel = texelFetch(uVel, c, 0);
   uvec4 m = texelFetch(uMeta, c, 0);
   uint flags = m.y >> 16;
+#ifndef PICK
+  if (uTracer != 0) {
+    // the same test as the simulation's: a tracer travels with the flow (Sim.ts); first, so a point
+    // of the other pass costs two reads
+    bool tracer = texelFetch(uTB, c, 0).w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < uFlowShare;
+    if (tracer != (uTracer == 2)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  }
+#endif
+  vec4 pos = texelFetch(uPos, c, 0);
+  vec4 vel = texelFetch(uVel, c, 0);
   vec2 sd = unpackHalf2x16(m.z);       // x = size multiplier, y = morph delay
   float alpha = pos.w;                 // current alpha, written by the simulation
   float tday = uintBitsToFloat(m.w);
@@ -182,6 +197,17 @@ void main() {
   // streaks at most 3× long: longer ones smeared the flight into haze (critic round 3)
   float stretch = 1.0 + min(uStretch * speedPx / 8.0, 2.0);
   vec2 dir = speedPx > 0.01 ? sv / speedPx : vec2(1.0, 0.0);
+  // a tracer in the trail pass: its way since the last frame on screen (device px)
+  vec2 trailSv = vec2(0.0);
+  if (uTracer == 2) {
+    vec4 cp = uViewProj * vec4(wpos - vel.xyz * uTrailDt, 1.0);
+    trailSv = (clip.xy / clip.w - cp.xy / max(cp.w, 1e-4)) * 0.5 * uViewport;
+    float l = length(trailSv);
+    // a jump (a restart of the comet, a cut of the camera) is not a way travelled
+    if (l > 120.0 * uDpr) trailSv = vec2(0.0);
+    dir = l > 0.01 ? trailSv / l : vec2(1.0, 0.0);
+    stretch = 1.0;
+  }
 
   // size (09 §1.9): base × attribute × perspective; below 1.2 px fade instead of shrinking
   float persp = clamp(uFocal / max(clip.w, 1e-4), 0.5, 3.0);
@@ -229,6 +255,15 @@ void main() {
   vOid = m.x;
 #endif
   sizePx *= uDpr * 0.5;               // sizes are diameters (09 §1.9); the quad spans ±half
+  float trailW = 1.0;
+  if (uTracer == 2) {
+    // the streak spans the way from the last frame's place to this one: centred half way back, as long
+    // as the way plus the sprite; each pixel it passes gets about one sprite's light in all
+    float way = length(trailSv);
+    stretch = 1.0 + way / (2.0 * sizePx);
+    clip.xy -= trailSv / uViewport * clip.w;
+    trailW = max(way / (2.0 * sizePx + way), uTrailFloor);
+  }
 
 #ifdef SPRITE_POINT
   gl_Position = clip;
@@ -308,7 +343,8 @@ void main() {
   }
 #endif
   layerA *= anatA;
-  vColor = vec4(col * bright, a0 * alpha * fade * dim * occ * layerA * winA) / sqrt(stretch);
+  vColor = vec4(col * bright, a0 * alpha * fade * dim * occ * layerA * winA);
+  vColor *= uTracer == 2 ? trailW : 1.0 / sqrt(stretch);
 #ifndef PICK
   // a sprite that adds exactly nothing (its layer is faded out: the structure nodes in every form but
   // Anatomy) is not handed to the rasteriser at all
@@ -395,6 +431,14 @@ export interface PointUniforms {
   ink?: number
   /** anatomy polish (16 §2.4–2.5); absent = off */
   anat?: AnatUniforms
+  /** Trails (D-116): 0 every point (default), 1 all but the tracers, 2 only the tracers as streaks */
+  tracer?: number
+  /** the flow's tracer share (Sim uFlowShare), for the tracer test */
+  flowShare?: number
+  /** trail pass: seconds of simulation since the last frame (streak length) */
+  trailDt?: number
+  /** trail pass: 1 − the trail's decay this frame (the least light a still tracer leaves) */
+  trailFloor?: number
 }
 
 /** The anatomy polish's uniforms (Engine.anatomy). */
@@ -505,7 +549,9 @@ export class Points {
     u: PointUniforms,
   ): void {
     const gl = this.gl
-    this.asPoints = spriteBound(u) <= this.maxPoint
+    // the trail pass draws streaks as long as a frame's way: triangles hold them tight (a point's
+    // square would be as wide as it is long)
+    this.asPoints = (u.tracer ?? 0) !== 2 && spriteBound(u) <= this.maxPoint
     const p = this.asPoints ? this.point : this.tri
     gl.useProgram(p.prog)
     bindTex(gl, 0, tex.pos, p.u['uPos'])
@@ -546,6 +592,10 @@ export class Points {
     gl.uniform1i(p.u['uSelected'] ?? null, u.selected)
     gl.uniform2fv(p.u['uSelPop'] ?? null, u.selPop)
     gl.uniform2f(p.u['uInk'] ?? null, u.ink ?? 0, u.focal)
+    gl.uniform1i(p.u['uTracer'] ?? null, u.tracer ?? 0)
+    gl.uniform1f(p.u['uFlowShare'] ?? null, u.flowShare ?? 0)
+    gl.uniform1f(p.u['uTrailDt'] ?? null, u.trailDt ?? 0)
+    gl.uniform1f(p.u['uTrailFloor'] ?? null, u.trailFloor ?? 1)
     setAnat(gl, p, tex.aux ?? null, 8, u.anat)
     gl.enable(gl.BLEND)
     if ((u.ink ?? 0) > 0.5) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)

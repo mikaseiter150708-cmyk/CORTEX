@@ -1,0 +1,14 @@
+check 01_my-ai-forgets-everything_9x16_ohne_musik.mp4: PASS
+  ok   video stream: h264 1080x1920 @ 60.00 fps
+  ok   frame rate 60: 60.000 fps
+  ok   length: 14.40 s (allowed 12–15 s)
+  ok   no black frames: none
+  ok   no duplicate frames: 864 frames, each differs from the one before (smallest mean difference 0.143)
+  ok   no sound (for a sound added in the app): no audio stream
+  ok   text in safe zones (tiktok): 3 cards inside top 14.000000000000002 %, bottom 20 %, sides 6 %
+  ok   text in safe zones (reels): 3 cards inside top 14.000000000000002 %, bottom 20 %, sides 6 %
+  ok   type 1.5 %–1.8 % of height: 1.6 %, 1.6 %
+  ok   a cut every 0.6–1 s: 24 shots, 0.60–0.60 s
+  ok   cuts and cards on the beat ±1 frame: 29 cut/card frames on the 150 BPM grid (eighth notes)
+  ok   detected cuts on the beat ±1 frame: 1 hard cuts detected, all on a beat
+  ok   glitch ≤ 4 frames: none

@@ -11,6 +11,10 @@
 //   shots: [{ beats, cmd: 'form clock' | [cmds], lead }]  one view each, back to back on the eighth grid;
 //          a command "+0.9 <cmd>" runs 0.9 s after the switch
 //   mark:  { beat, beats }  the wordmark "cortex", large, once (the quote steps aside meanwhile)
+//   comments: { beats, step, items: [{ name, text }] }  format B ("reply to the haters", ref7): the
+//          film opens with white comment cards over the window, one more every `step` beats, for
+//          `beats` beats; then the quote. Invented, generic comments with initials only (no real
+//          user's name or picture).
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -158,13 +162,25 @@ export function wqTimeline(s, fps = 60) {
   if (beat !== grid.bars * 4) throw new Error(`the shots fill ${beat} beats, the track has ${grid.bars * 4}`)
   const cards = []
   const quote = { style: 'quote', text: s.quote }
+  // format B: the comment cards first, one more on each `step` beats; the quote starts after them
+  let q0 = 0
+  if (s.comments) {
+    const items = s.comments.items ?? []
+    const step = s.comments.step ?? 1
+    for (let k = 0; k < items.length; k++) {
+      const from = fr(k * step)
+      const to = k + 1 < items.length ? fr((k + 1) * step) : fr(s.comments.beats)
+      if (to > from) cards.push({ style: 'comments', text: items.slice(0, k + 1).map((c) => c.text).join(' / '), items: items.slice(0, k + 1), from, to })
+    }
+    q0 = fr(s.comments.beats)
+  }
   if (s.mark) {
     const mf = fr(s.mark.beat)
     const mt = fr(s.mark.beat + s.mark.beats)
-    if (mf > 0) cards.push({ ...quote, from: 0, to: mf })
+    if (mf > q0) cards.push({ ...quote, from: q0, to: mf })
     cards.push({ style: 'mark', text: 'cortex', from: mf, to: mt })
     if (mt < total) cards.push({ ...quote, from: mt, to: total })
-  } else cards.push({ ...quote, from: 0, to: total })
+  } else cards.push({ ...quote, from: q0, to: total })
   const beatFrames = []
   for (let k = 0; k <= grid.bars * 8; k++) beatFrames.push(fr(k / 2))
   return { fps, total, bpm: s.music.bpm, spb, grid, shots, cuts: shots.slice(1).map((x) => x.from), cards, events, speed, seconds: Math.ceil(at + 1), takeFrames: Math.ceil(((at + 1) * fps) / speed), beatFrames }
@@ -189,6 +205,11 @@ html,body{margin:0;width:${W}px;height:${H}px;background:transparent;overflow:hi
 .mark{font-weight:400;letter-spacing:-0.03em;text-shadow:0 0 18px rgba(0,0,0,.35)}
 .mark b{font-weight:700}
 .mark span{display:inline-block}
+.comments{white-space:normal;color:#161823;text-shadow:none}
+.comments .c{display:flex;align-items:center;gap:.55em;background:#fff;border-radius:.62em;padding:.55em .8em .6em .6em;margin:.42em 0;box-shadow:0 .2em .9em rgba(0,0,0,.35);transform-origin:left center}
+.comments .av{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:#c9ccd3;color:#fff;font-weight:700;font-size:.9em;display:flex;align-items:center;justify-content:center}
+.comments .h{font-size:.62em;color:#8a8b91;font-weight:500;line-height:1.25}
+.comments .t{font-size:1em;font-weight:600;line-height:1.2;color:#161823}
 </style></head><body><div id="t"></div>
 <script>
 // one state: { cls, html, px, cx, cy } → the text centred on (cx, cy); returns its tight box
@@ -221,6 +242,20 @@ function markHtml(k) {
       return l.b ? `<b>${span}</b>` : span
     })
     .join('')
+}
+
+/** The comment cards of format B (TikTok's white "reply to a comment" cards): an initial in a grey
+ *  circle, "Reply to X's comment" small and grey, the comment in black. The newest card pops in over
+ *  six frames (k = frames since it came). */
+function commentsHtml(items, k, width) {
+  return `<div style="width:${width}px">${items
+    .map((c, i) => {
+      const fresh = i === items.length - 1 ? Math.min(1, k / 6) : 1
+      const sc = 0.86 + 0.14 * (1 - (1 - fresh) ** 3)
+      const initial = esc(String(c.name ?? '?').trim().charAt(0).toUpperCase())
+      return `<div class="c" style="opacity:${fresh.toFixed(2)};transform:scale(${sc.toFixed(3)})"><div class="av">${initial}</div><div><div class="h">Reply to ${esc(c.name)}’s comment</div><div class="t">${esc(c.text)}</div></div></div>`
+    })
+    .join('')}</div>`
 }
 
 /**
@@ -261,12 +296,17 @@ export async function wqOverlay({ format, tl, win, dir }) {
       let st = { html: '' }
       if (ci >= 0) {
         const c = tl.cards[ci]
-        st = c.style === 'mark' ? { cls: 'mark', html: markHtml(f - c.from), px: mpx, cx, cy } : { cls: 'quote', html: `“${esc(c.text)}”`, px: qpx, cx, cy }
+        st =
+          c.style === 'mark'
+            ? { cls: 'mark', html: markHtml(f - c.from), px: mpx, cx, cy }
+            : c.style === 'comments'
+              ? { cls: 'comments', html: commentsHtml(c.items, f - c.from, Math.round(box.w * (format === 'wide' ? 0.42 : 0.74))), px: Math.round(qpx * 0.95), cx, cy }
+              : { cls: 'quote', html: `“${esc(c.text)}”`, px: qpx, cx, cy }
       }
       const s = await stateFile(st)
       if (ci >= 0) {
         const c = tl.cards[ci]
-        if (held[ci] === null && (c.style !== 'mark' || f - c.from >= REVEAL)) held[ci] = { box: s.box, px: st.px }
+        if (held[ci] === null && (c.style !== 'mark' || f - c.from >= REVEAL) && (c.style !== 'comments' || f - c.from >= 6)) held[ci] = { box: s.box, px: st.px }
       }
       const link = join(dir, `o-${String(f).padStart(5, '0')}.png`)
       if (!existsSync(link)) symlinkSync(s.file, link)

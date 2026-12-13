@@ -359,6 +359,35 @@ describe('honest words', () => {
   })
 })
 
+// series 1 (phase 12 trails): six films in the window + quote frame, each 12–15 s, cut every 0.6–1.0 s,
+// one with the comment cards of format B (invented comments, initials only)
+describe('series 1', () => {
+  const names = ['s1-forgets', 's2-idea', 's3-searchable', 's4-remembers', 's5-once', 's6-haters']
+  it('every film is 12–15 s, cuts on the grid every 0.6–1.0 s, and shows the wordmark once', () => {
+    for (const n of names) {
+      const tl = wqTimeline(loadScript(scriptPath(n)))
+      expect(tl.total / 60).toBeGreaterThanOrEqual(12)
+      expect(tl.total / 60).toBeLessThanOrEqual(15)
+      for (const sh of tl.shots) {
+        expect((sh.to - sh.from) / 60).toBeGreaterThanOrEqual(0.6 - 1e-9)
+        expect((sh.to - sh.from) / 60).toBeLessThanOrEqual(1.0 + 1e-9)
+      }
+      expect(tl.cards.filter((c) => c.style === 'mark').length).toBe(1)
+    }
+  })
+  it('the reply film opens with two or three comment cards, initials only, then the quote', () => {
+    const s = loadScript(scriptPath('s6-haters'))
+    const tl = wqTimeline(s)
+    const cards = tl.cards.filter((c) => c.style === 'comments')
+    expect(cards[0].from).toBe(0)
+    expect(cards.at(-1).items.length).toBeGreaterThanOrEqual(2)
+    expect(cards.at(-1).items.length).toBeLessThanOrEqual(3)
+    for (const c of cards.at(-1).items) expect(c.name).toMatch(/^[A-Z]\.$/)
+    const q = tl.cards.find((c) => c.style === 'quote')
+    expect(q.from).toBe(cards.at(-1).to)
+  })
+})
+
 // spec 18 test 3: the recorder refuses a service that is not on the demo record (a stand-in page and
 // status, never the real record)
 describe('demo record only', () => {

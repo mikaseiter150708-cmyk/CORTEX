@@ -13,6 +13,7 @@ import {
   type Tex,
 } from '../gl'
 import { NOISE_GLSL } from './noise'
+import { PATH_GLSL, PATH_N } from './paths'
 
 export const TEX_W = 1024
 export const MAX_PARTICLES = 1024 * 256
@@ -55,10 +56,13 @@ uniform float uFlowSpeed;       // world units per second along the flow
 uniform float uFlowShare;       // the share of points that travel (the rest hold the form)
 uniform int uFlowMode;          // 0 currents (curl), 1 around the centre, 2 along x, 3 anatomy, 4 up y
 uniform vec3 uFlowCenter;       // the form's centre (its home view's target)
+uniform highp sampler2D uFlowP; // per particle: x = flow path + 1 (0 = none), y = arc length of its place
+uniform highp sampler2D uPaths; // the form's flow paths (paths.ts), PATH_N texels per row
+uniform int uPathsOn;           // 1 while the form has paths
 layout(location = 0) out vec4 oPos;
 layout(location = 1) out vec4 oVel;
 ${NOISE_GLSL}
-
+${PATH_GLSL}
 const float PI = 3.14159265;
 
 vec3 anchorOf(vec4 tA, vec4 tB, uint oid, float delay, out float tau, out float aOut) {
@@ -127,6 +131,81 @@ void main() {
   float a;
   vec3 anchor = anchorOf(tA, tB, m.x, delay, tau, a);
   uint flags = m.y >> 16;
+  // Flow: a few signals travel on the form, each on its own phase and pace; the rest hold it
+  float flowFade = 1.0;
+  int ride = 0;
+  vec3 rideVel = vec3(0.0);
+  if (uFlowAmt > 0.0 && tB.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < uFlowShare) {
+    // a tracer (a few percent of the points): a signal that travels ON its form — along its path (the
+    // cord up into the brainstem, each nerve out to a tip, the cortex's contour, a band along time, a
+    // column upwards), around its group's centre (a sphere, a cluster, a shell) or around the ring —
+    // lit like a comet, and starts again where its way began. Every other point holds the form (D-115).
+    vec2 fp = uPathsOn == 1 ? texelFetch(uFlowP, c, 0).xy : vec2(0.0);
+    int mode = fp.x > 0.5 ? 10 : fp.x < -0.5 ? 11 : uFlowMode;
+    // without paths (the engine lab) the old directions; a form that has none holds still
+    bool travels = mode >= 10 || mode == 1 || (uPathsOn == 0 && (mode == 2 || mode == 4 || (mode == 3 && (flags & 64u) != 0u)));
+    if (travels) {
+      float W = uFlowLen;
+      float L = 0.0;
+      int p = int(abs(fp.x) + 0.5) - 1;
+      float pace = 0.85 + 0.3 * hash01(m.x ^ 0x51edu);
+      float spd = pace * uFlowSpeed;
+      vec3 ctr, ax, scl, od;
+      float orr = 1.0;
+      if (mode == 10) {
+        L = texelFetch(uPaths, ivec2(PATH_N - 1, p), 0).w;
+        W = min(uFlowLen, L);
+      } else if (mode == 11) {
+        ctr = texelFetch(uPaths, ivec2(0, p), 0).xyz;
+        ax = texelFetch(uPaths, ivec2(1, p), 0).xyz;
+        scl = max(texelFetch(uPaths, ivec2(2, p), 0).xyz, vec3(1e-3));
+        od = (anchor - ctr) / scl;
+        orr = max(length((od - ax * dot(od, ax)) * scl), 0.05);
+        // a small group turns calmly: at most a quarter turn per comet, at most 1 rad/s at the same pace
+        W = min(uFlowLen, 1.6 * orr);
+        spd *= min(1.0, 2.0 * orr / max(uFlowLen, 1e-3));
+      }
+      float rate = spd / max(W, 1e-3);
+      float ph = hash01(m.x ^ 0x2c1bu);
+      float life = fract(ph + uTime * rate);
+      float before = fract(ph + (uTime - uH) * rate);
+      vec3 dir;
+      if (mode == 10) {
+        // a window of the path that holds the point's place; the point moves by the path's displacement
+        float w0 = clamp(fp.y - 0.5 * W, 0.0, max(0.0, L - W));
+        vec3 d0;
+        vec3 base = pathAt(p, fp.y, d0);
+        anchor += pathAt(p, w0 + life * W, dir) - base;
+      } else if (mode == 11) {
+        // around its group's centre, about the group's axis, on its own ellipsoid shell (the group's
+        // extent: a sphere, a cluster, the cortex), so it never leaves the form's silhouette
+        vec3 d = od;
+        float th = (life - 0.5) * W / orr;
+        vec2 sector = texelFetch(uPaths, ivec2(3, p), 0).xy;
+        if (sector.y > 0.0) {
+          // a ring's sector (Wheel, Chord, Clock): the signal stays inside its own group's arc
+          float rel = atan(d.y, d.x) - sector.x;
+          rel -= 6.2831853 * floor((rel + 3.14159265) / 6.2831853);
+          float wa = min(W / orr, 2.0 * sector.y);
+          float st = clamp(rel - 0.5 * wa, -sector.y, sector.y - wa);
+          th = st + life * wa - rel;
+        }
+        float cs = cos(th), sn = sin(th);
+        vec3 rot = d * cs + cross(ax, d) * sn + ax * dot(ax, d) * (1.0 - cs);
+        anchor = ctr + rot * scl;
+        dir = normalize(cross(ax, rot) * scl + vec3(1e-6, 0.0, 0.0));
+      } else {
+        dir = flowDir(anchor, flags);
+        anchor = flowMove(anchor, dir, (life - 0.5) * W);
+      }
+      // thin and bright: the signal is lit up to 2.2× while it runs, and fades in and out at its ends
+      flowFade = mix(1.0, smoothstep(0.0, 0.08, life) * (1.0 - smoothstep(0.75, 1.0, life)) * 2.2, uFlowAmt);
+      ride = a >= 0.999 ? (life < before ? 2 : 1) : 0;
+      rideVel = dir * spd;
+    }
+  }
+
+  // the sway and the breathing act on the moved anchor, so a signal follows its branch as it swings
   if ((flags & 64u) != 0u) {
     // cord and nerve branches swing about the brain stem like a tentacle (09 §5.1.5): amplitude grows
     // from 2.5° at the top to 6° at the tip, a phase lag of 0.35 per segment sends a wave down
@@ -143,27 +222,16 @@ void main() {
     anchor = uBreathCenter + (anchor - uBreathCenter) * uBreath;
   }
 
-  // Flow: the anchor slides along the form's own direction for a short way (uFlowLen), then the point
-  // fades out and starts again where it began, each on its own phase and pace — the picture streams,
-  // and no point ever leaves its place by more than half the length, so the form stays readable
-  float flowFade = 1.0;
-  if (uFlowAmt > 0.0 && tB.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < uFlowShare) {
-    // a tracer: it travels uFlowLen along its form, lit like a comet, then starts again where it began;
-    // the other points hold the form, so it stays readable while streams run through it
-    float pace = 0.7 + 0.6 * hash01(m.x ^ 0x51edu);
-    float rate = pace * uFlowSpeed / max(uFlowLen, 1e-3);
-    float ph = hash01(m.x ^ 0x2c1bu);
-    float life = fract(ph + uTime * rate);
-    float before = fract(ph + (uTime - uH) * rate);
-    vec3 dir = flowDir(anchor, flags);
-    anchor = flowMove(anchor, dir, (life - 0.5) * uFlowLen);
-    flowFade = mix(1.0, smoothstep(0.0, 0.1, life) * (1.0 - smoothstep(0.6, 1.0, life)) * 2.0, uFlowAmt);
-    // the new start: on a settled form the point is placed there at once with the flow's speed (no
-    // flight back through the picture); in a morph the spring carries it
-    if (life < before && a >= 0.999) {
-      pos.xyz = anchor;
-      vel.xyz = dir * uFlowSpeed * pace;
-    }
+
+  // the new start: on a settled form the signal is placed there at once with the flow's speed (no
+  // flight back through the picture); else it rides its anchor closely (on the spring alone it lagged
+  // a third of a second behind and cut every bend of a branch); in a morph the spring carries it
+  if (ride == 2) {
+    pos.xyz = anchor;
+    vel.xyz = rideVel;
+  } else if (ride == 1) {
+    pos.xyz = mix(pos.xyz, anchor, 0.6);
+    vel.xyz = mix(vel.xyz, rideVel, 0.6);
   }
 
   vec3 f = -uK * uSpringScale * (pos.xyz - anchor) - uC * sqrt(uSpringScale) * vel.xyz;
@@ -241,6 +309,8 @@ export interface SimUniforms {
   flowCenter?: [number, number, number]
   /** share of the points that travel (0–1) */
   flowShare?: number
+  /** WebGPU and CPU reference: the form's flow paths apply (the WebGL2 path keeps this on the Sim) */
+  pathsOn?: boolean
 }
 
 const ZERO4 = new Float32Array(4)
@@ -253,6 +323,15 @@ export class Sim {
   targetA: Tex
   targetB: Tex
   meta: Tex
+  /** per particle: flow path + 1 and arc length (paths.ts); made on the first form with paths */
+  flowP: Tex | null = null
+  /** the form's flow paths, PATH_N texels per row */
+  paths: Tex | null = null
+  /** whether the current form has paths (the shader reads them only then) */
+  pathsOn = false
+  private tailP = new Float32Array(TEX_W * 2)
+  /** 1 × 1 stand-in bound while the form has no paths (never read then) */
+  private noPaths: Tex
   private fbs: [WebGLFramebuffer, WebGLFramebuffer]
   private prog: Program
   private cur = 0
@@ -272,6 +351,7 @@ export class Sim {
     this.meta = texture(gl, TEX_W, this.rows, 'rgba32ui')
     this.fbs = [framebuffer(gl, [this.pos[0], this.vel[0]]), framebuffer(gl, [this.pos[1], this.vel[1]])]
     this.prog = program(gl, FULLSCREEN_VS, SIM_FS, 'sim')
+    this.noPaths = texture(gl, 1, 1, 'rgba32f')
     this.vao = gl.createVertexArray()
   }
 
@@ -288,10 +368,10 @@ export class Sim {
 
   /** GPU bytes of the particle state (spec 20: counted, see `Engine.memory`). */
   bytes(): number {
-    return [...this.pos, ...this.vel, this.targetA, this.targetB, this.meta].reduce(
-      (a, t) => a + texBytes(t),
-      0,
-    )
+    const own = [...this.pos, ...this.vel, this.targetA, this.targetB, this.meta]
+    if (this.flowP !== null) own.push(this.flowP)
+    if (this.paths !== null) own.push(this.paths)
+    return own.reduce((a, t) => a + texBytes(t), 0)
   }
 
   /** Write initial state (positions and velocities, 4 floats per particle); `vel` null = at rest. */
@@ -317,10 +397,41 @@ export class Sim {
     uploadTexels(this.gl, this.meta, data, data.length / 4, 4, this.tailU)
   }
 
+  /** The form's flow paths (paths.ts): per particle (path + 1, arc length), and the paths themselves;
+   *  null = the form has none (the shader skips them). The textures are made on the first use. */
+  writePaths(flowP: Float32Array | null, paths: Float32Array | null): void {
+    const gl = this.gl
+    if (flowP === null || paths === null || paths.length < PATH_N * 4) {
+      this.pathsOn = false
+      return
+    }
+    this.flowP ??= texture(gl, TEX_W, this.rows, 'rg32f')
+    const all = new Float32Array(TEX_W * this.rows * 2)
+    all.set(flowP.subarray(0, Math.min(flowP.length, all.length)))
+    uploadTexels(gl, this.flowP, all, TEX_W * this.rows, 2, this.tailP)
+    const rows = Math.floor(paths.length / (PATH_N * 4))
+    if (this.paths === null || this.paths.h < rows) {
+      if (this.paths !== null) gl.deleteTexture(this.paths.tex)
+      this.paths = texture(gl, PATH_N, rows, 'rgba32f')
+    }
+    uploadTexels(
+      gl,
+      this.paths,
+      paths.subarray(0, rows * PATH_N * 4),
+      rows * PATH_N,
+      4,
+      new Float32Array(PATH_N * 4),
+    )
+    this.pathsOn = true
+  }
+
   /** Delete everything this object made (the engine is disposed). */
   dispose(): void {
     const gl = this.gl
     for (const t of [...this.pos, ...this.vel, this.targetA, this.targetB, this.meta]) gl.deleteTexture(t.tex)
+    if (this.flowP !== null) gl.deleteTexture(this.flowP.tex)
+    if (this.paths !== null) gl.deleteTexture(this.paths.tex)
+    gl.deleteTexture(this.noPaths.tex)
     for (const f of this.fbs) gl.deleteFramebuffer(f)
     gl.deleteProgram(this.prog.prog)
     gl.deleteVertexArray(this.vao)
@@ -364,6 +475,14 @@ export class Sim {
     bindTex(gl, 2, this.targetA, p.u['uTA'])
     bindTex(gl, 3, this.targetB, p.u['uTB'])
     bindTex(gl, 4, this.meta, p.u['uMeta'])
+    const pathsOn = this.pathsOn && this.flowP !== null && this.paths !== null
+    gl.activeTexture(gl.TEXTURE5)
+    gl.bindTexture(gl.TEXTURE_2D, (pathsOn ? this.flowP : null)?.tex ?? this.noPaths.tex)
+    gl.uniform1i(p.u['uFlowP'] ?? null, 5)
+    gl.activeTexture(gl.TEXTURE6)
+    gl.bindTexture(gl.TEXTURE_2D, (pathsOn ? this.paths : null)?.tex ?? this.noPaths.tex)
+    gl.uniform1i(p.u['uPaths'] ?? null, 6)
+    gl.uniform1i(p.u['uPathsOn'] ?? null, pathsOn ? 1 : 0)
     gl.uniform1f(p.u['uH'] ?? null, h)
     gl.uniform1f(p.u['uTime'] ?? null, u.time)
     gl.uniform1f(p.u['uMorphT0'] ?? null, u.morphT0)

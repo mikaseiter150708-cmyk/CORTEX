@@ -3208,3 +3208,15 @@ Decision:
   where the brain was born whole (`dod_window.log` step 6, `first_run_growing_brain.log`), and the
   scripts write it so from now on.
 Principles: fail closed at build time; honest logs. Reversible: yes.
+
+## D-115 · 2026-12-13 · Flow stays on the form: few signals, on the form's own ways
+- **Why:** the owner on test 3: "the movement is strange, not logical. The model gets completely flooded. It should stay in the model." D-112 moved 30–45 % of the points, partly in curl-noise currents over the form, and nerve comets ran in a straight line from the junction.
+- **What:** a few percent of the points travel (Strong 5 %, Gentle 2.75 %, Calm a third of that, at most about 1,500 in a large record), lit up to 2.2×, at an even pace; every other point holds the form exactly as at rest. They travel only on the form's own ways, which the layout gives them as flow paths (`engine/sim/paths.ts`, `layouts/flowPaths.ts`): the spinal cord from its tip up into the brainstem, each nerve branch from its root out to each tip along its bends, the cortex around each hemisphere's centre on its own ellipsoid shell; each band along time on its centre line, left to right; each column upwards; spheres, clusters and shells around their group's centre on their own shell; rings (Wheel, Chord, Clock) around the centre inside their own group's sector. No curl-noise currents; grids and lattices hold still (the rest shimmer stays sub-pixel). On a settled form a signal rides its anchor closely (on the spring alone it lagged and cut bends), and the flow moves the anchor before the branches sway, so a signal follows its swinging branch. The same math in the WebGL2 simulation, the WebGPU kernel and the CPU reference.
+- **Proof:** tests `layouts/flowPaths.test.ts`, `engine/sim/paths.test.ts`; strips of the brain, a ring and a wave next to the resting view in `docs/logs/phase12/trails_flow_strips.log` and the delivery folder.
+- **Changes D-112** (shares, directions; the curl currents are gone). Reversible: yes (Flow Off).
+
+## D-116 · 2026-12-13 · Trails: fading comet trails for Flow Strong
+- **Why:** the owner wants streams that read like light in a long exposure; in test 3 the flow read as moving dashes and sparkle.
+- **What:** VIEW → MOTION → Trails (default on; works only with Flow Strong at the Full motion level, Gentle, Calm and Off have none). A half-size trail target holds the signals' light: each frame it fades by e^(−dt/0.42 s), the signals are drawn into it as streaks over their way since the last frame (light spread so a slow or still signal does not pile up), and the bloom's first pass and the composite add it with a soft shoulder, so crossing comets never burn the form out to white. Every point, signals too, is still drawn at full size in the picture, so the heads stay sharp. A camera cut clears the trails; a moving camera shortens them.
+- **Cost:** the trail target is half size and has no full-size pass of its own (measured: each full-size pass at 2880 × 1800 cost 2–3 ms). Frame times in `docs/logs/phase12/trails_frametime_100k.log`.
+- Reversible: yes (Trails off).

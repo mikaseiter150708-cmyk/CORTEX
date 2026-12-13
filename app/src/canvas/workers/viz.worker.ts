@@ -2,6 +2,7 @@
 // Results go back as transferred typed arrays; requests carry a version and the latest one wins.
 import { parseSnapshot, type Columns, type VizMeta } from '../data/columns'
 import { anatomy, cordPoint, cordRadius, hash01, sampleCrown } from '../layouts/anatomy'
+import { formFlowPaths } from '../layouts/flowPaths'
 import {
   PART,
   auxBytes,
@@ -144,6 +145,9 @@ export type WorkerResponse =
       aux?: Uint8Array
       /** anatomy: streams, fit and box of the polish */
       anatomyFx?: AnatomyFxInfo
+      /** anatomy: flow paths (engine/sim/paths.ts) — per particle (path + 1, arc length), the paths */
+      flowP?: Float32Array
+      paths?: Float32Array
     }
   | { type: 'mesh'; positions: Float32Array; normals: Float32Array; indices: Uint32Array; ms: number }
   | {
@@ -333,6 +337,7 @@ function handle(e: MessageEvent<WorkerRequest>): void {
         ...(r.labOverlay !== undefined ? { labOverlay: r.labOverlay } : {}),
         ...(r.aux !== undefined ? { aux: r.aux } : {}),
         ...(r.anatomyFx !== undefined ? { anatomyFx: r.anatomyFx } : {}),
+        ...(r.flowP !== undefined && r.paths !== undefined ? { flowP: r.flowP, paths: r.paths } : {}),
         center: r.center,
       },
       [
@@ -342,6 +347,7 @@ function handle(e: MessageEvent<WorkerRequest>): void {
         r.group.buffer,
         r.flags.buffer,
         ...(r.aux !== undefined ? [r.aux.buffer] : []),
+        ...(r.flowP !== undefined && r.paths !== undefined ? [r.flowP.buffer, r.paths.buffer] : []),
       ],
     )
   } catch (err) {
@@ -370,6 +376,8 @@ interface Computed {
   }[]
   aux?: Uint8Array
   anatomyFx?: AnatomyFxInfo
+  flowP?: Float32Array
+  paths?: Float32Array
 }
 
 /** The field column joined from the last `records.bin` (kept for Clusters by field and the colour). */
@@ -452,6 +460,11 @@ function computeForm(
     for (let i = 0; i < cols.n; i++)
       if (cols.layer[i] === LAYER.record && cols.space[i] === NONE16 && cols.project[i] === NONE16)
         r.target[i * 4 + 3] = 0
+  // the form's ways for the Flow (D-115): signals travel on the form, never over it
+  if (req.form !== 'anatomy') {
+    const fp = formFlowPaths(req.form, r.target, r.group, cols.n)
+    if (fp !== null) r = { ...r, flowP: fp.flowP, paths: fp.paths }
+  }
   return withStructure(r, cols.n, req.form, req.colorBy === 'knowledge', req.capacity)
 }
 

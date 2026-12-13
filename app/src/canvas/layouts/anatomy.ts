@@ -5,6 +5,8 @@
 import { snoiseGrad } from '../engine/sim/noise'
 import { LAYER, NONE16, type Columns, type VizMeta } from '../data/columns'
 import { put4 } from './put4'
+import { PATH_N, resamplePath } from '../engine/sim/paths'
+import { orbitRow } from './flowPaths'
 
 export const ANATOMY_GENERATOR = 1
 /** particles whose anchor the shader moves (cord pendulum, branch sway), 09 §5.1.4 */
@@ -289,6 +291,7 @@ interface Seg {
   depth: number
   len: number
   dist: number // path length from the root to `a`
+  parent: number // index of the segment this one grows from (-1 = the root segment)
 }
 
 function rotate2(dx: number, dy: number, ang: number): [number, number] {
@@ -301,9 +304,10 @@ function rotate2(dx: number, dy: number, ang: number): [number, number] {
 function tree(root: V3, dir: [number, number], len: number, gravity: number, seed: number): Seg[] {
   const rand = rng(seed)
   const out: Seg[] = []
-  const grow = (a: V3, d: [number, number], l: number, depth: number, dist: number): void => {
+  const grow = (a: V3, d: [number, number], l: number, depth: number, dist: number, parent: number): void => {
     const b: V3 = [a[0] + d[0] * l, a[1] + d[1] * l, a[2] + (rand() - 0.5) * 0.12 * l]
-    out.push({ a, b, depth, len: l, dist })
+    const me = out.length
+    out.push({ a, b, depth, len: l, dist, parent })
     if (depth >= 4) return
     for (const sign of [-1, 1]) {
       const ang = (sign * ((22 + rand() * 16) * Math.PI)) / 180
@@ -311,10 +315,10 @@ function tree(root: V3, dir: [number, number], len: number, gravity: number, see
       // bend toward the ground (arms fall down after the shoulder)
       nd = [nd[0], nd[1] - gravity]
       const nl = Math.hypot(nd[0], nd[1]) || 1
-      grow(b, [nd[0] / nl, nd[1] / nl], l * 0.68, depth + 1, dist + l)
+      grow(b, [nd[0] / nl, nd[1] / nl], l * 0.68, depth + 1, dist + l, me)
     }
   }
-  grow(root, dir, len, 0, 0)
+  grow(root, dir, len, 0, 0, -1)
   return out
 }
 
@@ -353,6 +357,11 @@ export interface AnatomyResult {
     kind: 'arm' | 'leg' | 'trunk'
     segs: { a: V3; b: V3; depth: number }[]
   }[]
+  /** Flow paths (engine/sim/paths.ts, D-115): per particle (path + 1, arc length of its place; 0 = none)
+   *  and the paths (PATH_N points each): the cord from its tip up into the brainstem, each nerve branch
+   *  from its root on the cord out to every tip, along its bends */
+  flowP?: Float32Array
+  paths?: Float32Array
 }
 
 /** Region key of a crown object: folder, else space, else project, else source (09 §5.1.3, §5.1.6). */
@@ -539,6 +548,31 @@ export function anatomy(
   // (Size: by tokens, the largest at the top by the brainstem, 09 §5.1.5)
   if (order === 'size') inStem.sort((a, b) => (c.tokens[a] ?? 0) - (c.tokens[b] ?? 0))
   else inStem.sort((a, b) => (c.t[a] ?? 0) - (c.t[b] ?? 0))
+  // flow paths: row 0 is the cord, tip (u = 1) up to the brainstem (u = 0); arc length by u from a
+  // dense polyline, so a point's place on the path matches where it sits on the cord
+  const flowP = new Float32Array(n * 2)
+  const pathPts: number[][] = []
+  const CORD_K = 256
+  const cordPts: number[] = []
+  const cordCum = new Float64Array(CORD_K)
+  for (let j = 0; j < CORD_K; j++) {
+    const p = cordPoint(1 - j / (CORD_K - 1))
+    cordPts.push(p[0], p[1], p[2])
+    if (j > 0)
+      cordCum[j] =
+        (cordCum[j - 1] ?? 0) +
+        Math.hypot(
+          p[0] - (cordPts[j * 3 - 3] ?? 0),
+          p[1] - (cordPts[j * 3 - 2] ?? 0),
+          p[2] - (cordPts[j * 3 - 1] ?? 0),
+        )
+  }
+  pathPts.push(cordPts)
+  const cordArc = (u: number): number => {
+    const f = Math.min(Math.max(1 - u, 0), 1) * (CORD_K - 1)
+    const j = Math.min(Math.floor(f), CORD_K - 2)
+    return (cordCum[j] ?? 0) + ((cordCum[j + 1] ?? 0) - (cordCum[j] ?? 0)) * (f - j)
+  }
   const ns = inStem.length
   inStem.forEach((i, k) => {
     const rank = ns <= 1 ? 0 : k / (ns - 1)
@@ -558,6 +592,8 @@ export function anatomy(
     put4(target, i * 4, p[0] - ty * ox, p[1] + tx * ox, p[2] + oz, CORD_ALPHA)
     color[i] = 12 // --text: the cord stays white
     flags[i] = PROCEDURAL
+    flowP[i * 2] = 1
+    flowP[i * 2 + 1] = cordArc(u)
     size[i] = 0.69 // 1.8 px of 2.6
     group[i] = 1000
   })
@@ -577,7 +613,27 @@ export function anatomy(
     // slots along edges: weight = length × depth weight (stem denser than tips)
     const weights = segs.map((g) => g.len / (1 + 0.6 * g.depth))
     const wsum = weights.reduce((a, b) => a + b, 0)
-    const slots: { p: V3; dist: number; depth: number }[] = []
+    // one flow path per tip: root → … → tip along the branch's own segments
+    const kids: number[][] = segs.map(() => [])
+    segs.forEach((g, gi) => {
+      if (g.parent >= 0) kids[g.parent]?.push(gi)
+    })
+    const leafPath = new Map<number, number>()
+    segs.forEach((g, gi) => {
+      if ((kids[gi]?.length ?? 0) > 0) return
+      const chain: number[] = []
+      for (let at = gi; at >= 0; at = segs[at]?.parent ?? -1) chain.unshift(at)
+      const pts: number[] = []
+      const first = segs[chain[0] ?? 0]
+      if (first !== undefined) pts.push(...first.a)
+      for (const ci of chain) {
+        const sg = segs[ci]
+        if (sg !== undefined) pts.push(...sg.b)
+      }
+      leafPath.set(gi, pathPts.length)
+      pathPts.push(pts)
+    })
+    const slots: { p: V3; dist: number; depth: number; seg: number }[] = []
     const rand = rng(0xb7a9 + s)
     segs.forEach((g, gi) => {
       const cnt = Math.max(1, Math.round(((weights[gi] ?? 0) / wsum) * list.length * 1.02))
@@ -594,6 +650,7 @@ export function anatomy(
           ],
           dist: g.dist + g.len * t,
           depth: g.depth,
+          seg: gi,
         })
       }
     })
@@ -607,6 +664,17 @@ export function anatomy(
       color[i] = 12
       flags[i] = PROCEDURAL
       size[i] = 0.54 // 1.4 px of 2.6
+      // its comet runs out to one of the tips beyond its own segment (chosen per point, fixed)
+      let at = sl.seg
+      for (let d = 0; (kids[at]?.length ?? 0) > 0 && d < 8; d++) {
+        const ks = kids[at] ?? []
+        at = ks[Math.min(ks.length - 1, Math.floor(hash01(i * 13 + 5 + d * 7919) * ks.length))] ?? at
+      }
+      const pi = leafPath.get(at)
+      if (pi !== undefined) {
+        flowP[i * 2] = pi + 1
+        flowP[i * 2 + 1] = sl.dist
+      }
       group[i] = 1001 + k
     })
     // the label stands in the open space under the root's first fork, a little back towards the cord:
@@ -638,6 +706,44 @@ export function anatomy(
     anchors,
     crownCenter,
     branches,
+    flowP,
+    paths: ((): Float32Array => {
+      // the crown: its signals run around each hemisphere's centre on the cortex's own ellipsoid shell
+      // (front, top, back), so they stay in the brain's outline
+      const halves = [
+        crown.filter((i) => (target[i * 4 + 2] ?? 0) >= 0),
+        crown.filter((i) => (target[i * 4 + 2] ?? 0) < 0),
+      ]
+      const rows = halves.filter((h) => h.length >= 12)
+      const out = new Float32Array((pathPts.length + rows.length) * PATH_N * 4)
+      pathPts.forEach((p, r) => resamplePath(p, out, r))
+      rows.forEach((h, k) => {
+        const row = pathPts.length + k
+        const lo = [Infinity, Infinity, Infinity]
+        const hi = [-Infinity, -Infinity, -Infinity]
+        for (const i of h)
+          for (let a = 0; a < 3; a++) {
+            const v = target[i * 4 + a] ?? 0
+            lo[a] = Math.min(lo[a] ?? 0, v)
+            hi[a] = Math.max(hi[a] ?? 0, v)
+          }
+        const ext = [0, 1, 2].map((a) => Math.max(1e-3, ((hi[a] ?? 0) - (lo[a] ?? 0)) / 2))
+        const big = Math.max(...ext)
+        orbitRow(
+          out,
+          row,
+          [
+            ((lo[0] ?? 0) + (hi[0] ?? 0)) / 2,
+            ((lo[1] ?? 0) + (hi[1] ?? 0)) / 2,
+            ((lo[2] ?? 0) + (hi[2] ?? 0)) / 2,
+          ],
+          [0, 0, 1],
+          [(ext[0] ?? 1) / big, (ext[1] ?? 1) / big, 1],
+        )
+        for (const i of h) flowP[i * 2] = -(row + 1)
+      })
+      return out
+    })(),
     sentence: {
       records: records.length,
       sources: bySource.size,

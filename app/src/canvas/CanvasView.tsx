@@ -825,6 +825,7 @@ export function CanvasView(): ReactElement {
         dataCount: vizIndex.layers.length,
         target: m.target,
         ...(m.aux !== undefined ? { aux: m.aux } : {}),
+        ...(m.flowP !== undefined && m.paths !== undefined ? { flowP: m.flowP, paths: m.paths } : {}),
         color: m.color,
         size: m.size,
         group: m.group,
@@ -1128,6 +1129,7 @@ export function CanvasView(): ReactElement {
       engine.sizeScale = v.pointSize
       engine.grain = v.grain
       engine.flow = v.flow
+      engine.trails = v.trails
       applyLayers(engine, st.form, v)
       engine.glow = v.glow
       engine.governor.cap = v.performance ? 2 : 5

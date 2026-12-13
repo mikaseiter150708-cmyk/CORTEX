@@ -41,11 +41,12 @@ export function program(gl: WebGL2RenderingContext, vs: string, fs: string, name
 }
 
 export type TexFormat =
-  'rgba32f' | 'rgba16f' | 'rg16f' | 'r16f' | 'r11g11b10f' | 'rgba32ui' | 'rgba8' | 'r8' | 'r32ui'
+  'rgba32f' | 'rg32f' | 'rgba16f' | 'rg16f' | 'r16f' | 'r11g11b10f' | 'rgba32ui' | 'rgba8' | 'r8' | 'r32ui'
 
 // GL enum values (fixed by the WebGL2 standard), so the module loads without a context (tests)
 const GL = {
   RGBA32F: 0x8814,
+  RG32F: 0x8230,
   RGBA16F: 0x881a,
   RG16F: 0x822f,
   R16F: 0x822d,
@@ -68,6 +69,7 @@ const GL = {
 
 const FORMATS: Record<TexFormat, [number, number, number]> = {
   rgba32f: [GL.RGBA32F, GL.RGBA, GL.FLOAT],
+  rg32f: [GL.RG32F, GL.RG, GL.FLOAT],
   rgba16f: [GL.RGBA16F, GL.RGBA, GL.HALF_FLOAT],
   rg16f: [GL.RG16F, GL.RG, GL.HALF_FLOAT],
   r16f: [GL.R16F, GL.RED, GL.HALF_FLOAT],
@@ -81,6 +83,7 @@ const FORMATS: Record<TexFormat, [number, number, number]> = {
 /** Bytes per texel in GPU memory (spec 20: the engine counts what its targets cost). */
 export const TEXEL_BYTES: Record<TexFormat, number> = {
   rgba32f: 16,
+  rg32f: 8,
   rgba16f: 8,
   rg16f: 4,
   r16f: 2,

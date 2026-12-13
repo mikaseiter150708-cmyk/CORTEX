@@ -2,6 +2,7 @@
 // SIM_WGSL (WebGPU), particle by particle, so the backends can be compared over 240 steps.
 import type { SimUniforms } from './Sim'
 import { curlNoise, snoiseGrad } from './noise'
+import { pathAt, pathWindow, PATH_N } from './paths'
 
 export interface SimState {
   pos: Float32Array // 4 per particle
@@ -9,6 +10,10 @@ export interface SimState {
   tA: Float32Array
   tB: Float32Array
   meta: Uint32Array // 4 per particle
+  /** per particle (path + 1, arc length of its place); absent = no paths (paths.ts) */
+  flowP?: Float32Array
+  /** the flow paths, PATH_N points of 4 floats per path */
+  paths?: Float32Array
 }
 
 export function hashU(x0: number): number {
@@ -90,6 +95,34 @@ export function flowDir(
   return norm(cu[0], cu[1], cu[2])
 }
 
+/** `d` (in the group's scaled frame) turned by `s` along its circle about the unit axis `k`
+ *  (Rodrigues), and the direction there in world units (scale `sc`): a signal around its group's centre
+ *  on its own ellipsoid shell (SIM_FS, mode 11). */
+export function orbit(
+  d: [number, number, number],
+  k: [number, number, number],
+  s: number,
+  sc: [number, number, number] = [1, 1, 1],
+): { d: [number, number, number]; dir: [number, number, number] } {
+  const kd = k[0] * d[0] + k[1] * d[1] + k[2] * d[2]
+  const r = Math.hypot((d[0] - k[0] * kd) * sc[0], (d[1] - k[1] * kd) * sc[1], (d[2] - k[2] * kd) * sc[2])
+  const th = s / Math.max(r, 0.05)
+  const cs = Math.cos(th)
+  const sn = Math.sin(th)
+  const cx = k[1] * d[2] - k[2] * d[1]
+  const cy = k[2] * d[0] - k[0] * d[2]
+  const cz = k[0] * d[1] - k[1] * d[0]
+  const out: [number, number, number] = [
+    d[0] * cs + cx * sn + k[0] * kd * (1 - cs),
+    d[1] * cs + cy * sn + k[1] * kd * (1 - cs),
+    d[2] * cs + cz * sn + k[2] * kd * (1 - cs),
+  ]
+  const tx = (k[1] * out[2] - k[2] * out[1]) * sc[0] + 1e-6
+  const ty = (k[2] * out[0] - k[0] * out[2]) * sc[1]
+  const tz = (k[0] * out[1] - k[1] * out[0]) * sc[2]
+  return { d: out, dir: norm(tx, ty, tz) }
+}
+
 /** One step of all particles; writes into `out` (pos, vel). */
 export function cpuStep(
   s: SimState,
@@ -132,6 +165,91 @@ export function cpuStep(
       az += l[2] * w
     }
     const flags = (s.meta[o + 1] ?? 0) >>> 16
+    let flowFade = 1
+    let ride = 0
+    let rideVel: [number, number, number] = [0, 0, 0]
+    const flowAmt = u.flowAmt ?? 0
+    if (
+      flowAmt > 0 &&
+      (s.tB[o + 3] ?? 0) > 0 &&
+      (flags & 1024) === 0 &&
+      hash01(oid ^ 0x7a31) < (u.flowShare ?? 0)
+    ) {
+      // a signal ON its form (SIM_FS): along its path, around its group's centre or the ring
+      const pathsOn = s.flowP !== undefined && s.paths !== undefined
+      const fpx = pathsOn ? (s.flowP?.[i * 2] ?? 0) : 0
+      const s0 = pathsOn ? (s.flowP?.[i * 2 + 1] ?? 0) : 0
+      const base = u.flowMode ?? 0
+      const mode = fpx > 0.5 ? 10 : fpx < -0.5 ? 11 : base
+      const travels =
+        mode >= 10 ||
+        mode === 1 ||
+        (!pathsOn && (mode === 2 || mode === 4 || (mode === 3 && (flags & 64) !== 0)))
+      if (travels) {
+        const len = u.flowLen ?? 0
+        const p = Math.round(Math.abs(fpx)) - 1
+        const paths = s.paths ?? new Float32Array(0)
+        let W = len
+        let L = 0
+        const pace = 0.85 + 0.3 * hash01(oid ^ 0x51ed)
+        let spd = (u.flowSpeed ?? 0) * pace
+        const r0 = p * PATH_N * 4
+        const c: [number, number, number] = [paths[r0] ?? 0, paths[r0 + 1] ?? 0, paths[r0 + 2] ?? 0]
+        const k: [number, number, number] = [paths[r0 + 4] ?? 0, paths[r0 + 5] ?? 0, paths[r0 + 6] ?? 0]
+        const sc = [8, 9, 10].map((q) => Math.max(paths[r0 + q] ?? 0, 1e-3)) as [number, number, number]
+        const od: [number, number, number] = [(ax - c[0]) / sc[0], (ay - c[1]) / sc[1], (az - c[2]) / sc[2]]
+        let orr = 1
+        if (mode === 10) {
+          L = paths[(p * PATH_N + PATH_N - 1) * 4 + 3] ?? 0
+          W = Math.min(len, L)
+        } else if (mode === 11) {
+          const kd = k[0] * od[0] + k[1] * od[1] + k[2] * od[2]
+          orr = Math.max(
+            Math.hypot((od[0] - k[0] * kd) * sc[0], (od[1] - k[1] * kd) * sc[1], (od[2] - k[2] * kd) * sc[2]),
+            0.05,
+          )
+          W = Math.min(len, 1.6 * orr)
+          spd *= Math.min(1, (2 * orr) / Math.max(len, 1e-3))
+        }
+        const rate = spd / Math.max(W, 1e-3)
+        const ph = hash01(oid ^ 0x2c1b)
+        const life = fract(ph + u.time * rate)
+        const before = fract(ph + (u.time - h) * rate)
+        let dir: [number, number, number]
+        if (mode === 10) {
+          const win = pathWindow(s0, L, len)
+          const b0 = pathAt(paths, p, s0).at
+          const now = pathAt(paths, p, win.w0 + life * win.w)
+          ax += now.at[0] - b0[0]
+          ay += now.at[1] - b0[1]
+          az += now.at[2] - b0[2]
+          dir = now.dir
+        } else if (mode === 11) {
+          let th = (life - 0.5) * W
+          const half = paths[r0 + 13] ?? 0
+          if (half > 0) {
+            // a ring's sector: the signal stays inside its own group's arc (SIM_FS)
+            let rel = Math.atan2(od[1], od[0]) - (paths[r0 + 12] ?? 0)
+            rel -= 6.2831853 * Math.floor((rel + 3.14159265) / 6.2831853)
+            const wa = Math.min(W / orr, 2 * half)
+            const st = Math.min(Math.max(rel - 0.5 * wa, -half), half - wa)
+            th = (st + life * wa - rel) * orr
+          }
+          const rot = orbit(od, k, th, sc)
+          ax = c[0] + rot.d[0] * sc[0]
+          ay = c[1] + rot.d[1] * sc[1]
+          az = c[2] + rot.d[2] * sc[2]
+          dir = rot.dir
+        } else {
+          dir = flowDir([ax, ay, az], flags, u)
+          ;[ax, ay, az] = flowMove([ax, ay, az], dir, (life - 0.5) * W, u)
+        }
+        flowFade = 1 + (smooth(0, 0.08, life) * (1 - smooth(0.75, 1, life)) * 2.2 - 1) * flowAmt
+        ride = a >= 0.999 ? (life < before ? 2 : 1) : 0
+        rideVel = [dir[0] * spd, dir[1] * spd, dir[2] * spd]
+      }
+    }
+    // the sway and the breathing act on the moved anchor (SIM_FS)
     if ((flags & 64) !== 0) {
       const pvx = 0.45
       const pvy = -1.05
@@ -152,32 +270,19 @@ export function cpuStep(
       ay = cy + (ay - cy) * u.breath
       az = cz + (az - cz) * u.breath
     }
-    let flowFade = 1
-    const flowAmt = u.flowAmt ?? 0
-    if (
-      flowAmt > 0 &&
-      (s.tB[o + 3] ?? 0) > 0 &&
-      (flags & 1024) === 0 &&
-      hash01(oid ^ 0x7a31) < (u.flowShare ?? 0)
-    ) {
-      const pace = 0.7 + 0.6 * hash01(oid ^ 0x51ed)
-      const len = u.flowLen ?? 0
-      const rate = (pace * (u.flowSpeed ?? 0)) / Math.max(len, 1e-3)
-      const ph = hash01(oid ^ 0x2c1b)
-      const life = fract(ph + u.time * rate)
-      const before = fract(ph + (u.time - h) * rate)
-      const dir = flowDir([ax, ay, az], flags, u)
-      ;[ax, ay, az] = flowMove([ax, ay, az], dir, (life - 0.5) * len, u)
-      flowFade = 1 + (smooth(0, 0.1, life) * (1 - smooth(0.6, 1, life)) * 2.0 - 1) * flowAmt
-      if (life < before && a >= 0.999) {
-        px = ax
-        py = ay
-        pz = az
-        const sp = (u.flowSpeed ?? 0) * pace
-        vx = dir[0] * sp
-        vy = dir[1] * sp
-        vz = dir[2] * sp
-      }
+    if (ride === 2) {
+      px = ax
+      py = ay
+      pz = az
+      ;[vx, vy, vz] = rideVel
+    } else if (ride === 1) {
+      // a signal rides its anchor closely on a settled form (SIM_FS)
+      px += (ax - px) * 0.6
+      py += (ay - py) * 0.6
+      pz += (az - pz) * 0.6
+      vx += (rideVel[0] - vx) * 0.6
+      vy += (rideVel[1] - vy) * 0.6
+      vz += (rideVel[2] - vz) * 0.6
     }
     const kk = u.k * u.springScale
     const cc = u.c * Math.sqrt(u.springScale)

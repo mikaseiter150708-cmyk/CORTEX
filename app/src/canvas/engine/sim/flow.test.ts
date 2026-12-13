@@ -1,7 +1,7 @@
 // Flow (VIEW → MOTION → Flow, 09 §1.6 F_signature) on the CPU reference of the simulation step: the
 // points keep travelling along their form while the form stays readable; Calm keeps less, Off none.
 import { describe, expect, it } from 'vitest'
-import { flowLevel } from '../Engine'
+import { flowLevel, trailKeep, trailsOn } from '../Engine'
 import { cpuStep, flowDir, flowMove, hash01, type SimState } from './cpuRef'
 import type { SimUniforms } from './Sim'
 
@@ -128,5 +128,27 @@ describe('Flow', () => {
     expect(nerve[0]).toBeGreaterThan(0.9)
     const left = flowDir([-0.4, -1.4, 0], 64, u)
     expect(left[0]).toBeLessThan(-0.9)
+  })
+})
+
+// Trails (VIEW → MOTION → Trails, D-116): the tracers leave fading comet trails
+describe('Trails', () => {
+  it('belong to Flow Strong at Full motion only: Gentle, Calm and Off have none', () => {
+    expect(trailsOn(true, 'strong', 'full')).toBe(true)
+    expect(trailsOn(false, 'strong', 'full')).toBe(false)
+    expect(trailsOn(true, 'gentle', 'full')).toBe(false)
+    expect(trailsOn(true, 'off', 'full')).toBe(false)
+    expect(trailsOn(true, 'strong', 'calm')).toBe(false)
+    expect(trailsOn(true, 'strong', 'off')).toBe(false)
+  })
+
+  it('fade by e^(-dt/tau), faster while the camera moves, and clear on a cut', () => {
+    expect(trailKeep(0.42, 0.42)).toBeCloseTo(Math.exp(-1), 6)
+    expect(trailKeep(0, 0.42)).toBe(1)
+    // a frame at 60 fps keeps most of the light: the trail is about half a second long
+    expect(trailKeep(1 / 60, 0.42)).toBeGreaterThan(0.95)
+    expect(trailKeep(1 / 60, 0.42, 0.003)).toBeLessThan(trailKeep(1 / 60, 0.42))
+    expect(trailKeep(1 / 60, 0.42, 0.2)).toBe(0)
+    expect(trailKeep(1 / 60, 0)).toBe(0)
   })
 })

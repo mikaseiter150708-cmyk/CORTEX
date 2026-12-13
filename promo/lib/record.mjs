@@ -75,6 +75,19 @@ export function commandJs(cmd) {
         e.frameListeners.add(f)
       })()`
     }
+    case 'frame': {
+      // a fixed framing held for `s` seconds of app time (a cut to a closer view of the same form, the
+      // camera never moves while it holds): the engine's camera driver sets it every frame, so the
+      // form's own framing that a morph asks for does not take over until it ends
+      const m = arg.match(/^([\d.]+)\s+(.*)$/)
+      if (!m) throw new Error(`frame needs "seconds {state}": ${arg}`)
+      return `(() => {
+        const e = ${engine}; const st = { target: [0, 0, 0], distance: 5, yaw: 0, pitch: 0, fovY: 0.6108652381980153, panX: 0, panY: 0, roll: 0, ...${m[2]} }
+        const t0 = e.simTime; const D = ${Number(m[1])}
+        const drive = () => { if (e.simTime - t0 >= D) { if (e.cameraDriver === drive) e.cameraDriver = null; return null } return st }
+        e.cameraDriver = drive
+      })()`
+    }
     case 'home':
       return `${engine}.camera.resetToHome()`
     case 'anat':

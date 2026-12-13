@@ -1,0 +1,4 @@
+# scripts/forbidden.sh (exit 0)
+# scripts/check_no_test_unlock.sh
+no binary at target/release/cortex
+# symlinks committed: 0

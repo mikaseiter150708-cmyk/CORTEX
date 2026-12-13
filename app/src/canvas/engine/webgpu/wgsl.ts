@@ -1,5 +1,6 @@
 // WGSL sources of the WebGPU path (09 §1.2, §1.8): the simulation step as a compute shader with the
 // same math as SIM_FS (checked against the CPU reference, test §13.8) and the point sprites.
+import { PATH_WGSL } from '../sim/paths'
 
 export const NOISE_WGSL = /* wgsl */ `
 fn mod289v3(x: vec3f) -> vec3f { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -81,7 +82,7 @@ struct U {
   g: vec4f,       // omega, bow, flowAmt, flowMode
   md: vec4f,      // mouse view direction xyz, flowSpeed
   fl: vec4f,      // flow centre xyz, flowLen
-  fx: vec4f,      // flowShare, 0, 0, 0
+  fx: vec4f,      // flowShare, paths on, 0, 0
   shocks: array<vec4f, 8>,
   shockParams: array<vec4f, 8>,
 };
@@ -93,7 +94,10 @@ struct U {
 @group(0) @binding(5) var<storage, read> tB: array<vec4f>;
 @group(0) @binding(6) var<storage, read> metaBuf: array<vec4u>;
 @group(0) @binding(7) var<uniform> u: U;
+@group(0) @binding(8) var<storage, read> flowP: array<vec2f>;
+@group(0) @binding(9) var<storage, read> paths: array<vec4f>;
 ${NOISE_WGSL}
+${PATH_WGSL}
 const PI = 3.14159265;
 
 // Flow (same as flowDir in SIM_FS)
@@ -152,6 +156,78 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     anchor += u.g.y * l / max(length(l), 1e-4) * sin(PI * a);
   }
   let flags = m.y >> 16u;
+  var flowFade = 1.0;
+  var ride = 0;
+  var rideVel = vec3f(0.0);
+  if (u.g.z > 0.0 && b4.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < u.fx.x) {
+    // a signal ON its form (same as SIM_FS): along its path, around its group's centre or the ring
+    var fp = vec2f(0.0);
+    let pathsOn = u.fx.y > 0.5;
+    if (pathsOn) { fp = flowP[i]; }
+    var mode = i32(u.g.w);
+    if (fp.x > 0.5) { mode = 10; } else if (fp.x < -0.5) { mode = 11; }
+    let travels = mode >= 10 || mode == 1 || (!pathsOn && (mode == 2 || mode == 4 || (mode == 3 && (flags & 64u) != 0u)));
+    if (travels) {
+      var W = u.fl.w;
+      var L = 0.0;
+      let p = u32(abs(fp.x) + 0.5) - 1u;
+      let pace = 0.85 + 0.3 * hash01(m.x ^ 0x51edu);
+      var spd = pace * u.md.w;
+      var ctr = vec3f(0.0);
+      var ax = vec3f(0.0, 0.0, 1.0);
+      var scl = vec3f(1.0);
+      var od = vec3f(0.0);
+      var orr = 1.0;
+      if (mode == 10) {
+        L = paths[p * PATH_N + PATH_N - 1u].w;
+        W = min(u.fl.w, L);
+      } else if (mode == 11) {
+        ctr = paths[p * PATH_N].xyz;
+        ax = paths[p * PATH_N + 1u].xyz;
+        scl = max(paths[p * PATH_N + 2u].xyz, vec3f(1e-3));
+        od = (anchor - ctr) / scl;
+        orr = max(length((od - ax * dot(od, ax)) * scl), 0.05);
+        W = min(u.fl.w, 1.6 * orr);
+        spd *= min(1.0, 2.0 * orr / max(u.fl.w, 1e-3));
+      }
+      let rate = spd / max(W, 1e-3);
+      let ph = hash01(m.x ^ 0x2c1bu);
+      let life = fract(ph + time * rate);
+      let before = fract(ph + (time - h) * rate);
+      var dir: vec3f;
+      if (mode == 10) {
+        let w0 = clamp(fp.y - 0.5 * W, 0.0, max(0.0, L - W));
+        let base = pathAt(p, fp.y).at;
+        let now = pathAt(p, w0 + life * W);
+        anchor += now.at - base;
+        dir = now.dir;
+      } else if (mode == 11) {
+        let d = od;
+        var th = (life - 0.5) * W / orr;
+        let sector = paths[p * PATH_N + 3u].xy;
+        if (sector.y > 0.0) {
+          var rel = atan2(d.y, d.x) - sector.x;
+          rel -= 6.2831853 * floor((rel + 3.14159265) / 6.2831853);
+          let wa = min(W / orr, 2.0 * sector.y);
+          let st = clamp(rel - 0.5 * wa, -sector.y, sector.y - wa);
+          th = st + life * wa - rel;
+        }
+        let cs = cos(th);
+        let sn = sin(th);
+        let rot = d * cs + cross(ax, d) * sn + ax * dot(ax, d) * (1.0 - cs);
+        anchor = ctr + rot * scl;
+        dir = normalize(cross(ax, rot) * scl + vec3f(1e-6, 0.0, 0.0));
+      } else {
+        dir = flowDir(anchor, flags, time);
+        anchor = flowMove(anchor, dir, (life - 0.5) * W);
+      }
+      flowFade = mix(1.0, smoothstep(0.0, 0.08, life) * (1.0 - smoothstep(0.75, 1.0, life)) * 2.2, u.g.z);
+      if (a >= 0.999) {
+        if (life < before) { ride = 2; } else { ride = 1; }
+      }
+      rideVel = dir * spd;
+    }
+  }
   if ((flags & 64u) != 0u) {
     let pivot = vec3f(0.45, -1.05, 0.0);
     let k = clamp((pivot.y - anchor.y) / 0.6, 0.0, 7.0);
@@ -165,20 +241,12 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   } else {
     anchor = u.breath.xyz + (anchor - u.breath.xyz) * u.breath.w;
   }
-  var flowFade = 1.0;
-  if (u.g.z > 0.0 && b4.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < u.fx.x) {
-    let pace = 0.7 + 0.6 * hash01(m.x ^ 0x51edu);
-    let rate = pace * u.md.w / max(u.fl.w, 1e-3);
-    let ph = hash01(m.x ^ 0x2c1bu);
-    let life = fract(ph + time * rate);
-    let before = fract(ph + (time - h) * rate);
-    let dir = flowDir(anchor, flags, time);
-    anchor = flowMove(anchor, dir, (life - 0.5) * u.fl.w);
-    flowFade = mix(1.0, smoothstep(0.0, 0.1, life) * (1.0 - smoothstep(0.6, 1.0, life)) * 2.0, u.g.z);
-    if (life < before && a >= 0.999) {
-      pos = vec4f(anchor, pos.w);
-      vel = vec4f(dir * u.md.w * pace, vel.w);
-    }
+  if (ride == 2) {
+    pos = vec4f(anchor, pos.w);
+    vel = vec4f(rideVel, vel.w);
+  } else if (ride == 1) {
+    pos = vec4f(mix(pos.xyz, anchor, 0.6), pos.w);
+    vel = vec4f(mix(vel.xyz, rideVel, 0.6), vel.w);
   }
   let springScale = u.d.w;
   var f = -u.a.w * springScale * (pos.xyz - anchor) - u.b.x * sqrt(springScale) * vel.xyz;

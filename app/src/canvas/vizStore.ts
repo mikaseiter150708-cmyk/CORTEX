@@ -33,6 +33,8 @@ export interface ViewSettings {
   colourBlind: boolean
   /** MOTION "Flow": the points keep travelling along their form (Calm: a third, Off: none) */
   flow: 'off' | 'gentle' | 'strong'
+  /** MOTION "Trails": with Flow Strong at Full motion the travelling points leave fading comet trails */
+  trails: boolean
 }
 
 export const VIEW_DEFAULTS: ViewSettings = {
@@ -53,6 +55,7 @@ export const VIEW_DEFAULTS: ViewSettings = {
   followSystem: false,
   colourBlind: false,
   flow: 'gentle',
+  trails: true,
 }
 
 /** What the lens sets for the current form (08 §5.1). */

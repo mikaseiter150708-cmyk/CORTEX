@@ -1,0 +1,60 @@
+# Series 1 (3/6), window + quote. The owner's corrections: the whole window small on black, one
+# quote; cut mid-morph; the PARTICLES move, not the camera; signals stay ON the form (D-115), with
+# fading comet trails (Trails, D-116). Camera fixed; a closer framing is a cut, never a move. The
+# pointer glides only to the button whose click starts the next morph. Real app, invented demo record.
+name: s3-searchable
+title: 'my brain but searchable'
+style: R
+template: window-quote
+lengthRange: [12, 15]
+formats: [9x16]
+seed: 12103
+quote: 'my brain but searchable'
+music:
+  seed: 203
+  bpm: 150 # 24 frames per beat; cuts on the eighth notes
+  arrangement: 'drop:8'
+  loop: true
+  lufs: -20
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 14
+  speed: 1.25 # 1 s of film = 1.25 s of the app: each shot holds most of its morph
+  lead: 0.12 # a shot starts 0.12 s after its click: the points have just left their old form
+  gap: 0.05
+  window: [1440, 900]
+  camera: fixed
+  cursor: { accent: '#3fa9ff', start: [300, 300], continuous: true }
+  before:
+    - { cmd: 'view {"labels":"none","palette":"ocean","theme":"original","flow":"strong","trails":true,"turning":false,"pointSize":1.5,"glow":1.05}' }
+    - { cmd: 'spec {"groupBy":"project","colorBy":"kind"}' }
+  settled:
+    - { cmd: 'click Answers' }
+    - { cmd: 'click Axes' }
+    - { js: 'document.querySelector(''section[aria-label="lens"]'').children[1].scrollTop = 60', cmd: 'lens scrolled' }
+# one view each; "tap X" = the pointer clicks the button X; "frame s {…}" = a closer framing held s s
+shots:
+  - { beats: 1.5, cmd: ['tap Waves'] }
+  - { beats: 1.5, lead: 0.35, cmd: ['tap Anatomy', '+0.45 fire merge queue'] }
+  - { beats: 1.5, cmd: ['tap Spheres'] }
+  - { beats: 1.5, cmd: ['tap Wheel'] }
+  - { beats: 1.5, cmd: ['tap Stream'] }
+  - { beats: 1.5, lead: 0.35, cmd: ['tap Anatomy', '+0.001 frame 1.05 {"target":[0.42,-2.0,0],"distance":3.4,"yaw":-0.13}', '+0.45 fire tombstone'] }
+  - { beats: 1.5, cmd: ['tap Clusters'] }
+  - { beats: 1.5, cmd: ['tap Chord'] }
+  - { beats: 1.5, cmd: ['tap Lifelines'] }
+  - { beats: 1.5, cmd: ['tap Strata'] }
+  - { beats: 1.5, lead: 0.35, cmd: ['tap Anatomy', '+0.45 fire render'] }
+  - { beats: 1.5, cmd: ['tap Ribbon'] }
+  - { beats: 1.5, cmd: ['tap Clock'] }
+  - { beats: 1.5, cmd: ['tap Columns'] }
+  - { beats: 1.5, cmd: ['tap Spheres'] }
+  - { beats: 1.5, cmd: ['tap Flow'] }
+  - { beats: 2.0, cmd: ['tap Waves'] }
+  - { beats: 2.0, cmd: ['tap Wheel'] }
+  - { beats: 2.0, cmd: ['tap Clusters'] }
+  - { beats: 2.0, lead: 0.35, cmd: ['tap Anatomy', '+0.45 fire merge queue'] }
+mark: { beat: 14, beats: 4 }
+poster: 3
+caption: 'my brain but searchable. every chat i ever had, in one record, on my Mac.'
+hashtags: [ai, memory, productivity, mac, secondbrain]

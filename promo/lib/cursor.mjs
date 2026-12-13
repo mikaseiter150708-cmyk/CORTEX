@@ -184,6 +184,14 @@ export class Cursor {
         const m = arg.match(/^(.*?)(?:\s+([\d.]+))?$/)
         const to = await this.b.js(targetJs(m[1].trim()))
         const secs = Number(m[2] ?? 0.3)
+        // a move of (almost) no time is a placement before the film (the first shot's button): a
+        // continuous glide only advances on frames the edit shows, so before the first shot it never
+        // arrived and the first click went to the empty canvas
+        if (secs <= 0.02) {
+          this.pos = to
+          this.glide = null
+          return
+        }
         this.glide = this.continuous
           ? { from: [...this.pos], to, f0: this.shown_, f1: this.shown_ + Math.max(1, Math.round(secs * this.fps)), film: true }
           : { from: [...this.pos], to, f0: f, f1: f + this.frames(secs) }

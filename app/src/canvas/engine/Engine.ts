@@ -34,6 +34,29 @@ const WAS_HUB_FLAG = 2048
 export type Motion = 'full' | 'calm' | 'off'
 export type Flow = 'off' | 'gentle' | 'strong'
 
+/** Trails (VIEW → MOTION → Trails, D-116): whether the flow's tracers leave fading comet trails. They
+ *  belong to Flow Strong at the Full motion level; Gentle, Calm and Off have none. */
+export function trailsOn(trails: boolean, flow: Flow, motion: Motion): boolean {
+  return trails && flow === 'strong' && motion === 'full'
+}
+
+/** The share of a trail's light that stays after `dt` seconds: a trail of `tau` seconds (e^{−dt/τ}).
+ *  A camera that moves (`camMove`, the view matrix's relative change this frame) shortens it, and a cut
+ *  (camMove ≥ 0.05) clears it, so a comet never smears across a new framing. */
+export function trailKeep(dt: number, tau: number, camMove = 0): number {
+  if (camMove >= 0.05 || tau <= 1e-4) return 0
+  if (dt <= 0) return 1
+  return Math.exp(-dt / (tau / (1 + camMove * 300)))
+}
+
+/** The share of the points that travel at a flow strength: a few percent (Strong 5 %, Gentle 2.75 %,
+ *  Calm a third of that), and in a large record at most about 1,500 signals, so the form reads exactly
+ *  as at rest (D-115). `n`: the data points of the form. */
+export function flowShareOf(fl: number, n = 0): number {
+  if (fl <= 0) return 0
+  return 0.05 * Math.min(1, fl) * Math.min(1, 30_000 / Math.max(1, n))
+}
+
 /** Flow strength 0–1 for a setting and a motion level. */
 export function flowLevel(flow: Flow, motion: Motion): number {
   const f = flow === 'strong' ? 1 : flow === 'gentle' ? 0.55 : 0
@@ -55,6 +78,10 @@ export interface Layout {
   times?: Float32Array
   /** anatomy (phase 6 polish): 4 bytes per particle — octahedral normal, part | furrow depth, region */
   aux?: Uint8Array
+  /** flow paths (sim/paths.ts, D-115): per particle (path + 1, arc length of its place; 0 = none) and
+   *  the paths, PATH_N points each; the anatomy's cord and nerve branches */
+  flowP?: Float32Array
+  paths?: Float32Array
   /** flags per particle (render/Points FLAG) */
   flags?: Uint16Array
   /** stagger group per particle; groups leave in order of distance to the cause (09 §3.3) */
@@ -265,6 +292,20 @@ export class Engine {
   flowMode = 0
   /** the form's share of the flow (charts with cells keep less, so their lattice stays sharp) */
   flowScale = 1
+  /** VIEW → MOTION → Trails (D-116): with Flow Strong at Full motion, the tracers leave fading comet
+   *  trails, like light in a long exposure */
+  trails = true
+  /** how long a trail glows, seconds of the picture's time (its light falls to 1/e) */
+  trailTau = 0.42
+  /** the trail's light against the points' (1 = a tracer's head as bright as before) */
+  trailGain = 0.45
+  /** where the trail light's soft shoulder halves it (many crossing comets never burn out to white) */
+  trailSat = 0.6
+  /** how far the trails are on (eased 0 → 1 over ≈ 0.25 s; they shorten as it falls) */
+  private trailNow = 0
+  /** the trail target holds nothing from an older picture */
+  private trailFresh = true
+  private lastViewProj = new Float32Array(16)
   /** light in flight: while a particle morphs its alpha is raised by up to this share, so a swarm
    *  spread out between two pictures never reads as a dim haze (critic 5A item 10; D-061 "a morph
    *  never goes dark") */
@@ -577,6 +618,7 @@ export class Engine {
     } else this.endSizeMorph()
     this.curlSign = opt.reverse === true ? -1 : 1
     this.uploadAux(l.aux, n)
+    this.sim.writePaths(l.flowP ?? null, l.paths ?? null)
     this.sim.writeMeta(this.meta.subarray(0, this.count * 4))
     // Off has no colour transition: the new colours are there when the picture fades back in
     this.colorMixT0 = this.motion === 'off' ? this.time - 1 : this.time
@@ -1141,6 +1183,16 @@ export class Engine {
     const fl = flowLevel(this.flow, this.motion) * this.flowScale
     const radius = this.layout?.radius ?? 1
     const flowCenter: [number, number, number] = this.layout?.home.target ?? [0, 0, 0]
+    // Trails (D-116): eased in and out; they need tracers (a flow) and a picture that is drawn. With
+    // trails fewer points travel (each leaves a long streak, so the many would fill the form with light)
+    const trailGoal = trailsOn(this.trails, this.flow, this.motion) && fl > 0 && this.count > 0 ? 1 : 0
+    this.trailNow += (trailGoal - this.trailNow) * (1 - Math.exp(-Math.max(0, Math.min(dt, 0.1)) / 0.25))
+    if (this.snap) this.trailNow = trailGoal
+    const trailLive = this.trailNow > 0.01 && fl > 0 && this.count > 0
+    if (!trailLive) this.trailFresh = true
+    // a few percent of the points are signals (the owner: "it should stay in the model": no fog of
+    // moving points over the form); the rest hold it exactly as at rest
+    const flowShare = flowShareOf(fl, this.layout?.dataCount ?? this.count)
     let steps = 0
     while (this.acc >= h - 1e-6 && steps < 4) {
       this.time += h
@@ -1177,9 +1229,10 @@ export class Engine {
         swaySpeed: this.speed,
         // tracers: a share of the points travels a long way along the form, the rest hold it
         flowAmt: Math.min(1, fl * 1.4),
-        flowShare: fl > 0 ? 0.12 + 0.33 * fl : 0,
-        flowLen: (0.25 + 0.3 * fl) * radius,
-        flowSpeed: (0.12 + 0.5 * fl) * radius * this.speed,
+        flowShare,
+        // a long, calm way: each signal goes somewhere and arrives
+        flowLen: (0.5 + 0.5 * fl) * radius,
+        flowSpeed: (0.15 + 0.35 * fl) * radius * this.speed,
         flowMode: this.flowMode,
         flowCenter,
       }
@@ -1245,6 +1298,7 @@ export class Engine {
       mips: bloomLive ? this.bloomMips : 0,
       dof: aperture > 0.01,
       depth: tissueOn,
+      trail: trailLive,
     })
     this.post.beginScene()
     if (tissueOn)
@@ -1317,6 +1371,7 @@ export class Engine {
         sizeMax: this.sizeMax,
         ink: this.look.ink ? 1 : 0,
         ...(anat !== undefined ? { anat } : {}),
+        flowShare,
       }
       this.points.draw(
         this.count,
@@ -1333,6 +1388,7 @@ export class Engine {
         },
         pu,
       )
+      if (trailLive) this.drawTrails(steps * h, pu)
       if (anat !== undefined) this.drawStreams(anat, dpr * q.renderScale)
       // ID pass for hover: every second frame while the pointer is over the canvas (09 §1.12)
       this.frameNo++
@@ -1389,6 +1445,9 @@ export class Engine {
       const want = clamp(this.peakTarget / peak, 0.6, 1)
       this.exposure += (want - this.exposure) * (1 - Math.exp(-Math.max(0, dt) / this.exposureTau))
     }
+    // the trails' light in the bloom and the composite (none while they are off)
+    this.post.trailGain = trailLive ? this.trailGain * Math.min(1, this.trailNow * 2) : 0
+    this.post.trailSat = this.trailSat
     this.post.finish(
       {
         bloom: bloomLive,
@@ -1437,6 +1496,53 @@ export class Engine {
     // a frame drawn while the window is hidden (a resize, an export) built the targets again: let go
     // of them once more after the same wait
     if (this.hidden) this.armPark()
+  }
+
+  /** Trails (D-116): fade the trail target by this frame's step, draw the tracers into it as streaks
+   *  over their way since the last frame, and add it onto the picture (before the bloom). The camera's
+   *  change this frame shortens the trails; a cut or a restored picture clears them. */
+  private drawTrails(simDt: number, pu: PointUniforms): void {
+    const vp = this.camera.viewProj
+    let diff = 0
+    let big = 1e-6
+    for (let i = 0; i < 16; i++) {
+      diff = Math.max(diff, Math.abs((vp[i] ?? 0) - (this.lastViewProj[i] ?? 0)))
+      big = Math.max(big, Math.abs(vp[i] ?? 0))
+    }
+    this.lastViewProj.set(vp)
+    const camMove = this.trailFresh || this.snap ? 1 : diff / big
+    this.trailFresh = false
+    const keep = trailKeep(simDt, this.trailTau * this.trailNow, camMove)
+    const size = this.post.trailSize
+    if (size === null || !this.post.beginTrail(keep)) return
+    // the trail target is half the picture's size: the same streaks at half the scale (their heads
+    // stay sharp: every point, tracers too, is drawn at full size in the picture itself)
+    const k = size[0] / Math.max(1, pu.viewport[0])
+    this.points.draw(
+      this.count,
+      {
+        pos: this.sim.posTex,
+        vel: this.sim.velTex,
+        meta: this.sim.meta,
+        tA: this.sim.targetA,
+        tB: this.sim.targetB,
+        palette: this.palette,
+        highlight: this.highlight,
+        // the tissue's depth is full size: the half-size trail pass does not test against it
+        tissueDepth: null,
+        aux: this.auxLive ? this.aux : null,
+      },
+      {
+        ...pu,
+        viewport: size,
+        dpr: pu.dpr * k,
+        tissueOcc: 0,
+        tracer: 2,
+        trailDt: simDt,
+        trailFloor: 1 - keep,
+      },
+    )
+    this.post.rebind()
   }
 
   /** CRT post effects of this frame (14 §4.2), gated by the motion mode */

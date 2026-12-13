@@ -322,6 +322,15 @@ export function ViewDrawer(): ReactElement | null {
             />
           </div>
           <Toggle
+            label="Trails"
+            checked={view.trails}
+            disabled={view.flow !== 'strong' || motion !== 'full'}
+            hint="With Flow Strong, the travelling points leave fading trails"
+            onChange={(v) => {
+              setView({ trails: v })
+            }}
+          />
+          <Toggle
             label="Turning"
             checked={view.turning}
             onChange={(v) => {

@@ -2,6 +2,7 @@
 // point pass for the lab. Results match the WebGL2 path and the CPU reference within 1e-4 (§13.8).
 import { noteDevice } from '../contexts'
 import type { SimUniforms } from '../sim/Sim'
+import { PATH_N } from '../sim/paths'
 import { BLIT_WGSL, POINTS_WGSL, SIM_WGSL } from './wgsl'
 
 export interface GpuInfo {
@@ -38,7 +39,7 @@ export function packSimUniforms(h: number, u: SimUniforms, count: number): Float
   f.set([u.omega, u.bow, u.flowAmt ?? 0, u.flowMode ?? 0], 28)
   f.set([...u.mouseDir, u.flowSpeed ?? 0], 32)
   f.set([...(u.flowCenter ?? [0, 0, 0]), u.flowLen ?? 0], 36)
-  f.set([u.flowShare ?? 0, 0, 0, 0], 40)
+  f.set([u.flowShare ?? 0, u.pathsOn === true ? 1 : 0, 0, 0], 40)
   f.set(u.shocks.subarray(0, 32), 44)
   f.set(u.shockParams.subarray(0, 32), 76)
   return f
@@ -48,6 +49,8 @@ export function packSimUniforms(h: number, u: SimUniforms, count: number): Float
 const BUF = { MAP_READ: 1, COPY_SRC: 4, COPY_DST: 8, UNIFORM: 64, STORAGE: 128 } as const
 const TEXU = { TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 } as const
 const MAP_READ = 1
+/** rows of the path buffer (paths a form can have on the WebGPU path) */
+export const MAX_PATHS = 1024
 const STORAGE = BUF.STORAGE | BUF.COPY_DST | BUF.COPY_SRC
 
 export class GpuSim {
@@ -56,6 +59,9 @@ export class GpuSim {
   readonly tA: GPUBuffer
   readonly tB: GPUBuffer
   readonly meta: GPUBuffer
+  /** per particle (path + 1, arc length); the flow paths (MAX_PATHS rows of PATH_N points) */
+  readonly flowP: GPUBuffer
+  readonly paths: GPUBuffer
   private uni: GPUBuffer
   private pipeline: GPUComputePipeline
   private groups: [GPUBindGroup, GPUBindGroup]
@@ -72,6 +78,8 @@ export class GpuSim {
     this.tA = mk()
     this.tB = mk()
     this.meta = mk()
+    this.flowP = device.createBuffer({ size: count * 8, usage: STORAGE })
+    this.paths = device.createBuffer({ size: MAX_PATHS * PATH_N * 16, usage: STORAGE })
     this.uni = device.createBuffer({ size: 27 * 16, usage: BUF.UNIFORM | BUF.COPY_DST })
     const module = device.createShaderModule({ code: SIM_WGSL, label: 'sim' })
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } })
@@ -87,6 +95,8 @@ export class GpuSim {
           { binding: 5, resource: { buffer: this.tB } },
           { binding: 6, resource: { buffer: this.meta } },
           { binding: 7, resource: { buffer: this.uni } },
+          { binding: 8, resource: { buffer: this.flowP } },
+          { binding: 9, resource: { buffer: this.paths } },
         ],
       })
     this.groups = [group(0), group(1)]
@@ -108,6 +118,12 @@ export class GpuSim {
       this.write(this.pos[i] as GPUBuffer, pos)
       this.write(this.vel[i] as GPUBuffer, vel)
     }
+  }
+
+  /** The form's flow paths (sim/paths.ts); set `pathsOn` in the uniforms while they apply. */
+  writePaths(flowP: Float32Array, paths: Float32Array): void {
+    this.write(this.flowP, flowP.subarray(0, Math.min(flowP.length, this.count * 2)))
+    this.write(this.paths, paths.subarray(0, Math.min(paths.length, MAX_PATHS * PATH_N * 4)))
   }
 
   /** Encode one step. Uniforms are written on the queue, so submit before the next step. */

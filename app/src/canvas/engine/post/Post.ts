@@ -22,12 +22,28 @@ import {
 } from '../gl'
 import { TONE_GLSL } from '../../layouts/anatomyFx'
 
+/** The trail's light as the picture adds it: `uTrailGain` × the trail, with a soft shoulder where many
+ *  comets cross (a long exposure's), so a single comet passes almost unchanged and a dense bundle
+ *  never burns the form out to white. */
+const TRAIL_GLSL = /* glsl */ `
+uniform sampler2D uTrail;
+uniform float uTrailGain;   // 0 = no trails this frame
+uniform float uTrailSat;    // the trail light where the shoulder halves it
+vec4 trailAt(vec2 uv) {
+  if (uTrailGain <= 0.0) return vec4(0.0);
+  vec4 t = texture(uTrail, uv) * uTrailGain;
+  float lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
+  return t * (uTrailSat / (uTrailSat + lum));
+}
+`
+
 const DOWN_FS = /* glsl */ `#version 300 es
 precision highp float;
 uniform sampler2D uSrc;
 uniform vec2 uTexel;
 in vec2 vUv;
 out vec4 o;
+${TRAIL_GLSL}
 // 13-tap downsample (Jimenez 2014)
 void main() {
   vec2 t = uTexel;
@@ -45,6 +61,8 @@ void main() {
   vec3 l = texture(uSrc, vUv + t * vec2(-1.0, -1.0)).rgb;
   vec3 m = texture(uSrc, vUv + t * vec2(1.0, -1.0)).rgb;
   vec3 col = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+  // the first pass also takes the trails (half resolution, the size of this mip): they glow too
+  col += trailAt(vUv).rgb;
   o = vec4(col, 1.0);
 }`
 
@@ -106,6 +124,16 @@ void main() {
   o = vec4(sum / wsum, clamp((reach - 0.5) / 1.5, 0.0, 1.0));
 }`
 
+// Trails (D-116): the trail target (half resolution) keeps the flow's tracers like a long exposure.
+// Each frame it is multiplied by the decay (blend: dst × constant alpha; this pass writes nothing of its
+// own), the tracers are drawn into it as streaks, and the bloom's first pass and the composite add it,
+// so the currents glow like the rest of the light (no full-size pass of its own: measured, each
+// full-size pass at 2880 × 1800 cost 2–3 ms).
+const TRAIL_FADE_FS = /* glsl */ `#version 300 es
+precision mediump float;
+out vec4 o;
+void main() { o = vec4(0.0); }`
+
 const COMPOSITE_FS = /* glsl */ `#version 300 es
 precision highp float;
 uniform sampler2D uHdr, uBloom, uDof;
@@ -120,6 +148,7 @@ uniform vec4 uCrt;         // CRT (14 §4.2): scanlines (drawn by the page), cur
 uniform float uTone;       // 0 soft clip (token colours exact), 1 the anatomy's AgX-like curve (16 §2.4)
 in vec2 vUv;
 out vec4 o;
+${TRAIL_GLSL}
 
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 
@@ -159,16 +188,18 @@ void main() {
     vec4 b = texture(uDof, uv);
     col = mix(col, b.rgb, b.a);
   }
+  vec4 trail = trailAt(uv);
   vec2 px = gl_FragCoord.xy + floor(uTime * 60.0) * vec2(17.0, 31.0);
   float n = ign(px) - 0.5;
   if (uInk > 0.5) {
     // ink "over" the paper (09 §1.9): coverage hides the paper, the exposure fades the ink as a whole
-    float cover = clamp(texture(uHdr, uv).a, 0.0, 1.0) * uExposure;
-    vec3 ink = uBg * (1.0 - cover) + col * uExposure;
+    float cover = clamp(texture(uHdr, uv).a + trail.a, 0.0, 1.0) * uExposure;
+    vec3 ink = uBg * (1.0 - cover) + (col + trail.rgb) * uExposure;
     ink *= 1.0 + n * 2.0 * uGrain;
     ink += noise * (ign(px * 1.7) - 0.5) * 0.08;
     o = vec4(ink, 1.0);
   } else {
+    col += trail.rgb;
     if (uBloomOn > 0.5) col += texture(uBloom, uv).rgb * uBloomIntensity;
     col *= uExposure;
     col = uTone > 0.001 ? mix(softClip(col), toneAgx(col), uTone) : softClip(col);
@@ -223,6 +254,8 @@ export interface PostNeeds {
   dof: boolean
   /** the tissue layer is drawn: a depth buffer the points test against */
   depth: boolean
+  /** Trails are on: the trail target (full size, RGBA16F) */
+  trail?: boolean
 }
 
 /** frames a target stays after its pass last ran (≈ 3 s at 60 fps), so a pause does not churn */
@@ -244,6 +277,14 @@ export class Post {
   private dofFb: WebGLFramebuffer | null = null
   private dofIdle = 0
   private depthIdle = 0
+  /** the flow's comet trails (D-116): there while Trails run, freed a while after */
+  private trail: Tex | null = null
+  private trailFb: WebGLFramebuffer | null = null
+  private trailIdle = 0
+  private trailFade: Program
+  /** the trails' light this frame (0 = none) and its shoulder (see TRAIL_GLSL) */
+  trailGain = 0
+  trailSat = 0.6
   private dof: Program
   // auto exposure (09 §1.9): async readback of a fine bloom mip, 4 frames late
   private aePbo: WebGLBuffer
@@ -275,6 +316,7 @@ export class Post {
     this.up = program(gl, FULLSCREEN_VS, UP_FS, 'bloom.up')
     this.comp = program(gl, FULLSCREEN_VS, COMPOSITE_FS, 'composite')
     this.dof = program(gl, FULLSCREEN_VS, DOF_FS, 'dof')
+    this.trailFade = program(gl, FULLSCREEN_VS, TRAIL_FADE_FS, 'trail.fade')
     this.vao = gl.createVertexArray()
     this.blank = texture(gl, 1, 1, 'rgba8', true)
     this.aePbo = gl.createBuffer()
@@ -298,6 +340,11 @@ export class Post {
         this.dofFb = framebuffer(gl, [this.dofTex])
       }
     } else if (this.dofIdle > HOLD_FRAMES) this.freeDof()
+    this.trailIdle = need.trail === true ? 0 : this.trailIdle + 1
+    if (need.trail === true && this.trail === null) {
+      this.trail = texture(gl, Math.max(1, w >> 1), Math.max(1, h >> 1), 'rgba16f', true)
+      this.trailFb = framebuffer(gl, [this.trail])
+    } else if (this.trailIdle > HOLD_FRAMES) this.freeTrail()
     this.depthIdle = need.depth ? 0 : this.depthIdle + 1
     if (need.depth) this.depthTex ??= Post.depthTexture(gl, w, h)
     else if (this.depthIdle > HOLD_FRAMES && this.depthTex !== null) {
@@ -344,6 +391,50 @@ export class Post {
     this.depthW = null
   }
 
+  private freeTrail(): void {
+    if (this.trail === null) return
+    this.gl.deleteTexture(this.trail.tex)
+    if (this.trailFb !== null) this.gl.deleteFramebuffer(this.trailFb)
+    this.trail = null
+    this.trailFb = null
+  }
+
+  /** Switch to the trail target and let what it holds fade: × `keep` (0 clears it, 1 keeps it).
+   *  False when there is no trail target this frame. */
+  beginTrail(keep: number): boolean {
+    const gl = this.gl
+    if (this.trail === null || this.trailFb === null) return false
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.trailFb)
+    gl.viewport(0, 0, this.trail.w, this.trail.h)
+    if (keep <= 0) {
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+    } else if (keep < 1) {
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA)
+      gl.blendColor(0, 0, 0, keep)
+      gl.useProgram(this.trailFade.prog)
+      this.fullscreen()
+      gl.bindVertexArray(null)
+      gl.disable(gl.BLEND)
+    }
+    return true
+  }
+
+  /** Bind the trail target (or a stand-in) on `unit` with this frame's gain and shoulder. */
+  private bindTrail(p: Program, unit: number): void {
+    const gl = this.gl
+    const on = this.trail !== null && this.trailGain > 0
+    bindTex(gl, unit, on && this.trail !== null ? this.trail : this.blank, p.u['uTrail'])
+    gl.uniform1f(p.u['uTrailGain'] ?? null, on ? this.trailGain : 0)
+    gl.uniform1f(p.u['uTrailSat'] ?? null, this.trailSat)
+  }
+
+  /** The trail target's size (device px), or null when there is none. */
+  get trailSize(): [number, number] | null {
+    return this.trail === null ? null : [this.trail.w, this.trail.h]
+  }
+
   private freeMips(): void {
     const gl = this.gl
     for (const m of this.mips) gl.deleteTexture(m.tex)
@@ -362,6 +453,7 @@ export class Post {
     const gl = this.gl
     this.freeDof()
     this.freeMips()
+    this.freeTrail()
     if (this.hdr !== null) gl.deleteTexture(this.hdr.tex)
     if (this.depthTex !== null) gl.deleteTexture(this.depthTex)
     if (this.sceneFb !== null) gl.deleteFramebuffer(this.sceneFb)
@@ -382,6 +474,7 @@ export class Post {
     if (this.depthW !== null) out['weighted depth r16f'] = texBytes(this.depthW)
     if (this.depthTex !== null) out['tissue depth 24'] = this.w * this.h * 4
     if (this.dofTex !== null) out['dof rgba16f (half)'] = texBytes(this.dofTex)
+    if (this.trail !== null) out['trail rgba16f (half)'] = texBytes(this.trail)
     if (this.mips.length > 0) out['bloom chain r11g11b10f'] = this.mips.reduce((a, t) => a + texBytes(t), 0)
     return out
   }
@@ -494,11 +587,14 @@ export class Post {
       // down chain
       gl.useProgram(this.down.prog)
       let src: Tex = hdr
+      this.bindTrail(this.down, 1)
       this.mips.forEach((m, i) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.mipFbs[i] ?? null)
         gl.viewport(0, 0, m.w, m.h)
         bindTex(gl, 0, src, this.down.u['uSrc'])
         gl.uniform2f(this.down.u['uTexel'] ?? null, 1 / src.w, 1 / src.h)
+        // only the first pass takes the trails
+        if (i === 1) gl.uniform1f(this.down.u['uTrailGain'] ?? null, 0)
         this.fullscreen()
         src = m
       })
@@ -541,6 +637,7 @@ export class Post {
     bindTex(gl, 0, hdr, c.u['uHdr'])
     bindTex(gl, 1, (useBloom ? this.mips[0] : undefined) ?? this.blank, c.u['uBloom'])
     bindTex(gl, 2, useDof ? dofTex : this.blank, c.u['uDof'])
+    this.bindTrail(c, 3)
     gl.uniform1f(c.u['uDofOn'] ?? null, useDof ? 1 : 0)
     gl.uniform1f(c.u['uBloomOn'] ?? null, useBloom ? 1 : 0)
     gl.uniform1f(c.u['uBloomIntensity'] ?? null, p.bloomIntensity)
@@ -566,7 +663,7 @@ export class Post {
     gl.deleteTexture(this.blank.tex)
     gl.deleteBuffer(this.aePbo)
     gl.deleteVertexArray(this.vao)
-    for (const p of [this.down, this.up, this.comp, this.dof]) gl.deleteProgram(p.prog)
+    for (const p of [this.down, this.up, this.comp, this.dof, this.trailFade]) gl.deleteProgram(p.prog)
   }
 }
 

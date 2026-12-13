@@ -100,7 +100,8 @@ export async function check(video, opts = {}) {
   // type size: 7–11 % of the frame height (spec 18 §4), or the template's own measured range (the
   // window + quote template: the references' small quote)
   const [tlo, thi] = meta.typeRange ?? [0.07, 0.11]
-  const sizes = meta.cards.filter((c) => c.style !== 'end' && c.style !== 'line' && c.style !== 'mark').map((c) => c.px / H)
+  // the comment cards of format B carry their own small type (TikTok's), not the quote's
+  const sizes = meta.cards.filter((c) => c.style !== 'end' && c.style !== 'line' && c.style !== 'mark' && c.style !== 'comments').map((c) => c.px / H)
   const pc = (x) => `${(x * 100).toFixed(1)} %`
   add(`type ${pc(tlo)}–${pc(thi)} of height`, sizes.every((s) => s >= tlo - 1e-9 && s <= thi + 1e-9), sizes.map(pc).join(', '))
   if (meta.cutSeconds) {
