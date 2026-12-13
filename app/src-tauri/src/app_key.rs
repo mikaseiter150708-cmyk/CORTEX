@@ -388,6 +388,8 @@ mod mac {
 
 #[cfg(test)]
 mod tests {
+    // the stand-in service is used only by the Mac proof tests (D-113)
+    #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
     #![allow(clippy::unwrap_used, reason = "test code")]
     use super::*;
 
