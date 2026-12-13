@@ -1,0 +1,64 @@
+# Window + quote, the LIVE cut (the owner's second correction: "it looks like screenshots"). Same frame
+# as ref-forgets (the whole CORTEX window as a band on black, one quote that stays, the wordmark once,
+# a loop), but every shot is cut in the middle of a change: a visible pointer clicks the lens's form
+# buttons, opens a dropdown, sweeps over points (the app's hover cards pop), and each click starts the
+# particle engine's morph, which the shot catches while the points fly. The app runs 1.6x faster than
+# the film (the references look sped up). One palette (Lava). Real app, invented demo record.
+name: ref-correct
+title: Window + quote, live
+style: R
+template: window-quote
+lengthRange: [12, 15]
+formats: [9x16, wide]
+seed: 112113
+quote: 'i only correct it once'
+music:
+  seed: 113
+  bpm: 150 # 24 frames per beat; cuts on the eighth notes (12 frames)
+  arrangement: 'drop:9' # 9 bars = 14.4 s
+  loop: true
+  lufs: -20
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 14
+  speed: 2 # 1 s of film = 2 s of the app
+  lead: -0.05 # a shot starts 0.05 s (app time) before its click: the pointer lands, the points fly at once
+  gap: 0.05
+  # every shot pushes the camera in and turns it a little (the app's own camera goal, its spring follows)
+  each: ['+0.0 creep 1.7 0.72 0.42']
+  window: [1440, 900]
+  cursor: { accent: '#d9482b', start: [980, 560] }
+  before:
+    - { cmd: 'view {"labels":"none","palette":"lava","pointSize":1.6,"glow":1.25}' }
+    - { cmd: 'spec {"groupBy":"project","colorBy":"kind"}' }
+  settled: # after the boot: the lens's ANSWERS and AXES folds open, as a person leaves them
+    - { cmd: 'click Answers' }
+    - { cmd: 'click Axes' }
+    - { js: 'document.querySelector(''section[aria-label="lens"]'').children[1].scrollTop = 60', cmd: 'lens scrolled' }
+# one view each; "tap X" = the pointer glides to the button X and clicks it at the switch, "pick L > O"
+# = it opens the dropdown L and chooses O; "+0.4 …" runs 0.4 s (app time) after the switch
+shots:
+  # the brain with its spinal cord: recall fires along its paths, the pointer passes over it (hover
+  # cards), the lobes fly apart (the app's explosion view) while the camera pulls back and turns
+  - { beats: 2.5, each: false, cmd: ['-0.2 fire merge queue', '+0.15 anat {"explode":true}', '+0.3 fire invoice', '-0.1 sweep 0.78,0.3 0.62,0.62 1.5', '+0.0 creep 1.7 1.12 0.4'] }
+  - { beats: 2, cmd: ['anat {"explode":false}', 'tap Wheel'] }
+  - { beats: 2, cmd: ['tap Spheres'] }
+  - { beats: 2, cmd: ['tap Clusters', '+0.3 sweep 0.48,0.38 0.74,0.58 1.2'] }
+  - { beats: 2, cmd: ['pick Clusters by > Source'] }
+  - { beats: 2, cmd: ['tap Stream'] }
+  - { beats: 2, cmd: ['tap Waves'] }
+  - { beats: 2, cmd: ['tap Chord'] }
+  - { beats: 2, cmd: ['tap Clock'] }
+  - { beats: 1.5, cmd: ['tap Calendar'] }
+  - { beats: 2, cmd: ['tap Ribbon', '+0.15 demo scrub'] }
+  - { beats: 2, cmd: ['tap Grid'] }
+  - { beats: 2, cmd: ['tap Shells'] }
+  - { beats: 2, cmd: ['tap Folders'] }
+  - { beats: 1.5, cmd: ['tap Columns'] }
+  - { beats: 2, cmd: ['tap Ranks'] }
+  - { beats: 2, cmd: ['tap Flow', '+0.2 sweep 0.5,0.4 0.75,0.55 1.2'] }
+  - { beats: 2.5, each: false, cmd: ['tap Anatomy', '+0.5 fire render', '+0.8 fire replication test', '+0.0 creep 1.7 0.93 0.4'] }
+mark: { beat: 16, beats: 4 }
+poster: 2
+caption: 'i only correct it once. cortex keeps every fix and every chat in one record - on your Mac.'
+hashtags: [cortex, ai, memory, productivity, mac]

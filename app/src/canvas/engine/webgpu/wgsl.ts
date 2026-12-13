@@ -68,7 +68,7 @@ fn hashU(x0: u32) -> u32 {
 fn hash01(x: u32) -> f32 { return f32(hashU(x) & 0x00FFFFFFu) / 16777216.0; }
 `
 
-/** Uniform block as 25 vec4: see `packSimUniforms`. */
+/** Uniform block as 27 vec4: see `packSimUniforms`. */
 export const SIM_WGSL = /* wgsl */ `
 struct U {
   a: vec4f,       // h, time, morphT0, k
@@ -78,8 +78,10 @@ struct U {
   mouse: vec4f,   // xyz world, w strength
   breath: vec4f,  // centre xyz, w factor
   e: vec4f,       // sway, swaySpeed, count, glow
-  g: vec4f,       // omega, bow, 0, 0
-  md: vec4f,      // mouse view direction xyz, 0
+  g: vec4f,       // omega, bow, flowAmt, flowMode
+  md: vec4f,      // mouse view direction xyz, flowSpeed
+  fl: vec4f,      // flow centre xyz, flowLen
+  fx: vec4f,      // flowShare, 0, 0, 0
   shocks: array<vec4f, 8>,
   shockParams: array<vec4f, 8>,
 };
@@ -94,12 +96,47 @@ struct U {
 ${NOISE_WGSL}
 const PI = 3.14159265;
 
+// Flow (same as flowDir in SIM_FS)
+fn flowDir(at: vec3f, flags: u32, time: f32) -> vec3f {
+  let mode = i32(u.g.w);
+  if (mode == 1) {
+    let d = at.xy - u.fl.xy;
+    return normalize(vec3f(-d.y, d.x, 0.0) + vec3f(1e-5, 0.0, 0.0));
+  }
+  if (mode == 2) { return vec3f(1.0, 0.0, 0.0); }
+  if (mode == 4) { return vec3f(0.0, 1.0, 0.0); }
+  if (mode == 3) {
+    if ((flags & 64u) != 0u) {
+      let d = at.xy - vec2f(0.45, -1.05);
+      if (abs(d.x) < 0.09) { return vec3f(0.0, 1.0, 0.0); }
+      return normalize(vec3f(d, 0.0));
+    }
+    let d = at - u.fl.xyz;
+    let swirl = normalize(vec3f(-d.z, 0.0, d.x) + vec3f(1e-5, 0.0, 0.0));
+    let cur = curlNoise(at * 1.4 + vec3f(time * 0.03));
+    return normalize(swirl + 0.6 * cur / max(length(cur), 1e-4));
+  }
+  let cur = curlNoise(at * 1.2 + vec3f(time * 0.04));
+  return cur / max(length(cur), 1e-4);
+}
+
+fn flowMove(at: vec3f, dir: vec3f, s: f32) -> vec3f {
+  if (i32(u.g.w) == 1) {
+    let d = at.xy - u.fl.xy;
+    let ang = s / max(length(d), 0.05);
+    let c = cos(ang);
+    let sn = sin(ang);
+    return vec3f(u.fl.xy + vec2f(c * d.x - sn * d.y, sn * d.x + c * d.y), at.z);
+  }
+  return at + dir * s;
+}
+
 @compute @workgroup_size(256)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let i = gid.x;
   if (i >= u32(u.e.z)) { return; }
-  let pos = srcPos[i];
-  let vel = srcVel[i];
+  var pos = srcPos[i];
+  var vel = srcVel[i];
   let m = metaBuf[i];
   let a4 = tA[i];
   let b4 = tB[i];
@@ -127,6 +164,21 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     anchor = vec3f(pivot.xy + vec2f(c * d.x - s * d.y, s * d.x + c * d.y), anchor.z);
   } else {
     anchor = u.breath.xyz + (anchor - u.breath.xyz) * u.breath.w;
+  }
+  var flowFade = 1.0;
+  if (u.g.z > 0.0 && b4.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < u.fx.x) {
+    let pace = 0.7 + 0.6 * hash01(m.x ^ 0x51edu);
+    let rate = pace * u.md.w / max(u.fl.w, 1e-3);
+    let ph = hash01(m.x ^ 0x2c1bu);
+    let life = fract(ph + time * rate);
+    let before = fract(ph + (time - h) * rate);
+    let dir = flowDir(anchor, flags, time);
+    anchor = flowMove(anchor, dir, (life - 0.5) * u.fl.w);
+    flowFade = mix(1.0, smoothstep(0.0, 0.1, life) * (1.0 - smoothstep(0.6, 1.0, life)) * 2.0, u.g.z);
+    if (life < before && a >= 0.999) {
+      pos = vec4f(anchor, pos.w);
+      vel = vec4f(dir * u.md.w * pace, vel.w);
+    }
   }
   let springScale = u.d.w;
   var f = -u.a.w * springScale * (pos.xyz - anchor) - u.b.x * sqrt(springScale) * vel.xyz;
@@ -156,7 +208,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     f += sp.y * band * fade * d / max(r, 1e-3);
   }
   let v = (vel.xyz + h * f) * exp(-h * u.b.y);
-  dstPos[i] = vec4f(pos.xyz + h * v, mix(a4.w, b4.w, a) * (1.0 + u.e.w * sin(PI * a)));
+  dstPos[i] = vec4f(pos.xyz + h * v, mix(a4.w, b4.w, a) * (1.0 + u.e.w * sin(PI * a)) * flowFade);
   dstVel[i] = vec4f(v, vel.w * exp(-h * 3.0));
 }
 `

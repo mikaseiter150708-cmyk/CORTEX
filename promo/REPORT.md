@@ -52,3 +52,21 @@ log (`_take.json`, the app commands of every shot with their frame).
   Notes, Learn, Notebook and Research need more demo content first.
 - Style E leaves out the terminal of a foreign app; the Council (D) shows member names only small.
 - No ProRes archive copies were made (H.264 only).
+
+## Window + quote (format A of the owner's references)
+
+`promo/scripts/ref-forgets.yaml` (`template: window-quote`, code in `promo/lib/windowquote.mjs`): the
+whole CORTEX window as a band on black, one quote that stays (“my ai forgets everything”), a hard cut
+every 0.6–1.0 s through 18 views, the wordmark once in the middle, no end card, a loop of 14.4 s.
+`cortex promo render promo/scripts/ref-forgets.yaml` writes four videos:
+
+| File | Size | Sound |
+|---|---|---|
+| `promo/out/ref-forgets_9x16.mp4` | 1080 × 1920 | none (for a sound added in TikTok) |
+| `promo/out/ref-forgets_9x16_music.mp4` | 1080 × 1920 | own track, −20 LUFS |
+| `promo/out/ref-forgets_wide.mp4` | 1664 × 1080 | none |
+| `promo/out/ref-forgets_wide_music.mp4` | 1664 × 1080 | own track, −20 LUFS |
+
+How it was measured and what still differs: `docs/reviews/phase12_ref.md`. Side-by-side sheet next to
+the references: `node promo/compare.mjs out.png --times 0.5,2,4 <ref.mp4> <ours.mp4> …`.
+

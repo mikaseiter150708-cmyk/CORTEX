@@ -1,0 +1,12 @@
+# Flow frame time, 100k points, engine lab (#engine&n=100000&flow=…&flowMode=…), headless Chrome 1440x900 at 2x,
+# k=120 engine frames back to back, GPU-synced (a 1-px readback), at rest and in a morph. 60 fps = 16.7 ms.
+# node scripts/flow_bench.mjs <dev server> 100000 120   (2026-12-13 14:43, load before: { 10.42 11.04 12.37 })
+n 100000  flow off    mode 0  rest 4.11 ms/frame  morph 7.45 ms/frame  (60 fps = 16.7 ms)  load 12.23
+n 100000  flow gentle mode 0  rest 9.14 ms/frame  morph 5.40 ms/frame  (60 fps = 16.7 ms)  load 12.61
+n 100000  flow gentle mode 1  rest 5.93 ms/frame  morph 7.22 ms/frame  (60 fps = 16.7 ms)  load 13.36
+n 100000  flow gentle mode 2  rest 4.10 ms/frame  morph 8.95 ms/frame  (60 fps = 16.7 ms)  load 12.61
+n 100000  flow gentle mode 3  rest 2.80 ms/frame  morph 2.71 ms/frame  (60 fps = 16.7 ms)  load 15.37
+n 100000  flow strong mode 0  rest 2.58 ms/frame  morph 2.68 ms/frame  (60 fps = 16.7 ms)  load 14.21
+n 100000  flow strong mode 1  rest 2.53 ms/frame  morph 2.59 ms/frame  (60 fps = 16.7 ms)  load 13.40
+n 100000  flow strong mode 2  rest 2.59 ms/frame  morph 2.51 ms/frame  (60 fps = 16.7 ms)  load 13.40
+n 100000  flow strong mode 3  rest 2.62 ms/frame  morph 2.66 ms/frame  (60 fps = 16.7 ms)  load 12.56

@@ -1,0 +1,13 @@
+check ref-forgets_wide.mp4: PASS
+  ok   video stream: h264 1664x1080 @ 60.00 fps
+  ok   frame rate 60: 60.000 fps
+  ok   length: 14.40 s (allowed 12–15 s)
+  ok   no black frames: none
+  ok   no duplicate frames: 864 frames, each differs from the one before (smallest mean difference 0.088)
+  ok   no sound (for a sound added in the app): no audio stream
+  ok   text in safe zones (landscape): 3 cards inside top 8 %, bottom 14.000000000000002 %, sides 5 %
+  ok   type 4.3 %–5.2 % of height: 4.7 %, 4.7 %
+  ok   a cut every 0.6–1 s: 18 shots, 0.60–1.00 s
+  ok   cuts and cards on the beat ±1 frame: 23 cut/card frames on the 150 BPM grid (eighth notes)
+  ok   detected cuts on the beat ±1 frame: 2 hard cuts detected, all on a beat
+  ok   glitch ≤ 4 frames: none

@@ -33,6 +33,63 @@ export function halfToFloat(h: number): number {
 
 const PI = 3.14159265
 
+const smooth = (e0: number, e1: number, x: number): number => {
+  const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1)
+  return t * t * (3 - 2 * t)
+}
+const fract = (x: number): number => x - Math.floor(x)
+const norm = (x: number, y: number, z: number): [number, number, number] => {
+  const l = Math.max(Math.hypot(x, y, z), 1e-4)
+  return [x / l, y / l, z / l]
+}
+
+/** A point moved `s` along the flow (flowMove of SIM_FS): an arc about the centre for rings. */
+export function flowMove(
+  at: [number, number, number],
+  dir: [number, number, number],
+  s: number,
+  u: SimUniforms,
+): [number, number, number] {
+  if ((u.flowMode ?? 0) === 1) {
+    const c = u.flowCenter ?? [0, 0, 0]
+    const dx = at[0] - c[0]
+    const dy = at[1] - c[1]
+    const ang = s / Math.max(Math.hypot(dx, dy), 0.05)
+    const cs = Math.cos(ang)
+    const sn = Math.sin(ang)
+    return [c[0] + cs * dx - sn * dy, c[1] + sn * dx + cs * dy, at[2]]
+  }
+  return [at[0] + dir[0] * s, at[1] + dir[1] * s, at[2] + dir[2] * s]
+}
+
+/** The flow direction at a point (flowDir of SIM_FS). */
+export function flowDir(
+  at: [number, number, number],
+  flags: number,
+  u: SimUniforms,
+): [number, number, number] {
+  const mode = u.flowMode ?? 0
+  const c = u.flowCenter ?? [0, 0, 0]
+  if (mode === 1) return norm(-(at[1] - c[1]) + 1e-5, at[0] - c[0], 0)
+  if (mode === 2) return [1, 0, 0]
+  if (mode === 4) return [0, 1, 0]
+  if (mode === 3) {
+    if ((flags & 64) !== 0) {
+      const dx = at[0] - 0.45
+      if (Math.abs(dx) < 0.09) return [0, 1, 0]
+      return norm(dx, at[1] + 1.05, 0)
+    }
+    const sw = norm(-(at[2] - c[2]) + 1e-5, 0, at[0] - c[0])
+    const t = u.time * 0.03
+    const cu = curlNoise(at[0] * 1.4 + t, at[1] * 1.4 + t, at[2] * 1.4 + t)
+    const cl = Math.max(Math.hypot(cu[0], cu[1], cu[2]), 1e-4)
+    return norm(sw[0] + (0.6 * cu[0]) / cl, sw[1] + (0.6 * cu[1]) / cl, sw[2] + (0.6 * cu[2]) / cl)
+  }
+  const t = u.time * 0.04
+  const cu = curlNoise(at[0] * 1.2 + t, at[1] * 1.2 + t, at[2] * 1.2 + t)
+  return norm(cu[0], cu[1], cu[2])
+}
+
 /** One step of all particles; writes into `out` (pos, vel). */
 export function cpuStep(
   s: SimState,
@@ -43,12 +100,12 @@ export function cpuStep(
   const n = s.pos.length / 4
   for (let i = 0; i < n; i++) {
     const o = i * 4
-    const px = s.pos[o] ?? 0
-    const py = s.pos[o + 1] ?? 0
-    const pz = s.pos[o + 2] ?? 0
-    const vx = s.vel[o] ?? 0
-    const vy = s.vel[o + 1] ?? 0
-    const vz = s.vel[o + 2] ?? 0
+    let px = s.pos[o] ?? 0
+    let py = s.pos[o + 1] ?? 0
+    let pz = s.pos[o + 2] ?? 0
+    let vx = s.vel[o] ?? 0
+    let vy = s.vel[o + 1] ?? 0
+    let vz = s.vel[o + 2] ?? 0
     const oid = s.meta[o] ?? 0
     const delay = halfToFloat(((s.meta[o + 2] ?? 0) >>> 16) & 0xffff)
     const tau = Math.max(0, u.time - u.morphT0 - delay)
@@ -94,6 +151,33 @@ export function cpuStep(
       ax = cx + (ax - cx) * u.breath
       ay = cy + (ay - cy) * u.breath
       az = cz + (az - cz) * u.breath
+    }
+    let flowFade = 1
+    const flowAmt = u.flowAmt ?? 0
+    if (
+      flowAmt > 0 &&
+      (s.tB[o + 3] ?? 0) > 0 &&
+      (flags & 1024) === 0 &&
+      hash01(oid ^ 0x7a31) < (u.flowShare ?? 0)
+    ) {
+      const pace = 0.7 + 0.6 * hash01(oid ^ 0x51ed)
+      const len = u.flowLen ?? 0
+      const rate = (pace * (u.flowSpeed ?? 0)) / Math.max(len, 1e-3)
+      const ph = hash01(oid ^ 0x2c1b)
+      const life = fract(ph + u.time * rate)
+      const before = fract(ph + (u.time - h) * rate)
+      const dir = flowDir([ax, ay, az], flags, u)
+      ;[ax, ay, az] = flowMove([ax, ay, az], dir, (life - 0.5) * len, u)
+      flowFade = 1 + (smooth(0, 0.1, life) * (1 - smooth(0.6, 1, life)) * 2.0 - 1) * flowAmt
+      if (life < before && a >= 0.999) {
+        px = ax
+        py = ay
+        pz = az
+        const sp = (u.flowSpeed ?? 0) * pace
+        vx = dir[0] * sp
+        vy = dir[1] * sp
+        vz = dir[2] * sp
+      }
     }
     const kk = u.k * u.springScale
     const cc = u.c * Math.sqrt(u.springScale)
@@ -155,7 +239,8 @@ export function cpuStep(
     out.pos[o + 2] = pz + h * nvz
     out.pos[o + 3] =
       ((s.tA[o + 3] ?? 0) + ((s.tB[o + 3] ?? 0) - (s.tA[o + 3] ?? 0)) * a) *
-      (1 + u.glow * Math.sin(Math.PI * a))
+      (1 + u.glow * Math.sin(Math.PI * a)) *
+      flowFade
     out.vel[o] = nvx
     out.vel[o + 1] = nvy
     out.vel[o + 2] = nvz

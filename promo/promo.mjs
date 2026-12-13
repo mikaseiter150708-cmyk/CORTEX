@@ -15,6 +15,7 @@ import { buildTrack } from './lib/ff.mjs'
 import { renderOverlay, SIZES } from './lib/overlay.mjs'
 import { recordTake } from './lib/record.mjs'
 import { loadScript, neededFrames, timeline } from './lib/script.mjs'
+import { bandBox, MEASURED, quotePx, WQ_SIZES, wqCompose, wqNeeded, wqOverlay, wqTimeline } from './lib/windowquote.mjs'
 
 const ROOT = resolve(import.meta.dirname)
 const args = process.argv.slice(2)
@@ -41,6 +42,7 @@ function printCheck(video, r) {
 
 async function render(file) {
   const s = loadScript(file)
+  if (s.template === 'window-quote') return renderWindowQuote(file, s)
   const formats = opt('format', null) ? [opt('format')] : (s.formats ?? ['9x16', '16x9'])
   for (const f of formats) if (!SIZES[f]) throw new Error(`unknown format ${f}`)
   const out = resolve(opt('out', join(ROOT, 'out')))
@@ -113,6 +115,84 @@ async function render(file) {
     const r = await check(video)
     printCheck(video, r)
     results.push({ video, ok: r.ok })
+  }
+  if (!flag('keep')) rmSync(work, { recursive: true, force: true })
+  say(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s`)
+  if (results.some((r) => !r.ok)) process.exitCode = 1
+}
+
+// The "window + one quote" template (format A of the owner's references): one take of the app, per
+// format a video without sound and one with the project's own quiet track, a sidecar for each.
+async function renderWindowQuote(file, s) {
+  const formats = opt('format', null) ? [opt('format')] : (s.formats ?? ['9x16', 'wide'])
+  for (const f of formats) if (!WQ_SIZES[f]) throw new Error(`the window-quote template renders 9x16 or wide, not ${f}`)
+  const out = resolve(opt('out', join(ROOT, 'out')))
+  const work = resolve(opt('work', join(ROOT, 'work', s.name)))
+  const base = process.env.CORTEX_UI_URL ?? 'http://localhost:5285/'
+  const win = s.take.window ?? [1440, 900]
+  mkdirSync(out, { recursive: true })
+  const tl = wqTimeline(s)
+  const reuse = flag('reuse-take') && existsSync(join(work, 'take')) && existsSync(join(out, `${s.name}_take.json`))
+  if (!reuse) rmSync(work, { recursive: true, force: true })
+  mkdirSync(work, { recursive: true })
+  const t0 = Date.now()
+  const wav = join(work, `${s.name}.wav`)
+  const track = buildTrack(s.music, wav, s.music.lufs ?? -14)
+  writeFileSync(join(out, `${s.name}_beats.json`), JSON.stringify({ source: 'procedural (promo/lib/music.mjs)', ...s.music, ...track.beats, loudness: track.loudness }, null, 1))
+  say(`music: ${s.music.bpm} BPM, ${track.beats.bars} bars (a loop), ${track.loudness.integrated} LUFS`)
+  const takeDir = join(work, 'take')
+  const need = wqNeeded(tl)
+  say(`recording the app: ${tl.seconds} s take, ${tl.shots.length} views, ${need.size} frames to write`)
+  const take = { ...s.take, seconds: tl.seconds, frames: tl.takeFrames, events: tl.events }
+  const rec = reuse
+    ? JSON.parse(readFileSync(join(out, `${s.name}_take.json`), 'utf8'))
+    : await recordTake({ take, need, dir: takeDir, base, seed: s.seed ?? 0xc0c7e, onProgress: (f, n, w) => say(`  take frame ${f}/${n}, ${w} written, load ${loadavg()[0].toFixed(1)}`) })
+  if (!reuse) writeFileSync(join(out, `${s.name}_take.json`), JSON.stringify({ script: `promo/scripts/${basename(file)}`, seed: s.seed, ...rec }, null, 1))
+  say(`take done: ${rec.written} frames, step median ${rec.stepMs.median} ms p95 ${rec.stepMs.p95} ms, load ${rec.load1}`)
+  const results = []
+  for (const format of formats) {
+    const odir = join(work, `overlay-${format}`)
+    const ov = await wqOverlay({ format, tl, win, dir: odir })
+    const silent = join(out, `${s.name}_${format}.mp4`)
+    const music = join(out, `${s.name}_${format}_music.mp4`)
+    await wqCompose({ format, tl, win, takeDir, overlayDir: odir, work, out: silent, outMusic: music, audio: wav })
+    poster(silent, Math.round((s.poster ?? 0) * tl.spb * 60), join(out, `${s.name}_${format}.png`))
+    const [W, H] = WQ_SIZES[format]
+    const box = bandBox(format, win)
+    // the quote is measured against the app picture (4.7 % of its height in ref8 and ref9), ±10 %
+    const typeRange = [(quotePx(format, win) * 0.9) / H, (quotePx(format, win) * 1.1) / H]
+    const side = (audio) => ({
+      name: s.name,
+      style: s.style,
+      template: 'window-quote',
+      format,
+      size: [W, H],
+      band: box,
+      fps: tl.fps,
+      frames: tl.total,
+      lengthRange: s.lengthRange ?? [12, 15],
+      bpm: tl.bpm,
+      grid: 'eighth notes',
+      beatFrames: tl.beatFrames,
+      cuts: tl.cuts,
+      cutSeconds: MEASURED.cutSeconds,
+      shots: tl.shots.map((x) => ({ from: x.from, to: x.to, src: x.src, view: x.view })),
+      cards: tl.cards.map((c, i) => ({ text: c.text, style: c.style, from: c.from, to: c.to, px: ov.held[i]?.px ?? null, box: ov.held[i]?.box ?? null })),
+      typeRange,
+      glitches: [],
+      audio,
+      // the track the music cut carries (the silent cut names it too: the same seed and grid)
+      music: { ...s.music, loudness: track.loudness },
+      take: `promo/out/${s.name}_take.json`,
+    })
+    writeFileSync(silent.replace(/\.mp4$/, '.json'), JSON.stringify(side('none'), null, 1))
+    writeFileSync(music.replace(/\.mp4$/, '.json'), JSON.stringify(side('music'), null, 1))
+    writeFileSync(join(out, `${s.name}_${format}.txt`), captionText(s, format))
+    for (const v of [silent, music]) {
+      const r = await check(v)
+      printCheck(v, r)
+      results.push({ video: v, ok: r.ok })
+    }
   }
   if (!flag('keep')) rmSync(work, { recursive: true, force: true })
   say(`done in ${((Date.now() - t0) / 1000).toFixed(0)} s`)

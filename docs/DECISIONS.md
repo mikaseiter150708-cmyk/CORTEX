@@ -3119,3 +3119,23 @@ Reversible: yes.
   script's `music:` block makes the same samples again.
 Principles: no licence questions, deterministic.
 Reversible: yes.
+
+## D-111 · 2026-12-13 · Phase 7 accepted at 6.9 (owner's call)
+- **Verdict:** critic A round 2 (`docs/reviews/phase7_round2_criticA.md`): 6.3/10 as the material stands, 6.9/10 with the owner's items waived (round 1: 5.0 / 5.8, `docs/reviews/phase7_criticA.md`).
+- **Owner's call (2026-12-13, night):** accept phase 7 at 6.9, no further fix round now.
+- **What stands:** the unsigned Apple-silicon `.dmg` works in its own window (D-109, real-bundle test 10/10); a team-id build compiles (stand-in proof); DoD through the release window 11 PASS / 3 OWNER; the proof step after midnight passed with `cortex-verify` and `verify.py` (no public stamp: stamps are off); Windows builds, tests and installs on the runner (D-104/105); main green on Mac (1,461 Rust tests, 796 app tests) and Windows CI.
+- **Owner items that stay open:** Developer ID signing and notarisation; a real Claude Code session following a lesson on camera; a proof checked on a foreign computer; the Touch-ID steps; the chat-site selector check; a Windows code-signing certificate; a test on a real Windows PC.
+- **Builder items the critic still lists — release polish list:**
+  - **Security, fix before any sale or tester build:** the app signs its proof for whatever answers on `<home>/run/cortexd.sock`, and every process of the user can write to that folder. A program could swap the socket, relay a real nonce to the real app and take the window's token (no password, no finger). The same gap is in the signed path. The fix: the app checks the peer of the socket (owner, code identity of the service) before it signs, and the signature names the request it is for; a bundle test with a fake socket; correct `docs/SECURITY.md` item 10, which calls the attack closed.
+  - A malformed `CORTEX_TEAM_ID` must not build a signed app whose service uses the unsigned path: `release.sh` checks its form, app and service agree on what a team build is; the dry run should build, not only `cargo check` (2 warnings with the team id set).
+  - First impression in the release window: lens open with "needs embeddings 0/21", "Timeline LATER", "FOLDERS LATER", "NOT BUILT YET" rows and a "demo places" tag in Sources; "brain-born" still with "0 originals"; brain "ATLAS 5" vs Numbers "atlas 19".
+  - Demo film: the answer panel reads "No AI – Closest passages" with an off-topic source [3]; the "sealed" grid shot looks like static; the opening title sits on brain labels; one quote caught mid-scramble at ~9.5 s.
+  - Loose ends: Advanced "NOW · 118 MB" against the 45 MB budget, stale RELEASE step 6, `dmg_contents.log` from before round 2, DoD logs say "grows" where the brain is born whole.
+Principles: honest reporting; the security gap is named, not hidden. Reversible: yes (a later round can take the list).
+
+## D-112 · 2026-12-13 · Flow: the particles keep travelling (view panel → Motion)
+- **Why:** the owner's promo feedback: views that rest look like screenshots; "the particles should flow somewhere, so people ask: what is that?" Spec 09 §1.7 held the resting curl noise under 1 px on purpose, so a settled view was frozen.
+- **What:** a view setting `Flow` = Off / Gentle (default) / Strong, saved with the view. A share of the points (about 30 % Gentle, 45 % Strong) travels along its form like a comet and starts again where it began; the rest hold the form, so it stays readable. Wheel, Chord and Clock turn about their centre; time bands run along time; columns rise; in the brain points stream up the spinal cord and out along the nerves and the crown swirls; every other form drifts in curl-noise currents. Morphs flock a little more with Flow on. Calm keeps 30 % of the flow; Off and reduced motion keep none. The same code runs in the WebGL2 simulation, the WebGPU kernel and the CPU reference.
+- **Cost:** 100k points, 1440 × 900 at 2×: 2.5–9.1 ms per frame with Flow on (16.7 ms budget), at load 12–15 (`docs/logs/phase12/ref3_flow_frametime_100k.log`).
+- **Not built yet:** fading comet trails; nerve branches stream in a straight line from the junction instead of along each curved branch.
+- **Changes spec 09 §1.7** (the rest amplitude is no longer only sub-pixel when Flow is on). Reversible: yes (Off).

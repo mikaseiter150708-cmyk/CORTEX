@@ -217,6 +217,8 @@ _(Stand L: Pulse 5–7, 19 grün; 11, 12, 15, 16 grün auf diesem Zweig (Hero = 
 
 ## Phase 7 – Ausliefern
 
+**Angenommen am 2026-12-13 bei 6,9 (Entscheid des Besitzers, D-111).** Kritiker A Runde 2: 6,3 / 6,9 (`docs/reviews/phase7_round2_criticA.md`). Offene Punkte in D-111, darunter die Socket-Lücke im App-Nachweis: vor jedem Verkauf und jedem Tester-Build beheben.
+
 _Abgehakt wird erst nach bestandener Abnahme (Kritiker, Besitzer ≥ 7). Stand je Zeile dahinter; Belege von Agent S aus einer erfundenen Akte und einem Build von `p7/shots` (`docs/reviews/phase7_s.md`)._
 
 - [ ] Touch-ID-Sperre der App, „What can leave this Mac“, alle Sicherheits-Checks **[S] 06** — Liste vom Dienst (`GET /api/outbound`, D-100), Tests 01 T-03/T-04 (`docs/logs/phase7/spec01_T03_T04_outbound_settings.log`); Bild `docs/screenshots/phase7/leave-this-mac.png` (alle Zeilen, AI agents ON mit letzter Nutzung); Touch ID im Browser nur als Hinweis (STAGED `settings/permissions-touch-id-STAGED.png`)

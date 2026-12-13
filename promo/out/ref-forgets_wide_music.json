@@ -1,0 +1,293 @@
+{
+ "name": "ref-forgets",
+ "style": "R",
+ "template": "window-quote",
+ "format": "wide",
+ "size": [
+  1664,
+  1080
+ ],
+ "band": {
+  "x": 0,
+  "y": 20,
+  "w": 1664,
+  "h": 1040,
+  "chrome": false
+ },
+ "fps": 60,
+ "frames": 864,
+ "lengthRange": [
+  12,
+  15
+ ],
+ "bpm": 150,
+ "grid": "eighth notes",
+ "beatFrames": [
+  0,
+  12,
+  24,
+  36,
+  48,
+  60,
+  72,
+  84,
+  96,
+  108,
+  120,
+  132,
+  144,
+  156,
+  168,
+  180,
+  192,
+  204,
+  216,
+  228,
+  240,
+  252,
+  264,
+  276,
+  288,
+  300,
+  312,
+  324,
+  336,
+  348,
+  360,
+  372,
+  384,
+  396,
+  408,
+  420,
+  432,
+  444,
+  456,
+  468,
+  480,
+  492,
+  504,
+  516,
+  528,
+  540,
+  552,
+  564,
+  576,
+  588,
+  600,
+  612,
+  624,
+  636,
+  648,
+  660,
+  672,
+  684,
+  696,
+  708,
+  720,
+  732,
+  744,
+  756,
+  768,
+  780,
+  792,
+  804,
+  816,
+  828,
+  840,
+  852,
+  864
+ ],
+ "cuts": [
+  60,
+  108,
+  156,
+  204,
+  252,
+  288,
+  336,
+  384,
+  432,
+  480,
+  516,
+  564,
+  612,
+  660,
+  708,
+  756,
+  804
+ ],
+ "cutSeconds": [
+  0.6,
+  1
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 60,
+   "src": 108,
+   "view": "form anatomy · home · turning 0.35"
+  },
+  {
+   "from": 60,
+   "to": 108,
+   "src": 282,
+   "view": "turning 0 · form clock"
+  },
+  {
+   "from": 108,
+   "to": 156,
+   "src": 444,
+   "view": "form chord"
+  },
+  {
+   "from": 156,
+   "to": 204,
+   "src": 606,
+   "view": "form wheel"
+  },
+  {
+   "from": 204,
+   "to": 252,
+   "src": 768,
+   "view": "form stream"
+  },
+  {
+   "from": 252,
+   "to": 288,
+   "src": 930,
+   "view": "form spheres"
+  },
+  {
+   "from": 288,
+   "to": 336,
+   "src": 1080,
+   "view": "turning 0 · form waves"
+  },
+  {
+   "from": 336,
+   "to": 384,
+   "src": 1242,
+   "view": "form columns"
+  },
+  {
+   "from": 384,
+   "to": 432,
+   "src": 1404,
+   "view": "form ribbon"
+  },
+  {
+   "from": 432,
+   "to": 480,
+   "src": 1566,
+   "view": "form range"
+  },
+  {
+   "from": 480,
+   "to": 516,
+   "src": 1728,
+   "view": "form lineage"
+  },
+  {
+   "from": 516,
+   "to": 564,
+   "src": 1950,
+   "view": "page pulse"
+  },
+  {
+   "from": 564,
+   "to": 612,
+   "src": 2112,
+   "view": "page brain · form calendar"
+  },
+  {
+   "from": 612,
+   "to": 660,
+   "src": 2274,
+   "view": "turning 0 · form flow"
+  },
+  {
+   "from": 660,
+   "to": 708,
+   "src": 2436,
+   "view": "form ranks"
+  },
+  {
+   "from": 708,
+   "to": 756,
+   "src": 2598,
+   "view": "form clusters"
+  },
+  {
+   "from": 756,
+   "to": 804,
+   "src": 2760,
+   "view": "turning 0 · form folders"
+  },
+  {
+   "from": 804,
+   "to": 864,
+   "src": 2922,
+   "view": "form anatomy · camera-set {\"target\":[0.0,1.1,0],\"distance\":3.6,\"yaw\":0.9,\"pitch\":0.18} · turning 0.35"
+  }
+ ],
+ "cards": [
+  {
+   "text": "my ai forgets everything",
+   "style": "quote",
+   "from": 0,
+   "to": 384,
+   "px": 51,
+   "box": {
+    "x0": 520.34375,
+    "y0": 514.5,
+    "x1": 1143.65625,
+    "y1": 565.5
+   }
+  },
+  {
+   "text": "cortex",
+   "style": "mark",
+   "from": 384,
+   "to": 480,
+   "px": 156,
+   "box": {
+    "x0": 606.953125,
+    "y0": 462,
+    "x1": 1057.046875,
+    "y1": 618
+   }
+  },
+  {
+   "text": "my ai forgets everything",
+   "style": "quote",
+   "from": 480,
+   "to": 864,
+   "px": 51,
+   "box": {
+    "x0": 520.34375,
+    "y0": 514.5,
+    "x1": 1143.65625,
+    "y1": 565.5
+   }
+  }
+ ],
+ "typeRange": [
+  0.042499999999999996,
+  0.051944444444444446
+ ],
+ "glitches": [],
+ "audio": "music",
+ "music": {
+  "seed": 112,
+  "bpm": 150,
+  "arrangement": "drop:9",
+  "loop": true,
+  "lufs": -20,
+  "loudness": {
+   "integrated": -19.9,
+   "range": 0.3,
+   "truePeak": -8.5
+  }
+ },
+ "take": "promo/out/ref-forgets_take.json"
+}

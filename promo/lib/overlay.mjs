@@ -18,6 +18,8 @@ export const PROFILES = {
   '9x16': { tiktok: { top: 0.14, bottom: 0.2, side: 0.06 }, reels: { top: 0.14, bottom: 0.2, side: 0.06 } },
   '16x9': { youtube: { top: 0.08, bottom: 0.14, side: 0.05 } },
   '1x1': { feed: { top: 0.1, bottom: 0.14, side: 0.06 } },
+  // the landscape cut of the window + quote template (ref6, ref8: 1664 × 1080)
+  wide: { landscape: { top: 0.08, bottom: 0.14, side: 0.05 } },
 }
 export const SIZES = { '9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080] }
 

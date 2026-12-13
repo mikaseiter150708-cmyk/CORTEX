@@ -49,6 +49,12 @@ uniform float uSwaySpeed;       // MOTION → Speed
 uniform float uOmega;           // morph anchor rate (Full 9/s, Calm 6/s: 900 ms, 09 §8.5)
 uniform float uBow;             // swarm bow of the flight path (Full 0.06, Calm 0)
 uniform float uGlow;            // light in flight: alpha × (1 + uGlow · sin πa) mid-morph (critic 5A item 10)
+uniform float uFlowAmt;         // Flow (VIEW → MOTION): 0 off, up to 1 strong; Calm scales it, Off is 0
+uniform float uFlowLen;         // how far a point travels along the flow before it fades and starts again
+uniform float uFlowSpeed;       // world units per second along the flow
+uniform float uFlowShare;       // the share of points that travel (the rest hold the form)
+uniform int uFlowMode;          // 0 currents (curl), 1 around the centre, 2 along x, 3 anatomy, 4 up y
+uniform vec3 uFlowCenter;       // the form's centre (its home view's target)
 layout(location = 0) out vec4 oPos;
 layout(location = 1) out vec4 oVel;
 ${NOISE_GLSL}
@@ -68,6 +74,45 @@ vec3 anchorOf(vec4 tA, vec4 tB, uint oid, float delay, out float tau, out float 
     anchor += uBow * l / max(length(l), 1e-4) * sin(PI * a);
   }
   return anchor;
+}
+
+// Flow (09 §1.6, F_signature): the direction a point travels along its form. Rings turn about the
+// centre, time bands run along x, columns rise, the spinal cord carries points up and the nerves out,
+// the crown swirls; every other form drifts in curl-noise currents (neighbours move together).
+vec3 flowDir(vec3 at, uint flags) {
+  if (uFlowMode == 1) {
+    vec2 d = at.xy - uFlowCenter.xy;
+    return normalize(vec3(-d.y, d.x, 0.0) + vec3(1e-5, 0.0, 0.0));
+  }
+  if (uFlowMode == 2) return vec3(1.0, 0.0, 0.0);
+  if (uFlowMode == 4) return vec3(0.0, 1.0, 0.0);
+  if (uFlowMode == 3) {
+    if ((flags & 64u) != 0u) {
+      const vec3 pivot = vec3(0.45, -1.05, 0.0);
+      vec2 d = at.xy - pivot.xy;
+      // the cord: straight up into the brain stem; the nerve branches: out from the junction
+      if (abs(d.x) < 0.09) return vec3(0.0, 1.0, 0.0);
+      return normalize(vec3(d, 0.0));
+    }
+    vec3 d = at - uFlowCenter;
+    vec3 swirl = normalize(vec3(-d.z, 0.0, d.x) + vec3(1e-5, 0.0, 0.0));
+    vec3 cur = curlNoise(at * 1.4 + vec3(uTime * 0.03));
+    return normalize(swirl + 0.6 * cur / max(length(cur), 1e-4));
+  }
+  vec3 cur = curlNoise(at * 1.2 + vec3(uTime * 0.04));
+  return cur / max(length(cur), 1e-4);
+}
+
+// a point moved s along the flow from at: rings turn about the centre (an arc, so the point stays on
+// its ring); every other direction is a short straight step
+vec3 flowMove(vec3 at, vec3 dir, float s) {
+  if (uFlowMode == 1) {
+    vec2 d = at.xy - uFlowCenter.xy;
+    float ang = s / max(length(d), 0.05);
+    float c = cos(ang), sn = sin(ang);
+    return vec3(uFlowCenter.xy + vec2(c * d.x - sn * d.y, sn * d.x + c * d.y), at.z);
+  }
+  return at + dir * s;
 }
 
 void main() {
@@ -96,6 +141,29 @@ void main() {
   } else {
     // breathing of the crown: scale about its centre
     anchor = uBreathCenter + (anchor - uBreathCenter) * uBreath;
+  }
+
+  // Flow: the anchor slides along the form's own direction for a short way (uFlowLen), then the point
+  // fades out and starts again where it began, each on its own phase and pace — the picture streams,
+  // and no point ever leaves its place by more than half the length, so the form stays readable
+  float flowFade = 1.0;
+  if (uFlowAmt > 0.0 && tB.w > 0.0 && (flags & 1024u) == 0u && hash01(m.x ^ 0x7a31u) < uFlowShare) {
+    // a tracer: it travels uFlowLen along its form, lit like a comet, then starts again where it began;
+    // the other points hold the form, so it stays readable while streams run through it
+    float pace = 0.7 + 0.6 * hash01(m.x ^ 0x51edu);
+    float rate = pace * uFlowSpeed / max(uFlowLen, 1e-3);
+    float ph = hash01(m.x ^ 0x2c1bu);
+    float life = fract(ph + uTime * rate);
+    float before = fract(ph + (uTime - uH) * rate);
+    vec3 dir = flowDir(anchor, flags);
+    anchor = flowMove(anchor, dir, (life - 0.5) * uFlowLen);
+    flowFade = mix(1.0, smoothstep(0.0, 0.1, life) * (1.0 - smoothstep(0.6, 1.0, life)) * 2.0, uFlowAmt);
+    // the new start: on a settled form the point is placed there at once with the flow's speed (no
+    // flight back through the picture); in a morph the spring carries it
+    if (life < before && a >= 0.999) {
+      pos.xyz = anchor;
+      vel.xyz = dir * uFlowSpeed * pace;
+    }
   }
 
   vec3 f = -uK * uSpringScale * (pos.xyz - anchor) - uC * sqrt(uSpringScale) * vel.xyz;
@@ -131,7 +199,7 @@ void main() {
   vec3 v = (vel.xyz + uH * f) * exp(-uH * uFriction);
   // w carries the current alpha, so a redirect (copy pos -> targetA) keeps the fade state
   // a particle in flight carries a little more light, so a spread swarm never reads as a dim haze
-  oPos = vec4(pos.xyz + uH * v, mix(tA.w, tB.w, a) * (1.0 + uGlow * sin(PI * a)));
+  oPos = vec4(pos.xyz + uH * v, mix(tA.w, tB.w, a) * (1.0 + uGlow * sin(PI * a)) * flowFade);
   oVel = vec4(v, vel.w * exp(-uH * 3.0));
 }`
 
@@ -164,6 +232,15 @@ export interface SimUniforms {
   glow: number
   /** unit view direction (zero: spherical magnet) */
   mouseDir: [number, number, number]
+  /** Flow strength 0–1 (absent or 0 = none), travel length and speed in world units, mode (see
+   *  `flowDir`), form centre */
+  flowAmt?: number
+  flowLen?: number
+  flowSpeed?: number
+  flowMode?: number
+  flowCenter?: [number, number, number]
+  /** share of the points that travel (0–1) */
+  flowShare?: number
 }
 
 const ZERO4 = new Float32Array(4)
@@ -314,6 +391,12 @@ export class Sim {
     gl.uniform1f(p.u['uBow'] ?? null, u.bow)
     gl.uniform1f(p.u['uGlow'] ?? null, u.glow)
     gl.uniform3fv(p.u['uMouseDir'] ?? null, u.mouseDir)
+    gl.uniform1f(p.u['uFlowAmt'] ?? null, u.flowAmt ?? 0)
+    gl.uniform1f(p.u['uFlowLen'] ?? null, u.flowLen ?? 0)
+    gl.uniform1f(p.u['uFlowSpeed'] ?? null, u.flowSpeed ?? 0)
+    gl.uniform1i(p.u['uFlowMode'] ?? null, u.flowMode ?? 0)
+    gl.uniform1f(p.u['uFlowShare'] ?? null, u.flowShare ?? 0)
+    gl.uniform3fv(p.u['uFlowCenter'] ?? null, u.flowCenter ?? [0, 0, 0])
     gl.bindVertexArray(this.vao)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)

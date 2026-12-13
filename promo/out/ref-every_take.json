@@ -1,0 +1,242 @@
+{
+ "script": "promo/scripts/ref-every.yaml",
+ "seed": 112114,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50004
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"palette\":\"aurora\",\"flow\":\"strong\",\"turning\":false,\"pointSize\":1.4,\"glow\":1.05}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"palette\":\"aurora\",\"flow\":\"strong\",\"turning\":false,\"pointSize\":1.4,\"glow\":1.05})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\",\"colorBy\":\"kind\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\",\"colorBy\":\"kind\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "click Answers",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Answers\"); if (!b) throw new Error('no button ' + \"Answers\"); b.click() })()"
+  },
+  {
+   "frame": -1,
+   "cmd": "click Axes",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Axes\"); if (!b) throw new Error('no button ' + \"Axes\"); b.click() })()"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens scrolled",
+   "js": "document.querySelector('section[aria-label=\"lens\"]').children[1].scrollTop = 60"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "fire merge queue",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"merge queue\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 17,
+   "at": 0.55,
+   "cmd": "move Wheel 0.42"
+  },
+  {
+   "frame": 21,
+   "at": 0.7,
+   "cmd": "fire invoice",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"invoice\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 71,
+   "at": 2.35,
+   "cmd": "click"
+  },
+  {
+   "frame": 78,
+   "at": 2.6,
+   "cmd": "move Spheres 0.42"
+  },
+  {
+   "frame": 120,
+   "at": 4,
+   "cmd": "click"
+  },
+  {
+   "frame": 128,
+   "at": 4.25,
+   "cmd": "move Clusters 0.42"
+  },
+  {
+   "frame": 170,
+   "at": 5.65,
+   "cmd": "click"
+  },
+  {
+   "frame": 177,
+   "at": 5.9,
+   "cmd": "move sel:Clusters by 0.42"
+  },
+  {
+   "frame": 219,
+   "at": 7.3,
+   "cmd": "menu Clusters by"
+  },
+  {
+   "frame": 222,
+   "at": 7.4,
+   "cmd": "move opt:Source 0.2"
+  },
+  {
+   "frame": 236,
+   "at": 7.85,
+   "cmd": "choose Source"
+  },
+  {
+   "frame": 238,
+   "at": 7.92,
+   "cmd": "move Stream 0.26"
+  },
+  {
+   "frame": 269,
+   "at": 8.95,
+   "cmd": "click"
+  },
+  {
+   "frame": 276,
+   "at": 9.2,
+   "cmd": "move Waves 0.42"
+  },
+  {
+   "frame": 318,
+   "at": 10.6,
+   "cmd": "click"
+  },
+  {
+   "frame": 326,
+   "at": 10.85,
+   "cmd": "move Chord 0.42"
+  },
+  {
+   "frame": 368,
+   "at": 12.25,
+   "cmd": "click"
+  },
+  {
+   "frame": 375,
+   "at": 12.5,
+   "cmd": "move Clock 0.42"
+  },
+  {
+   "frame": 417,
+   "at": 13.9,
+   "cmd": "click"
+  },
+  {
+   "frame": 425,
+   "at": 14.15,
+   "cmd": "move Ribbon 0.42"
+  },
+  {
+   "frame": 467,
+   "at": 15.55,
+   "cmd": "click"
+  },
+  {
+   "frame": 474,
+   "at": 15.8,
+   "cmd": "move Shells 0.42"
+  },
+  {
+   "frame": 504,
+   "at": 16.8,
+   "cmd": "click"
+  },
+  {
+   "frame": 512,
+   "at": 17.05,
+   "cmd": "move Lifelines 0.42"
+  },
+  {
+   "frame": 554,
+   "at": 18.45,
+   "cmd": "click"
+  },
+  {
+   "frame": 561,
+   "at": 18.7,
+   "cmd": "move Folders 0.42"
+  },
+  {
+   "frame": 603,
+   "at": 20.1,
+   "cmd": "click"
+  },
+  {
+   "frame": 611,
+   "at": 20.35,
+   "cmd": "move Flow 0.42"
+  },
+  {
+   "frame": 653,
+   "at": 21.75,
+   "cmd": "click"
+  },
+  {
+   "frame": 660,
+   "at": 22,
+   "cmd": "move Columns 0.42"
+  },
+  {
+   "frame": 702,
+   "at": 23.4,
+   "cmd": "click"
+  },
+  {
+   "frame": 710,
+   "at": 23.65,
+   "cmd": "move Wheel 0.42"
+  },
+  {
+   "frame": 740,
+   "at": 24.65,
+   "cmd": "click"
+  },
+  {
+   "frame": 747,
+   "at": 24.9,
+   "cmd": "move Balance 0.42"
+  },
+  {
+   "frame": 789,
+   "at": 26.3,
+   "cmd": "click"
+  },
+  {
+   "frame": 797,
+   "at": 26.55,
+   "cmd": "move Anatomy 0.42"
+  },
+  {
+   "frame": 839,
+   "at": 27.95,
+   "cmd": "click"
+  },
+  {
+   "frame": 857,
+   "at": 28.55,
+   "cmd": "fire render",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"render\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  }
+ ],
+ "frames": 930,
+ "written": 864,
+ "stepMs": {
+  "median": 1.5,
+  "p95": 5.9
+ },
+ "load1": 13.12
+}

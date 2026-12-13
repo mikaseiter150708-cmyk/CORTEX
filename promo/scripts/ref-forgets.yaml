@@ -1,0 +1,51 @@
+# Template "window + one quote" (format A of the owner's reference TikToks, measured in
+# docs/reviews/phase12_ref.md): the whole CORTEX window as a band on black, one small quote that stays,
+# a hard cut to another view every 0.6–1.0 s, the wordmark once in the middle, no end card, a loop.
+# One palette (Forest, every entry in one colour). Everything on screen is the real app on the
+# invented demo record. Renders 9:16 and the 1664 × 1080 landscape cut, each without music (the owner
+# adds a sound in the app) and with the project's own quiet track.
+name: ref-forgets
+title: Window + quote
+style: R
+template: window-quote
+lengthRange: [12, 15]
+formats: [9x16, wide]
+seed: 112112
+quote: 'my ai forgets everything'
+music:
+  seed: 112
+  bpm: 150 # 24 frames per beat; cuts on the eighth notes (12 frames)
+  arrangement: 'drop:9' # 9 bars = 14.4 s
+  loop: true
+  lufs: -20 # quiet: a bed under the picture, not a song
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 14 # the boot and its wordmark are over before the first view
+  lead: 1.8 # each view is switched 1.8 s before its shot: the morph and the camera are done when it starts
+  window: [1440, 900]
+  before:
+    - { cmd: 'view {"labels":"none","palette":"forest"}' }
+    - { cmd: 'spec {"groupBy":"project","colorBy":"none"}' }
+shots:
+  - { beats: 2.5, cmd: ['form anatomy', 'home', 'turning 0.35'] }
+  - { beats: 2, cmd: ['turning 0', 'form clock', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form chord', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form wheel', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form stream', '+1.0 creep 1.7 0.94'] }
+  - { beats: 1.5, cmd: ['form spheres', '+1.0 creep 1.7 0.91'] }
+  - { beats: 2, cmd: ['turning 0', 'form waves', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form columns', '+1.0 creep 1.7 0.91'] }
+  - { beats: 2, cmd: ['form ribbon', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form range', '+1.0 creep 1.7 0.91'] }
+  - { beats: 1.5, cmd: ['form lineage', '+1.0 creep 1.7 0.91'] }
+  - { beats: 2, lead: 3.0, cmd: ['page pulse', '+0.6 click Flow'] }
+  - { beats: 2, cmd: ['page brain', 'form calendar', '+1.0 creep 1.7 0.9'] }
+  - { beats: 2, cmd: ['turning 0', 'form flow', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form ranks', '+1.0 creep 1.7 0.94'] }
+  - { beats: 2, cmd: ['form clusters', '+1.0 creep 1.7 0.9 0.6'] }
+  - { beats: 2, cmd: ['turning 0', 'form folders', '+1.0 creep 1.7 0.92 0.4'] }
+  - { beats: 2.5, cmd: ['form anatomy', 'camera-set {"target":[0.0,1.1,0],"distance":3.6,"yaw":0.9,"pitch":0.18}', 'turning 0.35'] }
+mark: { beat: 16, beats: 4 } # 6.4–8.0 s, the middle of the 14.4 s
+poster: 2
+caption: 'my ai forgets everything. cortex keeps one record of every chat, fix and idea - on your Mac.'
+hashtags: [cortex, ai, memory, productivity, mac]

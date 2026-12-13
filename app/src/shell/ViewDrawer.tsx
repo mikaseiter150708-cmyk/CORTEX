@@ -306,6 +306,21 @@ export function ViewDrawer(): ReactElement | null {
             ]}
             onChange={setMotion}
           />
+          <div className={s.rangeRow}>
+            <span title="The points keep travelling along their form">Flow</span>
+            <Seg
+              label="Flow"
+              value={view.flow}
+              options={[
+                ['off', 'Off'],
+                ['gentle', 'Gentle'],
+                ['strong', 'Strong'],
+              ]}
+              onChange={(f) => {
+                setView({ flow: f })
+              }}
+            />
+          </div>
           <Toggle
             label="Turning"
             checked={view.turning}

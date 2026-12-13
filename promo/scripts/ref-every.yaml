@@ -1,0 +1,63 @@
+# Window + quote, test 3 (the owner's third correction: "not the camera should move, the PARTICLES
+# should move, it should look like a flow"). Same frame as before (the whole window as a band on black,
+# one quote, the wordmark once, a loop), but the camera never moves: every form keeps its own framing
+# from its first frame, and all motion comes from the points — the app's Flow (VIEW → MOTION → Flow,
+# Strong) carries them along each form, and the shots are cut while a morph is in mid-flight. The
+# pointer moves without ever jumping (it travels in the shot before its click) and clicks only where
+# a morph starts. One palette (Aurora). Real app, invented demo record.
+name: ref-every
+title: Window + quote, flow
+style: R
+template: window-quote
+lengthRange: [12, 15]
+formats: [9x16, wide]
+seed: 112114
+quote: 'every chat i ever had'
+music:
+  seed: 114
+  bpm: 150 # 24 frames per beat; cuts on the eighth notes (12 frames)
+  arrangement: 'drop:9' # 9 bars = 14.4 s
+  loop: true
+  lufs: -20
+take:
+  clock: '2026-12-12T20:30:00Z'
+  settle: 14
+  speed: 2 # 1 s of film = 2 s of the app
+  lead: 0 # a shot starts on its click: the points leave their old form in its first frame
+  gap: 0.05
+  window: [1440, 900]
+  camera: fixed
+  cursor: { accent: '#2ee6d6', start: [300, 300], continuous: true }
+  before:
+    - { cmd: 'view {"labels":"none","palette":"aurora","flow":"strong","turning":false,"pointSize":1.4,"glow":1.05}' }
+    - { cmd: 'spec {"groupBy":"project","colorBy":"kind"}' }
+  settled: # after the boot: the lens's ANSWERS and AXES folds open, as a person leaves them
+    - { cmd: 'click Answers' }
+    - { cmd: 'click Axes' }
+    - { js: 'document.querySelector(''section[aria-label="lens"]'').children[1].scrollTop = 60', cmd: 'lens scrolled' }
+# one view each; "tap X" = the pointer clicks the button X (it travelled there in the shot before),
+# "pick L > O" = it opens the dropdown L and chooses O; "+0.4 …" runs 0.4 s (app time) after the switch
+shots:
+  # the brain with its spinal cord: points stream up the cord and out the nerves, recall fires
+  - { beats: 2.5, cmd: ['-0.3 fire merge queue', '+0.4 fire invoice'] }
+  - { beats: 2, cmd: ['tap Wheel'] }
+  - { beats: 2, cmd: ['tap Spheres'] }
+  - { beats: 2, cmd: ['tap Clusters'] }
+  - { beats: 2, cmd: ['pick Clusters by > Source'] }
+  - { beats: 2, cmd: ['tap Stream'] }
+  - { beats: 2, cmd: ['tap Waves'] }
+  - { beats: 2, cmd: ['tap Chord'] }
+  - { beats: 2, cmd: ['tap Clock'] }
+  - { beats: 1.5, cmd: ['tap Ribbon'] }
+  - { beats: 2, cmd: ['tap Shells'] }
+  - { beats: 2, cmd: ['tap Lifelines'] }
+  - { beats: 2, cmd: ['tap Folders'] }
+  - { beats: 2, cmd: ['tap Flow'] }
+  - { beats: 1.5, cmd: ['tap Columns'] }
+  - { beats: 2, cmd: ['tap Wheel'] }
+  - { beats: 2, cmd: ['tap Balance'] }
+  - { beats: 2.5, cmd: ['tap Anatomy', '+0.6 fire render'] }
+mark: { beat: 16, beats: 4 }
+poster: 2
+caption: 'every chat i ever had, in one living record. cortex keeps it on your Mac.'
+hashtags: [cortex, ai, memory, productivity, mac]

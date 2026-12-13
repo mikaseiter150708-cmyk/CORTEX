@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 <checkout>/promo
+
+
+ Test Files  2 passed (2)
+      Tests  40 passed (40)
+   Start at  13:58:59
+   Duration  5.83s (tests 95%, transform 4%, import 1%)
+

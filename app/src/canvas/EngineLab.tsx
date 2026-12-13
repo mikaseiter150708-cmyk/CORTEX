@@ -1,4 +1,5 @@
-// Engine lab (development and acceptance runs only): `#engine&n=100000&form=cloud|grid&auto=1`.
+// Engine lab (development and acceptance runs only): `#engine&n=100000&form=cloud|grid&auto=1`
+// (`&flow=off|gentle|strong&flowMode=0…4` runs the Flow of the VIEW drawer on the synthetic forms).
 // Synthetic forms with N particles, morphing every 3 s when `auto` is set; frame stats on screen and
 // on `window.__cortexStats()` for scripted measurement.
 import { useEffect, useRef, useState, type ReactElement } from 'react'
@@ -41,6 +42,9 @@ export function EngineLab(): ReactElement {
       return undefined
     }
     if (motion === 'calm' || motion === 'off') engine.motion = motion
+    const flow = params.get('flow')
+    if (flow === 'off' || flow === 'gentle' || flow === 'strong') engine.flow = flow
+    engine.flowMode = Number(params.get('flowMode') ?? '0')
     window.__cortexEngine = engine
     window.__cortexStats = () => engine.stats()
     // GPU-synced cost per frame: k engine steps back to back, then a readback (in a morph if asked)

@@ -1,0 +1,9 @@
+Determinism: the same frames drawn in two separate Chrome runs (16:9), md5 of each PNG
+load: load averages: 12.24 14.36 12.53
+f0114.png 1e1a8df30877555e4858945cb65e0f16 1e1a8df30877555e4858945cb65e0f16
+f0240.png 06f997ce22b0597e6d40aa859a412527 06f997ce22b0597e6d40aa859a412527
+f0450.png fb580974acc40ac3f8b7443beeaa66e9 fb580974acc40ac3f8b7443beeaa66e9
+f0588.png cb609e607b18e1a07c10bf263654eedc cb609e607b18e1a07c10bf263654eedc
+f0756.png e26a457c0c628977c94f115383bc1432 e26a457c0c628977c94f115383bc1432
+f0876.png fb9b4f6cf0bff983e600ca764fcab17e a622264f03b5f62045ceb47fdb7ddb77
+f0876 (end lockup) differs: PSNR average:97.744177 dB between the two runs (one-level differences in a few pixels, GPU blur rounding); the other five frames are bit-identical.

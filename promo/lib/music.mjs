@@ -164,14 +164,17 @@ function impact(rand) {
 }
 
 /**
- * Render a track. `opts`: { seed, bpm, arrangement, tail? } → { left, right, beats }.
+ * Render a track. `opts`: { seed, bpm, arrangement, tail?, loop? } → { left, right, beats }.
  * The track is the arrangement's bars plus a tail (default 1.2 s) for the last sounds to ring out.
+ * With `loop: true` it is exactly the arrangement's bars and plays seamlessly on repeat: no final
+ * impact, the last bar leads into the first, and what rings out past the end is folded onto the start.
  */
 export function renderTrack(opts) {
   const { seed, bpm } = opts
   const grid = beatsOf(opts)
   const sections = parseArrangement(opts.arrangement)
-  const tail = opts.tail ?? 1.2
+  const loop = opts.loop === true
+  const tail = loop ? 1.2 : (opts.tail ?? 1.2)
   const spb = 60 / bpm
   const total = Math.ceil((grid.bars * 4 * spb + tail) * RATE)
   const L = new Float32Array(total)
@@ -203,7 +206,7 @@ export function renderTrack(opts) {
   let bar = 0
   for (let s = 0; s < sections.length; s++) {
     const { kind, bars } = sections[s]
-    const next = sections[s + 1]?.kind
+    const next = sections[s + 1]?.kind ?? (loop ? sections[0].kind : undefined)
     for (let b = 0; b < bars; b++, bar++) {
       const beat0 = bar * 4
       const lastBarOfSection = b === bars - 1
@@ -302,8 +305,8 @@ export function renderTrack(opts) {
       if (kind === 'drop' && b === 0) mix(L, R, impact(rand), sec(beat0), 0.6)
     }
   }
-  // the final note rings out: an impact and a low stab at the start of the tail
-  mix(L, R, impact(rand), sec(grid.bars * 4), 0.5)
+  // the final note rings out: an impact and a low stab at the start of the tail (not in a loop)
+  if (!loop) mix(L, R, impact(rand), sec(grid.bars * 4), 0.5)
   // the sidechained bus, the lead through a ping-pong delay of a dotted eighth
   const dly = Math.round(spb * 0.75 * RATE)
   for (let i = 0; i < total; i++) {
@@ -315,6 +318,15 @@ export function renderTrack(opts) {
     const echoR = i >= 2 * dly ? leadBuf[i - 2 * dly] * 0.22 : 0
     L[i] += b + p + l + echoL
     R[i] += b + p + l * 0.9 + echoR
+  }
+  if (loop) {
+    // fold the ring-out onto the start: on repeat the last bar's echoes sound under the first
+    const n = sec(grid.bars * 4)
+    for (let i = n; i < total; i++) {
+      L[i - n] += L[i]
+      R[i - n] += R[i]
+    }
+    return { left: L.slice(0, n), right: R.slice(0, n), beats: grid, key: root }
   }
   // a short fade at the very end so the file never ends on a click
   const fade = Math.round(RATE * 0.25)

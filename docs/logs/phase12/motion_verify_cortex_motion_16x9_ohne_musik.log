@@ -1,0 +1,49 @@
+{
+ "file": "/tmp/cxmotion/final/cortex_motion_16x9_ohne_musik.mp4",
+ "size": "1920x1080",
+ "fps": "60/1",
+ "frames": 945,
+ "seconds": 15.75,
+ "black": [
+  {
+   "start": 15.733333,
+   "end": 15.733333
+  }
+ ],
+ "repeatedFrames": 0,
+ "repeated": [],
+ "cuts": [
+  {
+   "t": 4.233,
+   "frame": 254,
+   "offBeat": 0.88
+  },
+  {
+   "t": 4.7,
+   "frame": 282,
+   "offBeat": 0.75
+  },
+  {
+   "t": 9.383,
+   "frame": 563,
+   "offBeat": 0.5
+  },
+  {
+   "t": 10.783,
+   "frame": 647,
+   "offBeat": 0.13
+  },
+  {
+   "t": 11.25,
+   "frame": 675,
+   "offBeat": 0
+  },
+  {
+   "t": 13.133,
+   "frame": 788,
+   "offBeat": 0.5
+  }
+ ],
+ "cutsOffBeatOverOneFrame": 0,
+ "loudness": null
+}

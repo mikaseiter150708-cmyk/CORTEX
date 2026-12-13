@@ -1,0 +1,389 @@
+{
+ "script": "promo/scripts/ref-correct.yaml",
+ "seed": 112113,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50004
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"palette\":\"lava\",\"pointSize\":1.6,\"glow\":1.25}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"palette\":\"lava\",\"pointSize\":1.6,\"glow\":1.25})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\",\"colorBy\":\"kind\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\",\"colorBy\":\"kind\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "click Answers",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Answers\"); if (!b) throw new Error('no button ' + \"Answers\"); b.click() })()"
+  },
+  {
+   "frame": -1,
+   "cmd": "click Axes",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Axes\"); if (!b) throw new Error('no button ' + \"Axes\"); b.click() })()"
+  },
+  {
+   "frame": -1,
+   "cmd": "lens scrolled",
+   "js": "document.querySelector('section[aria-label=\"lens\"]').children[1].scrollTop = 60"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "fire merge queue",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"merge queue\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 3,
+   "at": 0.1,
+   "cmd": "sweep 0.78,0.3 0.62,0.62 1.5"
+  },
+  {
+   "frame": 6,
+   "at": 0.2,
+   "cmd": "creep 1.7 1.12 0.4",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(1.12, dt)\n          e.camera.goal.yaw += 0.4 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 11,
+   "at": 0.35,
+   "cmd": "anat {\"explode\":true}",
+   "js": "window.__cortexAnat.setState({\"explode\":true})"
+  },
+  {
+   "frame": 15,
+   "at": 0.5,
+   "cmd": "fire invoice",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"invoice\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 66,
+   "at": 2.2,
+   "cmd": "move Wheel 0.3"
+  },
+  {
+   "frame": 76,
+   "at": 2.52,
+   "cmd": "anat {\"explode\":false}",
+   "js": "window.__cortexAnat.setState({\"explode\":false})"
+  },
+  {
+   "frame": 76,
+   "at": 2.52,
+   "cmd": "click"
+  },
+  {
+   "frame": 76,
+   "at": 2.52,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 124,
+   "at": 4.12,
+   "cmd": "move Spheres 0.3"
+  },
+  {
+   "frame": 133,
+   "at": 4.44,
+   "cmd": "click"
+  },
+  {
+   "frame": 133,
+   "at": 4.44,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 181,
+   "at": 6.04,
+   "cmd": "move Clusters 0.3"
+  },
+  {
+   "frame": 191,
+   "at": 6.36,
+   "cmd": "click"
+  },
+  {
+   "frame": 191,
+   "at": 6.36,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 200,
+   "at": 6.66,
+   "cmd": "sweep 0.48,0.38 0.74,0.58 1.2"
+  },
+  {
+   "frame": 239,
+   "at": 7.96,
+   "cmd": "move sel:Clusters by 0.3"
+  },
+  {
+   "frame": 248,
+   "at": 8.28,
+   "cmd": "menu Clusters by"
+  },
+  {
+   "frame": 248,
+   "at": 8.28,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 251,
+   "at": 8.38,
+   "cmd": "move opt:Source 0.32"
+  },
+  {
+   "frame": 263,
+   "at": 8.78,
+   "cmd": "choose Source"
+  },
+  {
+   "frame": 296,
+   "at": 9.88,
+   "cmd": "move Stream 0.3"
+  },
+  {
+   "frame": 306,
+   "at": 10.2,
+   "cmd": "click"
+  },
+  {
+   "frame": 306,
+   "at": 10.2,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 354,
+   "at": 11.8,
+   "cmd": "move Waves 0.3"
+  },
+  {
+   "frame": 364,
+   "at": 12.12,
+   "cmd": "click"
+  },
+  {
+   "frame": 364,
+   "at": 12.12,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 412,
+   "at": 13.72,
+   "cmd": "move Chord 0.3"
+  },
+  {
+   "frame": 421,
+   "at": 14.04,
+   "cmd": "click"
+  },
+  {
+   "frame": 421,
+   "at": 14.04,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 469,
+   "at": 15.64,
+   "cmd": "move Clock 0.3"
+  },
+  {
+   "frame": 479,
+   "at": 15.96,
+   "cmd": "click"
+  },
+  {
+   "frame": 479,
+   "at": 15.96,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 527,
+   "at": 17.56,
+   "cmd": "move Calendar 0.3"
+  },
+  {
+   "frame": 536,
+   "at": 17.88,
+   "cmd": "click"
+  },
+  {
+   "frame": 536,
+   "at": 17.88,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 572,
+   "at": 19.08,
+   "cmd": "move Ribbon 0.3"
+  },
+  {
+   "frame": 582,
+   "at": 19.4,
+   "cmd": "click"
+  },
+  {
+   "frame": 582,
+   "at": 19.4,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 587,
+   "at": 19.55,
+   "cmd": "demo scrub",
+   "js": "import('/src/canvas/signatures/demos.ts').then((m) => m.runDemo(\"scrub\", window.__cortexEngine))"
+  },
+  {
+   "frame": 630,
+   "at": 21,
+   "cmd": "move Grid 0.3"
+  },
+  {
+   "frame": 640,
+   "at": 21.32,
+   "cmd": "click"
+  },
+  {
+   "frame": 640,
+   "at": 21.32,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 688,
+   "at": 22.92,
+   "cmd": "move Shells 0.3"
+  },
+  {
+   "frame": 697,
+   "at": 23.24,
+   "cmd": "click"
+  },
+  {
+   "frame": 697,
+   "at": 23.24,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 745,
+   "at": 24.84,
+   "cmd": "move Folders 0.3"
+  },
+  {
+   "frame": 755,
+   "at": 25.16,
+   "cmd": "click"
+  },
+  {
+   "frame": 755,
+   "at": 25.16,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 803,
+   "at": 26.76,
+   "cmd": "move Columns 0.3"
+  },
+  {
+   "frame": 812,
+   "at": 27.08,
+   "cmd": "click"
+  },
+  {
+   "frame": 812,
+   "at": 27.08,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 848,
+   "at": 28.28,
+   "cmd": "move Ranks 0.3"
+  },
+  {
+   "frame": 858,
+   "at": 28.6,
+   "cmd": "click"
+  },
+  {
+   "frame": 858,
+   "at": 28.6,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 906,
+   "at": 30.2,
+   "cmd": "move Flow 0.3"
+  },
+  {
+   "frame": 916,
+   "at": 30.52,
+   "cmd": "click"
+  },
+  {
+   "frame": 916,
+   "at": 30.52,
+   "cmd": "creep 1.7 0.72 0.42",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.72, dt)\n          e.camera.goal.yaw += 0.42 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 922,
+   "at": 30.72,
+   "cmd": "sweep 0.5,0.4 0.75,0.55 1.2"
+  },
+  {
+   "frame": 964,
+   "at": 32.12,
+   "cmd": "move Anatomy 0.3"
+  },
+  {
+   "frame": 973,
+   "at": 32.44,
+   "cmd": "click"
+  },
+  {
+   "frame": 973,
+   "at": 32.44,
+   "cmd": "creep 1.7 0.93 0.4",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.93, dt)\n          e.camera.goal.yaw += 0.4 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 988,
+   "at": 32.94,
+   "cmd": "fire render",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"render\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  },
+  {
+   "frame": 997,
+   "at": 33.24,
+   "cmd": "fire replication test",
+   "js": "(async () => {\n        const api = await import('/src/lib/api.ts'); const w = await import('/src/ai/window.ts')\n        const nums = await api.searchNums(\"replication test\")\n        await window.__cortexFireRecall(Array.from(nums.slice(0, 400), (n) => w.oidOfNum(n)))\n      })()"
+  }
+ ],
+ "frames": 1064,
+ "written": 864,
+ "stepMs": {
+  "median": 1.9,
+  "p95": 6.2
+ },
+ "load1": 4
+}

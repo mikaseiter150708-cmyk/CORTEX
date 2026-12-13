@@ -9,6 +9,18 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+-/<>='
 
+/** A fixed pseudo-random number in [0, 1) for character `i` of `text` at flip `k`: the same change
+ *  scrambles the same way on every run, so a recorded film is picture-identical (spec 18 test 4);
+ *  Math.random's order depended on how often the browser's frames ran on wall time. */
+function noise01(text: string, i: number, k: number): number {
+  let h = (2166136261 ^ Math.imul(i + 1, 374761393) ^ Math.imul(k + 1, 668265263)) >>> 0
+  for (let j = 0; j < text.length; j++) h = Math.imul(h ^ text.charCodeAt(j), 16777619)
+  h ^= h >>> 13
+  h = Math.imul(h, 1274126177)
+  h ^= h >>> 16
+  return (h >>> 0) / 4294967296
+}
+
 export function Scramble({
   text,
   motion = 'full',
@@ -37,10 +49,10 @@ export function Scramble({
         window.clearTimeout(t)
       }
     }
-    const settle = Array.from(text).map((_, i) => i * 18 + Math.random() * 60)
+    const settle = Array.from(text).map((_, i) => i * 18 + noise01(text, i, 0) * 60)
     const t0 = uiClock.now()
     let raf = 0
-    let lastFlip = 0
+    let lastFlip = -1
     let noise = ''
     // counted while it runs, so a screenshot waits for it (lib/settle.ts)
     let running = true
@@ -53,11 +65,13 @@ export function Scramble({
     const tick = (): void => {
       const now = uiClock.now()
       const dt = now - t0
-      if (now - lastFlip > 30) {
-        lastFlip = now
+      // a new set of glyphs every 30 ms of the UI clock (flip k), the same glyphs on every run
+      const flip = Math.floor(dt / 30)
+      if (flip !== lastFlip) {
+        lastFlip = flip
         noise = Array.from(text)
-          .map((ch) => {
-            const r = CHARS[Math.floor(Math.random() * CHARS.length)] ?? 'X'
+          .map((ch, i) => {
+            const r = CHARS[Math.floor(noise01(text, i, flip + 1) * CHARS.length)] ?? 'X'
             return ch === ' ' ? ' ' : ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? r.toLowerCase() : r
           })
           .join('')

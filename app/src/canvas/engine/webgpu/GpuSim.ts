@@ -27,7 +27,7 @@ export async function detectWebGPU(): Promise<{ device: GPUDevice | null; info: 
 }
 
 export function packSimUniforms(h: number, u: SimUniforms, count: number): Float32Array {
-  const f = new Float32Array(25 * 4)
+  const f = new Float32Array(27 * 4)
   f.set([h, u.time, u.morphT0, u.k], 0)
   f.set([u.c, u.friction, u.restAmp, u.restFreq], 4)
   f.set([u.restTime, u.morphAmp, u.morphFreq, u.morphTime], 8)
@@ -35,10 +35,12 @@ export function packSimUniforms(h: number, u: SimUniforms, count: number): Float
   f.set(u.mouse, 16)
   f.set([...u.breathCenter, u.breath], 20)
   f.set([u.sway, u.swaySpeed, count, u.glow], 24)
-  f.set([u.omega, u.bow, 0, 0], 28)
-  f.set([...u.mouseDir, 0], 32)
-  f.set(u.shocks.subarray(0, 32), 36)
-  f.set(u.shockParams.subarray(0, 32), 68)
+  f.set([u.omega, u.bow, u.flowAmt ?? 0, u.flowMode ?? 0], 28)
+  f.set([...u.mouseDir, u.flowSpeed ?? 0], 32)
+  f.set([...(u.flowCenter ?? [0, 0, 0]), u.flowLen ?? 0], 36)
+  f.set([u.flowShare ?? 0, 0, 0, 0], 40)
+  f.set(u.shocks.subarray(0, 32), 44)
+  f.set(u.shockParams.subarray(0, 32), 76)
   return f
 }
 
@@ -70,7 +72,7 @@ export class GpuSim {
     this.tA = mk()
     this.tB = mk()
     this.meta = mk()
-    this.uni = device.createBuffer({ size: 25 * 16, usage: BUF.UNIFORM | BUF.COPY_DST })
+    this.uni = device.createBuffer({ size: 27 * 16, usage: BUF.UNIFORM | BUF.COPY_DST })
     const module = device.createShaderModule({ code: SIM_WGSL, label: 'sim' })
     this.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } })
     const group = (from: number): GPUBindGroup =>

@@ -1,0 +1,12 @@
+Determinism: promo/scripts/ref-correct.yaml rendered twice in 9:16 from the same build (2026-12-13 13:52).
+[promo] take done: 864 frames, step median 1.8 ms p95 6.1 ms, load 4.36 (run A)
+[promo] take done: 864 frames, step median 1.7 ms p95 6 ms, load 3.94 (run B)
+command log (take.json): 70 events in both runs, every command at the same take frame: identical
+decoded frames: 864 and 864; frames with a different MD5: 864
+PSNR run A vs run B over all frames: min 42.05 dB, median 48.60 dB, no frame under 42 dB
+before the Scramble fix (text glyphs drawn with Math.random in wall-time order): min 37.72 dB, 204 frames under 42 dB;
+  the worst frames showed different glyphs in the lens's scrambling answer text
+RESULT: not byte-identical. The cuts, the pointer, every click, menu and hover land on the same film
+frame in both runs, and the text scramble is now the same glyphs on every run. What is left is a
+sub-visible difference in the particle pixels (42-49 dB); main's earlier window+quote and
+nervous-system renders were not byte-identical either (spec18_test4_frame_hashes.log: 187 frames).

@@ -31,6 +31,8 @@ export interface ViewSettings {
   followSystem: boolean
   /** "Colour-blind safe colours" (08 §2.3.2 rule 7) */
   colourBlind: boolean
+  /** MOTION "Flow": the points keep travelling along their form (Calm: a third, Off: none) */
+  flow: 'off' | 'gentle' | 'strong'
 }
 
 export const VIEW_DEFAULTS: ViewSettings = {
@@ -50,6 +52,7 @@ export const VIEW_DEFAULTS: ViewSettings = {
   theme: 'original',
   followSystem: false,
   colourBlind: false,
+  flow: 'gentle',
 }
 
 /** What the lens sets for the current form (08 §5.1). */

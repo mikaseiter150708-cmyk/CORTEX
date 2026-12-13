@@ -104,6 +104,31 @@ type Bounds = { min: [number, number, number]; max: [number, number, number] }
 /** The idle turning of the Anatomy (09 §2.4), rad/s. The tutorial holds the picture still: each
  *  step's change and its Undo are seen from the same side, labels where they were (critic round 3:
  *  after 30 s of turning the brain stood seen from behind, a round ball with its labels stacked). */
+/** How the points of a form flow (Sim `flowDir`) and how much of the flow it keeps: rings turn,
+ *  time bands run along x, columns rise, the brain carries points up the cord and out the nerves;
+ *  the rest drifts in currents, charts of cells a little only (their lattice stays sharp). */
+export function flowOf(form: FormName): { mode: number; scale: number } {
+  if (form === 'anatomy') return { mode: 3, scale: 1 }
+  if (form === 'wheel' || form === 'chord' || form === 'clock') return { mode: 1, scale: 1 }
+  const along: readonly string[] = [
+    'stream',
+    'flow',
+    'waves',
+    'lifelines',
+    'balance',
+    'returns',
+    'ribbon',
+    'strata',
+    'fieldtime',
+    'spectrum',
+  ]
+  if (along.includes(form)) return { mode: 2, scale: 1 }
+  if (form === 'columns' || form === 'bars' || form === 'ranks' || form === 'quiet')
+    return { mode: 4, scale: 0.8 }
+  if (form === 'calendar' || form === 'seals' || form === 'grid') return { mode: 0, scale: 0.45 }
+  return { mode: 0, scale: 1 }
+}
+
 function turningSpeed(form: FormName, v: { turning: boolean; speed: number }): number {
   return form === 'anatomy' && v.turning && !useTutorial.getState().on ? 0.035 * v.speed : 0
 }
@@ -547,6 +572,9 @@ export function CanvasView(): ReactElement {
       // a chart holds still: the idle drift's shared curl field bent the Calendar's and Seals' cell
       // lattices into skewed, smeared cells (critic 5A, Calendar); a quarter of it keeps them alive
       engine.restScale = engine.camera.flatPlane ? 0.25 : 1
+      const fo = flowOf(src.form)
+      engine.flowMode = fo.mode
+      engine.flowScale = fo.scale
       vizIndex.layout = layout
       shown = {
         form: src.form,
@@ -1099,6 +1127,7 @@ export function CanvasView(): ReactElement {
       engine.speed = v.speed
       engine.sizeScale = v.pointSize
       engine.grain = v.grain
+      engine.flow = v.flow
       applyLayers(engine, st.form, v)
       engine.glow = v.glow
       engine.governor.cap = v.performance ? 2 : 5

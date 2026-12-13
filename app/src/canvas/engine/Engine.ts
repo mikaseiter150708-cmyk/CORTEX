@@ -32,6 +32,13 @@ const HUB_FLAG = 512
 const WAS_HUB_FLAG = 2048
 
 export type Motion = 'full' | 'calm' | 'off'
+export type Flow = 'off' | 'gentle' | 'strong'
+
+/** Flow strength 0–1 for a setting and a motion level. */
+export function flowLevel(flow: Flow, motion: Motion): number {
+  const f = flow === 'strong' ? 1 : flow === 'gentle' ? 0.55 : 0
+  return f * (motion === 'full' ? 1 : motion === 'calm' ? 0.3 : 0)
+}
 
 /** One form's result for every particle (09 §1.4, reduced to what the engine consumes). */
 export interface Layout {
@@ -251,6 +258,13 @@ export class Engine {
   }
   /** the idle drift's strength (1 = the motion mode's; a clock's hands stand still at 0.2) */
   restScale = 1
+  /** VIEW → MOTION → Flow (09 §1.6 F_signature): points keep travelling along their form. Calm keeps a
+   *  third of it, Off (and reduced motion, which is Off) none. */
+  flow: Flow = 'off'
+  /** the form's flow direction (Sim `flowDir`): 0 currents, 1 around the centre, 2 along x, 3 anatomy, 4 up */
+  flowMode = 0
+  /** the form's share of the flow (charts with cells keep less, so their lattice stays sharp) */
+  flowScale = 1
   /** light in flight: while a particle morphs its alpha is raised by up to this share, so a swarm
    *  spread out between two pictures never reads as a dim haze (critic 5A item 10; D-061 "a morph
    *  never goes dark") */
@@ -1124,6 +1138,9 @@ export class Engine {
     this.breathNow = breath
     const vm = this.camera.view
     const viewDir: [number, number, number] = [vm[2] ?? 0, vm[6] ?? 0, vm[10] ?? 1]
+    const fl = flowLevel(this.flow, this.motion) * this.flowScale
+    const radius = this.layout?.radius ?? 1
+    const flowCenter: [number, number, number] = this.layout?.home.target ?? [0, 0, 0]
     let steps = 0
     while (this.acc >= h - 1e-6 && steps < 4) {
       this.time += h
@@ -1152,11 +1169,19 @@ export class Engine {
         springScale: this.springRamp(),
         omega: this.omegaNow(), // Calm: ≤ 140 ms stagger + ≈ 0.65 s flight < 900 ms
         mouseDir: viewDir,
-        bow: this.motion === 'full' ? 0.14 : 0,
+        // a flowing picture flocks more in a morph: the swarm bends further on its way
+        bow: this.motion === 'full' ? 0.14 + 0.1 * fl : 0,
         glow: this.motion === 'off' ? 0 : this.morphGlow,
         breathCenter: this.breathCenter,
         sway: this.breathing ? mo.sway : 0,
         swaySpeed: this.speed,
+        // tracers: a share of the points travels a long way along the form, the rest hold it
+        flowAmt: Math.min(1, fl * 1.4),
+        flowShare: fl > 0 ? 0.12 + 0.33 * fl : 0,
+        flowLen: (0.25 + 0.3 * fl) * radius,
+        flowSpeed: (0.12 + 0.5 * fl) * radius * this.speed,
+        flowMode: this.flowMode,
+        flowCenter,
       }
       this.sim.step(h, u, rows)
     }

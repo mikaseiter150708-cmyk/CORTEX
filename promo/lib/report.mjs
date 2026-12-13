@@ -10,7 +10,7 @@ import { loadScript } from './script.mjs'
 const ROOT = resolve(import.meta.dirname, '..')
 const out = join(ROOT, 'out')
 const runCheck = process.argv.includes('--check')
-const STYLE = { A: 'Brain Edit', B: 'Nervous System Reveal', C: 'Pulse / Dashboard', D: 'Council / Agents', E: 'Code Swarm', F: 'Never Again (Lessons)', G: 'Proof', H: 'All in one', I: 'Polymath' }
+const STYLE = { A: 'Brain Edit', B: 'Nervous System Reveal', C: 'Pulse / Dashboard', D: 'Council / Agents', E: 'Code Swarm', F: 'Never Again (Lessons)', G: 'Proof', H: 'All in one', I: 'Polymath', R: 'Window + quote' }
 const rows = []
 for (const f of readdirSync(out).filter((x) => x.endsWith('.mp4')).sort()) {
   const side = join(out, f.replace(/\.mp4$/, '.json'))
@@ -35,7 +35,7 @@ const lines = [
   'posting needs the owner\'s OK per video and platform. Critic score: not yet given (the main session',
   'runs the critic).',
   '',
-  `${rows.filter((r) => r.m.format === '9x16').length} videos in 9:16, ${rows.filter((r) => r.m.format === '16x9').length} in 16:9.`,
+  `${rows.filter((r) => r.m.format === '9x16').length} videos in 9:16, ${rows.filter((r) => r.m.format === '16x9').length} in 16:9, ${rows.filter((r) => r.m.format === 'wide').length} in 1664 × 1080.`,
   '',
   '| File | Style | Length | Track (seed · BPM) | Caption suggestion (first line) |' + (runCheck ? ' `promo check` |' : ''),
   '|---|---|---|---|---|' + (runCheck ? '---|' : ''),
@@ -43,7 +43,7 @@ const lines = [
 for (const r of rows) {
   const bpm = Number(r.m.bpm).toFixed(Number.isInteger(r.m.bpm) ? 0 : 1)
   lines.push(
-    `| \`promo/out/${r.f}\` | ${r.m.style} ${STYLE[r.m.style] ?? ''}${r.s.title && r.s.title.includes('·') ? ` · ${r.s.title.split('·')[1].trim()}` : ''} | ${(r.m.frames / r.m.fps).toFixed(1)} s | ${r.m.music.seed} · ${bpm} | ${r.first} |` +
+    `| \`promo/out/${r.f}\` | ${r.m.style} ${STYLE[r.m.style] ?? ''}${r.s.title && r.s.title.includes('·') ? ` · ${r.s.title.split('·')[1].trim()}` : ''} | ${(r.m.frames / r.m.fps).toFixed(1)} s | ${r.m.music?.seed ?? '–'} · ${bpm}${r.m.audio === 'none' ? ' (no sound)' : ''} | ${r.first} |` +
       (runCheck ? ` ${r.verdict} |` : ''),
   )
 }

@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { loadavg } from 'node:os'
 import { join } from 'node:path'
 import { launch } from './cdp.mjs'
+import { Cursor } from './cursor.mjs'
 
 /** The app's window in recording mode (09 §11.2): 1440 × 900 logical, rendered at 2x. */
 export const WINDOW = { width: 1440, height: 900, scale: 2 }
@@ -57,6 +58,23 @@ export function commandJs(cmd) {
           e.frameListeners.add(f)
         })()`
       }
+    case 'creep': {
+      // a slow push-in (and turn) that leaves the view's own framing alone: for `s` seconds the camera's
+      // goal is scaled by `zoom` per second (and turned by `yaw` rad per second); the app's camera
+      // spring follows it, so the move starts from wherever the view framed itself
+      const m = arg.match(/^([\d.]+)\s+([\d.]+)(?:\s+(-?[\d.]+))?$/)
+      if (!m) throw new Error(`creep needs "seconds zoomPerSecond [yawPerSecond]": ${arg}`)
+      return `(() => {
+        const e = ${engine}; const t0 = e.simTime; let last = t0
+        const f = () => {
+          const t = e.simTime; const dt = t - last; last = t
+          e.camera.goal.frame *= Math.pow(${Number(m[2])}, dt)
+          e.camera.goal.yaw += ${Number(m[3] ?? 0)} * dt
+          if (t - t0 >= ${Number(m[1])}) e.frameListeners.delete(f)
+        }
+        e.frameListeners.add(f)
+      })()`
+    }
     case 'home':
       return `${engine}.camera.resetToHome()`
     case 'anat':
@@ -135,8 +153,10 @@ export function commandJs(cmd) {
  */
 export async function recordTake({ take, need, dir, base, fps = 60, seed = 0xc0c7e, onProgress = null }) {
   mkdirSync(dir, { recursive: true })
-  const W = WINDOW.width
-  const H = WINDOW.height
+  // a take may ask for another window size (the window + quote template records the app at the
+  // landscape references' shape); the default is the recording window of 09 §11.2
+  const W = take.window?.[0] ?? WINDOW.width
+  const H = take.window?.[1] ?? WINDOW.height
   const b = await launch({ width: W, height: H })
   const log = []
   const stepMs = []
@@ -165,7 +185,11 @@ export async function recordTake({ take, need, dir, base, fps = 60, seed = 0xc0c
     await b.waitFor('typeof window.__cortexStep === "function"', 60_000)
     // the engine's first step at once: its rAF loop stops and its virtual clock starts at 0
     await b.js(`(() => { window.__cortexEngine.step(0); window.__promoClock = 'film' })()`)
+    // a take may run the app faster than real time (the references look sped up 1.5–2×): every take
+    // frame steps the film clock by speed / fps, so morphs, the camera and CSS animations all keep pace
+    const speed = take.speed ?? 1
     const step = () => b.js(`window.__cortexStep(${1 / fps})`)
+    const stepFilm = () => b.js(`window.__cortexStep(${speed / fps})`)
     const ready = take.ready ?? 'window.__cortexEngine?.layout?.dataCount > 0'
     // the record loads on wall time; the film clock does not move while it does, so every take starts
     // its boot at the same film time (stepping while loading would start it at a moment that depends
@@ -184,19 +208,48 @@ export async function recordTake({ take, need, dir, base, fps = 60, seed = 0xc0c
     }
     // the boot and the first settling on the film clock
     for (let i = 0; i < Math.round((take.settle ?? 3) * fps); i++) await step()
-    const frames = Math.round(take.seconds * fps)
-    const events = [...(take.events ?? [])].sort((a, z) => a.at - z.at)
+    // commands that need the booted app (the lens's folds exist only once the boot is over)
+    for (const pre of take.settled ?? []) {
+      log.push({ frame: -1, cmd: pre.cmd ?? 'js', js: commandJs(pre) })
+      await b.js(commandJs(pre))
+      await step()
+    }
+    const frames = take.frames ?? Math.round(take.seconds * fps)
+    // an event's take frame: given, or its app time on the (sped-up) film clock
+    const frameOf = (e) => e.frame ?? Math.round((e.at * fps) / speed)
+    const events = [...(take.events ?? [])].sort((a, z) => frameOf(a) - frameOf(z))
+    // the visible pointer (cursor.mjs): its clicks, menus and hovers are real input to the app
+    const cursor = take.cursor ? new Cursor(b, { fps, speed, accent: take.cursor.accent, start: take.cursor.start, continuous: take.cursor.continuous === true }) : null
+    if (cursor !== null) await cursor.install()
+    // a fixed camera (the owner's third correction: the particles move, not the camera): the app's
+    // camera lands on its goal at once — each form's own framing from its first frame, no glide, no
+    // turning, no push-in
+    if (take.camera === 'fixed')
+      await b.js(`(() => { const c = window.__cortexEngine.camera; const up = c.update.bind(c); c.update = (...a) => { c.instant = true; c.turning = 0; return up(...a) } })()`)
+    // a hover card asks the service for its entry's text: the film waits for it (wall time), so it
+    // shows at the same film frame on every run
+    const tipReady = `(() => { const h = window.__cortexViz.getState().hover; return h < 0 || document.querySelector('[role="tooltip"]') !== null })()`
     let ev = 0
     let written = 0
     for (let f = 0; f < frames; f++) {
-      while (ev < events.length && Math.round(events[ev].at * fps) <= f) {
+      while (ev < events.length && frameOf(events[ev]) <= f) {
         const e = events[ev++]
+        const word = String(e.cmd ?? '').trim().split(/\s+/)[0]
+        if (cursor !== null && Cursor.WORDS.has(word)) {
+          log.push({ frame: f, at: e.at, cmd: e.cmd })
+          await cursor.command(word, String(e.cmd).trim().slice(word.length).trim(), f)
+          continue
+        }
         const code = commandJs(e)
         log.push({ frame: f, at: e.at, cmd: e.cmd ?? 'js', js: code })
         await b.js(code)
       }
+      if (cursor !== null) {
+        await cursor.frame(f, need.has(f))
+        await b.waitFor(tipReady, 3000)
+      }
       const t0 = performance.now()
-      await step()
+      await stepFilm()
       stepMs.push(performance.now() - t0)
       if (need.has(f)) {
         writeFileSync(join(dir, `t-${String(f).padStart(5, '0')}.jpg`), await b.screenshot('jpeg'))

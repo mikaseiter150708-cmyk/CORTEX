@@ -58,17 +58,27 @@ export async function check(video, opts = {}) {
   // while the frames around it move four times as much (a single stall inside motion); a slow pan over
   // a nearly black picture measures 0.03-0.05 on every frame and is motion, not a stall
   const median = (a) => [...a].sort((x, z) => x - z)[a.length >> 1] ?? 0
+  // "around" stays inside the frame's own shot when the sidecar knows the cuts: next to a hard cut the
+  // other shot's motion (or the cut itself) says nothing about a stall in this one
+  const cutList = meta?.cuts ?? []
+  const shotOf = (i) => cutList.filter((c) => c <= i).length
   for (let i = 1; i < ydif.length; i++) {
-    const around = median([...ydif.slice(Math.max(1, i - 5), i), ...ydif.slice(i + 1, i + 6)])
+    const same = (k) => k !== i && k >= 1 && k < ydif.length && shotOf(k) === shotOf(i) && !cutList.includes(k)
+    const win = []
+    for (let k = i - 5; k <= i + 5; k++) if (same(k)) win.push(ydif[k])
+    const around = median(win)
     if (ydif[i] < 0.02 || (ydif[i] < 0.05 && ydif[i] < 0.25 * around)) dups.push(i)
   }
   const minDif = Math.min(...ydif.slice(1))
   add('no duplicate frames', dups.length === 0, dups.length === 0 ? `${hashes.length} frames, each differs from the one before (smallest mean difference ${minDif.toFixed(3)})` : `${dups.length} repeated: frames ${dups.slice(0, 12).join(', ')}${dups.length > 12 ? ' …' : ''}`)
-  // loudness
-  if (a === undefined) add('loudness', false, 'no audio stream')
+  // loudness (a cut made for a sound added in the app has no audio stream at all; a quiet bed is
+  // mastered to its own target, the sidecar says which)
+  const target = meta?.music?.lufs ?? -14
+  if (meta?.audio === 'none') add('no sound (for a sound added in the app)', a === undefined, a === undefined ? 'no audio stream' : `an audio stream (${a.codec_name}) is in the file`)
+  else if (a === undefined) add('loudness', false, 'no audio stream')
   else {
     const lu = loudness(video)
-    add('loudness −14 LUFS ±1', Math.abs(lu.integrated + 14) <= 1, `${lu.integrated} LUFS integrated, true peak ${lu.truePeak} dBTP, LRA ${lu.range} LU`)
+    add(`loudness ${target} LUFS ±1`, Math.abs(lu.integrated - target) <= 1, `${lu.integrated} LUFS integrated, true peak ${lu.truePeak} dBTP, LRA ${lu.range} LU`)
     add('true peak ≤ −1 dBTP', lu.truePeak <= -1, `${lu.truePeak} dBTP`)
   }
   if (meta === null) {
@@ -87,14 +97,23 @@ export async function check(video, opts = {}) {
     })
     add(`text in safe zones (${pname})`, bad.length === 0, bad.length === 0 ? `${meta.cards.length} cards inside top ${z.top * 100} %, bottom ${z.bottom * 100} %, sides ${z.side * 100} %` : bad.map((c) => `"${c.text}" ${JSON.stringify(c.box)}`).join('; '))
   }
-  // type size: 7–11 % of the frame height (spec 18 §4)
-  const sizes = meta.cards.filter((c) => c.style !== 'end' && c.style !== 'line').map((c) => c.px / H)
-  add('type 7–11 % of height', sizes.every((s) => s >= 0.07 && s <= 0.11), sizes.map((s) => `${(s * 100).toFixed(1)} %`).join(', '))
+  // type size: 7–11 % of the frame height (spec 18 §4), or the template's own measured range (the
+  // window + quote template: the references' small quote)
+  const [tlo, thi] = meta.typeRange ?? [0.07, 0.11]
+  const sizes = meta.cards.filter((c) => c.style !== 'end' && c.style !== 'line' && c.style !== 'mark').map((c) => c.px / H)
+  const pc = (x) => `${(x * 100).toFixed(1)} %`
+  add(`type ${pc(tlo)}–${pc(thi)} of height`, sizes.every((s) => s >= tlo - 1e-9 && s <= thi + 1e-9), sizes.map(pc).join(', '))
+  if (meta.cutSeconds) {
+    const [clo, chi] = meta.cutSeconds
+    const lens = meta.shots.map((x) => (x.to - x.from) / fps)
+    const bad = lens.filter((l) => l < clo - 1e-6 || l > chi + 1e-6)
+    add(`a cut every ${clo}–${chi} s`, bad.length === 0, `${lens.length} shots, ${Math.min(...lens).toFixed(2)}–${Math.max(...lens).toFixed(2)} s${bad.length ? `; outside: ${bad.map((l) => l.toFixed(2)).join(', ')}` : ''}`)
+  }
   // beats: the planned cuts and card starts, and the cuts the video shows
   const onBeat = (frame) => meta.beatFrames.some((bf) => Math.abs(bf - frame) <= 1.01)
   const planned = [...meta.cuts.map((f) => ['cut', f]), ...meta.cards.map((c) => ['card', c.from]), ...meta.cards.map((c) => ['card end', c.to])]
   const off = planned.filter(([, f]) => f < hashes.length && !onBeat(f))
-  add('cuts and cards on the beat ±1 frame', off.length === 0, off.length === 0 ? `${planned.length} cut/card frames on the ${meta.bpm} BPM grid` : off.map(([k, f]) => `${k} at frame ${f}`).join(', '))
+  add('cuts and cards on the beat ±1 frame', off.length === 0, off.length === 0 ? `${planned.length} cut/card frames on the ${meta.bpm} BPM grid${meta.grid ? ` (${meta.grid})` : ''}` : off.map(([k, f]) => `${k} at frame ${f}`).join(', '))
   // a glitch and the frames it lets go of (its release shows as a change on a light theme)
   const glitchy = (f) => meta.glitches.some((g) => f >= g.from - 1 && f <= g.from + g.frames + 3)
   const seen = sceneCuts(video).map((t) => Math.round(t * fps)).filter((f) => !glitchy(f))

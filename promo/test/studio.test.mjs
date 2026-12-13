@@ -10,6 +10,8 @@ import { punch, SIZES, TYPE, PROFILES } from '../lib/overlay.mjs'
 import { punchCrop, windowBox } from '../lib/compose.mjs'
 import { commandJs } from '../lib/record.mjs'
 import { loadScript, neededFrames, timeline } from '../lib/script.mjs'
+import { bandBox, continuousPointer, expandPointer, MEASURED, quotePx, wqNeeded, wqTimeline } from '../lib/windowquote.mjs'
+import { Cursor, targetJs } from '../lib/cursor.mjs'
 import { check } from '../lib/check.mjs'
 import { frameHashesOf } from '../lib/hash.mjs'
 import { loudness } from '../lib/ff.mjs'
@@ -132,6 +134,12 @@ describe('app commands', () => {
     expect(commandJs({ cmd: 'turning 0.4' })).toContain('camera.turning = 0.4')
     expect(commandJs({ cmd: 'demo seal' })).toContain('runDemo("seal"')
     expect(() => commandJs({ cmd: 'upload tiktok' })).toThrow()
+    // the creep scales the camera's goal (the view keeps its own framing), for a limited time
+    const c = commandJs({ cmd: 'creep 1.7 0.92 0.4' })
+    expect(c).toContain('camera.goal.frame *= Math.pow(0.92, dt)')
+    expect(c).toContain('camera.goal.yaw += 0.4 * dt')
+    expect(c).toContain('frameListeners.delete(f)')
+    expect(() => commandJs({ cmd: 'creep fast' })).toThrow()
   })
 })
 
@@ -181,14 +189,155 @@ describe('promo check', () => {
   })
 })
 
+// the window + quote template, against the numbers measured on the owner's references (ref8, ref9)
+describe('window + quote template', () => {
+  const s = loadScript(scriptPath('ref-forgets'))
+  const tl = wqTimeline(s)
+  it('cuts every 0.6–1.0 s on the eighth-note grid, back to back, a whole number of bars (a loop)', () => {
+    tl.shots.forEach((sh, i) => {
+      const len = (sh.to - sh.from) / 60
+      expect(len).toBeGreaterThanOrEqual(0.6 - 1e-9)
+      expect(len).toBeLessThanOrEqual(1.0 + 1e-9)
+      if (i > 0) expect(sh.from).toBe(tl.shots[i - 1].to)
+      expect(tl.beatFrames).toContain(sh.from)
+    })
+    expect(tl.shots.at(-1).to).toBe(tl.total)
+    expect(tl.total).toBe(Math.round(tl.grid.bars * 4 * tl.spb * 60))
+    expect(tl.total / 60).toBeGreaterThanOrEqual(12)
+    expect(tl.total / 60).toBeLessThanOrEqual(15)
+  })
+  it('shows at least twelve different views and the wordmark once, in the middle', () => {
+    expect(new Set(tl.shots.map((x) => x.view.match(/(form|page) \S+/g)?.join() ?? x.view)).size).toBeGreaterThanOrEqual(12)
+    const marks = tl.cards.filter((c) => c.style === 'mark')
+    expect(marks.length).toBe(1)
+    const mid = (marks[0].from + marks[0].to) / 2 / tl.total
+    expect(mid).toBeGreaterThan(0.4)
+    expect(mid).toBeLessThan(0.65)
+    expect(tl.cards.filter((c) => c.style === 'quote').every((c) => c.text === s.quote)).toBe(true)
+  })
+  it('every shot is taken after its view switched (the morph is over), and the take holds every frame', () => {
+    const need = wqNeeded(tl)
+    expect(Math.max(...need)).toBeLessThan(tl.seconds * 60)
+    tl.shots.forEach((sh, i) => {
+      expect(sh.src - sh.switchAt).toBeGreaterThanOrEqual(60)
+      if (i > 0) expect(sh.switchAt).toBeGreaterThanOrEqual(tl.shots[i - 1].src + (tl.shots[i - 1].to - tl.shots[i - 1].from))
+    })
+  })
+  it('puts the whole window in a band like ref9 and the app over the whole frame like ref8', () => {
+    const p = bandBox('9x16', [1440, 900])
+    expect(p.x).toBe(14)
+    expect(p.w).toBe(1052)
+    expect(Math.abs(p.h / 1920 - MEASURED.bandHeightShare.ref9)).toBeLessThan(0.01)
+    expect(Math.abs(p.y + p.h / 2 - 960)).toBeLessThanOrEqual(2)
+    const w = bandBox('wide', [1440, 900])
+    expect(w.w).toBe(1664)
+    expect(w.h).toBeGreaterThanOrEqual(1040)
+  })
+  it('sets the quote at 4.7 % of the app picture: ~31 px in 9:16 (ref9: 30), ~49 px landscape (ref8: 51)', () => {
+    expect(Math.abs(quotePx('9x16', [1440, 900]) - 30)).toBeLessThanOrEqual(2)
+    expect(Math.abs(quotePx('wide', [1440, 900]) - 51)).toBeLessThanOrEqual(3)
+  })
+  it('the track loops: exactly its bars long, no tail', () => {
+    const t = renderTrack({ ...s.music, arrangement: 'drop:1' })
+    expect(t.left.length).toBe(Math.round(4 * (60 / s.music.bpm) * 48000))
+  })
+})
+
+// the live cut of the template (the owner's second correction: "it looks like screenshots"): a visible
+// pointer clicks the lens, every shot is cut while the points still fly, the app runs sped up
+describe('window + quote, live', () => {
+  const s = loadScript(scriptPath('ref-correct'))
+  const tl = wqTimeline(s)
+  const MORPH = 1.6 // the engine's morph in seconds (Engine.ts, motion full)
+  it('expands the pointer words into glides, clicks and a menu choice around the switch', () => {
+    expect(expandPointer(['tap Wheel'])).toEqual(['-0.32 move Wheel 0.3', 'click'])
+    expect(expandPointer(['+0.5 tap Ranks'])).toEqual(['+0.18 move Ranks 0.3', '+0.5 click'])
+    expect(expandPointer(['pick Clusters by > Source'])).toEqual(['-0.32 move sel:Clusters by 0.3', 'menu Clusters by', '+0.1 move opt:Source 0.32', '+0.5 choose Source'])
+    expect(expandPointer(['form clock', '+1.0 creep 1.7 0.94'])).toEqual(['form clock', '+1.0 creep 1.7 0.94'])
+  })
+  it('runs the app sped up and cuts every shot in the middle of its change, never on a settled view', () => {
+    expect(tl.speed).toBeGreaterThanOrEqual(1.5)
+    expect(tl.speed).toBeLessThanOrEqual(2)
+    tl.shots.forEach((sh) => {
+      const len = sh.to - sh.from
+      const startApp = ((sh.src - sh.switchAt) * tl.speed) / 60
+      const endApp = ((sh.src + len - sh.switchAt) * tl.speed) / 60
+      // the shot starts at most 0.3 s (app time) around its click and ends before the morph has landed
+      expect(Math.abs(startApp)).toBeLessThanOrEqual(0.3)
+      expect(endApp).toBeLessThan(MORPH + 0.5)
+    })
+    // a pointer word in (almost) every shot, and every click happens inside the picture
+    const clicks = tl.events.filter((e) => e.cmd === 'click' || e.cmd.startsWith('menu ')).map((e) => Math.round((e.at * 60) / tl.speed))
+    expect(clicks.length).toBeGreaterThanOrEqual(15)
+    for (const f of clicks) expect(tl.shots.some((sh) => f >= sh.src && f < sh.src + (sh.to - sh.from))).toBe(true)
+    expect(Math.max(...wqNeeded(tl))).toBeLessThan(tl.takeFrames)
+  })
+  it('keeps what the owner accepted: 12–15 s, a loop of whole bars, one quote, the wordmark once, one palette', () => {
+    expect(tl.total / 60).toBeGreaterThanOrEqual(12)
+    expect(tl.total / 60).toBeLessThanOrEqual(15)
+    expect(tl.shots.at(-1).to).toBe(tl.total)
+    expect(tl.cards.filter((c) => c.style === 'mark').length).toBe(1)
+    expect(new Set(tl.cards.filter((c) => c.style === 'quote').map((c) => c.text))).toEqual(new Set([s.quote]))
+    expect(new Set(tl.shots.map((x) => x.view.match(/(tap|pick) [^·]+/g)?.join() ?? x.view)).size).toBeGreaterThanOrEqual(12)
+    const palettes = (s.take.before ?? []).map((b) => b.cmd.match(/"palette":"([^"]+)"/)?.[1]).filter(Boolean)
+    expect(palettes).toEqual(['lava'])
+  })
+  it('the pointer finds buttons, dropdowns, menu rows and canvas points, and knows its words', () => {
+    for (const t of ['Wheel', 'sel:Clusters by', 'opt:Source', 'at:0.5,0.4']) expect(typeof targetJs(t)).toBe('string')
+    expect(targetJs('at:0.5,0.4')).toContain('0.5')
+    for (const w of ['move', 'click', 'menu', 'choose', 'sweep', 'hide', 'show']) expect(Cursor.WORDS.has(w)).toBe(true)
+    expect(Cursor.WORDS.has('form')).toBe(false)
+    const c = new Cursor(null, { fps: 60, speed: 1.6 })
+    expect(c.frames(1.6)).toBe(60)
+  })
+})
+
+// test 3 (the owner's third correction): the camera stands still, the particles flow, the pointer
+// never jumps — it travels to its button inside the shot before the click, on the film's clock
+describe('window + quote, flow (fixed camera, continuous pointer)', () => {
+  const s = loadScript(scriptPath('ref-every'))
+  const tl = wqTimeline(s)
+  const frameOf = (e) => Math.round((e.at * 60) / tl.speed)
+  const inShot = (f) => tl.shots.find((sh) => f >= sh.src && f < sh.src + (sh.to - sh.from))
+  it('keeps the camera fixed and turns the Flow on (Strong), with no camera words in any shot', () => {
+    expect(s.take.camera).toBe('fixed')
+    expect(s.take.each).toBeUndefined()
+    expect(s.take.before.some((b) => /"flow":"strong"/.test(b.cmd) && /"turning":false/.test(b.cmd))).toBe(true)
+    for (const e of tl.events) expect(/^(creep|fly|camera|turning|home|fixed)\b/.test(e.cmd)).toBe(false)
+  })
+  it('makes every glide inside a shown shot and lets it end before that shot ends; clicks land in shots', () => {
+    const moves = tl.events.filter((e) => e.cmd.startsWith('move ') && !e.cmd.endsWith(' 0.01'))
+    expect(moves.length).toBeGreaterThanOrEqual(15)
+    for (const m of moves) {
+      const sh = inShot(frameOf(m))
+      expect(sh, m.cmd).toBeTruthy()
+      const secs = Number(m.cmd.split(' ').at(-1))
+      // the glide runs on the film clock from its start: it must end inside the same shot
+      expect(frameOf(m) - sh.src + Math.round(secs * 60)).toBeLessThanOrEqual(sh.to - sh.from)
+    }
+    for (const e of tl.events.filter((x) => x.cmd === 'click' || x.cmd.startsWith('menu '))) expect(inShot(frameOf(e)), e.cmd).toBeTruthy()
+  })
+  it('turns "tap X" into a glide in the shot before and a click here', () => {
+    const out = continuousPointer([{ cmd: ['fire a'] }, { cmd: ['tap Wheel'] }, { cmd: ['pick Clusters by > Source'] }, { cmd: ['tap Stream'] }])
+    expect(out[0].cmd).toContain('+0.25 move Wheel 0.42')
+    expect(out[1].cmd).toEqual(['click', '+0.25 move sel:Clusters by 0.42'])
+    expect(out[2].cmd.slice(0, 3)).toEqual(['menu Clusters by', '+0.1 move opt:Source 0.2', '+0.55 choose Source'])
+    expect(out[2].cmd).toContain('+0.62 move Stream 0.26')
+  })
+})
+
 // spec 18 tests 10 and 11 for the words we add: no numbers and no product names in any text card
 describe('honest words', () => {
   const BRANDS = /claude|chatgpt|openai|gpt|gemini|cursor|codex|copilot|windsurf|anthropic|google|apple|tiktok|instagram|youtube/i
   const all = readdirSync(join(import.meta.dirname, '..', 'scripts')).filter((f) => f.endsWith('.yaml'))
-  it('every script loads and has an end card without a waitlist line', () => {
+  it('every script loads and has an end card without a waitlist line (the window + quote loops: none)', () => {
     expect(all.length).toBeGreaterThanOrEqual(9)
     for (const f of all) {
       const s = loadScript(join(import.meta.dirname, '..', 'scripts', f))
+      if (s.template === 'window-quote') {
+        expect(s.end, f).toBeUndefined()
+        continue
+      }
       expect(s.end?.line, f).toBeTruthy()
       expect(/waitlist|wait list/i.test(s.end.line), f).toBe(false)
     }
@@ -196,7 +345,7 @@ describe('honest words', () => {
   it('no text card carries a number or a product name', () => {
     for (const f of all) {
       const s = loadScript(join(import.meta.dirname, '..', 'scripts', f))
-      for (const t of [...(s.cards ?? []).map((c) => c.text), s.end.line]) {
+      for (const t of [...(s.cards ?? []).map((c) => c.text), s.end?.line, s.quote].filter((x) => x !== undefined)) {
         expect(/\d/.test(t), `${f}: "${t}"`).toBe(false)
         expect(BRANDS.test(t), `${f}: "${t}"`).toBe(false)
       }
@@ -222,7 +371,7 @@ describe('demo record only', () => {
         return
       }
       res.setHeader('content-type', 'text/html')
-      res.end('<!doctype html><script>window.__cortexStep=async()=>{};window.__cortexEngine={simTime:0,layout:{dataCount:1}};window.__cortexReady=true</script><body>stand-in</body>')
+      res.end('<!doctype html><script>window.__cortexStep=async()=>{};window.__cortexEngine={simTime:0,step(){},layout:{dataCount:1}};window.__cortexReady=true</script><body>stand-in</body>')
     })
     await new Promise((r) => srv.listen(0, '127.0.0.1', r))
     const port = srv.address().port

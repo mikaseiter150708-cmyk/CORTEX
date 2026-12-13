@@ -1,0 +1,17 @@
+# Motion, measured as in STIL_ANALYSE.md: scale=360:-2, tblend difference, signalstats YAVG per frame;
+# a still frame has YAVG < 0.15. Target for our 9:16: mean >= 0.8, still <= 30 % (like ref8, ref9).
+# node promo/motion.mjs <files>   (2026-12-13 13:57, load { 6.83 5.32 4.87 })
+# test_* = the rejected first test (ref-forgets), test2_* = this round (ref-correct)
+
+ref6.mp4                           mean frame difference 1.677   still frames 11.3 %   (441 frames)
+ref8.mp4                           mean frame difference 1.070   still frames 29.9 %   (778 frames)
+ref9.mp4                           mean frame difference 0.867   still frames 29.8 %   (949 frames)
+ref3.mp4                           mean frame difference 0.757   still frames 24.6 %   (690 frames)
+test_9x16_ohne_musik.mp4           mean frame difference 0.129   still frames 94.4 %   (863 frames)
+test_landscape.mp4                 mean frame difference 0.377   still frames 37.9 %   (863 frames)
+test2_9x16_ohne_musik.mp4          mean frame difference 0.864   still frames 6.6 %   (863 frames)
+test2_9x16_mit_musik.mp4           mean frame difference 0.864   still frames 6.6 %   (863 frames)
+test2_landscape.mp4                mean frame difference 2.514   still frames 0.1 %   (863 frames)
+test2_landscape_handy.mp4          mean frame difference 2.503   still frames 0.2 %   (863 frames)
+
+# inside the app band only (9:16, crop 1052x662 at 14,627): ref9 2.596 (measured the same way with a crop in front)

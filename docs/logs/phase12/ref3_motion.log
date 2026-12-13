@@ -1,0 +1,17 @@
+# Motion with the camera FIXED (test 3): every pixel that changes is a particle (flow, morphs) or the pointer.
+# Measured as in STIL_ANALYSE.md: scale=360:-2, tblend difference, signalstats YAVG; still = YAVG < 0.15.
+# Aim (brief): like ref6, mean >= 1.2, still <= 15 %.   (2026-12-13 14:42, load { 9.53 11.06 12.49 })
+
+ref6.mp4                           mean frame difference 1.677   still frames 11.3 %   (441 frames)
+ref8.mp4                           mean frame difference 1.070   still frames 29.9 %   (778 frames)
+ref9.mp4                           mean frame difference 0.867   still frames 29.8 %   (949 frames)
+test2_9x16_ohne_musik.mp4          mean frame difference 0.864   still frames 6.6 %   (863 frames)
+test2_landscape.mp4                mean frame difference 2.514   still frames 0.1 %   (863 frames)
+test3_9x16_ohne_musik.mp4          mean frame difference 0.706   still frames 5.4 %   (863 frames)
+test3_9x16_mit_musik.mp4           mean frame difference 0.706   still frames 5.4 %   (863 frames)
+test3_landscape.mp4                mean frame difference 2.064   still frames 0.0 %   (863 frames)
+test3_landscape_handy.mp4          mean frame difference 2.034   still frames 0.0 %   (863 frames)
+
+# fixed camera, settled wheel, 2 s at 1x, 1440x900 frames (scripts: probe of the Flow levels):
+#   Flow off 0.031 (100 % still), Gentle 0.347 (0 % still), Strong 0.607 (0 % still)  (before Strong was raised; load 7-16)
+# inside the app band only (9:16, crop at the window band): ref9 2.596, test3 2.140

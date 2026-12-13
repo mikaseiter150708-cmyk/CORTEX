@@ -1,0 +1,10 @@
+== scripts/forbidden.sh
+exit 0
+== scripts/check_no_test_unlock.sh (no release binary on this branch)
+no binary at target/release/cortex
+exit 2
+== scripts/check_no_test_unlock.sh --expect-present target/debug/cortex (the capture build has the unlock, as it should)
+found: /api/builtin/test-local in target/debug/cortex
+found: CORTEX_TEST_CALM in target/debug/cortex
+ok: the check sees the unlock in target/debug/cortex
+exit 0

@@ -1,0 +1,13 @@
+forbidden.sh:
+forbidden EXIT 0
+
+check_no_test_unlock.sh (no release build on this branch: no Rust changed):
+no binary at target/release/cortex
+no_test_unlock EXIT 2
+found: CORTEX_TEST_UNLOCK in target/debug/cortex
+found: /api/lock/test-unlock in target/debug/cortex
+found: test-password.txt in target/debug/cortex
+found: /api/builtin/test-local in target/debug/cortex
+found: CORTEX_TEST_CALM in target/debug/cortex
+ok: the check sees the unlock in target/debug/cortex
+expect-present on the debug build EXIT 0

@@ -1,0 +1,287 @@
+{
+ "script": "promo/scripts/ref-forgets.yaml",
+ "seed": 112112,
+ "log": [
+  {
+   "frame": -1,
+   "cmd": "status",
+   "demo": true,
+   "records": 50004
+  },
+  {
+   "frame": -1,
+   "cmd": "view {\"labels\":\"none\",\"palette\":\"forest\"}",
+   "js": "window.__cortexViz.getState().setView({\"labels\":\"none\",\"palette\":\"forest\"})"
+  },
+  {
+   "frame": -1,
+   "cmd": "spec {\"groupBy\":\"project\",\"colorBy\":\"none\"}",
+   "js": "window.__cortexViz.getState().setSpec({\"groupBy\":\"project\",\"colorBy\":\"none\"})"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "home",
+   "js": "window.__cortexEngine.camera.resetToHome()"
+  },
+  {
+   "frame": 0,
+   "at": 0,
+   "cmd": "turning 0.35",
+   "js": "window.__cortexEngine.camera.turning = 0.35"
+  },
+  {
+   "frame": 174,
+   "at": 2.9,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 174,
+   "at": 2.9,
+   "cmd": "form clock",
+   "js": "window.__cortexViz.getState().setForm(\"clock\")"
+  },
+  {
+   "frame": 234,
+   "at": 3.9,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 336,
+   "at": 5.6,
+   "cmd": "form chord",
+   "js": "window.__cortexViz.getState().setForm(\"chord\")"
+  },
+  {
+   "frame": 396,
+   "at": 6.6,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 498,
+   "at": 8.3,
+   "cmd": "form wheel",
+   "js": "window.__cortexViz.getState().setForm(\"wheel\")"
+  },
+  {
+   "frame": 558,
+   "at": 9.3,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 660,
+   "at": 11,
+   "cmd": "form stream",
+   "js": "window.__cortexViz.getState().setForm(\"stream\")"
+  },
+  {
+   "frame": 720,
+   "at": 12,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 822,
+   "at": 13.7,
+   "cmd": "form spheres",
+   "js": "window.__cortexViz.getState().setForm(\"spheres\")"
+  },
+  {
+   "frame": 882,
+   "at": 14.7,
+   "cmd": "creep 1.7 0.91",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.91, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 972,
+   "at": 16.2,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 972,
+   "at": 16.2,
+   "cmd": "form waves",
+   "js": "window.__cortexViz.getState().setForm(\"waves\")"
+  },
+  {
+   "frame": 1032,
+   "at": 17.2,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 1134,
+   "at": 18.9,
+   "cmd": "form columns",
+   "js": "window.__cortexViz.getState().setForm(\"columns\")"
+  },
+  {
+   "frame": 1194,
+   "at": 19.9,
+   "cmd": "creep 1.7 0.91",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.91, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 1296,
+   "at": 21.6,
+   "cmd": "form ribbon",
+   "js": "window.__cortexViz.getState().setForm(\"ribbon\")"
+  },
+  {
+   "frame": 1356,
+   "at": 22.6,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 1458,
+   "at": 24.3,
+   "cmd": "form range",
+   "js": "window.__cortexViz.getState().setForm(\"range\")"
+  },
+  {
+   "frame": 1518,
+   "at": 25.3,
+   "cmd": "creep 1.7 0.91",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.91, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 1620,
+   "at": 27,
+   "cmd": "form lineage",
+   "js": "window.__cortexViz.getState().setForm(\"lineage\")"
+  },
+  {
+   "frame": 1680,
+   "at": 28,
+   "cmd": "creep 1.7 0.91",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.91, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 1770,
+   "at": 29.5,
+   "cmd": "page pulse",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"pulse\"))"
+  },
+  {
+   "frame": 1806,
+   "at": 30.1,
+   "cmd": "click Flow",
+   "js": "(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === \"Flow\"); if (!b) throw new Error('no button ' + \"Flow\"); b.click() })()"
+  },
+  {
+   "frame": 2004,
+   "at": 33.4,
+   "cmd": "page brain",
+   "js": "import('/src/lib/nav.ts').then((m) => m.useNav.getState().setPage(\"brain\"))"
+  },
+  {
+   "frame": 2004,
+   "at": 33.4,
+   "cmd": "form calendar",
+   "js": "window.__cortexViz.getState().setForm(\"calendar\")"
+  },
+  {
+   "frame": 2064,
+   "at": 34.4,
+   "cmd": "creep 1.7 0.9",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.9, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 2166,
+   "at": 36.1,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 2166,
+   "at": 36.1,
+   "cmd": "form flow",
+   "js": "window.__cortexViz.getState().setForm(\"flow\")"
+  },
+  {
+   "frame": 2226,
+   "at": 37.1,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 2328,
+   "at": 38.8,
+   "cmd": "form ranks",
+   "js": "window.__cortexViz.getState().setForm(\"ranks\")"
+  },
+  {
+   "frame": 2388,
+   "at": 39.8,
+   "cmd": "creep 1.7 0.94",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.94, dt)\n          e.camera.goal.yaw += 0 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 2490,
+   "at": 41.5,
+   "cmd": "form clusters",
+   "js": "window.__cortexViz.getState().setForm(\"clusters\")"
+  },
+  {
+   "frame": 2550,
+   "at": 42.5,
+   "cmd": "creep 1.7 0.9 0.6",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.9, dt)\n          e.camera.goal.yaw += 0.6 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 2652,
+   "at": 44.2,
+   "cmd": "turning 0",
+   "js": "window.__cortexEngine.camera.turning = 0"
+  },
+  {
+   "frame": 2652,
+   "at": 44.2,
+   "cmd": "form folders",
+   "js": "window.__cortexViz.getState().setForm(\"folders\")"
+  },
+  {
+   "frame": 2712,
+   "at": 45.2,
+   "cmd": "creep 1.7 0.92 0.4",
+   "js": "(() => {\n        const e = window.__cortexEngine; const t0 = e.simTime; let last = t0\n        const f = () => {\n          const t = e.simTime; const dt = t - last; last = t\n          e.camera.goal.frame *= Math.pow(0.92, dt)\n          e.camera.goal.yaw += 0.4 * dt\n          if (t - t0 >= 1.7) e.frameListeners.delete(f)\n        }\n        e.frameListeners.add(f)\n      })()"
+  },
+  {
+   "frame": 2814,
+   "at": 46.9,
+   "cmd": "form anatomy",
+   "js": "window.__cortexViz.getState().setForm(\"anatomy\")"
+  },
+  {
+   "frame": 2814,
+   "at": 46.9,
+   "cmd": "camera-set {\"target\":[0.0,1.1,0],\"distance\":3.6,\"yaw\":0.9,\"pitch\":0.18}",
+   "js": "window.__cortexEngine.camera.set({ ...window.__cortexEngine.camera.state, ...{\"target\":[0.0,1.1,0],\"distance\":3.6,\"yaw\":0.9,\"pitch\":0.18} })"
+  },
+  {
+   "frame": 2814,
+   "at": 46.9,
+   "cmd": "turning 0.35",
+   "js": "window.__cortexEngine.camera.turning = 0.35"
+  }
+ ],
+ "frames": 3060,
+ "written": 864,
+ "stepMs": {
+  "median": 2.3,
+  "p95": 14.5
+ },
+ "load1": 27.14
+}

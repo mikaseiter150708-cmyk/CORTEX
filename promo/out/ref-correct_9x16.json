@@ -1,0 +1,293 @@
+{
+ "name": "ref-correct",
+ "style": "R",
+ "template": "window-quote",
+ "format": "9x16",
+ "size": [
+  1080,
+  1920
+ ],
+ "band": {
+  "x": 14,
+  "y": 632,
+  "w": 1052,
+  "h": 658,
+  "chrome": true
+ },
+ "fps": 60,
+ "frames": 864,
+ "lengthRange": [
+  12,
+  15
+ ],
+ "bpm": 150,
+ "grid": "eighth notes",
+ "beatFrames": [
+  0,
+  12,
+  24,
+  36,
+  48,
+  60,
+  72,
+  84,
+  96,
+  108,
+  120,
+  132,
+  144,
+  156,
+  168,
+  180,
+  192,
+  204,
+  216,
+  228,
+  240,
+  252,
+  264,
+  276,
+  288,
+  300,
+  312,
+  324,
+  336,
+  348,
+  360,
+  372,
+  384,
+  396,
+  408,
+  420,
+  432,
+  444,
+  456,
+  468,
+  480,
+  492,
+  504,
+  516,
+  528,
+  540,
+  552,
+  564,
+  576,
+  588,
+  600,
+  612,
+  624,
+  636,
+  648,
+  660,
+  672,
+  684,
+  696,
+  708,
+  720,
+  732,
+  744,
+  756,
+  768,
+  780,
+  792,
+  804,
+  816,
+  828,
+  840,
+  852,
+  864
+ ],
+ "cuts": [
+  60,
+  108,
+  156,
+  204,
+  252,
+  300,
+  348,
+  396,
+  444,
+  480,
+  528,
+  576,
+  624,
+  672,
+  708,
+  756,
+  804
+ ],
+ "cutSeconds": [
+  0.6,
+  1
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "to": 60,
+   "src": 5,
+   "view": ""
+  },
+  {
+   "from": 60,
+   "to": 108,
+   "src": 74,
+   "view": "anat {\"explode\":false} · tap Wheel"
+  },
+  {
+   "from": 108,
+   "to": 156,
+   "src": 132,
+   "view": "tap Spheres"
+  },
+  {
+   "from": 156,
+   "to": 204,
+   "src": 189,
+   "view": "tap Clusters"
+  },
+  {
+   "from": 204,
+   "to": 252,
+   "src": 247,
+   "view": "pick Clusters by > Source"
+  },
+  {
+   "from": 252,
+   "to": 300,
+   "src": 305,
+   "view": "tap Stream"
+  },
+  {
+   "from": 300,
+   "to": 348,
+   "src": 362,
+   "view": "tap Waves"
+  },
+  {
+   "from": 348,
+   "to": 396,
+   "src": 420,
+   "view": "tap Chord"
+  },
+  {
+   "from": 396,
+   "to": 444,
+   "src": 477,
+   "view": "tap Clock"
+  },
+  {
+   "from": 444,
+   "to": 480,
+   "src": 535,
+   "view": "tap Calendar"
+  },
+  {
+   "from": 480,
+   "to": 528,
+   "src": 581,
+   "view": "tap Ribbon"
+  },
+  {
+   "from": 528,
+   "to": 576,
+   "src": 638,
+   "view": "tap Grid"
+  },
+  {
+   "from": 576,
+   "to": 624,
+   "src": 696,
+   "view": "tap Shells"
+  },
+  {
+   "from": 624,
+   "to": 672,
+   "src": 753,
+   "view": "tap Folders"
+  },
+  {
+   "from": 672,
+   "to": 708,
+   "src": 811,
+   "view": "tap Columns"
+  },
+  {
+   "from": 708,
+   "to": 756,
+   "src": 857,
+   "view": "tap Ranks"
+  },
+  {
+   "from": 756,
+   "to": 804,
+   "src": 914,
+   "view": "tap Flow"
+  },
+  {
+   "from": 804,
+   "to": 864,
+   "src": 972,
+   "view": "tap Anatomy"
+  }
+ ],
+ "cards": [
+  {
+   "text": "i only correct it once",
+   "style": "quote",
+   "from": 0,
+   "to": 384,
+   "px": 31,
+   "box": {
+    "x0": 378.6875,
+    "y0": 945.5,
+    "x1": 701.296875,
+    "y1": 976.5
+   }
+  },
+  {
+   "text": "cortex",
+   "style": "mark",
+   "from": 384,
+   "to": 480,
+   "px": 99,
+   "box": {
+    "x0": 397.171875,
+    "y0": 911.5,
+    "x1": 682.8125,
+    "y1": 1010.5
+   }
+  },
+  {
+   "text": "i only correct it once",
+   "style": "quote",
+   "from": 480,
+   "to": 864,
+   "px": 31,
+   "box": {
+    "x0": 378.6875,
+    "y0": 945.5,
+    "x1": 701.296875,
+    "y1": 976.5
+   }
+  }
+ ],
+ "typeRange": [
+  0.01453125,
+  0.017760416666666667
+ ],
+ "glitches": [],
+ "audio": "none",
+ "music": {
+  "seed": 113,
+  "bpm": 150,
+  "arrangement": "drop:9",
+  "loop": true,
+  "lufs": -20,
+  "loudness": {
+   "integrated": -20,
+   "range": 0.5,
+   "truePeak": -8.2
+  }
+ },
+ "take": "promo/out/ref-correct_take.json"
+}
