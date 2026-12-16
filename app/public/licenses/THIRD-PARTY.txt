@@ -1,8 +1,8 @@
 CORTEX — open-source parts
 
-CORTEX itself is proprietary. It is built with the open-source parts below; each keeps its own
-licence. The proof checker cortex-verify is licensed under Apache-2.0, so anyone can read and
-rebuild it. The built-in AI (llama.cpp and the model) lists its own licences in Settings → About.
+CORTEX itself is open source under the Apache License 2.0 (see LICENSE). It is built with the
+open-source parts below; each keeps its own licence. The built-in AI (llama.cpp and the model)
+lists its own licences in Settings → About.
 
 Rust crates (437): the service, the app, cortex-verify and the helper
 

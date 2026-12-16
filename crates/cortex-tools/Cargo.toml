@@ -4,7 +4,7 @@ description = "The tool registry shared by REST, MCP, CLI and the app."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [lib]

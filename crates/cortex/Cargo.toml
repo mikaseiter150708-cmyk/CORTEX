@@ -4,7 +4,7 @@ description = "The cortex multi-call binary: daemon, CLI, MCP bridge, hooks."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [[bin]]

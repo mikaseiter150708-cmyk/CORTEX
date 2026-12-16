@@ -4,7 +4,7 @@ description = "The CORTEX window (Tauri 2): zones A–D; all data comes from the
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [build-dependencies]

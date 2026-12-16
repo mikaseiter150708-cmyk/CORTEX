@@ -4,7 +4,7 @@ description = "The record: database, ledger, import, search, memory and recall."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [lib]

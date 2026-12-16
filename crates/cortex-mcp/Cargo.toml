@@ -4,7 +4,7 @@ description = "MCP server: stdio bridge and Streamable HTTP."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [lib]

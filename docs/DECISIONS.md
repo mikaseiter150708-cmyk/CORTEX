@@ -63,6 +63,8 @@ Options: (a) one licence, (b) app proprietary, verifier open.
 Decision: (b) `LICENSE` = all rights reserved for the app; `crates/cortex-verify` under Apache-2.0 so
 anyone can read and rebuild the checker. The owner can change this any time.
 Principles: P13, P15. Reversible: yes.
+Changed 2026-12-16 by the owner: the whole repository is now under Apache-2.0 (option a), so CORTEX
+can be published as open source.
 
 ## D-007 · 2026-12-02 · Migration file numbering
 Context: `03` §23 names `V0001__core … V0008__superset`; the phase-0 merge produced a different cut.

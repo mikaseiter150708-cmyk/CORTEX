@@ -4,7 +4,7 @@ description = "Where macOS and Windows differ (D-104): owner-only rights, the lo
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [lib]
